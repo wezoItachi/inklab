@@ -27,3 +27,11 @@ void test('high contrast mode preserves focus and selected controls', () => {
   assert.match(stylesheet, /outline:\s*3px solid Highlight/);
   assert.match(stylesheet, /button\[aria-pressed='true'\]/);
 });
+
+void test('native disclosure controls receive the shared keyboard focus ring', () => {
+  const stylesheet = readFileSync('app/globals.css', 'utf8');
+  assert.match(
+    stylesheet,
+    /:where\([\s\S]*?summary,[\s\S]*?\):focus-visible\s*\{/,
+  );
+});

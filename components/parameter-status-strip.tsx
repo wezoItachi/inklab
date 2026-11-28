@@ -22,18 +22,19 @@ export function ParameterStatusStrip({
       </div>
       <div className="parameter-status-fields">
         {snapshot.fields.map((field) => (
-          <div
+          <details
             className={`parameter-field ${field.status}`}
             key={field.label}
-            title={field.note}
           >
-            <span>
-              {field.label}
-              {field.shortNote ? <small>{field.shortNote}</small> : null}
-            </span>
-            <b>{verificationStatusLabels[field.status]}</b>
-            <small className="visually-hidden">{field.note}</small>
-          </div>
+            <summary title={field.note}>
+              <span>
+                {field.label}
+                {field.shortNote ? <small>{field.shortNote}</small> : null}
+              </span>
+              <b>{verificationStatusLabels[field.status]}</b>
+            </summary>
+            <p>{field.note}</p>
+          </details>
         ))}
       </div>
     </section>

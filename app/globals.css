@@ -34,7 +34,7 @@ input {
 button {
   cursor: pointer;
 }
-:where(button, a, input, select, textarea, [tabindex]):focus-visible {
+:where(button, a, input, select, textarea, summary, [tabindex]):focus-visible {
   outline: 2px solid transparent;
   outline-offset: 3px;
   box-shadow:
@@ -4318,21 +4318,36 @@ button {
   background: #e6e1d8;
 }
 .parameter-field {
+  display: block;
+  min-width: 0;
+  background: #fff;
+}
+.parameter-field > summary {
   display: flex;
   align-items: center;
   justify-content: space-between;
   gap: 7px;
   padding: 8px 9px;
-  background: #fff;
+  cursor: pointer;
+  list-style: none;
 }
-.parameter-field span {
+.parameter-field > summary::-webkit-details-marker {
+  display: none;
+}
+.parameter-field[open] {
+  grid-column: 1 / -1;
+}
+.parameter-field[open] > summary {
+  background: #faf9f6;
+}
+.parameter-field > summary span {
   display: flex;
   min-width: 0;
   flex-direction: column;
   gap: 2px;
   font-size: 11px;
 }
-.parameter-field span small {
+.parameter-field > summary span small {
   overflow: hidden;
   color: #777;
   font: 700 7px monospace;
@@ -4359,6 +4374,14 @@ button {
 .parameter-field.demo b {
   background: #eee9ff;
   color: #583ca4;
+}
+.parameter-field > p {
+  margin: 0;
+  border-top: 1px solid #eee9df;
+  padding: 9px;
+  color: #625f58;
+  font-size: 10px;
+  line-height: 1.55;
 }
 @media (max-width: 680px) {
   .parameter-status-head {
