@@ -122,6 +122,13 @@ try {
       throw new Error(`首页不应加载第三方字体资源：${forbiddenHost}`);
     }
   }
+  if (
+    /<link\s+rel="preload"\s+as="image"\s+href="\/assets\/abilities\//i.test(
+      pageBody,
+    )
+  ) {
+    throw new Error('首页不应预取尚未进入可见区域的装备能力图标。');
+  }
   assertNoThirdPartyFontHosts(resolve(root, 'dist', 'client'));
 
   const health = await waitForResponse('/api/health');

@@ -16,6 +16,8 @@ export function AbilityIcon({
         <img
           src={url}
           alt=""
+          loading="lazy"
+          decoding="async"
           onError={(event) => {
             event.currentTarget.hidden = true;
           }}
