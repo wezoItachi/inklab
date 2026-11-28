@@ -1,9 +1,9 @@
 export function normalizeCardText(value: string, maxLength: number) {
-  return value
+  const normalized = value
     .replace(/\p{Cc}+/gu, ' ')
     .replace(/\s+/g, ' ')
-    .trim()
-    .slice(0, maxLength);
+    .trim();
+  return Array.from(normalized).slice(0, maxLength).join('');
 }
 
 export function normalizeTags(value: string) {
