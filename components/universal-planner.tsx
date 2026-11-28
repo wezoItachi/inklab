@@ -87,6 +87,20 @@ export function UniversalPlanner({
       selectedIds: selectedIds.filter((item) => item !== id),
     });
   };
+  const restoreDefaultState = () => {
+    onStateChange(createDefaultUniversalPlannerViewState());
+    window.requestAnimationFrame(() => {
+      document.querySelector<HTMLButtonElement>('.planner-add-weapon')?.focus();
+    });
+  };
+  const restoreRecommendedPart = () => {
+    onStateChange({ ...state, selectedPartId: null });
+    window.requestAnimationFrame(() => {
+      document
+        .querySelector<HTMLButtonElement>('.planner-part-list button.active')
+        ?.focus();
+    });
+  };
 
   return (
     <section className="workspace planner-page">
@@ -142,9 +156,7 @@ export function UniversalPlanner({
             <button
               type="button"
               className="planner-reset-state"
-              onClick={() =>
-                onStateChange(createDefaultUniversalPlannerViewState())
-              }
+              onClick={restoreDefaultState}
             >
               恢复示例武器与默认排序
             </button>
@@ -217,7 +229,7 @@ export function UniversalPlanner({
             <button
               type="button"
               className="planner-auto-part"
-              onClick={() => onStateChange({ ...state, selectedPartId: null })}
+              onClick={restoreRecommendedPart}
             >
               恢复系统推荐部位
             </button>
