@@ -1788,6 +1788,21 @@ button {
   background: var(--ink);
   color: var(--acid);
 }
+.planner-goal-note {
+  display: grid;
+  gap: 3px;
+  margin: 7px 0 0;
+  border-left: 2px solid var(--purple);
+  padding: 6px 8px;
+  background: #f4f0ff;
+  color: #69635b;
+  font-size: 8px;
+  line-height: 1.55;
+}
+.planner-goal-note b {
+  color: var(--purple);
+  font-size: 9px;
+}
 .planner-part-list {
   display: grid;
   grid-template-columns: repeat(3, 1fr);

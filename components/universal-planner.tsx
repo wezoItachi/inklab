@@ -23,10 +23,26 @@ const pickerItems: readonly WeaponPickerItem[] = weapons.map((weapon) => ({
   tags: [weapon.role],
 }));
 
-const goals: ReadonlyArray<{ id: PlannerGoal; label: string }> = [
-  { id: 'shared-slots', label: '共通槽最多' },
-  { id: 'main-conflict', label: '主能力冲突最少' },
-  { id: 'verified-first', label: '已核验优先' },
+const goals: ReadonlyArray<{
+  id: PlannerGoal;
+  label: string;
+  description: string;
+}> = [
+  {
+    id: 'shared-slots',
+    label: '共通槽最多',
+    description: '优先选择主能力与三个小技能中完全相同槽位最多的部位。',
+  },
+  {
+    id: 'main-conflict',
+    label: '主能力冲突最少',
+    description: '优先减少需要分别制作的主能力版本，再比较共通小技能。',
+  },
+  {
+    id: 'verified-first',
+    label: '已核验优先',
+    description: '优先选择正式接入 AP 曲线的共通槽，再比较整体共通度。',
+  },
 ];
 
 const abilityShort = (id: string) =>
@@ -55,6 +71,8 @@ export function UniversalPlanner({
     [goal, selectedPartId, selectedWeapons],
   );
   const goalLabel = goals.find((item) => item.id === goal)?.label ?? goal;
+  const goalDescription =
+    goals.find((item) => item.id === goal)?.description ?? '';
 
   const addWeapon = (id: string) => {
     if (selectedIds.includes(id) || selectedIds.length >= 5) return;
@@ -140,6 +158,14 @@ export function UniversalPlanner({
               </button>
             ))}
           </div>
+          <p
+            className="planner-goal-note"
+            aria-live="polite"
+            aria-atomic="true"
+          >
+            <b>{goalLabel}</b>
+            {goalDescription}
+          </p>
           <Title n="03" text="三个部位的比较结果">
             <small>共通槽包含相同主能力和相同小技能</small>
           </Title>
