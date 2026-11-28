@@ -3,6 +3,10 @@ import {
   summarizeMainWeaponParameters,
 } from '@/lib/weapons';
 import { getWeaponVerificationRouteSummary } from '@/lib/battle-verification-queue';
+import {
+  formatParameterUnit,
+  formatParameterValue,
+} from '@/lib/parameter-display';
 import { getParameterEvidenceReference } from '@/lib/parameter-evidence';
 import { verificationStatusLabels } from '@/lib/weapon-parameter-status';
 
@@ -100,14 +104,8 @@ export function MainWeaponParameterAudit({ weaponId }: { weaponId: string }) {
                   <b>{parameter.label}</b>
                   <code>{parameter.key}</code>
                 </span>
-                <strong>
-                  {parameter.status === 'not-applicable'
-                    ? '不适用'
-                    : parameter.value === null
-                      ? '待录入'
-                      : String(parameter.value)}
-                </strong>
-                <small>{parameter.unit ?? '—'}</small>
+                <strong>{formatParameterValue(parameter)}</strong>
+                <small>{formatParameterUnit(parameter.unit)}</small>
                 <em>{verificationStatusLabels[parameter.status]}</em>
                 <p>{parameter.note}</p>
                 <div className="parameter-audit-evidence">
