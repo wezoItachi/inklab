@@ -45,3 +45,37 @@ void test('database guide stays aligned with generated verification counts', asy
     new RegExp(`${verificationQueue.summary.groupedTasks} 组可执行核验任务`),
   );
 });
+
+void test('public verification summaries stay aligned with generated counts', async () => {
+  const dataGuide = await readFile(
+    new URL('../docs/DATA_AND_ASSETS.md', import.meta.url),
+    'utf8',
+  );
+  const roadmap = await readFile(
+    new URL('../docs/ROADMAP.md', import.meta.url),
+    'utf8',
+  );
+  const transition = await readFile(
+    new URL(
+      '../docs/verification/Version-transition-v12.0.0.md',
+      import.meta.url,
+    ),
+    'utf8',
+  );
+  assert.match(
+    dataGuide,
+    new RegExp(`${verificationQueue.summary.pendingFieldOccurrences} 次待验证`),
+  );
+  assert.match(
+    roadmap,
+    new RegExp(
+      `${verificationQueue.summary.pendingFieldOccurrences} 次待验证，归并为 ${verificationQueue.summary.groupedTasks} 组任务`,
+    ),
+  );
+  assert.match(
+    transition,
+    new RegExp(
+      `${gapReport.summary.totalFields} 个规范化字段，其中 ${gapReport.summary.verifiedFields} 个已核对、${gapReport.summary.notApplicableFields} 个不适用、${gapReport.summary.pendingFields} 个待验证`,
+    ),
+  );
+});
