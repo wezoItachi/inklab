@@ -932,6 +932,8 @@ export default function Home() {
                               key={weapon.id}
                               src={getMainWeaponAssetUrl(weapon.id)}
                               alt=""
+                              decoding="async"
+                              fetchPriority="high"
                               onError={(event) => {
                                 event.currentTarget.hidden = true;
                               }}
@@ -952,6 +954,8 @@ export default function Home() {
                               key={weapon.sub.id}
                               src={getSubWeaponAssetUrl(weapon.sub.id)}
                               alt=""
+                              loading="lazy"
+                              decoding="async"
                               onError={(event) => {
                                 event.currentTarget.hidden = true;
                               }}
@@ -966,6 +970,8 @@ export default function Home() {
                               key={weapon.specialId}
                               src={getSpecialWeaponAssetUrl(weapon.specialId)}
                               alt=""
+                              loading="lazy"
+                              decoding="async"
                               onError={(event) => {
                                 event.currentTarget.hidden = true;
                               }}
