@@ -1934,6 +1934,7 @@ button {
   flex: none;
   align-items: center;
   gap: 4px;
+  min-height: 24px;
   border: 1px solid #c8c2b5;
   background: #fff;
   padding: 5px 7px;
