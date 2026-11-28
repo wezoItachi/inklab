@@ -149,7 +149,17 @@ export function UniversalPlanner({
                 }
                 key={candidate.partId}
                 aria-pressed={plan.candidate?.partId === candidate.partId}
-                onClick={() => setSelectedPartId(candidate.partId)}
+                aria-label={`${candidate.partLabel}，${candidate.commonSlotCount}/4 共通槽，${candidate.mainAbilityIds.length} 种主能力${selectedPartId === candidate.partId ? '；再次点击返回系统推荐部位' : '；点击手动检查此部位'}`}
+                title={
+                  selectedPartId === candidate.partId
+                    ? '再次点击返回系统推荐部位'
+                    : '手动检查此部位'
+                }
+                onClick={() =>
+                  setSelectedPartId((current) =>
+                    current === candidate.partId ? null : candidate.partId,
+                  )
+                }
               >
                 <b>{candidate.partLabel}</b>
                 <span>{candidate.commonSlotCount}/4 共通槽</span>
