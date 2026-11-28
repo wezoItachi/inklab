@@ -53,6 +53,7 @@ export function AbilityWiki({
   const shown = filterAbilitiesForWiki(query, filters);
   const current =
     abilities.find((ability) => ability.id === focus) ?? abilities[0];
+  const currentInResults = shown.some((ability) => ability.id === current.id);
   const currentCurve = getAbilityCurveDefinition(current.id);
   const fixedRule = getFixedAbilityRule(current.id);
 
@@ -151,7 +152,11 @@ export function AbilityWiki({
           <div className="ability-name">
             <AbilityIcon ability={current} />
             <div>
-              <small>{current.group} / 当前选中</small>
+              <small aria-live="polite" aria-atomic="true">
+                {currentInResults
+                  ? `${current.group} / 当前选中`
+                  : `${current.group} / 当前详情不在筛选结果`}
+              </small>
               <h2>{current.name}</h2>
             </div>
           </div>
