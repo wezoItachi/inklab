@@ -50,6 +50,8 @@ pnpm test
 pnpm typecheck
 pnpm lint
 pnpm build
+pnpm check:bundle
+pnpm check:preview
 pnpm check:public
 ```
 
