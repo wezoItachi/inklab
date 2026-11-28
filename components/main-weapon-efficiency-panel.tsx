@@ -161,7 +161,7 @@ function ShooterContent({ analysis }: { analysis: MainWeaponEfficiency }) {
         <span>
           <small>单发伤害</small>
           <strong>{analysis.damagePerShot ?? '待验证'}</strong>
-          <em>damage</em>
+          <em>伤害</em>
         </span>
         <span>
           <small>满墨射击数</small>
@@ -272,7 +272,7 @@ function ChargerContent({ analysis }: { analysis: ChargerEfficiency }) {
         <span>
           <small>满蓄力伤害</small>
           <strong>{analysis.fullChargeDamage ?? '待验证'}</strong>
-          <em>damage</em>
+          <em>伤害</em>
         </span>
         <span>
           <small>满墨蓄力次数</small>
@@ -905,8 +905,7 @@ function SlosherContent({ analysis }: { analysis: SlosherEfficiency }) {
           </em>
           <em>
             100 HP：
-            {analysis.maximumUnitSplatWindowSeconds?.toFixed(2) ??
-              '待验证'} 秒
+            {analysis.maximumUnitSplatWindowSeconds?.toFixed(2) ?? '待验证'} 秒
           </em>
         </span>
         <span>
