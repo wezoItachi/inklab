@@ -41,6 +41,24 @@ function hasLabelAncestor(node: ts.Node) {
   return false;
 }
 
+function getStaticText(node: ts.Expression | undefined) {
+  return node &&
+    (ts.isStringLiteral(node) || ts.isNoSubstitutionTemplateLiteral(node))
+    ? node.text
+    : null;
+}
+
+function isExternalUrl(value: string | null) {
+  return Boolean(value && /^(?:https?:)?\/\//i.test(value.trim()));
+}
+
+void test('browser network gate distinguishes external and same-origin targets', () => {
+  assert.equal(isExternalUrl('https://example.com/data.json'), true);
+  assert.equal(isExternalUrl('//example.com/socket'), true);
+  assert.equal(isExternalUrl('/api/salmon-schedule'), false);
+  assert.equal(isExternalUrl(null), false);
+});
+
 void test('native controls and images preserve baseline markup contracts', () => {
   const problems: string[] = [];
   for (const file of roots.flatMap(collectTsxFiles)) {
@@ -110,6 +128,30 @@ void test('native controls and images preserve baseline markup contracts', () =>
         node.expression.name.text === 'write'
       )
         problems.push(`${label}:${line} 禁止 document.write`);
+      if (
+        ts.isCallExpression(node) &&
+        ts.isIdentifier(node.expression) &&
+        node.expression.text === 'fetch' &&
+        isExternalUrl(getStaticText(node.arguments[0]))
+      )
+        problems.push(`${label}:${line} 浏览器 fetch 必须使用同源接口`);
+      if (
+        ts.isCallExpression(node) &&
+        ts.isPropertyAccessExpression(node.expression) &&
+        node.expression.expression.getText(sourceFile) === 'navigator' &&
+        node.expression.name.text === 'sendBeacon' &&
+        isExternalUrl(getStaticText(node.arguments[0]))
+      )
+        problems.push(`${label}:${line} 浏览器 sendBeacon 必须使用同源接口`);
+      if (
+        ts.isNewExpression(node) &&
+        ts.isIdentifier(node.expression) &&
+        ['EventSource', 'WebSocket'].includes(node.expression.text) &&
+        isExternalUrl(getStaticText(node.arguments?.[0]))
+      )
+        problems.push(
+          `${label}:${line} 浏览器 ${node.expression.text} 必须使用同源接口`,
+        );
       ts.forEachChild(node, inspect);
     };
     inspect(sourceFile);
