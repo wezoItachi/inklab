@@ -5,7 +5,7 @@ import {
   getExportLoadoutAp,
   sanitizePngFilename,
 } from './export-loadout-png.ts';
-import { normalizeTags } from './export-loadout-metadata.ts';
+import { normalizeCardText, normalizeTags } from './export-loadout-metadata.ts';
 
 void test('tag input accepts Chinese and western separators and removes duplicates', () => {
   assert.deepEqual(normalizeTags('前线, 机动，57AP、前线 续航'), [
@@ -18,6 +18,15 @@ void test('tag input accepts Chinese and western separators and removes duplicat
 
 void test('tag export is capped to keep the image layout stable', () => {
   assert.equal(normalizeTags('一 二 三 四 五 六').length, 5);
+});
+
+void test('card text collapses line breaks and removes control characters', () => {
+  assert.equal(
+    normalizeCardText('  第一行\n\u0000 第二行  ', 20),
+    '第一行 第二行',
+  );
+  assert.equal(normalizeCardText('一二三四五六', 4), '一二三四');
+  assert.deepEqual(normalizeTags('正常，\u0000异常标签'), ['正常', '异常标签']);
 });
 
 void test('PNG filenames remove filesystem-reserved characters', () => {

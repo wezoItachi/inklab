@@ -36,7 +36,10 @@ import {
   summarizeRecommendationAp,
   type RecommendationGearPart,
 } from '@/lib/system-recommendations';
-import { normalizeTags } from '@/lib/export-loadout-metadata';
+import {
+  normalizeCardText,
+  normalizeTags,
+} from '@/lib/export-loadout-metadata';
 import {
   abilities,
   abilityFilterGroups,
@@ -608,7 +611,9 @@ export default function Home() {
   };
   const savePng = async () => {
     setExportStatus('working');
-    const title = cardTitle.trim() || `${weapon.name} · ${currentPresetName}`;
+    const title =
+      normalizeCardText(cardTitle, 30) ||
+      `${weapon.name} · ${currentPresetName}`;
     const tags = normalizeTags(cardTags);
     if (!tags.length)
       tags.push(weapon.family, currentPresetName, `${equippedAp}AP`);
@@ -616,10 +621,10 @@ export default function Home() {
       const { exportLoadoutPng } = await import('@/lib/export-loadout-png');
       await exportLoadoutPng({
         title,
-        author: cardAuthor.trim() || '匿名玩家',
+        author: normalizeCardText(cardAuthor, 18) || '匿名玩家',
         tags,
         note:
-          cardNote.trim() ||
+          normalizeCardText(cardNote, 70) ||
           `围绕 ${weapon.name} 的 ${currentPresetName} 方向继续微调。`,
         version: DATA_VERSION,
         weapon: {
