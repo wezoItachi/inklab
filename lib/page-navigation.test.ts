@@ -27,7 +27,7 @@ void test('page hash generation keeps section links stable', () => {
 });
 
 void test('every public section receives a distinct browser title', () => {
-  const titles = pageIds.map(getPageTitle);
+  const titles = pageIds.map((page) => getPageTitle(page));
   assert.equal(new Set(titles).size, pageIds.length);
   for (const title of titles) assert.match(title, /INKLAB/);
 });
