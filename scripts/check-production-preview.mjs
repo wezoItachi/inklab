@@ -139,11 +139,20 @@ try {
   assertNoThirdPartyFontHosts(resolve(root, 'dist', 'client'));
 
   const health = await waitForResponse('/api/health');
+  if (health.headers.get('cache-control') !== 'no-store') {
+    throw new Error('健康检查不得被浏览器或共享缓存保存。');
+  }
+  if (health.headers.get('x-content-type-options') !== 'nosniff') {
+    throw new Error('健康检查缺少 nosniff 响应头。');
+  }
   const healthBody = await health.json();
   if (
     !health.ok ||
     healthBody.status !== 'ok' ||
-    healthBody.service !== 'inklab'
+    healthBody.service !== 'inklab' ||
+    healthBody.schemaVersion !== 1 ||
+    typeof healthBody.gameData?.version !== 'string' ||
+    typeof healthBody.gameData?.updatedAt !== 'string'
   ) {
     throw new Error(
       `健康检查响应无效：${health.status} ${JSON.stringify(healthBody)}`,
