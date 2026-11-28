@@ -4409,7 +4409,11 @@ button {
   font: 700 8px/1.55 monospace;
 }
 .parameter-field-note a {
+  display: inline-block;
+  min-height: 24px;
+  padding-block: 4px;
   color: #5537db;
+  line-height: 16px;
   text-underline-offset: 2px;
 }
 @media (max-width: 680px) {
