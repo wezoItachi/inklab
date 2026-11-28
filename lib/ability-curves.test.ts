@@ -73,6 +73,10 @@ void test('swim and run speed expose verified weight-aware curve definitions', (
     assert.equal(definition.thresholdScope, 'weapon-specific');
     assert.ok((getAbilityCurveSample(abilityId, 3)?.benefitPercent ?? 0) > 0);
   }
+  assert.match(
+    getAbilityCurveDefinition('rsu').sourceNote,
+    /只展示已经具备来源基础值的动作状态/,
+  );
 });
 
 void test('action intensify exposes the verified squid-surge curve', () => {
