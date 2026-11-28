@@ -1,6 +1,7 @@
 import assert from 'node:assert/strict';
 import test from 'node:test';
 import {
+  getSalmonScheduleBoundaryTime,
   createSalmonScheduleEnvelope,
   getSalmonScheduleRefreshDelay,
   isSalmonScheduleExpired,
@@ -228,6 +229,26 @@ void test('schedule refresh waits for the next rotation boundary', () => {
   assert.equal(isSalmonScheduleUpcoming('2026-11-20T00:00:01Z', now), true);
   assert.equal(isSalmonScheduleUpcoming('2026-11-20T00:00:00Z', now), false);
   assert.equal(isSalmonScheduleUpcoming('invalid', now), false);
+  assert.equal(
+    getSalmonScheduleBoundaryTime(
+      {
+        startTime: '2026-11-20T00:10:00Z',
+        endTime: '2026-11-20T02:10:00Z',
+      },
+      now,
+    ),
+    '2026-11-20T00:10:00Z',
+  );
+  assert.equal(
+    getSalmonScheduleBoundaryTime(
+      {
+        startTime: '2026-11-19T22:10:00Z',
+        endTime: '2026-11-20T00:10:00Z',
+      },
+      now,
+    ),
+    '2026-11-20T00:10:00Z',
+  );
   assert.equal(
     shouldRefreshSalmonSchedule('live', '2026-11-20T00:00:01Z', now),
     false,

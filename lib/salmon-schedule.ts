@@ -90,13 +90,26 @@ export function isSalmonScheduleUpcoming(startTime: string, now = Date.now()) {
   return Number.isFinite(start) && start > now;
 }
 
+export function getSalmonScheduleBoundaryTime(
+  rotation: Pick<SalmonRotation, 'startTime' | 'endTime'>,
+  now = Date.now(),
+) {
+  return isSalmonScheduleUpcoming(rotation.startTime, now)
+    ? rotation.startTime
+    : rotation.endTime;
+}
+
 export function shouldRefreshSalmonSchedule(
   status: 'loading' | 'live' | 'cached' | 'error',
-  endTime: string | null,
+  boundaryTime: string | null,
   now = Date.now(),
 ) {
   if (status === 'loading') return false;
-  return status !== 'live' || !endTime || isSalmonScheduleExpired(endTime, now);
+  return (
+    status !== 'live' ||
+    !boundaryTime ||
+    isSalmonScheduleExpired(boundaryTime, now)
+  );
 }
 
 export function parseSalmonRotations(payload: unknown): SalmonRotation[] {

@@ -23,6 +23,7 @@ import {
   type SalmonWeapon,
 } from '@/lib/salmon-run';
 import {
+  getSalmonScheduleBoundaryTime,
   getSalmonScheduleRefreshDelay,
   isSalmonScheduleUpcoming,
   localizeSalmonStageName,
@@ -149,11 +150,8 @@ export function SalmonRunLab() {
     ? isSalmonScheduleUpcoming(rotation.startTime)
     : false;
   const rotationBoundaryTime = rotation
-    ? rotationIsUpcoming
-      ? rotation.startTime
-      : rotation.endTime
+    ? getSalmonScheduleBoundaryTime(rotation)
     : undefined;
-  const rotationEndTime = rotation?.endTime;
 
   const acceptSchedule = (
     envelope: SalmonScheduleEnvelope,
@@ -267,7 +265,7 @@ export function SalmonRunLab() {
       if (
         document.visibilityState === 'visible' &&
         !scheduleRequest.current &&
-        shouldRefreshSalmonSchedule(status, rotationEndTime ?? null)
+        shouldRefreshSalmonSchedule(status, rotationBoundaryTime ?? null)
       )
         refreshSchedule.current();
     };
@@ -279,7 +277,7 @@ export function SalmonRunLab() {
       window.removeEventListener('online', refreshStaleSchedule);
       document.removeEventListener('visibilitychange', refreshStaleSchedule);
     };
-  }, [rotationEndTime, status]);
+  }, [rotationBoundaryTime, status]);
   const replaceWeapon = (index: number, id: string) => {
     manuallyEdited.current = true;
     setSelectedIds((current) =>
