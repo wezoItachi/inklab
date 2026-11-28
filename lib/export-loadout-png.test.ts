@@ -8,7 +8,7 @@ import {
 import { normalizeCardText, normalizeTags } from './export-loadout-metadata.ts';
 
 void test('tag input accepts Chinese and western separators and removes duplicates', () => {
-  assert.deepEqual(normalizeTags('前线, 机动，57AP、前线 续航'), [
+  assert.deepEqual(normalizeTags('前线, 机动，57AP、前线 57ap 续航'), [
     '前线',
     '机动',
     '57AP',

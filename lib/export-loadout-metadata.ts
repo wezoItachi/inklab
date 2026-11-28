@@ -7,12 +7,17 @@ export function normalizeCardText(value: string, maxLength: number) {
 }
 
 export function normalizeTags(value: string) {
-  return [
-    ...new Set(
-      value
-        .split(/[\s,，、]+/)
-        .map((tag) => normalizeCardText(tag, 20))
-        .filter(Boolean),
-    ),
-  ].slice(0, 5);
+  const tags: string[] = [];
+  const seen = new Set<string>();
+  for (const tag of value
+    .split(/[\s,，、]+/)
+    .map((item) => normalizeCardText(item, 20))
+    .filter(Boolean)) {
+    const key = tag.toLocaleLowerCase('zh-CN');
+    if (seen.has(key)) continue;
+    seen.add(key);
+    tags.push(tag);
+    if (tags.length === 5) break;
+  }
+  return tags;
 }
