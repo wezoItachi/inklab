@@ -1,5 +1,6 @@
 import { execFileSync, spawnSync } from 'node:child_process';
-import { readFileSync } from 'node:fs';
+import { existsSync, readFileSync } from 'node:fs';
+import { dirname, resolve } from 'node:path';
 
 const includeHistory = process.argv.includes('--history');
 
@@ -56,6 +57,38 @@ function scanContent(file, content, scope) {
   );
 }
 
+function scanLocalMarkdownLinks(file, content) {
+  if (!file.toLowerCase().endsWith('.md')) return [];
+  const failures = [];
+  const links = content.matchAll(
+    /!?\[[^\]]*\]\((?:<([^>]+)>|([^)\s]+))(?:\s+"[^"]*")?\)/g,
+  );
+  for (const [, angleTarget, plainTarget] of links) {
+    const rawTarget = angleTarget ?? plainTarget;
+    if (
+      !rawTarget ||
+      rawTarget.startsWith('#') ||
+      rawTarget.startsWith('/') ||
+      rawTarget.startsWith('//') ||
+      /^[a-z][a-z\d+.-]*:/i.test(rawTarget)
+    )
+      continue;
+    const path = rawTarget.split(/[?#]/, 1)[0];
+    if (!path) continue;
+    let decodedPath;
+    try {
+      decodedPath = decodeURIComponent(path);
+    } catch {
+      failures.push(`当前文档: ${file}（链接编码无效：${rawTarget}）`);
+      continue;
+    }
+    if (!existsSync(resolve(dirname(file), decodedPath))) {
+      failures.push(`当前文档: ${file}（本地链接不存在：${rawTarget}）`);
+    }
+  }
+  return failures;
+}
+
 const trackedFiles = git('ls-files', '-z').split('\0').filter(Boolean);
 const failures = scanNames(trackedFiles, '当前文件名');
 
@@ -100,7 +133,9 @@ for (const requirement of localToolStateRequirements) {
 
 for (const file of trackedFiles) {
   try {
-    failures.push(...scanContent(file, readFileSync(file, 'utf8'), '当前内容'));
+    const content = readFileSync(file, 'utf8');
+    failures.push(...scanContent(file, content, '当前内容'));
+    failures.push(...scanLocalMarkdownLinks(file, content));
   } catch {
     // A missing worktree file will already be reported by Git elsewhere.
   }
@@ -171,7 +206,7 @@ if (uniqueFailures.length > 0) {
 } else {
   console.log(
     includeHistory
-      ? '当前文件与全部可达 Git 历史未发现预设的隐私或凭据模式。'
-      : '当前跟踪文件未发现预设的隐私或凭据模式。',
+      ? '当前文件、仓库内文档链接与全部可达 Git 历史通过公开内容检查。'
+      : '当前跟踪文件与仓库内文档链接通过公开内容检查。',
   );
 }
