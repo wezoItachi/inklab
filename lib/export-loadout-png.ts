@@ -38,17 +38,6 @@ export function formatExportSlotAp(ap: number) {
   return ap > 0 ? `${ap}AP` : '未装备';
 }
 
-export function normalizeTags(value: string) {
-  return [
-    ...new Set(
-      value
-        .split(/[\s,，、]+/)
-        .map((tag) => tag.trim())
-        .filter(Boolean),
-    ),
-  ].slice(0, 5);
-}
-
 export function sanitizePngFilename(value: string) {
   const printable = value.trim().replace(/\p{Cc}/gu, '');
   const safe = printable

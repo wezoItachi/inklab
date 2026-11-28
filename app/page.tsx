@@ -36,7 +36,7 @@ import {
   summarizeRecommendationAp,
   type RecommendationGearPart,
 } from '@/lib/system-recommendations';
-import { exportLoadoutPng, normalizeTags } from '@/lib/export-loadout-png';
+import { normalizeTags } from '@/lib/export-loadout-metadata';
 import {
   abilities,
   abilityFilterGroups,
@@ -598,6 +598,7 @@ export default function Home() {
     if (!tags.length)
       tags.push(weapon.family, currentPresetName, `${equippedAp}AP`);
     try {
+      const { exportLoadoutPng } = await import('@/lib/export-loadout-png');
       await exportLoadoutPng({
         title,
         author: cardAuthor.trim() || '匿名玩家',

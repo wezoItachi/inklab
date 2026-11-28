@@ -3,9 +3,9 @@ import test from 'node:test';
 import {
   formatExportSlotAp,
   getExportLoadoutAp,
-  normalizeTags,
   sanitizePngFilename,
 } from './export-loadout-png.ts';
+import { normalizeTags } from './export-loadout-metadata.ts';
 
 void test('tag input accepts Chinese and western separators and removes duplicates', () => {
   assert.deepEqual(normalizeTags('前线, 机动，57AP、前线 续航'), [
