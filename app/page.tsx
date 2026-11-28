@@ -69,6 +69,7 @@ import {
   getPageHash,
   getPageTitle,
   parsePageHash,
+  type LabMode,
   type PageId,
 } from '@/lib/page-navigation';
 import {
@@ -251,7 +252,7 @@ const focusWorkspaceStart = () =>
   );
 export default function Home() {
   const [page, setPage] = useState<PageId>('lab'),
-    [labMode, setLabMode] = useState<'planner' | 'single'>('single');
+    [labMode, setLabMode] = useState<LabMode>('single');
   const [weaponId, setWeaponId] = useState(weapons[0].id);
   const [group, setGroup] = useState<AbilityFilterGroup>('全部'),
     [query, setQuery] = useState('');
@@ -315,8 +316,8 @@ export default function Home() {
     };
   }, []);
   useEffect(() => {
-    document.title = getPageTitle(page);
-  }, [page]);
+    document.title = getPageTitle(page, labMode);
+  }, [labMode, page]);
   const selectedPart =
     selectedSlot === null ? null : getAbilityPartForSlot(selectedSlot);
   const filtered =

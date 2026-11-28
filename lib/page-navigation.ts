@@ -1,6 +1,7 @@
 export const pageIds = ['lab', 'salmon', 'wiki', 'library', 'motion'] as const;
 
 export type PageId = (typeof pageIds)[number];
+export type LabMode = 'planner' | 'single';
 
 const pageIdSet = new Set<string>(pageIds);
 const pageTitles: Readonly<Record<PageId, string>> = {
@@ -20,6 +21,7 @@ export function getPageHash(page: PageId): `#${PageId}` {
   return `#${page}`;
 }
 
-export function getPageTitle(page: PageId) {
+export function getPageTitle(page: PageId, labMode: LabMode = 'single') {
+  if (page === 'lab' && labMode === 'planner') return '通用装备规划 · INKLAB';
   return pageTitles[page];
 }

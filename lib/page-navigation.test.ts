@@ -31,3 +31,8 @@ void test('every public section receives a distinct browser title', () => {
   assert.equal(new Set(titles).size, pageIds.length);
   for (const title of titles) assert.match(title, /INKLAB/);
 });
+
+void test('shared gear planning has its own browser title', () => {
+  assert.equal(getPageTitle('lab', 'planner'), '通用装备规划 · INKLAB');
+  assert.notEqual(getPageTitle('lab', 'planner'), getPageTitle('lab'));
+});
