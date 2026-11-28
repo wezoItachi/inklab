@@ -136,7 +136,7 @@ void test('share query marks the current schema and rejects unknown versions', (
     decodeLoadoutQuery(current.replace('v=1', 'v=2'), weaponIds, abilityIds),
     undefined,
   );
-  assert.equal(hasLoadoutShareQuery(current.replace('v=1', 'v=2')), false);
+  assert.equal(hasLoadoutShareQuery(current.replace('v=1', 'v=2')), true);
   assert.ok(
     decodeLoadoutQuery(current.replace('v=1&', ''), weaponIds, abilityIds),
   );

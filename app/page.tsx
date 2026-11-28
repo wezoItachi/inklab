@@ -54,6 +54,7 @@ import { CommunitySamplePanel } from '@/components/community-sample-panel';
 import {
   buildLoadoutShareUrl,
   encodeLoadoutQuery,
+  hasLoadoutShareQuery,
   LOCAL_LOADOUT_KEY,
 } from '@/lib/loadout-share';
 import {
@@ -283,9 +284,9 @@ export default function Home() {
   );
   const [localReady, setLocalReady] = useState(false);
   const [syncShareUrl, setSyncShareUrl] = useState(false);
-  const [restoreNotice, setRestoreNotice] = useState<'url' | 'local' | null>(
-    null,
-  );
+  const [restoreNotice, setRestoreNotice] = useState<
+    'url' | 'local' | 'invalid' | null
+  >(null);
   const [storageStatus, setStorageStatus] = useState<
     'checking' | 'available' | 'unavailable'
   >('checking');
@@ -394,11 +395,19 @@ export default function Home() {
         weaponIds,
         abilityIds,
       });
+      const invalidShare =
+        hasLoadoutShareQuery(window.location.search) &&
+        restored.source !== 'url';
       if (restored.source !== 'default') {
         setWeaponId(restored.state.weaponId);
         setSlots(restored.state.slots);
         setFocus(restored.state.focus);
         setSelectedSlot(restored.state.selectedSlot);
+      }
+      if (invalidShare) {
+        setRestoreNotice('invalid');
+        noticeTimer = window.setTimeout(() => setRestoreNotice(null), 5000);
+      } else if (restored.source !== 'default') {
         setRestoreNotice(restored.source);
         noticeTimer = window.setTimeout(() => setRestoreNotice(null), 5000);
       }
@@ -664,13 +673,15 @@ export default function Home() {
               ? '已从分享链接导入武器、完整槽位状态与当前分析能力。'
               : restoreNotice === 'local'
                 ? '已恢复此浏览器上次保存的配装与分析能力。'
-                : clearNotice === 'cleared'
-                  ? '配装已清空，五秒内可以撤销。'
-                  : clearNotice === 'restored'
-                    ? '已撤销清空并恢复原配装。'
-                    : storageStatus === 'unavailable'
-                      ? '浏览器本地存储不可用，本次编辑不会自动保存在此浏览器。'
-                      : '';
+                : restoreNotice === 'invalid'
+                  ? '分享链接无效，已使用安全回退配装；原地址保持不变。'
+                  : clearNotice === 'cleared'
+                    ? '配装已清空，五秒内可以撤销。'
+                    : clearNotice === 'restored'
+                      ? '已撤销清空并恢复原配装。'
+                      : storageStatus === 'unavailable'
+                        ? '浏览器本地存储不可用，本次编辑不会自动保存在此浏览器。'
+                        : '';
   return (
     <main className={`lab-surface zone-${pageMeta.zone}`}>
       <a className="skip-link" href="#workspace-start">
@@ -1113,11 +1124,13 @@ export default function Home() {
                             ? '已从分享链接导入 · 可继续修改'
                             : restoreNotice === 'local'
                               ? '已恢复上次配装与分析能力'
-                              : !localReady || storageStatus === 'checking'
-                                ? '正在读取本机配装'
-                                : storageStatus === 'available'
-                                  ? '已自动保存在此浏览器'
-                                  : '本地存储不可用 · 可复制链接保留配装'}
+                              : restoreNotice === 'invalid'
+                                ? '分享链接无效 · 已使用安全回退配装'
+                                : !localReady || storageStatus === 'checking'
+                                  ? '正在读取本机配装'
+                                  : storageStatus === 'available'
+                                    ? '已自动保存在此浏览器'
+                                    : '本地存储不可用 · 可复制链接保留配装'}
                         </small>
                         {activePreset < 0 && (
                           <>

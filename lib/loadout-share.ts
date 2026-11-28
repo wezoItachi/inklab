@@ -44,10 +44,7 @@ export function buildLoadoutShareUrl(
 export function hasLoadoutShareQuery(search: string) {
   if (search.length > MAX_LOADOUT_QUERY_LENGTH) return false;
   const query = new URLSearchParams(search);
-  const version = query.get('v');
-  return (
-    (version === null || version === '1') && query.has('w') && query.has('g')
-  );
+  return query.has('w') && query.has('g');
 }
 
 export function decodeLoadoutQuery(
