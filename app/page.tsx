@@ -375,6 +375,10 @@ export default function Home() {
     () => findClosestRecommendationIndex(slots, recommendations),
     [recommendations, slots],
   );
+  const explainedRecommendationIndex =
+    activePreset >= 0 ? activePreset : closestRecommendationIndex;
+  const explainedRecommendation =
+    recommendations[explainedRecommendationIndex] ?? null;
   const currentPresetName = recommendations[activePreset]?.name ?? '自定义配装';
   useEffect(() => {
     let noticeTimer: number | undefined;
@@ -1081,20 +1085,22 @@ export default function Home() {
                             </button>
                           ))}
                         </div>
-                        {activePreset >= 0 && (
+                        {explainedRecommendation && (
                           <div className="system-evidence">
-                            <b>这套建议为什么出现</b>
-                            {recommendations[activePreset].evidence.map(
-                              (item) => (
-                                <span key={item}>· {item}</span>
-                              ),
-                            )}
+                            <b>
+                              {activePreset >= 0
+                                ? '这套建议为什么出现'
+                                : `最近模板“${explainedRecommendation.name}”为什么出现`}
+                            </b>
+                            {explainedRecommendation.evidence.map((item) => (
+                              <span key={item}>· {item}</span>
+                            ))}
                             <div
                               className="recommendation-allocation"
-                              aria-label="当前系统建议的 AP 分配"
+                              aria-label={`${explainedRecommendation.name}的 AP 分配`}
                             >
                               {summarizeRecommendationAp(
-                                recommendations[activePreset].slots,
+                                explainedRecommendation.slots,
                               ).map(({ abilityId, ap }) => {
                                 const ability = abilities.find(
                                   ({ id }) => id === abilityId,
@@ -1107,9 +1113,15 @@ export default function Home() {
                               })}
                             </div>
                             <output className="recommendation-applied-status">
-                              已应用到当前配装 · 共 57AP
+                              {activePreset >= 0
+                                ? '已应用到当前配装 · 共 57AP'
+                                : `当前为自定义配装 · 与该模板能力投入相同 ${recommendationComparisons[explainedRecommendationIndex]?.sharedAbilityAp ?? 0}/57AP`}
                             </output>
-                            <small>建议强度尚未由对局或玩家样本验证</small>
+                            <small>
+                              {activePreset >= 0
+                                ? '建议强度尚未由对局或玩家样本验证'
+                                : '最近模板仅用于解释与局部采用，不会覆盖当前配装'}
+                            </small>
                           </div>
                         )}
                       </>
