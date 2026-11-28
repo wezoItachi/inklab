@@ -24,3 +24,11 @@ void test('wiki search keeps community aliases', () => {
   assert.equal(filterAbilitiesForWiki('隐游', [])[0]?.id, 'ninja');
   assert.equal(filterAbilitiesForWiki('副强', [])[0]?.id, 'subp');
 });
+
+void test('wiki search ignores surrounding whitespace and latin case', () => {
+  assert.equal(filterAbilitiesForWiki('  隐游  ', [])[0]?.id, 'ninja');
+  assert.deepEqual(
+    filterAbilitiesForWiki('ISS', []).map(({ id }) => id),
+    ['iss'],
+  );
+});

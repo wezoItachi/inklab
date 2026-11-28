@@ -1,4 +1,4 @@
-import { abilities, abilityAliases } from './abilities.ts';
+import { abilities, abilityAliases, abilityAssetCodes } from './abilities.ts';
 import {
   getAbilityCurveDefinition,
   hasMinimumEffectiveAbilityValue,
@@ -9,12 +9,19 @@ export function filterAbilitiesForWiki(
   query: string,
   filters: readonly string[],
 ) {
+  const normalizedQuery = query.trim().toLocaleLowerCase('zh-CN');
   return abilities.filter(
     (ability) =>
-      (!query ||
-        ability.name.includes(query) ||
-        ability.short.includes(query) ||
-        (abilityAliases[ability.id] || '').includes(query)) &&
+      (!normalizedQuery ||
+        ability.id.toLocaleLowerCase('zh-CN').includes(normalizedQuery) ||
+        (abilityAssetCodes[ability.id] || '')
+          .toLocaleLowerCase('zh-CN')
+          .includes(normalizedQuery) ||
+        ability.name.toLocaleLowerCase('zh-CN').includes(normalizedQuery) ||
+        ability.short.toLocaleLowerCase('zh-CN').includes(normalizedQuery) ||
+        (abilityAliases[ability.id] || '')
+          .toLocaleLowerCase('zh-CN')
+          .includes(normalizedQuery)) &&
       (!filters.includes('副武器') ||
         ['iss', 'subp', 'subr'].includes(ability.id)) &&
       (!filters.includes('墨水续航') || ability.group === '续航') &&
