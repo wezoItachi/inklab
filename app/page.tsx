@@ -964,8 +964,7 @@ export default function Home() {
                   <section className="builder control-column">
                     <Title n="01" text="要分析的武器">
                       <small>
-                        {weapons.length} 把可选 · {weapons.length}{' '}
-                        把已有核验字段
+                        {weapons.length} 把可选 · 全部至少 1 项已核对
                       </small>
                     </Title>
                     <div className="weapon-kit-card">

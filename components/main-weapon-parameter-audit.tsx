@@ -15,7 +15,7 @@ export function MainWeaponParameterAudit({ weaponId }: { weaponId: string }) {
       ? 100
       : Math.round((summary.verified / applicableTotal) * 100);
   const verificationRoutes = getWeaponVerificationRouteSummary(weaponId);
-  const coveragePanel = hasPendingParameters ? (
+  const coveragePanel = (
     <section className="parameter-public-audit" aria-label="主武器参数核验进度">
       <header>
         <span>
@@ -32,13 +32,23 @@ export function MainWeaponParameterAudit({ weaponId }: { weaponId: string }) {
         value={verifiedPercent}
         max={100}
       />
-      <p>
-        仍有 {summary.pending} 项待验证
-        {summary['not-applicable'] > 0
-          ? `；另有 ${summary['not-applicable']} 项机制不适用`
-          : ''}
-        。待验证字段不用于精确攻略结论。
-      </p>
+      {hasPendingParameters ? (
+        <p>
+          仍有 {summary.pending} 项待验证
+          {summary['not-applicable'] > 0
+            ? `；另有 ${summary['not-applicable']} 项机制不适用`
+            : ''}
+          。待验证字段不用于精确攻略结论。
+        </p>
+      ) : (
+        <p>
+          当前已建的适用字段均已核对
+          {summary['not-applicable'] > 0
+            ? `；另有 ${summary['not-applicable']} 项机制不适用`
+            : ''}
+          。这只代表现有字段覆盖，不等同于整把武器的所有机制均已建模。
+        </p>
+      )}
       {verificationRoutes.breakdown.length > 0 ? (
         <details>
           <summary>
@@ -59,7 +69,7 @@ export function MainWeaponParameterAudit({ weaponId }: { weaponId: string }) {
         </details>
       ) : null}
     </section>
-  ) : null;
+  );
 
   if (process.env.NODE_ENV === 'production') {
     return coveragePanel;
