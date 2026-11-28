@@ -47,9 +47,24 @@ void test('requires sources for verified fields and notes for every field', () =
       assert.ok(field.note.length > 0);
       if (field.status === 'verified') {
         assert.ok(field.source);
-        assert.ok(
-          parameterSources[field.source as keyof typeof parameterSources],
-        );
+        assert.ok(parameterSources[field.source]);
+      }
+    }
+  }
+});
+
+void test('parameter evidence sources stay reviewable and version-pinned', () => {
+  for (const source of Object.values(parameterSources)) {
+    assert.ok(source.label.trim());
+    assert.match(source.checkedAt, /^\d{4}-\d{2}-\d{2}$/);
+    assert.equal(
+      new Date(`${source.checkedAt}T00:00:00Z`).toISOString().slice(0, 10),
+      source.checkedAt,
+    );
+    if ('url' in source) {
+      assert.match(source.url, /^https:\/\//);
+      if (source.url.includes('github.com/')) {
+        assert.match(source.url, /\/tree\/[0-9a-f]{40}\//);
       }
     }
   }

@@ -7,36 +7,6 @@ import { getWeaponVerificationRouteSummary } from './battle-verification-queue.t
 import { analyzeSubPower } from './sub-power.ts';
 import { getAbilityModelCoverageNote } from './ability-model-coverage.ts';
 
-export type VerificationStatus =
-  | 'verified'
-  | 'partial'
-  | 'pending'
-  | 'not-applicable'
-  | 'demo';
-
-export type ParameterField = {
-  label: string;
-  status: VerificationStatus;
-  source?: string;
-  shortNote?: string;
-  note: string;
-};
-
-export type WeaponParameterSnapshot = {
-  weaponId: string;
-  gameVersion: typeof DATA_VERSION;
-  upstreamSnapshotVersion: '12.0.0';
-  fields: readonly ParameterField[];
-};
-
-export const verificationStatusLabels: Record<VerificationStatus, string> = {
-  verified: '已核对',
-  partial: '部分已核对',
-  pending: '待验证',
-  'not-applicable': '不适用',
-  demo: '原型演示',
-};
-
 export const parameterSources = {
   nintendo1200: {
     label: 'Nintendo Ver. 12.0.0 更新公告',
@@ -58,6 +28,38 @@ export const parameterSources = {
     checkedAt: '2026-09-06',
   },
 } as const;
+
+export type ParameterSourceId = keyof typeof parameterSources;
+
+export type VerificationStatus =
+  | 'verified'
+  | 'partial'
+  | 'pending'
+  | 'not-applicable'
+  | 'demo';
+
+export type ParameterField = {
+  label: string;
+  status: VerificationStatus;
+  source?: ParameterSourceId;
+  shortNote?: string;
+  note: string;
+};
+
+export type WeaponParameterSnapshot = {
+  weaponId: string;
+  gameVersion: typeof DATA_VERSION;
+  upstreamSnapshotVersion: '12.0.0';
+  fields: readonly ParameterField[];
+};
+
+export const verificationStatusLabels: Record<VerificationStatus, string> = {
+  verified: '已核对',
+  partial: '部分已核对',
+  pending: '待验证',
+  'not-applicable': '不适用',
+  demo: '原型演示',
+};
 
 export function getWeaponParameterSnapshot(
   weapon: Weapon,

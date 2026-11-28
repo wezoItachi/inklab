@@ -24,7 +24,7 @@ export function ParameterStatusStrip({
       <div className="parameter-status-fields">
         {snapshot.fields.map((field) => {
           const source = field.source
-            ? parameterSources[field.source as keyof typeof parameterSources]
+            ? parameterSources[field.source]
             : undefined;
           return (
             <details
