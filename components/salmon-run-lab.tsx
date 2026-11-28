@@ -24,6 +24,7 @@ import {
 } from '@/lib/salmon-run';
 import {
   getSalmonScheduleRefreshDelay,
+  isSalmonScheduleUpcoming,
   localizeSalmonStageName,
   parseSalmonScheduleEnvelope,
   readSalmonScheduleCache,
@@ -144,6 +145,14 @@ export function SalmonRunLab() {
         minute: '2-digit',
       })}`
     : null;
+  const rotationIsUpcoming = rotation
+    ? isSalmonScheduleUpcoming(rotation.startTime)
+    : false;
+  const rotationBoundaryTime = rotation
+    ? rotationIsUpcoming
+      ? rotation.startTime
+      : rotation.endTime
+    : undefined;
   const rotationEndTime = rotation?.endTime;
 
   const acceptSchedule = (
@@ -246,13 +255,13 @@ export function SalmonRunLab() {
     };
   }, []);
   useEffect(() => {
-    if (!rotationEndTime) return;
+    if (!rotationBoundaryTime) return;
     const timer = window.setTimeout(
       () => refreshSchedule.current(),
-      getSalmonScheduleRefreshDelay(rotationEndTime),
+      getSalmonScheduleRefreshDelay(rotationBoundaryTime),
     );
     return () => window.clearTimeout(timer);
-  }, [rotationEndTime]);
+  }, [rotationBoundaryTime]);
   useEffect(() => {
     const refreshStaleSchedule = () => {
       if (
@@ -334,14 +343,17 @@ export function SalmonRunLab() {
           <div>
             <span className="salmon-kicker">
               <Waves size={15} />
-              当期轮换
+              {rotationIsUpcoming ? '下期轮换' : '当期轮换'}
             </span>
             <h2>
               {(rotation && localizeSalmonStageName(rotation.stage)) ??
                 (status === 'loading' ? '正在读取地图…' : '暂时无法读取')}
             </h2>
             {rotationWindow && (
-              <p className="salmon-live-window">本期轮换 · {rotationWindow}</p>
+              <p className="salmon-live-window">
+                {rotationIsUpcoming ? '下期轮换' : '本期轮换'} ·{' '}
+                {rotationWindow}
+              </p>
             )}
           </div>
           <div className="salmon-live-actions">

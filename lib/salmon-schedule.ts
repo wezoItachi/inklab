@@ -85,6 +85,11 @@ export function isSalmonScheduleExpired(endTime: string, now = Date.now()) {
   return !Number.isFinite(end) || end <= now;
 }
 
+export function isSalmonScheduleUpcoming(startTime: string, now = Date.now()) {
+  const start = Date.parse(startTime);
+  return Number.isFinite(start) && start > now;
+}
+
 export function shouldRefreshSalmonSchedule(
   status: 'loading' | 'live' | 'cached' | 'error',
   endTime: string | null,

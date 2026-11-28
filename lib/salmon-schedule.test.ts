@@ -4,6 +4,7 @@ import {
   createSalmonScheduleEnvelope,
   getSalmonScheduleRefreshDelay,
   isSalmonScheduleExpired,
+  isSalmonScheduleUpcoming,
   localizeSalmonStageName,
   parseSalmonScheduleEnvelope,
   readSalmonScheduleCache,
@@ -224,6 +225,9 @@ void test('schedule refresh waits for the next rotation boundary', () => {
   assert.equal(isSalmonScheduleExpired('2026-11-20T00:00:00Z', now), true);
   assert.equal(isSalmonScheduleExpired('2026-11-20T00:00:01Z', now), false);
   assert.equal(isSalmonScheduleExpired('invalid', now), true);
+  assert.equal(isSalmonScheduleUpcoming('2026-11-20T00:00:01Z', now), true);
+  assert.equal(isSalmonScheduleUpcoming('2026-11-20T00:00:00Z', now), false);
+  assert.equal(isSalmonScheduleUpcoming('invalid', now), false);
   assert.equal(
     shouldRefreshSalmonSchedule('live', '2026-11-20T00:00:01Z', now),
     false,
