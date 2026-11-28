@@ -67,6 +67,12 @@ void test('schedule proxy rejects invalid and oversized upstream payloads', asyn
     ),
     /payload too large/,
   );
+  await assert.rejects(
+    fetchSalmonSchedule(
+      async () => new Response('x'.repeat(2 * 1024 * 1024 + 1)),
+    ),
+    /payload too large/,
+  );
 });
 
 void test('schedule endpoint publishes a cacheable validated envelope', async () => {

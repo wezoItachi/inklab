@@ -18,6 +18,25 @@ type ScheduleFetcher = (
   init?: RequestInit,
 ) => Promise<Response>;
 
+async function readBoundedResponseText(response: Response) {
+  if (!response.body) return '';
+  const reader = response.body.getReader();
+  const decoder = new TextDecoder();
+  let size = 0;
+  let body = '';
+  while (true) {
+    const { done, value } = await reader.read();
+    if (done) break;
+    size += value.byteLength;
+    if (size > MAX_UPSTREAM_BYTES) {
+      await reader.cancel();
+      throw new Error('upstream payload too large');
+    }
+    body += decoder.decode(value, { stream: true });
+  }
+  return body + decoder.decode();
+}
+
 export async function fetchSalmonSchedule(fetcher: ScheduleFetcher = fetch) {
   const response = await fetcher(SALMON_SCHEDULE_SOURCE_URL, {
     headers: { Accept: 'application/json' },
@@ -28,9 +47,7 @@ export async function fetchSalmonSchedule(fetcher: ScheduleFetcher = fetch) {
   const declaredSize = Number(response.headers.get('content-length'));
   if (Number.isFinite(declaredSize) && declaredSize > MAX_UPSTREAM_BYTES)
     throw new Error('upstream payload too large');
-  const body = await response.text();
-  if (new TextEncoder().encode(body).byteLength > MAX_UPSTREAM_BYTES)
-    throw new Error('upstream payload too large');
+  const body = await readBoundedResponseText(response);
   const rotations = parseSalmonRotations(JSON.parse(body));
   if (!rotations.length) throw new Error('invalid upstream schedule');
   return createSalmonScheduleEnvelope(rotations);
