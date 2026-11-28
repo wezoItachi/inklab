@@ -99,6 +99,30 @@ void test('fixed main abilities merge with their verified current-loadout models
   );
 });
 
+void test('run speed and rule-only abilities stay visible in their own sections', () => {
+  const sections = buildLoadoutContextSections(
+    getWeapon('shooter-quickmiddle-cstm01'),
+    [
+      { id: 'rsu', ap: 6 },
+      { id: 'comeback', ap: 10 },
+      { id: 'og', ap: 10 },
+    ],
+  );
+  const mobility = sections.find(({ id }) => id === 'mobility');
+  const survival = sections.find(({ id }) => id === 'survival');
+  const other = sections.find(({ id }) => id === 'other');
+
+  assert.equal(mobility?.metrics[0]?.label, '走速');
+  assert.match(mobility?.metrics[0]?.value ?? '', /6AP · \d+\.\d{3}\/帧/);
+  assert.match(mobility?.metrics[0]?.note ?? '', /普通人形态速度/);
+  assert.equal(survival?.metrics[0]?.label, '回归');
+  assert.equal(survival?.metrics[0]?.state, 'equipped');
+  assert.match(survival?.metrics[0]?.note ?? '', /固定主能力/);
+  assert.equal(other?.metrics[0]?.label, '开局');
+  assert.equal(other?.metrics[0]?.value, '10AP');
+  assert.match(other?.metrics[0]?.note ?? '', /固定主能力/);
+});
+
 void test('unverified kit fields remain visibly pending', () => {
   const weapon = {
     ...getWeapon('shooter-quickmiddle-cstm01'),
