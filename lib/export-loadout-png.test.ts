@@ -1,6 +1,7 @@
 import assert from 'node:assert/strict';
 import test from 'node:test';
 import {
+  canvasToPngBlob,
   formatExportSlotAp,
   getExportLoadoutAp,
   sanitizePngFilename,
@@ -55,4 +56,20 @@ void test('PNG export reports actual equipped AP and labels empty slots honestly
   assert.equal(getExportLoadoutAp(slots), 13);
   assert.equal(formatExportSlotAp(10), '10AP');
   assert.equal(formatExportSlotAp(0), '未装备');
+});
+
+void test('PNG encoding resolves, rejects null output, and times out safely', async () => {
+  const blob = new Blob(['png'], { type: 'image/png' });
+  assert.equal(
+    await canvasToPngBlob({ toBlob: (callback) => callback(blob) }),
+    blob,
+  );
+  await assert.rejects(
+    canvasToPngBlob({ toBlob: (callback) => callback(null) }),
+    /PNG export failed/,
+  );
+  await assert.rejects(
+    canvasToPngBlob({ toBlob: () => undefined }, 1),
+    /PNG encoding timeout/,
+  );
 });

@@ -208,6 +208,32 @@ function drawContainedImage(
   );
 }
 
+export function canvasToPngBlob(
+  canvas: Pick<HTMLCanvasElement, 'toBlob'>,
+  timeoutMs = 5_000,
+) {
+  return new Promise<Blob>((resolve, reject) => {
+    let settled = false;
+    const timeout = setTimeout(() => {
+      settled = true;
+      reject(new Error('PNG encoding timeout'));
+    }, timeoutMs);
+    try {
+      canvas.toBlob((result) => {
+        if (settled) return;
+        settled = true;
+        clearTimeout(timeout);
+        if (result) resolve(result);
+        else reject(new Error('PNG export failed'));
+      }, 'image/png');
+    } catch (error) {
+      settled = true;
+      clearTimeout(timeout);
+      reject(error);
+    }
+  });
+}
+
 export async function exportLoadoutPng(data: LoadoutCardData) {
   await document.fonts?.ready;
   const canvas = document.createElement('canvas');
@@ -425,13 +451,7 @@ export async function exportLoadoutPng(data: LoadoutCardData) {
   context.font = `700 10px ${font}`;
   context.fillText('Weapon images: Data provided by Lean', 806, 527);
 
-  const blob = await new Promise<Blob>((resolve, reject) => {
-    canvas.toBlob(
-      (result) =>
-        result ? resolve(result) : reject(new Error('PNG export failed')),
-      'image/png',
-    );
-  });
+  const blob = await canvasToPngBlob(canvas);
   const url = URL.createObjectURL(blob);
   const anchor = document.createElement('a');
   anchor.download = sanitizePngFilename(data.title);
