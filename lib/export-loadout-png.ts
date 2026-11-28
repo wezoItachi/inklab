@@ -274,7 +274,8 @@ export async function exportLoadoutPng(data: LoadoutCardData) {
   let tagX = 52;
   context.font = `800 14px ${font}`;
   for (const tag of data.tags) {
-    const width = context.measureText(tag).width + 26;
+    const visibleTag = truncate(context, tag, 150);
+    const width = context.measureText(visibleTag).width + 26;
     fillRoundedRect(
       context,
       tagX,
@@ -285,7 +286,7 @@ export async function exportLoadoutPng(data: LoadoutCardData) {
       tagX === 52 ? colors.purple : colors.ink,
     );
     context.fillStyle = '#ffffff';
-    context.fillText(tag, tagX + 13, 186);
+    context.fillText(visibleTag, tagX + 13, 186);
     tagX += width + 8;
   }
 
