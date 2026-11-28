@@ -2,6 +2,7 @@ import assert from 'node:assert/strict';
 import test from 'node:test';
 import { abilities } from './abilities.ts';
 import { clearLoadoutSlot, clonePresetSlots } from './loadouts.ts';
+import { clearLoadout } from './loadouts.ts';
 import {
   buildLoadoutShareUrl,
   decodeLoadoutQuery,
@@ -25,6 +26,17 @@ void test('share query preserves an intentionally empty editable slot', () => {
   const state = {
     weaponId: weapons[2].id,
     slots: clearLoadoutSlot(clonePresetSlots(1), 5),
+  };
+  assert.deepEqual(
+    decodeLoadoutQuery(encodeLoadoutQuery(state), weaponIds, abilityIds),
+    state,
+  );
+});
+
+void test('share query preserves a completely cleared 12-slot editor', () => {
+  const state = {
+    weaponId: weapons[2].id,
+    slots: clearLoadout(clonePresetSlots(1)),
   };
   assert.deepEqual(
     decodeLoadoutQuery(encodeLoadoutQuery(state), weaponIds, abilityIds),
