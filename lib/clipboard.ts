@@ -15,20 +15,11 @@ async function writeClipboardWithTimeout(
   text: string,
   timeoutMs: number,
 ) {
-  let timeout: ReturnType<typeof setTimeout> | undefined;
-  try {
-    await Promise.race([
-      clipboard.writeText(text),
-      new Promise<never>((_, reject) => {
-        timeout = setTimeout(
-          () => reject(new Error('clipboard write timed out')),
-          Math.max(0, timeoutMs),
-        );
-      }),
-    ]);
-  } finally {
-    if (timeout !== undefined) clearTimeout(timeout);
-  }
+  await withTimeout(
+    clipboard.writeText(text),
+    timeoutMs,
+    'clipboard write timed out',
+  );
 }
 
 function browserClipboard(): ClipboardWriter | null {
@@ -97,3 +88,4 @@ export async function copyTextToClipboard(
     return false;
   }
 }
+import { withTimeout } from './promise-timeout.ts';
