@@ -1311,6 +1311,12 @@ export default function Home() {
                         <span>
                           选择上方头部、服装、鞋子，或直接点击配装中的能力槽。
                         </span>
+                        <button
+                          type="button"
+                          onClick={() => selectAbilityPart(0)}
+                        >
+                          从头部开始
+                        </button>
                       </div>
                     ) : (
                       <div className="stone-pool-groups">
@@ -1390,6 +1396,15 @@ export default function Home() {
                             <div className="stone-pool-empty">
                               <b>没有符合条件的碎片</b>
                               <span>切换分类或清除搜索词后再试。</span>
+                              <button
+                                type="button"
+                                onClick={() => {
+                                  setGroup('全部');
+                                  setQuery('');
+                                }}
+                              >
+                                查看全部可用碎片
+                              </button>
                             </div>
                           )}
                       </div>

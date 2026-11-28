@@ -4742,6 +4742,11 @@ button {
 .loadout-actions button:hover {
   text-decoration: underline;
 }
+.loadout-actions button:disabled {
+  cursor: not-allowed;
+  opacity: 0.4;
+  text-decoration: none;
+}
 @media (max-width: 680px) {
   .loadout-title {
     align-items: flex-start;
@@ -5426,6 +5431,16 @@ button {
 .stone-pool-empty span {
   font-size: 8px;
   line-height: 1.5;
+}
+.stone-pool-empty button {
+  margin-top: 3px;
+  border: 1px solid var(--ink);
+  border-radius: var(--radius-control);
+  background: var(--ink);
+  color: #fff;
+  padding: 7px 10px;
+  font-size: 8px;
+  font-weight: 800;
 }
 
 .visually-hidden {
