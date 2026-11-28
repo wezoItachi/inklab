@@ -4,6 +4,7 @@ import { weapons } from './weapons.ts';
 import {
   getWeaponParameterSnapshot,
   parameterSources,
+  summarizeMainParameterFields,
   summarizeParameterStatuses,
 } from './weapon-parameter-status.ts';
 
@@ -33,12 +34,38 @@ void test('creates an honest versioned snapshot for every catalog weapon', () =>
     assert.match(mainParameterField?.note ?? '', /已核对/);
     assert.match(mainParameterField?.note ?? '', /不适用/);
     assert.match(mainParameterField?.note ?? '', /待验证/);
+    assert.match(mainParameterField?.note ?? '', /原型演示/);
     assert.ok(mainParameterField?.shortNote);
     assert.equal(
       snapshot.fields.find(({ label }) => label === '系统建议')?.status,
       'demo',
     );
   }
+});
+
+void test('main parameter summaries keep prototypes distinct from pending evidence', () => {
+  const base = {
+    key: 'test',
+    label: '测试',
+    value: null,
+    unit: null,
+    note: '测试',
+  } as const;
+  assert.equal(
+    summarizeMainParameterFields([
+      { ...base, status: 'verified', value: 1 },
+      { ...base, key: 'demo', status: 'demo' },
+    ]).status,
+    'partial',
+  );
+  assert.equal(
+    summarizeMainParameterFields([{ ...base, status: 'demo' }]).status,
+    'demo',
+  );
+  assert.equal(
+    summarizeMainParameterFields([{ ...base, status: 'pending' }]).status,
+    'pending',
+  );
 });
 
 void test('requires sources for verified fields and notes for every field', () => {

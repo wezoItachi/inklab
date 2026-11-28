@@ -3,6 +3,7 @@ import {
   getMainWeaponParameters,
   type Weapon,
 } from './weapons.ts';
+import type { MainWeaponParameterField } from '../database/schema.ts';
 import { getWeaponVerificationRouteSummary } from './battle-verification-queue.ts';
 import { analyzeSubPower } from './sub-power.ts';
 import { getAbilityModelCoverageNote } from './ability-model-coverage.ts';
@@ -62,21 +63,36 @@ export const verificationStatusLabels: Record<VerificationStatus, string> = {
   demo: '原型演示',
 };
 
+export function summarizeMainParameterFields(
+  parameters: readonly MainWeaponParameterField[],
+) {
+  const verified = parameters.filter(
+    ({ status }) => status === 'verified',
+  ).length;
+  const notApplicable = parameters.filter(
+    ({ status }) => status === 'not-applicable',
+  ).length;
+  const pending = parameters.filter(
+    ({ status }) => status === 'pending',
+  ).length;
+  const demo = parameters.filter(({ status }) => status === 'demo').length;
+  const status: VerificationStatus =
+    pending + demo === 0
+      ? 'verified'
+      : verified + notApplicable > 0
+        ? 'partial'
+        : pending > 0
+          ? 'pending'
+          : 'demo';
+  return { verified, notApplicable, pending, demo, status };
+}
+
 export function getWeaponParameterSnapshot(
   weapon: Weapon,
 ): WeaponParameterSnapshot {
   const subPower = analyzeSubPower(weapon.sub.id, 0);
   const mainParameters = getMainWeaponParameters(weapon.id).parameters;
-  const verifiedMainParameters = mainParameters.filter(
-    ({ status }) => status === 'verified',
-  ).length;
-  const notApplicableMainParameters = mainParameters.filter(
-    ({ status }) => status === 'not-applicable',
-  ).length;
-  const pendingMainParameters =
-    mainParameters.length -
-    verifiedMainParameters -
-    notApplicableMainParameters;
+  const mainSummary = summarizeMainParameterFields(mainParameters);
   const verificationRoutes = getWeaponVerificationRouteSummary(weapon.id);
   return {
     weaponId: weapon.id,
@@ -117,19 +133,14 @@ export function getWeaponParameterSnapshot(
       },
       {
         label: '主武参数',
-        status:
-          pendingMainParameters === 0
-            ? 'verified'
-            : verifiedMainParameters > 0 || notApplicableMainParameters > 0
-              ? 'partial'
-              : 'pending',
-        source: pendingMainParameters === 0 ? 'leanny1200' : undefined,
+        status: mainSummary.status,
+        source: mainSummary.status === 'verified' ? 'leanny1200' : undefined,
         evidenceNote:
-          pendingMainParameters === 0
+          mainSummary.status === 'verified'
             ? undefined
             : '字段级来源见下方逐字段核验表；汇总状态不会把部分来源冒充全量来源',
         shortNote: verificationRoutes.shortLabel,
-        note: `已建 ${mainParameters.length} 个字段 · ${verifiedMainParameters} 个已核对 · ${notApplicableMainParameters} 个不适用 · ${pendingMainParameters} 个待验证`,
+        note: `已建 ${mainParameters.length} 个字段 · ${mainSummary.verified} 个已核对 · ${mainSummary.notApplicable} 个不适用 · ${mainSummary.pending} 个待验证 · ${mainSummary.demo} 个原型演示`,
       },
       {
         label: 'AP 效果曲线',
