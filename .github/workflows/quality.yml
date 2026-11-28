@@ -20,6 +20,7 @@ jobs:
       - name: Check out repository
         uses: actions/checkout@v7
         with:
+          fetch-depth: 0
           persist-credentials: false
 
       - name: Set up pnpm
@@ -40,7 +41,7 @@ jobs:
         run: pnpm audit
 
       - name: Check public repository contents
-        run: pnpm check:public
+        run: pnpm check:public -- --history
 
       - name: Run tests
         run: pnpm test
