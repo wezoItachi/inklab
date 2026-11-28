@@ -35,6 +35,13 @@ export type SalmonRotation = {
   weapons: { id: string; name: string }[];
 };
 
+export const DEFAULT_SALMON_COMPOSITION_IDS = [
+  'splat-roller',
+  'splattershot',
+  'heavy-splatling',
+  'splat-charger',
+] as const;
+
 const curatedSalmonWeapons: readonly Omit<
   SalmonWeapon,
   'family' | 'parameterSource'

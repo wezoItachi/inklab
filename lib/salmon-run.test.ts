@@ -1,6 +1,7 @@
 import assert from 'node:assert/strict';
 import test from 'node:test';
 import {
+  DEFAULT_SALMON_COMPOSITION_IDS,
   getCompositionAnalysis,
   getCompositionPattern,
   GRIZZCO_FAMILY,
@@ -11,6 +12,16 @@ import {
   selectActiveRotation,
 } from './salmon-run.ts';
 import { parseSalmonRotations } from './salmon-schedule.ts';
+
+void test('default Salmon Run composition remains valid after catalog updates', () => {
+  const catalogIds = new Set(salmonWeapons.map(({ id }) => id));
+  assert.equal(
+    new Set(DEFAULT_SALMON_COMPOSITION_IDS).size,
+    DEFAULT_SALMON_COMPOSITION_IDS.length,
+  );
+  for (const id of DEFAULT_SALMON_COMPOSITION_IDS)
+    assert.equal(catalogIds.has(id), true, `missing Salmon Run default ${id}`);
+});
 
 void test('salmon weapon draft has unique ids and explicit tags', () => {
   assert.equal(regularSalmonWeapons.length, 63);

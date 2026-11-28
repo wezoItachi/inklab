@@ -10,6 +10,7 @@ import {
   Waves,
 } from 'lucide-react';
 import {
+  DEFAULT_SALMON_COMPOSITION_IDS,
   getCompositionAnalysis,
   GRIZZCO_FAMILY,
   grizzcoWeapons,
@@ -46,12 +47,6 @@ import {
   assessSalmonEvents,
 } from '@/lib/salmon-assessment';
 
-const defaultIds = [
-  'splat-roller',
-  'splattershot',
-  'heavy-splatling',
-  'splat-charger',
-];
 const salmonWeaponPickerItems: readonly WeaponPickerItem[] = salmonWeapons.map(
   (weapon) => ({
     id: weapon.id,
@@ -69,7 +64,9 @@ function isMatchedWeapon(
 }
 
 export function SalmonRunLab() {
-  const [selectedIds, setSelectedIds] = useState(defaultIds),
+  const [selectedIds, setSelectedIds] = useState<string[]>([
+      ...DEFAULT_SALMON_COMPOSITION_IDS,
+    ]),
     [rotation, setRotation] = useState<SalmonRotation | null>(null);
   const [status, setStatus] = useState<'loading' | 'live' | 'cached' | 'error'>(
       'loading',
