@@ -942,15 +942,11 @@ export default function Home() {
                         <small>社区模块预留</small>
                       )}
                     </Title>
-                    <div
-                      className="recommendation-source-tabs"
-                      role="tablist"
-                      aria-label="推荐来源"
-                    >
+                    <fieldset className="recommendation-source-tabs">
+                      <legend className="visually-hidden">推荐来源</legend>
                       <button
                         type="button"
-                        role="tab"
-                        aria-selected={recommendationSource === 'system'}
+                        aria-pressed={recommendationSource === 'system'}
                         className={
                           recommendationSource === 'system' ? 'active' : ''
                         }
@@ -960,8 +956,7 @@ export default function Home() {
                       </button>
                       <button
                         type="button"
-                        role="tab"
-                        aria-selected={recommendationSource === 'community'}
+                        aria-pressed={recommendationSource === 'community'}
                         className={
                           recommendationSource === 'community' ? 'active' : ''
                         }
@@ -969,7 +964,7 @@ export default function Home() {
                       >
                         玩家样本<small>投稿聚类</small>
                       </button>
-                    </div>
+                    </fieldset>
                     {recommendationSource === 'system' ? (
                       <>
                         <div className="system-recommendation-note">
