@@ -33,18 +33,20 @@ export function getParameterEvidenceReference(
 
   const upstreamPath = field.upstreamPath;
   const repositoryPath = upstreamPath?.split('#', 1)[0];
+  const safeSourceUrl = source.url?.startsWith('https://')
+    ? source.url
+    : undefined;
   const hasReviewableRepositoryPath =
-    source.url?.startsWith('https://github.com/') &&
+    safeSourceUrl?.startsWith('https://github.com/') &&
     /^[a-z0-9][a-z0-9_./-]*$/i.test(repositoryPath ?? '') &&
     !repositoryPath?.split('/').includes('..') &&
     /^[a-f0-9]{40}$/.test(source.sourceCommit ?? '');
-
   return {
     label: source.label,
     checkedAt: field.checkedAt ?? source.checkedAt,
     href: hasReviewableRepositoryPath
-      ? `${source.url}/blob/${source.sourceCommit}/${encodeRepositoryPath(repositoryPath!)}`
-      : source.url,
+      ? `${safeSourceUrl}/blob/${source.sourceCommit}/${encodeRepositoryPath(repositoryPath!)}`
+      : safeSourceUrl,
     upstreamPath,
   };
 }

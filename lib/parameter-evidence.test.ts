@@ -49,6 +49,12 @@ void test('every sourced battle field resolves to a reviewable reference', () =>
       const evidence = getParameterEvidenceReference(field);
       assert.ok(evidence, `${record.weaponId}:${field.key}`);
       assert.ok(evidence.checkedAt, `${record.weaponId}:${field.key}`);
+      if (evidence.href)
+        assert.match(
+          evidence.href,
+          /^https:\/\//,
+          `${record.weaponId}:${field.key}`,
+        );
       if (field.upstreamPath?.startsWith('data/')) {
         assert.match(
           evidence.href ?? '',
