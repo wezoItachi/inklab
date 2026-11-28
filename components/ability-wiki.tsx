@@ -94,9 +94,9 @@ export function AbilityWiki({
       </fieldset>
       <div className="wiki-grid">
         <section>
-          <div className="wiki-count">
+          <output className="wiki-count" aria-live="polite" aria-atomic="true">
             <b>{shown.length}</b> 个能力符合条件 <span>可组合多个标签</span>
-          </div>
+          </output>
           <div className="wiki-abilities">
             {shown.map((ability) => (
               <button
