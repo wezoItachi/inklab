@@ -7,6 +7,7 @@ import {
 import { weaponCatalogDatabases } from './weapon-catalog.ts';
 export {
   DATA_VERSION,
+  DATA_UPDATED_AT,
   DATASET_STATUS,
   WEAPON_FAMILIES,
   getWeapon,

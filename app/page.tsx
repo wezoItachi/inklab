@@ -14,6 +14,7 @@ import {
 } from 'lucide-react';
 import {
   DATA_VERSION,
+  DATA_UPDATED_AT,
   getWeapon,
   weapons,
   type Weapon,
@@ -777,7 +778,9 @@ export default function Home() {
         <b>
           {pageMeta.code} / {pageMeta.label}
         </b>
-        <span>DATASET / VER.{DATA_VERSION}</span>
+        <span>
+          DATASET / VER.{DATA_VERSION} · {DATA_UPDATED_AT}
+        </span>
         <span>SESSION / LOCAL</span>
       </div>
       <span

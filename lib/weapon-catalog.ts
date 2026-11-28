@@ -1,4 +1,5 @@
 import mainWeaponDatabaseJson from '../database/main-weapons.v12.0.0.json' with { type: 'json' };
+import databaseManifest from '../database/manifest.json' with { type: 'json' };
 import specialWeaponDatabaseJson from '../database/special-weapons.v12.0.0.json' with { type: 'json' };
 import subWeaponDatabaseJson from '../database/sub-weapons.v12.0.0.json' with { type: 'json' };
 import weaponKitDatabaseJson from '../database/weapon-kits.v12.0.0.json' with { type: 'json' };
@@ -43,6 +44,7 @@ const kitsByWeaponId = new Map(
 );
 
 export const DATA_VERSION = mainWeaponDatabase.gameVersion;
+export const DATA_UPDATED_AT = databaseManifest.updatedAt;
 export const DATASET_STATUS = mainWeaponDatabase.datasetStatus;
 export const WEAPON_FAMILIES: readonly WeaponFamily[] = [
   '射击枪',
