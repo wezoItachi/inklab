@@ -854,6 +854,7 @@ export default function Home() {
                             <span>MAIN WEAPON / 主武器大图</span>
                             {/* oxlint-disable-next-line next/no-img-element -- Versioned local PNGs keep their audited upstream bytes and hashes. */}
                             <img
+                              key={weapon.id}
                               src={getMainWeaponAssetUrl(weapon.id)}
                               alt={`${weapon.name} 主武器图标`}
                               onError={(event) => {
@@ -873,6 +874,7 @@ export default function Home() {
                             <span>SUB / 副武器</span>
                             {/* oxlint-disable-next-line next/no-img-element -- Versioned local PNGs keep their audited upstream bytes and hashes. */}
                             <img
+                              key={weapon.sub.id}
                               src={getSubWeaponAssetUrl(weapon.sub.id)}
                               alt={`${weapon.sub.name} 副武器图标`}
                               onError={(event) => {
@@ -886,6 +888,7 @@ export default function Home() {
                             <span>SPECIAL / 特殊武器</span>
                             {/* oxlint-disable-next-line next/no-img-element -- Versioned local PNGs keep their audited upstream bytes and hashes. */}
                             <img
+                              key={weapon.specialId}
                               src={getSpecialWeaponAssetUrl(weapon.specialId)}
                               alt={`${weapon.special} 特殊武器图标`}
                               onError={(event) => {
