@@ -68,6 +68,7 @@ export async function getSalmonScheduleResponse(
         headers: {
           'Cache-Control': 'no-store',
           'Content-Type': 'application/json; charset=utf-8',
+          'Retry-After': '60',
           'X-Content-Type-Options': 'nosniff',
         },
       },

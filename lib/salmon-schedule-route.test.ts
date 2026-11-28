@@ -103,6 +103,7 @@ void test('schedule endpoint converts upstream failures into a private 503', asy
   );
   assert.equal(response.status, 503);
   assert.equal(response.headers.get('cache-control'), 'no-store');
+  assert.equal(response.headers.get('retry-after'), '60');
   assert.equal(response.headers.get('x-content-type-options'), 'nosniff');
   assert.deepEqual(await response.json(), {
     error: 'salmon_schedule_unavailable',
