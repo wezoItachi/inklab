@@ -53,6 +53,15 @@ function assertNoThirdPartyFontHosts(directory) {
   }
 }
 
+function assertSecurityHeaders(response, label) {
+  for (const [name, expected] of Object.entries(expectedHeaders)) {
+    const actual = response.headers.get(name);
+    if (actual !== expected) {
+      throw new Error(`${label} ${name} 响应头不匹配：${actual ?? '缺失'}`);
+    }
+  }
+}
+
 let output = '';
 const preview = spawn(
   process.execPath,
@@ -69,7 +78,7 @@ for (const stream of [preview.stdout, preview.stderr]) {
 
 async function waitForResponse(path) {
   let lastError;
-  for (let attempt = 0; attempt < 60; attempt += 1) {
+  for (let attempt = 0; attempt < 120; attempt += 1) {
     if (preview.exitCode !== null) {
       throw new Error(`生产预览提前退出（${preview.exitCode}）。\n${output}`);
     }
@@ -88,12 +97,7 @@ async function waitForResponse(path) {
 try {
   const page = await waitForResponse('/');
   if (!page.ok) throw new Error(`首页返回 ${page.status}。`);
-  for (const [name, expected] of Object.entries(expectedHeaders)) {
-    const actual = page.headers.get(name);
-    if (actual !== expected) {
-      throw new Error(`${name} 响应头不匹配：${actual ?? '缺失'}`);
-    }
-  }
+  assertSecurityHeaders(page, '首页');
   const pageBody = await page.text();
   for (const marker of [
     '<html lang="zh-CN"',
@@ -139,6 +143,7 @@ try {
   assertNoThirdPartyFontHosts(resolve(root, 'dist', 'client'));
 
   const health = await waitForResponse('/api/health');
+  assertSecurityHeaders(health, '健康接口');
   if (health.headers.get('cache-control') !== 'no-store') {
     throw new Error('健康检查不得被浏览器或共享缓存保存。');
   }
@@ -160,6 +165,7 @@ try {
   }
 
   const notFound = await waitForResponse('/missing-public-route');
+  assertSecurityHeaders(notFound, '404 页面');
   const notFoundBody = await notFound.text();
   if (
     notFound.status !== 404 ||
