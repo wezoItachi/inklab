@@ -35,6 +35,7 @@ export function SchemeLibrary({
   const [query, setQuery] = useState(''),
     [copyStatus, setCopyStatus] = useState<string | null>(null);
   const copyResetTimer = useRef<number | null>(null);
+  const copyOperationId = useRef(0);
   const [filters, setFilters] = useState<SchemeFilters>({
     tags: [],
     modes: [],
@@ -66,12 +67,14 @@ export function SchemeLibrary({
   );
   useEffect(
     () => () => {
+      copyOperationId.current += 1;
       if (copyResetTimer.current !== null)
         window.clearTimeout(copyResetTimer.current);
     },
     [],
   );
   const copyScheme = async (scheme: ExampleScheme) => {
+    const operationId = ++copyOperationId.current;
     if (copyResetTimer.current !== null) {
       window.clearTimeout(copyResetTimer.current);
       copyResetTimer.current = null;
@@ -86,7 +89,9 @@ export function SchemeLibrary({
         focusAbilityId: scheme.focusAbilityId,
       },
     );
-    if (await copyTextToClipboard(url)) {
+    const copied = await copyTextToClipboard(url);
+    if (operationId !== copyOperationId.current) return;
+    if (copied) {
       setCopyStatus(scheme.id);
       copyResetTimer.current = window.setTimeout(() => {
         setCopyStatus(null);

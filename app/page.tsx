@@ -295,8 +295,10 @@ export default function Home() {
   >('checking');
   const shareResetTimer = useRef<number | null>(null);
   const exportResetTimer = useRef<number | null>(null);
+  const shareOperationId = useRef(0);
   useEffect(
     () => () => {
+      shareOperationId.current += 1;
       if (shareResetTimer.current !== null)
         window.clearTimeout(shareResetTimer.current);
       if (exportResetTimer.current !== null)
@@ -586,6 +588,7 @@ export default function Home() {
     setClearNotice('restored');
   };
   const copyShareLink = async () => {
+    const operationId = ++shareOperationId.current;
     if (shareResetTimer.current !== null) {
       window.clearTimeout(shareResetTimer.current);
       shareResetTimer.current = null;
@@ -602,7 +605,9 @@ export default function Home() {
     );
     window.history.replaceState(null, '', url);
     setSyncShareUrl(true);
-    if (await copyTextToClipboard(url)) {
+    const copied = await copyTextToClipboard(url);
+    if (operationId !== shareOperationId.current) return;
+    if (copied) {
       setShareStatus('copied');
       shareResetTimer.current = window.setTimeout(() => {
         setShareStatus('idle');
