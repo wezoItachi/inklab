@@ -46,6 +46,7 @@ void test('compact public controls preserve a practical touch target', () => {
     '.build-weapon button',
     '.parameter-field-note a',
     '.parameter-audit-evidence a',
+    '.planner-auto-part',
     '.trade button',
     '.weapon-picker-tools input',
     '.wiki-search input',
