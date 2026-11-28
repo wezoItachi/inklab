@@ -1,3 +1,5 @@
+import { withTimeout } from './promise-timeout.ts';
+
 export type ClipboardWriter = {
   writeText: (text: string) => Promise<void>;
 };
@@ -9,6 +11,7 @@ type CopyTextOptions = {
 };
 
 const DEFAULT_CLIPBOARD_TIMEOUT_MS = 2_000;
+let copyQueue: Promise<void> = Promise.resolve();
 
 async function writeClipboardWithTimeout(
   clipboard: ClipboardWriter,
@@ -64,10 +67,7 @@ function legacyCopyText(text: string) {
   }
 }
 
-export async function copyTextToClipboard(
-  text: string,
-  options: CopyTextOptions = {},
-) {
+async function performCopyText(text: string, options: CopyTextOptions = {}) {
   const clipboard =
     'clipboard' in options ? options.clipboard : browserClipboard();
   if (clipboard) {
@@ -88,4 +88,18 @@ export async function copyTextToClipboard(
     return false;
   }
 }
-import { withTimeout } from './promise-timeout.ts';
+
+export function copyTextToClipboard(
+  text: string,
+  options: CopyTextOptions = {},
+) {
+  const operation = copyQueue.then(
+    () => performCopyText(text, options),
+    () => performCopyText(text, options),
+  );
+  copyQueue = operation.then(
+    () => undefined,
+    () => undefined,
+  );
+  return operation;
+}

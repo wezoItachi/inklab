@@ -52,6 +52,29 @@ void test('clipboard timeout falls back instead of blocking sharing indefinitely
   assert.equal(fallbackText, 'share-url');
 });
 
+void test('concurrent share copies preserve invocation order', async () => {
+  const writes: string[] = [];
+  let releaseFirst: (() => void) | undefined;
+  const clipboard = {
+    writeText: (text: string) => {
+      writes.push(text);
+      if (text !== 'first') return Promise.resolve();
+      return new Promise<void>((resolve) => {
+        releaseFirst = resolve;
+      });
+    },
+  };
+
+  const first = copyTextToClipboard('first', { clipboard });
+  const second = copyTextToClipboard('second', { clipboard });
+  await new Promise((resolve) => setTimeout(resolve, 0));
+  assert.deepEqual(writes, ['first']);
+  assert.ok(releaseFirst);
+  releaseFirst();
+  assert.deepEqual(await Promise.all([first, second]), [true, true]);
+  assert.deepEqual(writes, ['first', 'second']);
+});
+
 void test('copy failure remains explicit when no method succeeds', async () => {
   assert.equal(
     await copyTextToClipboard('share-url', {
