@@ -51,6 +51,58 @@ void test('local state restores when the URL has no valid build', () => {
   assert.equal(restored.state.selectedSlot, 0);
 });
 
+void test('unsupported shared-link versions preserve a valid local build', () => {
+  const localLoadout = { weaponId: weapons[6].id, slots: clonePresetSlots(1) };
+  const restored = resolveInitialEditorState({
+    urlSearch: `${encodeLoadoutQuery({
+      weaponId: weapons[7].id,
+      slots: clonePresetSlots(2),
+    })}&v=2`,
+    savedSearch: encodeLoadoutQuery(localLoadout),
+    defaultWeaponId: weapons[0].id,
+    weaponIds,
+    abilityIds,
+  });
+
+  assert.equal(restored.source, 'local');
+  assert.equal(restored.state.weaponId, localLoadout.weaponId);
+  assert.deepEqual(restored.state.slots, localLoadout.slots);
+});
+
+void test('ambiguous shared links never overwrite a valid local build', () => {
+  const sharedLoadout = {
+    weaponId: weapons[8].id,
+    slots: clonePresetSlots(2),
+  };
+  const localLoadout = { weaponId: weapons[9].id, slots: clonePresetSlots(0) };
+  const restored = resolveInitialEditorState({
+    urlSearch: `${encodeLoadoutQuery(sharedLoadout)}&w=${weapons[10].id}`,
+    savedSearch: encodeLoadoutQuery(localLoadout),
+    defaultWeaponId: weapons[0].id,
+    weaponIds,
+    abilityIds,
+  });
+
+  assert.equal(restored.source, 'local');
+  assert.equal(restored.state.weaponId, localLoadout.weaponId);
+  assert.deepEqual(restored.state.slots, localLoadout.slots);
+});
+
+void test('oversized shared links fall back without parsing or losing local state', () => {
+  const localLoadout = { weaponId: weapons[11].id, slots: clonePresetSlots(1) };
+  const restored = resolveInitialEditorState({
+    urlSearch: `?w=${weapons[12].id}&g=${'x'.repeat(2_100)}`,
+    savedSearch: encodeLoadoutQuery(localLoadout),
+    defaultWeaponId: weapons[0].id,
+    weaponIds,
+    abilityIds,
+  });
+
+  assert.equal(restored.source, 'local');
+  assert.equal(restored.state.weaponId, localLoadout.weaponId);
+  assert.deepEqual(restored.state.slots, localLoadout.slots);
+});
+
 void test('a stale optional analysis id does not discard a valid shared build', () => {
   const sharedLoadout = {
     weaponId: weapons[4].id,
