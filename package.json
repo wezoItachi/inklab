@@ -39,6 +39,8 @@
     "typecheck": "tsc --noEmit --incremental false",
     "lint": "oxlint",
     "format": "oxfmt",
+    "check": "pnpm lint && pnpm typecheck && pnpm test",
+    "check:release": "pnpm check && pnpm build && pnpm check:bundle && pnpm check:preview && pnpm check:public -- --history",
     "check:public": "node scripts/check-public-readiness.mjs",
     "check:preview": "node scripts/check-production-preview.mjs",
     "check:bundle": "node scripts/check-client-bundle-size.mjs"
