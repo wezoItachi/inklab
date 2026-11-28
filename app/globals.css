@@ -5892,6 +5892,7 @@ button {
 }
 .weapon-picker-tools input {
   min-width: 0;
+  min-height: 24px;
   flex: 1;
   border: 0;
   background: transparent;
