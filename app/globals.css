@@ -4898,6 +4898,20 @@ button {
   font: 700 9px monospace;
   font-style: normal;
 }
+.parameter-audit > summary:after {
+  content: '＋ 展开';
+  flex: none;
+  padding: 4px 6px;
+  border: 1px solid #ffffff38;
+  color: #fff;
+  font-size: 8px;
+  font-weight: 800;
+}
+.parameter-audit[open] > summary:after {
+  content: '− 收起';
+  border-color: #cfff4f66;
+  color: var(--acid);
+}
 .parameter-audit-table {
   display: flex;
   flex-direction: column;
@@ -5127,6 +5141,13 @@ button {
   line-height: 1.5;
 }
 @media (max-width: 680px) {
+  .parameter-audit > summary {
+    align-items: flex-start;
+    flex-wrap: wrap;
+  }
+  .parameter-audit > summary em {
+    margin-left: auto;
+  }
   .parameter-audit-row {
     grid-template-columns: 1fr auto;
   }

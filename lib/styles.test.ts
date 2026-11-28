@@ -65,3 +65,15 @@ void test('field audit statuses do not share one misleading badge color', () => 
     );
   }
 });
+
+void test('collapsed parameter evidence keeps an explicit disclosure cue', () => {
+  const stylesheet = readFileSync('app/globals.css', 'utf8');
+  assert.match(
+    stylesheet,
+    /\.parameter-audit\s*>\s*summary:after\s*\{[\s\S]*?content:\s*'＋ 展开'/,
+  );
+  assert.match(
+    stylesheet,
+    /\.parameter-audit\[open\]\s*>\s*summary:after\s*\{[\s\S]*?content:\s*'− 收起'/,
+  );
+});
