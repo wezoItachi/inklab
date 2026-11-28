@@ -39,6 +39,7 @@ void test('native disclosure controls receive the shared keyboard focus ring', (
 void test('compact public controls preserve a practical touch target', () => {
   const stylesheet = readFileSync('app/globals.css', 'utf8');
   for (const selector of [
+    '.ability-category-filter label input',
     '.context-analysis-link',
     '.salmon-source-note a',
     '.build-weapon button',

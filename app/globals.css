@@ -5588,6 +5588,7 @@ button {
   background: #fff;
 }
 .ability-category-filter label input {
+  min-height: 24px;
   background: transparent;
 }
 .stone-pool button:hover,
