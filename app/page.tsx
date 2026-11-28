@@ -927,6 +927,7 @@ export default function Home() {
                     type="button"
                     className="primary compact"
                     disabled={exportStatus === 'working'}
+                    aria-busy={exportStatus === 'working'}
                     onClick={savePng}
                   >
                     {exportStatus === 'saved' ? (
