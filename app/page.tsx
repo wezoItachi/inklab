@@ -256,6 +256,12 @@ export default function Home() {
   >('idle');
   const [slots, setSlots] = useState<EditableLoadoutSlot[]>(initialSlots),
     [focus, setFocus] = useState(initialRecommendations[0].focusAbilityId);
+  const [clearedSlots, setClearedSlots] = useState<
+    EditableLoadoutSlot[] | null
+  >(null);
+  const [clearNotice, setClearNotice] = useState<
+    'idle' | 'cleared' | 'restored'
+  >('idle');
   const [recommendationSource, setRecommendationSource] = useState<
     'system' | 'community'
   >('system');
@@ -412,6 +418,14 @@ export default function Home() {
     }
     return undefined;
   }, [focus, localReady, slots, weaponId]);
+  useEffect(() => {
+    if (clearNotice === 'idle') return undefined;
+    const timer = window.setTimeout(() => {
+      setClearNotice('idle');
+      setClearedSlots(null);
+    }, 5000);
+    return () => window.clearTimeout(timer);
+  }, [clearNotice]);
   const applyRecommendation = (i: number) => {
     const recommendation = recommendations[i];
     if (!recommendation) return;
@@ -500,9 +514,19 @@ export default function Home() {
     if (selectedSlot !== null) placeAbility(id, selectedSlot, true);
   };
   const resetLoadout = () => {
-    setSlots((current) => clearLoadout(current));
+    setClearedSlots(slots.map((slot) => [...slot] as EditableLoadoutSlot));
+    setSlots(clearLoadout(slots));
     setSelectedSlot(0);
     setAnalysisApPreview(null);
+    setClearNotice('cleared');
+  };
+  const undoResetLoadout = () => {
+    if (!clearedSlots) return;
+    setSlots(clearedSlots.map((slot) => [...slot] as EditableLoadoutSlot));
+    setSelectedSlot(0);
+    setAnalysisApPreview(null);
+    setClearedSlots(null);
+    setClearNotice('restored');
   };
   const copyShareLink = async () => {
     const url = buildLoadoutShareUrl(
@@ -587,9 +611,13 @@ export default function Home() {
               ? '已从分享链接导入武器、57AP 配装与当前分析能力。'
               : restoreNotice === 'local'
                 ? '已恢复此浏览器上次保存的配装与分析能力。'
-                : storageStatus === 'unavailable'
-                  ? '浏览器本地存储不可用，本次编辑不会自动保存在此浏览器。'
-                  : '';
+                : clearNotice === 'cleared'
+                  ? '配装已清空，五秒内可以撤销。'
+                  : clearNotice === 'restored'
+                    ? '已撤销清空并恢复原配装。'
+                    : storageStatus === 'unavailable'
+                      ? '浏览器本地存储不可用，本次编辑不会自动保存在此浏览器。'
+                      : '';
   return (
     <main className={`lab-surface zone-${pageMeta.zone}`}>
       <a className="skip-link" href="#workspace-start">
@@ -1121,10 +1149,20 @@ export default function Home() {
                         )}
                       </div>
                       <div className="loadout-actions">
-                        <button type="button" onClick={resetLoadout}>
+                        <button
+                          type="button"
+                          disabled={equippedAp === 0}
+                          onClick={resetLoadout}
+                        >
                           <Eraser size={13} />
                           清空配装
                         </button>
+                        {clearedSlots ? (
+                          <button type="button" onClick={undoResetLoadout}>
+                            <RotateCcw size={13} />
+                            撤销清空
+                          </button>
+                        ) : null}
                         <button type="button" onClick={copyShareLink}>
                           <Copy size={13} />
                           {shareStatus === 'copied'
