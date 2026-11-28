@@ -1,5 +1,6 @@
 import assert from 'node:assert/strict';
 import test from 'node:test';
+import mainWeaponParameterDocument from '../database/main-weapon-parameters.v12.0.0.json' with { type: 'json' };
 import type { MainWeaponParameterField } from '../database/schema.ts';
 import { getParameterEvidenceReference } from './parameter-evidence.ts';
 
@@ -39,4 +40,22 @@ void test('fields without a source remain explicitly unlinked', () => {
     }),
     null,
   );
+});
+
+void test('every sourced battle field resolves to a reviewable reference', () => {
+  for (const record of mainWeaponParameterDocument.records) {
+    for (const field of record.parameters as MainWeaponParameterField[]) {
+      if (!field.sourceId) continue;
+      const evidence = getParameterEvidenceReference(field);
+      assert.ok(evidence, `${record.weaponId}:${field.key}`);
+      assert.ok(evidence.checkedAt, `${record.weaponId}:${field.key}`);
+      if (field.upstreamPath?.startsWith('data/')) {
+        assert.match(
+          evidence.href ?? '',
+          /^https:\/\/github\.com\/Leanny\/splat3\/blob\/[a-f0-9]{40}\/data\//,
+          `${record.weaponId}:${field.key}`,
+        );
+      }
+    }
+  }
 });
