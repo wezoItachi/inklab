@@ -1436,6 +1436,16 @@ export default function Home() {
                           </button>
                         ))}
                       </fieldset>
+                      {selectedSlot !== null ? (
+                        <output
+                          className="ability-filter-count"
+                          aria-live="polite"
+                          aria-atomic="true"
+                        >
+                          {group} ·{' '}
+                          {exclusiveAbilities.length + filtered.length} 项
+                        </output>
+                      ) : null}
                       <label>
                         <Search size={14} />
                         <span className="visually-hidden">搜索装备能力</span>

@@ -959,6 +959,14 @@ button {
 .ability-category-filter label {
   padding-bottom: 7px;
 }
+.ability-filter-count {
+  flex: none;
+  min-height: 24px;
+  padding: 7px 2px;
+  color: #756f62;
+  font: 800 8px monospace;
+  white-space: nowrap;
+}
 .effect-panel {
   margin-top: 18px;
   border: 1px solid var(--line);
