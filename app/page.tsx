@@ -740,7 +740,7 @@ export default function Home() {
           >
             <AbilityWiki
               focus={focus}
-              setFocus={setFocus}
+              setFocus={selectAnalysis}
               onOpenLab={() => {
                 navigatePage('lab');
                 setLabMode('single');
