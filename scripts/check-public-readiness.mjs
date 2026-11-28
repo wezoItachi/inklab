@@ -40,6 +40,19 @@ const privateContentPatterns = [
     pattern:
       /(?:postgres(?:ql)?|mysql|mongodb(?:\+srv)?):\/\/[^:/\s]+:[^@/\s]+@/i,
   },
+  {
+    label: '包管理器认证配置',
+    pattern:
+      /(?:^|\n)\s*(?:_authToken|\/\/[^\r\n=]+:_authToken)\s*=\s*(?!\$\{)[^\s#]{8,}/im,
+  },
+  {
+    label: '云服务密钥配置',
+    pattern: /(?:^|\n)\s*aws_secret_access_key\s*=\s*[A-Za-z0-9/+=]{30,}/im,
+  },
+  {
+    label: 'Bearer 认证头',
+    pattern: /\bAuthorization\s*:\s*Bearer\s+[A-Za-z0-9._~+/=-]{20,}/i,
+  },
 ];
 
 function scanNames(entries, scope) {
@@ -175,6 +188,21 @@ if (includeHistory) {
       label: '含凭据的数据库地址',
       pattern:
         '(postgres(ql)?|mysql|mongodb(\\+srv)?):\\/\\/[^:/[:space:]]+:[^@/[:space:]]+@',
+    },
+    {
+      label: '包管理器认证配置',
+      pattern:
+        '(^|[[:space:]])(_authToken|//[^[:space:]=]+:_authToken)[[:space:]]*=[[:space:]]*[^$<{[:space:]#][^[:space:]#]{7,}',
+    },
+    {
+      label: '云服务密钥配置',
+      pattern:
+        '(^|[[:space:]])aws_secret_access_key[[:space:]]*=[[:space:]]*[A-Za-z0-9/+=]{30,}',
+    },
+    {
+      label: 'Bearer 认证头',
+      pattern:
+        'Authorization[[:space:]]*:[[:space:]]*Bearer[[:space:]]+[A-Za-z0-9._~+/=-]{20,}',
     },
   ];
 
