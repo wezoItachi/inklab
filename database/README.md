@@ -7,7 +7,7 @@
 - `*.v12.0.0.json`：当前 174 把对战武器、14 个副武器、19 个特殊武器、套装关系、主武参数、71 把鲑鱼跑武器参数及可重复生成的审计／导入报告。
 - `weapon-image-assets.v12.0.0.json`：当前页面实际使用的 207 张对战武器图片清单，逐文件记录来源路径、字节数与 SHA-256；二进制文件位于 `public/assets/weapons/`。
 - `*.v11.3.0.json`：上一个游戏版本的历史快照；保留用于差异核对，不参与当前界面运行。
-- `battle-parameter-verification-queue.v12.0.0.json`：为剩余 332 次待验证字段逐项指定所需证据，并归并为 8 类、36 组可执行核验任务。
+- `battle-parameter-verification-queue.v12.0.0.json`：为剩余 329 次待验证字段逐项指定所需证据，并归并为 7 类、35 组可执行核验任务。
 - `schema.ts`：数据结构与运行前校验。
 
 全量目录由 `scripts/import-leanny-weapons.mjs` 离线生成。脚本需要显式传入包含 `WeaponInfoMain.json` 与 `CNzh.json` 的本地目录，例如：

@@ -24,3 +24,24 @@ void test('manual review queue stays aligned with generated verification counts'
     new RegExp(`${gapReport.summary.notApplicableFields} 次“机制不适用”`),
   );
 });
+
+void test('database guide stays aligned with generated verification counts', async () => {
+  const document = await readFile(
+    new URL('../database/README.md', import.meta.url),
+    'utf8',
+  );
+  assert.match(
+    document,
+    new RegExp(
+      `剩余 ${verificationQueue.summary.pendingFieldOccurrences} 次待验证字段`,
+    ),
+  );
+  assert.match(
+    document,
+    new RegExp(`归并为 ${verificationQueue.summary.categories} 类`),
+  );
+  assert.match(
+    document,
+    new RegExp(`${verificationQueue.summary.groupedTasks} 组可执行核验任务`),
+  );
+});
