@@ -191,9 +191,9 @@ export function SalmonRunLab() {
     void fetchSchedule(controller.signal)
       .then((envelope) => {
         if (controller.signal.aborted) return;
+        acceptSchedule(envelope, 'live');
         const storage = getScheduleStorage();
         if (storage) writeSalmonScheduleCache(storage, envelope);
-        acceptSchedule(envelope, 'live');
       })
       .catch(() => {
         if (controller.signal.aborted) return;
