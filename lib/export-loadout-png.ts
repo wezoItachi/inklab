@@ -31,16 +31,34 @@ export type LoadoutCardData = {
 };
 
 export function normalizeTags(value: string) {
-  return [...new Set(value.split(/[\s,，、]+/).map((tag) => tag.trim()).filter(Boolean))].slice(0, 5);
+  return [
+    ...new Set(
+      value
+        .split(/[\s,，、]+/)
+        .map((tag) => tag.trim())
+        .filter(Boolean),
+    ),
+  ].slice(0, 5);
 }
 
 export function sanitizePngFilename(value: string) {
   const printable = value.trim().replace(/\p{Cc}/gu, '');
-  const safe = printable.replace(/[<>:"/\\|?*]/g, '-').replace(/\s+/g, '-').replace(/-+/g, '-').slice(0, 64);
+  const safe = printable
+    .replace(/[<>:"/\\|?*]/g, '-')
+    .replace(/\s+/g, '-')
+    .replace(/-+/g, '-')
+    .slice(0, 64);
   return `${safe || 'inklab-loadout'}.png`;
 }
 
-function roundedRect(context: CanvasRenderingContext2D, x: number, y: number, width: number, height: number, radius: number) {
+function roundedRect(
+  context: CanvasRenderingContext2D,
+  x: number,
+  y: number,
+  width: number,
+  height: number,
+  radius: number,
+) {
   const r = Math.min(radius, width / 2, height / 2);
   context.beginPath();
   context.moveTo(x + r, y);
@@ -51,7 +69,15 @@ function roundedRect(context: CanvasRenderingContext2D, x: number, y: number, wi
   context.closePath();
 }
 
-function fillRoundedRect(context: CanvasRenderingContext2D, x: number, y: number, width: number, height: number, radius: number, color: string) {
+function fillRoundedRect(
+  context: CanvasRenderingContext2D,
+  x: number,
+  y: number,
+  width: number,
+  height: number,
+  radius: number,
+  color: string,
+) {
   roundedRect(context, x, y, width, height, radius);
   context.fillStyle = color;
   context.fill();
@@ -73,7 +99,12 @@ function fillBrandShape(
   context.lineTo(x + width - smallRadius, y);
   context.quadraticCurveTo(x + width, y, x + width, y + smallRadius);
   context.lineTo(x + width, y + height - largeRadius);
-  context.quadraticCurveTo(x + width, y + height, x + width - largeRadius, y + height);
+  context.quadraticCurveTo(
+    x + width,
+    y + height,
+    x + width - largeRadius,
+    y + height,
+  );
   context.lineTo(x + smallRadius, y + height);
   context.quadraticCurveTo(x, y + height, x, y + height - smallRadius);
   context.lineTo(x, y + largeRadius);
@@ -83,28 +114,53 @@ function fillBrandShape(
   context.fill();
 }
 
-function truncate(context: CanvasRenderingContext2D, text: string, maxWidth: number) {
+function truncate(
+  context: CanvasRenderingContext2D,
+  text: string,
+  maxWidth: number,
+) {
   if (context.measureText(text).width <= maxWidth) return text;
   let output = text;
-  while (output.length && context.measureText(`${output}…`).width > maxWidth) output = output.slice(0, -1);
+  while (output.length && context.measureText(`${output}…`).width > maxWidth)
+    output = output.slice(0, -1);
   return `${output}…`;
 }
 
 async function loadImages(urls: string[]) {
-  const entries = await Promise.all(urls.map(async (url) => {
-    const image = new Image();
-    image.src = url;
-    try {
-      await image.decode();
-      return [url, image] as const;
-    } catch {
-      return [url, undefined] as const;
-    }
-  }));
+  const entries = await Promise.all(
+    urls.map(async (url) => {
+      const image = new Image();
+      image.src = url;
+      let timeout: ReturnType<typeof setTimeout> | undefined;
+      try {
+        await Promise.race([
+          image.decode(),
+          new Promise<never>((_, reject) => {
+            timeout = setTimeout(
+              () => reject(new Error('Image decode timeout')),
+              5_000,
+            );
+          }),
+        ]);
+        return [url, image] as const;
+      } catch {
+        return [url, undefined] as const;
+      } finally {
+        if (timeout) clearTimeout(timeout);
+      }
+    }),
+  );
   return new Map(entries);
 }
 
-function drawAbility(context: CanvasRenderingContext2D, image: HTMLImageElement | undefined, short: string, x: number, y: number, size: number) {
+function drawAbility(
+  context: CanvasRenderingContext2D,
+  image: HTMLImageElement | undefined,
+  short: string,
+  x: number,
+  y: number,
+  size: number,
+) {
   context.save();
   context.beginPath();
   context.arc(x + size / 2, y + size / 2, size / 2, 0, Math.PI * 2);
@@ -131,7 +187,10 @@ function drawContainedImage(
   height: number,
 ) {
   if (!image) return;
-  const scale = Math.min(width / image.naturalWidth, height / image.naturalHeight);
+  const scale = Math.min(
+    width / image.naturalWidth,
+    height / image.naturalHeight,
+  );
   const drawWidth = image.naturalWidth * scale;
   const drawHeight = image.naturalHeight * scale;
   context.drawImage(
@@ -151,14 +210,18 @@ export async function exportLoadoutPng(data: LoadoutCardData) {
   const context = canvas.getContext('2d');
   if (!context) throw new Error('Canvas is unavailable');
 
-  const urls = [...new Set([
-    ...[
-      data.weapon.mainImageUrl,
-      data.weapon.subImageUrl,
-      data.weapon.specialImageUrl,
-    ].filter((url): url is string => Boolean(url)),
-    ...[...data.slots, ...data.totals].flatMap((item) => item.iconUrl ? [item.iconUrl] : []),
-  ])];
+  const urls = [
+    ...new Set([
+      ...[
+        data.weapon.mainImageUrl,
+        data.weapon.subImageUrl,
+        data.weapon.specialImageUrl,
+      ].filter((url): url is string => Boolean(url)),
+      ...[...data.slots, ...data.totals].flatMap((item) =>
+        item.iconUrl ? [item.iconUrl] : [],
+      ),
+    ]),
+  ];
   const images = await loadImages(urls);
   const font = 'Arial, "Microsoft YaHei", sans-serif';
   const colors = {
@@ -179,7 +242,7 @@ export async function exportLoadoutPng(data: LoadoutCardData) {
 
   context.save();
   context.translate(58, 34);
-  context.rotate(-4 * Math.PI / 180);
+  context.rotate((-4 * Math.PI) / 180);
   fillBrandShape(context, -16, -16, 32, 32, 10, 4, colors.purple);
   context.fillStyle = colors.acid;
   context.font = `900 16px ${font}`;
@@ -208,7 +271,15 @@ export async function exportLoadoutPng(data: LoadoutCardData) {
   context.font = `800 14px ${font}`;
   for (const tag of data.tags) {
     const width = context.measureText(tag).width + 26;
-    fillRoundedRect(context, tagX, 166, width, 30, 15, tagX === 52 ? colors.purple : colors.ink);
+    fillRoundedRect(
+      context,
+      tagX,
+      166,
+      width,
+      30,
+      15,
+      tagX === 52 ? colors.purple : colors.ink,
+    );
     context.fillStyle = '#ffffff';
     context.fillText(tag, tagX + 13, 186);
     tagX += width + 8;
@@ -222,7 +293,7 @@ export async function exportLoadoutPng(data: LoadoutCardData) {
   if (!mainWeaponImage) {
     context.save();
     context.translate(95, 254);
-    context.rotate(-3 * Math.PI / 180);
+    context.rotate((-3 * Math.PI) / 180);
     fillBrandShape(context, -28.5, -28.5, 57, 57, 18, 6, colors.purple);
     context.fillStyle = colors.acid;
     context.font = `900 20px ${font}`;
@@ -230,14 +301,7 @@ export async function exportLoadoutPng(data: LoadoutCardData) {
     context.fillText(data.weapon.badge, 0, 7);
     context.restore();
   }
-  drawContainedImage(
-    context,
-    mainWeaponImage,
-    61,
-    221,
-    108,
-    66,
-  );
+  drawContainedImage(context, mainWeaponImage, 61, 221, 108, 66);
   context.textAlign = 'left';
   context.fillStyle = '#ffffff';
   context.font = `900 22px ${font}`;
@@ -275,13 +339,20 @@ export async function exportLoadoutPng(data: LoadoutCardData) {
     context.fillStyle = row % 2 === 0 ? '#ffffff' : '#efede7';
     context.fillRect(52, y, 728, 62);
     context.strokeStyle = colors.line;
-    context.strokeRect(52.5, y + .5, 727, 61);
+    context.strokeRect(52.5, y + 0.5, 727, 61);
     context.fillStyle = colors.purple;
     context.font = `900 15px ${font}`;
     context.fillText(gearNames[row], 70, y + 38);
     data.slots.slice(row * 4, row * 4 + 4).forEach((slot, index) => {
       const x = 158 + index * 146;
-      drawAbility(context, slot.iconUrl ? images.get(slot.iconUrl) : undefined, slot.short, x, y + 7, 48);
+      drawAbility(
+        context,
+        slot.iconUrl ? images.get(slot.iconUrl) : undefined,
+        slot.short,
+        x,
+        y + 7,
+        48,
+      );
       context.fillStyle = colors.ink;
       context.font = `800 14px ${font}`;
       context.fillText(slot.short, x + 58, y + 28);
@@ -296,9 +367,17 @@ export async function exportLoadoutPng(data: LoadoutCardData) {
   context.fillStyle = colors.acid;
   context.font = `800 13px ${font}`;
   context.fillText('ABILITY POINTS / 57AP', 832, 137);
-  data.totals.slice(0, 7).forEach((total, index) => {
+  const visibleTotals = data.totals.slice(0, 7);
+  visibleTotals.forEach((total, index) => {
     const y = 158 + index * 47;
-    drawAbility(context, total.iconUrl ? images.get(total.iconUrl) : undefined, total.short, 832, y, 36);
+    drawAbility(
+      context,
+      total.iconUrl ? images.get(total.iconUrl) : undefined,
+      total.short,
+      832,
+      y,
+      36,
+    );
     context.fillStyle = '#ffffff';
     context.font = `700 15px ${font}`;
     context.fillText(total.short, 880, y + 23);
@@ -308,6 +387,15 @@ export async function exportLoadoutPng(data: LoadoutCardData) {
     context.fillText(`${total.ap}AP`, 1124, y + 23);
     context.textAlign = 'left';
   });
+  if (data.totals.length > visibleTotals.length) {
+    context.fillStyle = '#b8b8c2';
+    context.font = `700 11px ${font}`;
+    context.fillText(
+      `另 ${data.totals.length - visibleTotals.length} 项已完整列于左侧槽位`,
+      832,
+      493,
+    );
+  }
 
   context.fillStyle = '#e9e4ff';
   context.fillRect(52, 544, 1100, 54);
@@ -320,18 +408,32 @@ export async function exportLoadoutPng(data: LoadoutCardData) {
   context.textAlign = 'right';
   context.fillStyle = '#77727f';
   context.font = `700 12px ${font}`;
-  context.fillText(`作者：${truncate(context, data.author || '匿名玩家', 230)}`, 1132, 527);
+  context.fillText(
+    `作者：${truncate(context, data.author || '匿名玩家', 230)}`,
+    1132,
+    527,
+  );
   context.textAlign = 'left';
   context.font = `700 10px ${font}`;
   context.fillText('Weapon images: Data provided by Lean', 806, 527);
 
   const blob = await new Promise<Blob>((resolve, reject) => {
-    canvas.toBlob((result) => result ? resolve(result) : reject(new Error('PNG export failed')), 'image/png');
+    canvas.toBlob(
+      (result) =>
+        result ? resolve(result) : reject(new Error('PNG export failed')),
+      'image/png',
+    );
   });
   const url = URL.createObjectURL(blob);
   const anchor = document.createElement('a');
   anchor.download = sanitizePngFilename(data.title);
   anchor.href = url;
-  anchor.click();
+  anchor.hidden = true;
+  document.body.appendChild(anchor);
+  try {
+    anchor.click();
+  } finally {
+    anchor.remove();
+  }
   setTimeout(() => URL.revokeObjectURL(url), 1000);
 }
