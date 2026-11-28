@@ -54,7 +54,6 @@ import { CommunitySamplePanel } from '@/components/community-sample-panel';
 import {
   buildLoadoutShareUrl,
   encodeLoadoutQuery,
-  hasLoadoutShareQuery,
   LOCAL_LOADOUT_KEY,
 } from '@/lib/loadout-share';
 import {
@@ -283,6 +282,7 @@ export default function Home() {
     'idle',
   );
   const [localReady, setLocalReady] = useState(false);
+  const [syncShareUrl, setSyncShareUrl] = useState(false);
   const [restoreNotice, setRestoreNotice] = useState<'url' | 'local' | null>(
     null,
   );
@@ -402,6 +402,7 @@ export default function Home() {
         setRestoreNotice(restored.source);
         noticeTimer = window.setTimeout(() => setRestoreNotice(null), 5000);
       }
+      if (restored.source === 'url') setSyncShareUrl(true);
       setLocalReady(true);
     }, 0);
     return () => {
@@ -421,7 +422,7 @@ export default function Home() {
       } catch {
         nextStorageStatus = 'unavailable';
       }
-      if (hasLoadoutShareQuery(window.location.search)) {
+      if (syncShareUrl) {
         window.history.replaceState(
           null,
           '',
@@ -440,7 +441,7 @@ export default function Home() {
       return () => window.clearTimeout(timer);
     }
     return undefined;
-  }, [focus, localReady, slots, weaponId]);
+  }, [focus, localReady, slots, syncShareUrl, weaponId]);
   useEffect(() => {
     if (clearNotice === 'idle') return undefined;
     const timer = window.setTimeout(() => {
@@ -579,6 +580,7 @@ export default function Home() {
       },
     );
     window.history.replaceState(null, '', url);
+    setSyncShareUrl(true);
     if (await copyTextToClipboard(url)) {
       setShareStatus('copied');
       if (shareResetTimer.current !== null)
