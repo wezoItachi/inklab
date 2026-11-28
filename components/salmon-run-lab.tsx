@@ -418,7 +418,8 @@ export function SalmonRunLab() {
               splatoon3.ink
             </a>
             。当前仅经 INKLAB 接口读取地图与武器名称，不复制上游图片素材。
-            页面会在本期轮换结束后自动刷新。
+            页面会在
+            {rotationIsUpcoming ? '下期轮换开始' : '本期轮换结束'}后自动刷新。
             {!canApplyLive && rotation ? (
               <small id="salmon-live-apply-reason">
                 {hasRandomLiveWeapons
