@@ -56,6 +56,8 @@ const salmonWeaponPickerItems: readonly WeaponPickerItem[] = salmonWeapons.map(
     tags: weapon.tags,
   }),
 );
+const defaultSalmonTarget =
+  salmonTargets.find(({ id }) => id === 'rush-goldie') ?? salmonTargets[0];
 
 function isMatchedWeapon(
   weapon: SalmonWeapon | undefined,
@@ -74,9 +76,13 @@ export function SalmonRunLab() {
     [scheduleFetchedAt, setScheduleFetchedAt] = useState<string | null>(null),
     [pressureStrategy, setPressureStrategy] =
       useState<SalmonPressureStrategy>('synchronized');
-  const [targetId, setTargetId] = useState('rush-goldie'),
-    [customTargetHealth, setCustomTargetHealth] = useState(500),
-    [targetHealthInput, setTargetHealthInput] = useState('500'),
+  const [targetId, setTargetId] = useState(defaultSalmonTarget.id),
+    [customTargetHealth, setCustomTargetHealth] = useState(
+      defaultSalmonTarget.health,
+    ),
+    [targetHealthInput, setTargetHealthInput] = useState(
+      String(defaultSalmonTarget.health),
+    ),
     [targetHealthMessage, setTargetHealthMessage] = useState<string | null>(
       null,
     );
