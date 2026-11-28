@@ -54,3 +54,14 @@ void test('compact public controls preserve a practical touch target', () => {
     );
   }
 });
+
+void test('field audit statuses do not share one misleading badge color', () => {
+  const stylesheet = readFileSync('app/globals.css', 'utf8');
+  for (const status of ['verified', 'not-applicable', 'demo']) {
+    assert.match(
+      stylesheet,
+      new RegExp(`\\.parameter-audit-row\\.${status}\\s*>\\s*em\\s*\\{`),
+      status,
+    );
+  }
+});

@@ -4940,6 +4940,18 @@ button {
   font-size: 8px;
   font-style: normal;
 }
+.parameter-audit-row.verified > em {
+  background: #e8f7d8;
+  color: #48731e;
+}
+.parameter-audit-row.not-applicable > em {
+  background: #eceaf2;
+  color: #625f70;
+}
+.parameter-audit-row.demo > em {
+  background: #eee9ff;
+  color: #583ca4;
+}
 .parameter-audit-row > p {
   grid-column: 1/-1;
   margin: 0;
@@ -5088,10 +5100,6 @@ button {
   }
   .parameter-audit-row > em {
     grid-column: 2;
-  }
-  .parameter-audit-row.not-applicable > em {
-    background: #eceaf2;
-    color: #625f70;
   }
   .parameter-audit-row > p {
     grid-column: 1/-1;
