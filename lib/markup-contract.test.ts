@@ -41,6 +41,20 @@ function hasLabelAncestor(node: ts.Node) {
   return false;
 }
 
+function hasPotentialAccessibleContent(node: ts.JsxElement): boolean {
+  return node.children.some((child) => {
+    if (ts.isJsxText(child)) return child.text.trim().length > 0;
+    if (ts.isJsxExpression(child)) return child.expression !== undefined;
+    if (ts.isJsxElement(child)) return hasPotentialAccessibleContent(child);
+    if (ts.isJsxSelfClosingElement(child)) {
+      if (child.tagName.getText() !== 'img') return false;
+      const alt = getLiteralAttributeValue(getAttribute(child, 'alt'));
+      return Boolean(alt?.trim());
+    }
+    return false;
+  });
+}
+
 function getStaticText(node: ts.Expression | undefined) {
   return node &&
     (ts.isStringLiteral(node) || ts.isNoSubstitutionTemplateLiteral(node))
@@ -95,6 +109,16 @@ void test('native controls and images preserve baseline markup contracts', () =>
           problems.push(`${label}:${line} 禁止可执行嵌入对象`);
         if (tag === 'button' && !getAttribute(node, 'type'))
           problems.push(`${label}:${line} button 缺少显式 type`);
+        if (
+          tag === 'button' &&
+          ts.isJsxOpeningElement(node) &&
+          !getAttribute(node, 'aria-label') &&
+          !getAttribute(node, 'aria-labelledby') &&
+          !getAttribute(node, 'title') &&
+          ts.isJsxElement(node.parent) &&
+          !hasPotentialAccessibleContent(node.parent)
+        )
+          problems.push(`${label}:${line} button 缺少可访问名称`);
         if (tag === 'img' && !getAttribute(node, 'alt'))
           problems.push(`${label}:${line} img 缺少 alt`);
         if (
