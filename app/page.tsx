@@ -57,7 +57,10 @@ import {
   hasLoadoutShareQuery,
   LOCAL_LOADOUT_KEY,
 } from '@/lib/loadout-share';
-import { resolveInitialEditorState } from '@/lib/editor-state';
+import {
+  getFocusedAbilitySlotIndex,
+  resolveInitialEditorState,
+} from '@/lib/editor-state';
 import { copyTextToClipboard } from '@/lib/clipboard';
 import { WeaponPicker } from '@/components/weapon-picker';
 import { SectionErrorBoundary } from '@/components/section-error-boundary';
@@ -454,10 +457,13 @@ export default function Home() {
   const applyRecommendation = (i: number) => {
     const recommendation = recommendations[i];
     if (!recommendation) return;
-    setSlots(
-      recommendation.slots.map((slot) => [...slot] as EditableLoadoutSlot),
+    const nextSlots = recommendation.slots.map(
+      (slot) => [...slot] as EditableLoadoutSlot,
     );
-    setSelectedSlot(0);
+    setSlots(nextSlots);
+    setSelectedSlot(
+      getFocusedAbilitySlotIndex(nextSlots, recommendation.focusAbilityId),
+    );
     setFocus(recommendation.focusAbilityId);
     setAnalysisApPreview(null);
   };
@@ -499,7 +505,7 @@ export default function Home() {
   ) => {
     setWeaponId(nextWeaponId);
     setSlots(nextSlots);
-    setSelectedSlot(0);
+    setSelectedSlot(getFocusedAbilitySlotIndex(nextSlots, nextFocusAbilityId));
     setFocus(nextFocusAbilityId);
     setAnalysisApPreview(null);
     navigatePage('lab');

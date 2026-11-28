@@ -3,6 +3,7 @@ import test from 'node:test';
 import { abilities } from './abilities.ts';
 import {
   createDefaultEditorState,
+  getFocusedAbilitySlotIndex,
   resolveInitialEditorState,
 } from './editor-state.ts';
 import { encodeLoadoutQuery } from './loadout-share.ts';
@@ -135,4 +136,12 @@ void test('restored analysis selects the equipped ability slot and correct gear 
   });
   assert.equal(unEquipped.state.focus, 'drop');
   assert.equal(unEquipped.state.selectedSlot, 8);
+});
+
+void test('scheme imports can select the slot that contains their primary analysis ability', () => {
+  const slots = clonePresetSlots(0);
+  slots[2] = ['subp', 3];
+  assert.equal(getFocusedAbilitySlotIndex(slots, 'subp'), 2);
+  assert.equal(getFocusedAbilitySlotIndex(slots, 'ninja'), 4);
+  assert.equal(getFocusedAbilitySlotIndex(slots, 'iss'), 0);
 });

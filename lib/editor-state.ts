@@ -13,15 +13,23 @@ export type RestoredEditorState = {
   state: EditorState;
 };
 
+export function getFocusedAbilitySlotIndex(
+  slots: readonly EditableLoadoutSlot[],
+  focusAbilityId: string,
+) {
+  const equippedFocusIndex = slots.findIndex(
+    ([abilityId]) => abilityId === focusAbilityId,
+  );
+  if (equippedFocusIndex >= 0) return equippedFocusIndex;
+  const focusGroup = getAbility(focusAbilityId)?.group;
+  return focusGroup === '服装限定' ? 4 : focusGroup === '鞋子限定' ? 8 : 0;
+}
+
 function customEditorState(loadout: ShareableLoadout): EditorState {
   const focus =
     loadout.focusAbilityId ??
     loadout.slots.find(([abilityId]) => abilityId !== null)?.[0] ??
     'iss';
-  const equippedFocusIndex = loadout.slots.findIndex(
-    ([abilityId]) => abilityId === focus,
-  );
-  const focusGroup = getAbility(focus)?.group;
   return {
     ...loadout,
     slots: loadout.slots.map(
@@ -29,14 +37,7 @@ function customEditorState(loadout: ShareableLoadout): EditorState {
     ),
     activePreset: -1,
     focus,
-    selectedSlot:
-      equippedFocusIndex >= 0
-        ? equippedFocusIndex
-        : focusGroup === '服装限定'
-          ? 4
-          : focusGroup === '鞋子限定'
-            ? 8
-            : 0,
+    selectedSlot: getFocusedAbilitySlotIndex(loadout.slots, focus),
   };
 }
 
