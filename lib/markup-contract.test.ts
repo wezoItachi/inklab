@@ -54,11 +54,13 @@ void test('native controls and images preserve baseline markup contracts', () =>
       ts.ScriptKind.TSX,
     );
     const inspect = (node: ts.Node) => {
+      const line =
+        sourceFile.getLineAndCharacterOfPosition(node.getStart(sourceFile))
+          .line + 1;
       if (ts.isJsxOpeningElement(node) || ts.isJsxSelfClosingElement(node)) {
         const tag = node.tagName.getText(sourceFile);
-        const line =
-          sourceFile.getLineAndCharacterOfPosition(node.getStart(sourceFile))
-            .line + 1;
+        if (getAttribute(node, 'dangerouslySetInnerHTML'))
+          problems.push(`${label}:${line} 禁止注入原始 HTML`);
         if (tag === 'button' && !getAttribute(node, 'type'))
           problems.push(`${label}:${line} button 缺少显式 type`);
         if (tag === 'img' && !getAttribute(node, 'alt'))
@@ -82,6 +84,32 @@ void test('native controls and images preserve baseline markup contracts', () =>
             problems.push(`${label}:${line} 新窗口链接缺少窗口隔离`);
         }
       }
+      if (
+        ts.isCallExpression(node) &&
+        ts.isIdentifier(node.expression) &&
+        node.expression.text === 'eval'
+      )
+        problems.push(`${label}:${line} 禁止 eval`);
+      if (
+        ts.isNewExpression(node) &&
+        ts.isIdentifier(node.expression) &&
+        node.expression.text === 'Function'
+      )
+        problems.push(`${label}:${line} 禁止动态 Function`);
+      if (
+        ts.isBinaryExpression(node) &&
+        node.operatorToken.kind === ts.SyntaxKind.EqualsToken &&
+        ts.isPropertyAccessExpression(node.left) &&
+        node.left.name.text === 'innerHTML'
+      )
+        problems.push(`${label}:${line} 禁止写入 innerHTML`);
+      if (
+        ts.isCallExpression(node) &&
+        ts.isPropertyAccessExpression(node.expression) &&
+        node.expression.expression.getText(sourceFile) === 'document' &&
+        node.expression.name.text === 'write'
+      )
+        problems.push(`${label}:${line} 禁止 document.write`);
       ts.forEachChild(node, inspect);
     };
     inspect(sourceFile);
