@@ -7,6 +7,7 @@ export const SALMON_SCHEDULE_CACHE_KEY = 'inklab:salmon-schedule:v1';
 const MAX_ROTATIONS = 32;
 const MAX_TEXT_LENGTH = 120;
 const MAX_DATE_LENGTH = 64;
+const MAX_CACHE_TEXT_LENGTH = 128 * 1024;
 
 function parseBoundedText(value: unknown, maxLength = MAX_TEXT_LENGTH) {
   if (typeof value !== 'string') return null;
@@ -213,7 +214,9 @@ export function readSalmonScheduleCache(
 ): SalmonScheduleEnvelope | null {
   try {
     const value = storage.getItem(SALMON_SCHEDULE_CACHE_KEY);
-    return value ? parseSalmonScheduleEnvelope(JSON.parse(value)) : null;
+    return value && value.length <= MAX_CACHE_TEXT_LENGTH
+      ? parseSalmonScheduleEnvelope(JSON.parse(value))
+      : null;
   } catch {
     return null;
   }

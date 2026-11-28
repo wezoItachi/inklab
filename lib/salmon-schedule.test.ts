@@ -169,6 +169,13 @@ void test('schedule cache failure remains non-fatal', () => {
   const envelope = createSalmonScheduleEnvelope(rotations);
   assert.equal(readSalmonScheduleCache(storage), null);
   assert.equal(writeSalmonScheduleCache(storage, envelope), false);
+  assert.equal(
+    readSalmonScheduleCache({
+      getItem: () => 'x'.repeat(128 * 1024 + 1),
+      setItem() {},
+    }),
+    null,
+  );
 });
 
 void test('schedule stages use the reviewed Simplified Chinese language table', () => {
