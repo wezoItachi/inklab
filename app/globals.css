@@ -5547,7 +5547,7 @@ button {
   gap: 0.55rem;
 }
 
-.section-error-actions button {
+.section-error-actions :where(button, a) {
   display: inline-flex;
   align-items: center;
   gap: 0.45rem;
@@ -5556,11 +5556,17 @@ button {
   background: var(--ink);
   color: #fff;
   padding: 0.7rem 1rem;
+  text-decoration: none;
 }
 
 .section-error-actions button.secondary {
   background: transparent;
   color: var(--ink);
+}
+
+.not-found-state h1,
+.not-found-state p {
+  margin: 0;
 }
 
 .weapon-picker-trigger {

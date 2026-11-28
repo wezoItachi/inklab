@@ -159,8 +159,18 @@ try {
     );
   }
 
+  const notFound = await waitForResponse('/missing-public-route');
+  const notFoundBody = await notFound.text();
+  if (
+    notFound.status !== 404 ||
+    !notFoundBody.includes('这个实验区不存在') ||
+    !notFoundBody.includes('返回 INKLAB 首页')
+  ) {
+    throw new Error(`404 页面无效：${notFound.status}`);
+  }
+
   console.log(
-    '生产预览检查通过：首页服务端内容、元数据、标题层级、安全响应头、字体隐私与健康接口均正常。',
+    '生产预览检查通过：首页服务端内容、元数据、标题层级、安全响应头、字体隐私、健康接口与 404 页面均正常。',
   );
 } finally {
   if (preview.exitCode === null) preview.kill('SIGTERM');
