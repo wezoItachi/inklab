@@ -36,8 +36,8 @@ jobs:
       - name: Install locked dependencies
         run: pnpm install --frozen-lockfile
 
-      - name: Audit production dependencies
-        run: pnpm audit --prod
+      - name: Audit production and development dependencies
+        run: pnpm audit
 
       - name: Check public repository contents
         run: pnpm check:public
