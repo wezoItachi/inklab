@@ -32,6 +32,7 @@ export function ParameterStatusStrip({
               {field.shortNote ? <small>{field.shortNote}</small> : null}
             </span>
             <b>{verificationStatusLabels[field.status]}</b>
+            <small className="visually-hidden">{field.note}</small>
           </div>
         ))}
       </div>
