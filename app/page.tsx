@@ -426,6 +426,11 @@ export default function Home() {
     }, 5000);
     return () => window.clearTimeout(timer);
   }, [clearNotice]);
+  useEffect(() => {
+    if (!localReady) return undefined;
+    const timer = window.setTimeout(() => setShareStatus('idle'), 0);
+    return () => window.clearTimeout(timer);
+  }, [focus, localReady, slots, weaponId]);
   const applyRecommendation = (i: number) => {
     const recommendation = recommendations[i];
     if (!recommendation) return;
