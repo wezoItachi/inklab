@@ -84,6 +84,7 @@ export function SalmonRunLab() {
       null,
     );
   const manuallyEdited = useRef(false);
+  const rotationRef = useRef<SalmonRotation | null>(null);
   const refreshSchedule = useRef<() => void>(() => {});
   const scheduleRequest = useRef<AbortController | null>(null);
   const selected = selectedIds.map(
@@ -143,6 +144,7 @@ export function SalmonRunLab() {
   ) => {
     const active = selectActiveRotation(envelope.rotations);
     if (!active) throw new Error('no regular rotation');
+    rotationRef.current = active;
     setRotation(active);
     setStatus(mode);
     setScheduleFetchedAt(envelope.fetchedAt);
@@ -184,6 +186,12 @@ export function SalmonRunLab() {
       return false;
     }
   };
+  const retainUsableInMemorySchedule = () => {
+    if (!rotationRef.current || !selectActiveRotation([rotationRef.current]))
+      return false;
+    setStatus('cached');
+    return true;
+  };
   const requestSchedule = () => {
     scheduleRequest.current?.abort();
     const controller = new AbortController();
@@ -202,7 +210,12 @@ export function SalmonRunLab() {
       })
       .catch(() => {
         if (controller.signal.aborted && !timedOut) return;
-        if (!acceptCachedSchedule()) setStatus('error');
+        if (!acceptCachedSchedule() && !retainUsableInMemorySchedule()) {
+          rotationRef.current = null;
+          setRotation(null);
+          setScheduleFetchedAt(null);
+          setStatus('error');
+        }
       })
       .finally(() => {
         window.clearTimeout(timeout);
@@ -310,6 +323,7 @@ export function SalmonRunLab() {
               type="button"
               onClick={loadSchedule}
               disabled={status === 'loading'}
+              aria-busy={status === 'loading'}
             >
               <RefreshCw size={14} />
               {status === 'loading' ? '读取中' : '刷新'}
@@ -347,7 +361,7 @@ export function SalmonRunLab() {
             {status === 'live'
               ? `日程已校验 · ${scheduleFetchedAt ? new Date(scheduleFetchedAt).toLocaleString('zh-CN') : '刚刚更新'}`
               : status === 'cached'
-                ? `上游暂时不可用，正在使用最近缓存 · ${scheduleFetchedAt ? new Date(scheduleFetchedAt).toLocaleString('zh-CN') : '更新时间未知'}`
+                ? `上游暂时不可用，正在使用最近一次已校验数据 · ${scheduleFetchedAt ? new Date(scheduleFetchedAt).toLocaleString('zh-CN') : '更新时间未知'}`
                 : status === 'error'
                   ? '实时数据与本地缓存均不可用，不影响下方手动分析。'
                   : '正在通过 INKLAB 日程接口校验 splatoon3.ink 公开数据…'}
