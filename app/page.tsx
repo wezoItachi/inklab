@@ -1436,16 +1436,16 @@ export default function Home() {
                           </button>
                         ))}
                       </fieldset>
-                      {selectedSlot !== null ? (
-                        <output
-                          className="ability-filter-count"
-                          aria-live="polite"
-                          aria-atomic="true"
-                        >
-                          {group} ·{' '}
-                          {exclusiveAbilities.length + filtered.length} 项
-                        </output>
-                      ) : null}
+                      <output
+                        id="ability-filter-count"
+                        className="ability-filter-count"
+                        aria-live="polite"
+                        aria-atomic="true"
+                      >
+                        {selectedSlot === null
+                          ? '先选择装备部位'
+                          : `${group} · ${exclusiveAbilities.length + filtered.length} 项`}
+                      </output>
                       <label>
                         <Search size={14} />
                         <span className="visually-hidden">搜索装备能力</span>
@@ -1454,6 +1454,7 @@ export default function Home() {
                           enterKeyHint="search"
                           autoComplete="off"
                           spellCheck={false}
+                          aria-describedby="ability-filter-count"
                           maxLength={80}
                           value={query}
                           onChange={(e) => setQuery(e.target.value)}
