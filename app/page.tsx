@@ -297,9 +297,13 @@ export default function Home() {
   const shareResetTimer = useRef<number | null>(null);
   const exportResetTimer = useRef<number | null>(null);
   const shareOperationId = useRef(0);
+  const exportOperationId = useRef(0);
+  const exportInFlight = useRef(false);
   useEffect(
     () => () => {
       shareOperationId.current += 1;
+      exportOperationId.current += 1;
+      exportInFlight.current = false;
       if (shareResetTimer.current !== null)
         window.clearTimeout(shareResetTimer.current);
       if (exportResetTimer.current !== null)
@@ -619,6 +623,9 @@ export default function Home() {
     }
   };
   const savePng = async () => {
+    if (exportInFlight.current) return;
+    exportInFlight.current = true;
+    const operationId = ++exportOperationId.current;
     if (exportResetTimer.current !== null) {
       window.clearTimeout(exportResetTimer.current);
       exportResetTimer.current = null;
@@ -664,13 +671,17 @@ export default function Home() {
           iconUrl: a ? getAbilityAssetUrl(a.id) : undefined,
         })),
       });
+      if (operationId !== exportOperationId.current) return;
       setExportStatus('saved');
       exportResetTimer.current = window.setTimeout(() => {
         setExportStatus('idle');
         exportResetTimer.current = null;
       }, 1800);
     } catch {
-      setExportStatus('error');
+      if (operationId === exportOperationId.current) setExportStatus('error');
+    } finally {
+      if (operationId === exportOperationId.current)
+        exportInFlight.current = false;
     }
   };
   const pageMeta = {
