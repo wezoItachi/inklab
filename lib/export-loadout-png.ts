@@ -442,6 +442,6 @@ export async function exportLoadoutPng(data: LoadoutCardData) {
     anchor.click();
   } finally {
     anchor.remove();
+    setTimeout(() => URL.revokeObjectURL(url), 1000);
   }
-  setTimeout(() => URL.revokeObjectURL(url), 1000);
 }
