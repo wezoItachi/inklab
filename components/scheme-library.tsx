@@ -144,6 +144,10 @@ export function SchemeLibrary({
           <Search size={14} />
           <span className="visually-hidden">搜索玩家方案</span>
           <input
+            type="search"
+            enterKeyHint="search"
+            autoComplete="off"
+            spellCheck={false}
             maxLength={80}
             value={query}
             onChange={(event) => setQuery(event.target.value)}

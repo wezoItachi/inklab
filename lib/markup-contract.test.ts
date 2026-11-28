@@ -132,6 +132,14 @@ void test('native controls and images preserve baseline markup contracts', () =>
         if (tag === 'img' && !getAttribute(node, 'alt'))
           problems.push(`${label}:${line} img 缺少 alt`);
         if (
+          tag === 'input' &&
+          getLiteralAttributeValue(getAttribute(node, 'placeholder'))?.includes(
+            '搜索',
+          ) &&
+          getLiteralAttributeValue(getAttribute(node, 'type')) !== 'search'
+        )
+          problems.push(`${label}:${line} 搜索输入缺少 search 类型`);
+        if (
           tag === 'dialog' &&
           !getAttribute(node, 'aria-label') &&
           !getAttribute(node, 'aria-labelledby')

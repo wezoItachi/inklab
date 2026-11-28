@@ -67,6 +67,10 @@ export function AbilityWiki({
           <Search size={15} />
           <span className="visually-hidden">搜索能力</span>
           <input
+            type="search"
+            enterKeyHint="search"
+            autoComplete="off"
+            spellCheck={false}
             maxLength={80}
             value={query}
             onChange={(event) => setQuery(event.target.value)}

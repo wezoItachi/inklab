@@ -1440,6 +1440,10 @@ export default function Home() {
                         <Search size={14} />
                         <span className="visually-hidden">搜索装备能力</span>
                         <input
+                          type="search"
+                          enterKeyHint="search"
+                          autoComplete="off"
+                          spellCheck={false}
                           maxLength={80}
                           value={query}
                           onChange={(e) => setQuery(e.target.value)}

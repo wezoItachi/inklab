@@ -199,6 +199,10 @@ export function WeaponPicker({
                   <Search size={16} />
                   <span className="visually-hidden">搜索武器</span>
                   <input
+                    type="search"
+                    enterKeyHint="search"
+                    autoComplete="off"
+                    spellCheck={false}
                     maxLength={80}
                     ref={searchRef}
                     value={query}
