@@ -247,6 +247,8 @@ export function SchemeLibrary({
                       className="build-main-image"
                       src={getMainWeaponAssetUrl(schemeWeapon.id)}
                       alt={`${schemeWeapon.name} 主武器图标`}
+                      loading="lazy"
+                      decoding="async"
                       onError={(event) => {
                         event.currentTarget.hidden = true;
                       }}
@@ -257,6 +259,8 @@ export function SchemeLibrary({
                       <img
                         src={getSubWeaponAssetUrl(schemeWeapon.sub.id)}
                         alt={`${schemeWeapon.sub.name} 副武器图标`}
+                        loading="lazy"
+                        decoding="async"
                         onError={(event) => {
                           event.currentTarget.hidden = true;
                         }}
@@ -265,6 +269,8 @@ export function SchemeLibrary({
                       <img
                         src={getSpecialWeaponAssetUrl(schemeWeapon.specialId)}
                         alt={`${schemeWeapon.special} 特殊武器图标`}
+                        loading="lazy"
+                        decoding="async"
                         onError={(event) => {
                           event.currentTarget.hidden = true;
                         }}
