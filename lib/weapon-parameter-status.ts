@@ -42,6 +42,7 @@ export type ParameterField = {
   label: string;
   status: VerificationStatus;
   source?: ParameterSourceId;
+  evidenceNote?: string;
   shortNote?: string;
   note: string;
 };
@@ -94,6 +95,10 @@ export function getWeaponParameterSnapshot(
         status: weapon.sub.baseInkCost === null ? 'pending' : 'verified',
         source:
           weapon.sub.baseInkCost === null ? undefined : 'subInkCurveCrossCheck',
+        evidenceNote:
+          weapon.sub.baseInkCost === null
+            ? '尚未定位可公开复核的基础耗墨字段，因此不显示省墨试算'
+            : undefined,
         note:
           weapon.sub.baseInkCost === null
             ? '副武器身份已导入，基础耗墨尚未逐字段核对'
@@ -103,6 +108,9 @@ export function getWeaponParameterSnapshot(
         label: '副武增强对象',
         status: subPower ? 'verified' : 'pending',
         source: subPower ? 'leanny1200' : undefined,
+        evidenceNote: subPower
+          ? undefined
+          : '尚未建立当前副武器的具名增强参数记录，不套用其他副武器的效果',
         note:
           subPower?.metrics.map(({ label }) => label).join('、') ??
           '副武增强参数记录缺失',
@@ -116,17 +124,24 @@ export function getWeaponParameterSnapshot(
               ? 'partial'
               : 'pending',
         source: pendingMainParameters === 0 ? 'leanny1200' : undefined,
+        evidenceNote:
+          pendingMainParameters === 0
+            ? undefined
+            : '字段级来源见下方审计表；汇总状态不会把部分来源冒充全量来源',
         shortNote: verificationRoutes.shortLabel,
         note: `已建 ${mainParameters.length} 个字段 · ${verifiedMainParameters} 个已核对 · ${notApplicableMainParameters} 个不适用 · ${pendingMainParameters} 个待验证`,
       },
       {
         label: 'AP 效果曲线',
         status: 'partial',
+        evidenceNote:
+          '由多条已核对曲线、武器专属模型与待核验项目共同组成；具体来源跟随各分析面板展示',
         note: getAbilityModelCoverageNote(),
       },
       {
         label: '系统建议',
         status: 'demo',
+        evidenceNote: 'INKLAB 站内规则推导，不对应玩家样本或单一外部数据来源',
         note: '由武器族与已核对套装生成；不含外部或内测样本',
       },
     ],

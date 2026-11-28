@@ -54,7 +54,10 @@ export function ParameterStatusStrip({
                     {' · '}核对 {source.checkedAt}
                   </small>
                 ) : (
-                  <small>证据边界：当前未绑定可公开复核的单一来源</small>
+                  <small>
+                    证据边界：
+                    {field.evidenceNote ?? '当前未绑定可公开复核的单一来源'}
+                  </small>
                 )}
               </div>
             </details>

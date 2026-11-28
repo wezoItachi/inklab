@@ -49,6 +49,7 @@ void test('requires sources for verified fields and notes for every field', () =
         assert.ok(field.source);
         assert.ok(parameterSources[field.source]);
       }
+      if (!field.source) assert.ok(field.evidenceNote?.trim());
     }
   }
 });
