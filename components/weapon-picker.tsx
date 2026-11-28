@@ -210,7 +210,7 @@ export function WeaponPicker({
                         focusResult(0);
                       }
                     }}
-                    placeholder="搜索武器、种类或标签"
+                    placeholder="搜索武器、种类或标签（空格组合）"
                   />
                 </label>
                 <b aria-live="polite">

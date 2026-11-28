@@ -8,8 +8,15 @@ export type WeaponPickerItem = {
   tags?: readonly string[];
 };
 
+const normalizeWeaponSearchText = (value: string) =>
+  value
+    .normalize('NFKC')
+    .trim()
+    .toLocaleLowerCase('zh-CN')
+    .replace(/\s+/g, ' ');
+
 export function getWeaponPickerFamilies(items: readonly WeaponPickerItem[]) {
-  return [...new Set(items.map(({family}) => family))];
+  return [...new Set(items.map(({ family }) => family))];
 }
 
 export function filterWeaponPickerItems(
@@ -17,11 +24,19 @@ export function filterWeaponPickerItems(
   family: string,
   query: string,
 ) {
-  const normalizedQuery = query.trim().toLocaleLowerCase('zh-CN');
+  const normalizedQuery = normalizeWeaponSearchText(query);
+  const queryTokens = normalizedQuery.split(' ').filter(Boolean);
   return items.filter((item) => {
     if (family !== '全部' && item.family !== family) return false;
     if (!normalizedQuery) return true;
-    return [item.name,item.family,item.meta??'',...(item.tags??[])]
-      .some((value) => value.toLocaleLowerCase('zh-CN').includes(normalizedQuery));
+    const searchableText = [
+      item.name,
+      item.family,
+      item.meta ?? '',
+      ...(item.tags ?? []),
+    ]
+      .map(normalizeWeaponSearchText)
+      .join('\n');
+    return queryTokens.every((token) => searchableText.includes(token));
   });
 }
