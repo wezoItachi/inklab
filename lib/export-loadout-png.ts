@@ -30,6 +30,14 @@ export type LoadoutCardData = {
   totals: ExportAbilityTotal[];
 };
 
+export function getExportLoadoutAp(slots: readonly ExportSlot[]) {
+  return slots.reduce((total, slot) => total + Math.max(0, slot.ap), 0);
+}
+
+export function formatExportSlotAp(ap: number) {
+  return ap > 0 ? `${ap}AP` : '未装备';
+}
+
 export function normalizeTags(value: string) {
   return [
     ...new Set(
@@ -223,6 +231,7 @@ export async function exportLoadoutPng(data: LoadoutCardData) {
     ]),
   ];
   const images = await loadImages(urls);
+  const equippedAp = getExportLoadoutAp(data.slots);
   const font = 'Arial, "Microsoft YaHei", sans-serif';
   const colors = {
     ink: '#202027',
@@ -358,7 +367,7 @@ export async function exportLoadoutPng(data: LoadoutCardData) {
       context.fillText(slot.short, x + 58, y + 28);
       context.fillStyle = colors.purple;
       context.font = `800 12px ${font}`;
-      context.fillText(`${slot.ap}AP`, x + 58, y + 47);
+      context.fillText(formatExportSlotAp(slot.ap), x + 58, y + 47);
     });
   }
 
@@ -366,7 +375,7 @@ export async function exportLoadoutPng(data: LoadoutCardData) {
   context.fillRect(806, 104, 346, 404);
   context.fillStyle = colors.acid;
   context.font = `800 13px ${font}`;
-  context.fillText('ABILITY POINTS / 57AP', 832, 137);
+  context.fillText(`ABILITY POINTS / ${equippedAp}AP`, 832, 137);
   const visibleTotals = data.totals.slice(0, 7);
   visibleTotals.forEach((total, index) => {
     const y = 158 + index * 47;

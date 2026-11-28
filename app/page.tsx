@@ -575,7 +575,7 @@ export default function Home() {
           const ability = abilities.find((item) => item.id === id);
           return {
             short: ability?.short || '空槽',
-            ap,
+            ap: id ? ap : 0,
             iconUrl: id ? getAbilityAssetUrl(id) : undefined,
           };
         }),
