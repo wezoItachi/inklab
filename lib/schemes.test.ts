@@ -23,6 +23,7 @@ void test('example schemes are complete editable 57 AP loadouts', () => {
   );
   for (const scheme of exampleSchemes) {
     assert.equal(weaponIds.has(scheme.weaponId), true);
+    assert.equal(scheme.title.trim().length > 0, true);
     assert.equal(abilityIds.has(scheme.focusAbilityId), true);
     assert.equal(
       scheme.slots.some(([abilityId]) => abilityId === scheme.focusAbilityId),
@@ -49,6 +50,10 @@ void test('example schemes are complete editable 57 AP loadouts', () => {
       true,
     );
   }
+  assert.equal(
+    new Set(exampleSchemes.map(({ title }) => title)).size,
+    exampleSchemes.length,
+  );
 });
 
 void test('each example opens on the ability that explains its stated direction', () => {

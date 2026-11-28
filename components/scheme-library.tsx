@@ -230,6 +230,7 @@ export function SchemeLibrary({
                     <small>内置示例 · 非攻略结论</small>
                   </div>
                 </div>
+                <h2 className="build-name">{scheme.title}</h2>
                 <div className="build-meta">
                   <b>INKLAB 示例</b>
                   <span>{scheme.id.replace('sample-', '方案 #')}</span>
