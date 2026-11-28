@@ -1678,6 +1678,13 @@ export default function Home() {
           隐私说明
         </a>
         <a
+          href="https://github.com/wezoItachi/inklab/blob/main/docs/FAQ.md"
+          target="_blank"
+          rel="noreferrer"
+        >
+          常见问题
+        </a>
+        <a
           href="https://github.com/wezoItachi/inklab/blob/main/docs/DISCLAIMER.md"
           target="_blank"
           rel="noreferrer"
