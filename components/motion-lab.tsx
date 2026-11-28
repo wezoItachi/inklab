@@ -184,6 +184,9 @@ export function MotionLab() {
   };
   const reset = () => {
     posRef.current = { x: 50, y: 78 };
+    previousRef.current = { x: 0, y: -1, time: 0 };
+    reverseAtRef.current = 0;
+    setInput(0, 0, sourceRef.current);
     setTrail([{ x: 50, y: 78 }]);
     setStats({
       angle: 0,
