@@ -139,8 +139,11 @@ export function SchemeLibrary({
       </div>
       <div className="library-toolbar">
         <div>
-          <span className="library-scope-label">全部示例</span>
+          <span className="library-scope-label">
+            {activeFilterCount > 0 || query.trim() ? '筛选结果' : '全部示例'}
+          </span>
           <span aria-live="polite" aria-atomic="true">
+            <span className="visually-hidden">玩家方案筛选结果：</span>
             {visibleSchemes.length} / {exampleSchemes.length}
           </span>
         </div>

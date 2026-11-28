@@ -217,7 +217,8 @@ export function WeaponPicker({
                     placeholder="搜索武器、种类或标签（空格组合）"
                   />
                 </label>
-                <b aria-live="polite">
+                <b aria-live="polite" aria-atomic="true">
+                  <span className="visually-hidden">武器筛选结果：</span>
                   {shown.length} / {items.length}
                 </b>
               </div>
