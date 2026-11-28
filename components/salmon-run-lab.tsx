@@ -78,6 +78,7 @@ export function SalmonRunLab() {
     );
   const manuallyEdited = useRef(false);
   const refreshSchedule = useRef<() => void>(() => {});
+  const scheduleRequest = useRef<AbortController | null>(null);
   const selected = selectedIds.map(
     (id) => salmonWeapons.find((item) => item.id === id) ?? salmonWeapons[0],
   );
@@ -175,37 +176,38 @@ export function SalmonRunLab() {
       return false;
     }
   };
-  const loadSchedule = () => {
-    setStatus('loading');
-    void fetchSchedule()
+  const requestSchedule = () => {
+    scheduleRequest.current?.abort();
+    const controller = new AbortController();
+    scheduleRequest.current = controller;
+    void fetchSchedule(controller.signal)
       .then((envelope) => {
+        if (controller.signal.aborted) return;
         const storage = getScheduleStorage();
         if (storage) writeSalmonScheduleCache(storage, envelope);
         acceptSchedule(envelope, 'live');
       })
       .catch(() => {
+        if (controller.signal.aborted) return;
         if (!acceptCachedSchedule()) setStatus('error');
+      })
+      .finally(() => {
+        if (scheduleRequest.current === controller)
+          scheduleRequest.current = null;
       });
+  };
+  const loadSchedule = () => {
+    setStatus('loading');
+    requestSchedule();
   };
   useEffect(() => {
     refreshSchedule.current = loadSchedule;
   });
   useEffect(() => {
-    let active = true;
-    const controller = new AbortController();
-    void fetchSchedule(controller.signal)
-      .then((envelope) => {
-        if (!active) return;
-        const storage = getScheduleStorage();
-        if (storage) writeSalmonScheduleCache(storage, envelope);
-        acceptSchedule(envelope, 'live');
-      })
-      .catch(() => {
-        if (active && !acceptCachedSchedule()) setStatus('error');
-      });
+    requestSchedule();
     return () => {
-      active = false;
-      controller.abort();
+      scheduleRequest.current?.abort();
+      scheduleRequest.current = null;
     };
   }, []);
   useEffect(() => {
