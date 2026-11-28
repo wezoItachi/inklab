@@ -40,6 +40,12 @@ void test('creates an honest versioned snapshot for every catalog weapon', () =>
       snapshot.fields.find(({ label }) => label === '系统建议')?.status,
       'demo',
     );
+    const subInkNote = snapshot.fields.find(
+      ({ label }) => label === '副武耗墨',
+    )?.note;
+    assert.doesNotMatch(subInkNote ?? '', /Lv/);
+    if (weapon.sub.baseInkCost !== null)
+      assert.match(subInkNote ?? '', /第 \d 档/);
   }
 });
 

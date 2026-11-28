@@ -31,6 +31,9 @@ void test('sub ink saver exposes its standard curve and weapon-specific threshol
   assert.equal(definition.status, 'verified');
   assert.equal(definition.minimumEffectiveAp, 3);
   assert.equal(definition.thresholdScope, 'weapon-specific');
+  assert.match(definition.formulaLabel, /第 0–4 档/);
+  assert.doesNotMatch(definition.formulaLabel, /Lv/);
+  assert.doesNotMatch(definition.sourceNote, /Lv/);
   assert.equal(getAbilityCurveSample('iss', 0)?.benefitPercent, 0);
   assert.ok(
     Math.abs((getAbilityCurveSample('iss', 57)?.benefitPercent ?? 0) - 35) <

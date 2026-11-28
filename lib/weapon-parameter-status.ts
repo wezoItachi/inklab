@@ -118,7 +118,7 @@ export function getWeaponParameterSnapshot(
         note:
           weapon.sub.baseInkCost === null
             ? '副武器身份已导入，基础耗墨尚未逐字段核对'
-            : `基础耗墨 ${weapon.sub.baseInkCost}% · 副省 Lv${weapon.sub.inkSaverLevel}`,
+            : `基础耗墨 ${weapon.sub.baseInkCost}% · 副省第 ${weapon.sub.inkSaverLevel} 档`,
       },
       {
         label: '副武增强对象',

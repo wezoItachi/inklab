@@ -169,9 +169,9 @@ const subInkSaverCurve: AbilityCurveDefinition = {
   status: 'verified',
   title: '副武器耗墨倍率（标准档）',
   outputLabel: '耗墨降低',
-  formulaLabel: '按副武器 Lv0–Lv4 档位插值',
+  formulaLabel: '按副武器第 0–4 档插值',
   sourceNote:
-    '能力三点值与副武器档位已和 Leanny 12.0 固定快照及 Sendou.ink 构建分析器实现交叉核对；百科显示 Lv2 标准档，实验室按当前副武器实际档位计算。',
+    '能力三点值与副武器档位已和 Leanny 12.0 固定快照及 Sendou.ink 构建分析器实现交叉核对；百科显示第 2 标准档，实验室按当前副武器实际档位计算。',
   minimumEffectiveAp: 3,
   minimumEffectiveRule:
     '所有五个副武器档位在首个可装备投入 3AP 时都会改变耗墨倍率；实际完整使用次数临界点仍取决于副武器和墨水槽容量。',
