@@ -1538,6 +1538,7 @@ button {
   margin: 5px 0 0;
 }
 .context-analysis-link {
+  min-height: 24px;
   margin-top: 8px;
   padding: 4px 7px;
   border: 1px solid #cbd6f4;
@@ -3354,8 +3355,12 @@ button {
   line-height: 1.5;
 }
 .salmon-source-note a {
+  display: inline-block;
+  min-height: 24px;
+  padding-block: 4px;
   color: var(--purple);
   font-weight: 800;
+  line-height: 16px;
 }
 .salmon-source-note > span > small {
   display: block;
@@ -3970,6 +3975,7 @@ button {
 }
 .build-weapon button {
   justify-self: start;
+  min-height: 24px;
   border: 0;
   background: transparent;
   padding: 0;

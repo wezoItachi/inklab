@@ -35,3 +35,20 @@ void test('native disclosure controls receive the shared keyboard focus ring', (
     /:where\([\s\S]*?summary,[\s\S]*?\):focus-visible\s*\{/,
   );
 });
+
+void test('compact public controls preserve a practical touch target', () => {
+  const stylesheet = readFileSync('app/globals.css', 'utf8');
+  for (const selector of [
+    '.context-analysis-link',
+    '.salmon-source-note a',
+    '.build-weapon button',
+    '.parameter-field-note a',
+  ]) {
+    const escaped = selector.replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
+    assert.match(
+      stylesheet,
+      new RegExp(`${escaped}\\s*\\{[^}]*min-height:\\s*24px`, 's'),
+      `${selector} must keep a 24px minimum height`,
+    );
+  }
+});
