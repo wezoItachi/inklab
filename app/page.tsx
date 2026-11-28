@@ -608,7 +608,7 @@ export default function Home() {
           : shareStatus === 'error'
             ? '分享链接复制失败，链接已写入浏览器地址栏。'
             : restoreNotice === 'url'
-              ? '已从分享链接导入武器、57AP 配装与当前分析能力。'
+              ? '已从分享链接导入武器、完整槽位状态与当前分析能力。'
               : restoreNotice === 'local'
                 ? '已恢复此浏览器上次保存的配装与分析能力。'
                 : clearNotice === 'cleared'
@@ -1169,8 +1169,8 @@ export default function Home() {
                         <b>{equippedAp} / 57 AP</b>
                       </div>
                       <p className="share-scope-note">
-                        分享链接包含当前武器、57AP
-                        配装与正在查看的能力；不包含配装图作者、标签或备注。
+                        分享链接包含当前武器、12 个槽位（当前 {equippedAp}
+                        AP）与正在查看的能力；不包含配装图作者、标签或备注。
                       </p>
                     </div>
                     <div className="gear-stack compact-gears">
