@@ -123,10 +123,13 @@ function truncate(
   maxWidth: number,
 ) {
   if (context.measureText(text).width <= maxWidth) return text;
-  let output = text;
-  while (output.length && context.measureText(`${output}…`).width > maxWidth)
-    output = output.slice(0, -1);
-  return `${output}…`;
+  const output = Array.from(text);
+  while (
+    output.length &&
+    context.measureText(`${output.join('')}…`).width > maxWidth
+  )
+    output.pop();
+  return `${output.join('')}…`;
 }
 
 async function loadImages(urls: string[]) {
