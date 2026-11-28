@@ -535,6 +535,7 @@ export default function Home() {
     setFocus(mainRecommendation.focusAbilityId);
     setAnalysisApPreview(null);
     setLabMode('single');
+    focusWorkspaceStart();
   };
   const selectWeapon = (nextWeaponId: string) => {
     setWeaponId(nextWeaponId);
