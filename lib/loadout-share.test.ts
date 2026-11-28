@@ -122,8 +122,15 @@ void test('share query rejects unknown required ids and malformed AP totals', ()
 
 void test('share query rejects an oversized address before parsing fields', () => {
   const oversized = `?w=${weapons[0].id}&g=${'x'.repeat(2_048)}`;
-  assert.equal(hasLoadoutShareQuery(oversized), false);
+  assert.equal(hasLoadoutShareQuery(oversized), true);
   assert.equal(decodeLoadoutQuery(oversized, weaponIds, abilityIds), undefined);
+});
+
+void test('share query detection only accepts complete parameter names', () => {
+  assert.equal(hasLoadoutShareQuery('?preview=a&w=x&g=y'), true);
+  assert.equal(hasLoadoutShareQuery('?preview=w=x%26g=y'), false);
+  assert.equal(hasLoadoutShareQuery('?weapon=x&gear=y'), false);
+  assert.equal(hasLoadoutShareQuery('?w&g'), true);
 });
 
 void test('share query marks the current schema and rejects unknown versions', () => {

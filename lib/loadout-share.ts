@@ -46,9 +46,10 @@ export function buildLoadoutShareUrl(
 }
 
 export function hasLoadoutShareQuery(search: string) {
-  if (search.length > MAX_LOADOUT_QUERY_LENGTH) return false;
-  const query = new URLSearchParams(search);
-  return query.has('w') && query.has('g');
+  const query = search.startsWith('?') ? search.slice(1) : search;
+  const hasField = (name: string) =>
+    new RegExp(`(?:^|&)${name}(?:=|&|$)`).test(query);
+  return hasField('w') && hasField('g');
 }
 
 export function decodeLoadoutQuery(
