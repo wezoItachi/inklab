@@ -5,7 +5,31 @@ export type ClipboardWriter = {
 type CopyTextOptions = {
   clipboard?: ClipboardWriter | null;
   fallback?: (text: string) => boolean;
+  timeoutMs?: number;
 };
+
+const DEFAULT_CLIPBOARD_TIMEOUT_MS = 2_000;
+
+async function writeClipboardWithTimeout(
+  clipboard: ClipboardWriter,
+  text: string,
+  timeoutMs: number,
+) {
+  let timeout: ReturnType<typeof setTimeout> | undefined;
+  try {
+    await Promise.race([
+      clipboard.writeText(text),
+      new Promise<never>((_, reject) => {
+        timeout = setTimeout(
+          () => reject(new Error('clipboard write timed out')),
+          Math.max(0, timeoutMs),
+        );
+      }),
+    ]);
+  } finally {
+    if (timeout !== undefined) clearTimeout(timeout);
+  }
+}
 
 function browserClipboard(): ClipboardWriter | null {
   return typeof navigator === 'undefined'
@@ -51,7 +75,11 @@ export async function copyTextToClipboard(
     'clipboard' in options ? options.clipboard : browserClipboard();
   if (clipboard) {
     try {
-      await clipboard.writeText(text);
+      await writeClipboardWithTimeout(
+        clipboard,
+        text,
+        options.timeoutMs ?? DEFAULT_CLIPBOARD_TIMEOUT_MS,
+      );
       return true;
     } catch {
       // Permission-denied and embedded browsers can still support the legacy path.

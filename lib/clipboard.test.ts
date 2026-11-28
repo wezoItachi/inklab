@@ -36,6 +36,22 @@ void test('clipboard rejection falls back without losing the share text', async 
   assert.equal(fallbackText, 'share-url');
 });
 
+void test('clipboard timeout falls back instead of blocking sharing indefinitely', async () => {
+  let fallbackText = '';
+  const result = await copyTextToClipboard('share-url', {
+    clipboard: {
+      writeText: () => new Promise(() => {}),
+    },
+    fallback: (text) => {
+      fallbackText = text;
+      return true;
+    },
+    timeoutMs: 1,
+  });
+  assert.equal(result, true);
+  assert.equal(fallbackText, 'share-url');
+});
+
 void test('copy failure remains explicit when no method succeeds', async () => {
   assert.equal(
     await copyTextToClipboard('share-url', {
