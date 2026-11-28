@@ -245,15 +245,23 @@ export function MotionLab() {
               }
             }}
             onPointerDown={(e) => {
-              e.currentTarget.setPointerCapture(e.pointerId);
+              try {
+                e.currentTarget.setPointerCapture(e.pointerId);
+              } catch {
+                // The current pointer event remains usable without capture.
+              }
               pointer(e);
             }}
             onPointerMove={(e) => {
               if (e.currentTarget.hasPointerCapture(e.pointerId)) pointer(e);
             }}
             onPointerUp={(e) => {
-              e.currentTarget.releasePointerCapture(e.pointerId);
-              setInput(0, 0, '触摸 / 鼠标');
+              try {
+                if (e.currentTarget.hasPointerCapture(e.pointerId))
+                  e.currentTarget.releasePointerCapture(e.pointerId);
+              } finally {
+                setInput(0, 0, '触摸 / 鼠标');
+              }
             }}
             onPointerCancel={() => setInput(0, 0, '触摸 / 鼠标')}
             onLostPointerCapture={() => setInput(0, 0, '触摸 / 鼠标')}
