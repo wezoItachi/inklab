@@ -146,6 +146,7 @@ try {
     'name="viewport"',
     'name="theme-color"',
     'property="og:title"',
+    'class="javascript-required"',
   ]) {
     if (!pageBody.includes(marker)) {
       throw new Error(`首页缺少服务端渲染标记：${marker}`);
