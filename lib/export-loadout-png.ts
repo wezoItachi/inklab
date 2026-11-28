@@ -234,8 +234,26 @@ export function canvasToPngBlob(
   });
 }
 
+export function waitForDocumentFonts(
+  ready: PromiseLike<unknown> | undefined,
+  timeoutMs = 2_000,
+) {
+  if (!ready) return Promise.resolve();
+  return new Promise<void>((resolve) => {
+    let settled = false;
+    const finish = () => {
+      if (settled) return;
+      settled = true;
+      clearTimeout(timeout);
+      resolve();
+    };
+    const timeout = setTimeout(finish, timeoutMs);
+    Promise.resolve(ready).then(finish, finish);
+  });
+}
+
 export async function exportLoadoutPng(data: LoadoutCardData) {
-  await document.fonts?.ready;
+  await waitForDocumentFonts(document.fonts?.ready);
   const canvas = document.createElement('canvas');
   canvas.width = 1200;
   canvas.height = 630;

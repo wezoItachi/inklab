@@ -5,6 +5,7 @@ import {
   formatExportSlotAp,
   getExportLoadoutAp,
   sanitizePngFilename,
+  waitForDocumentFonts,
 } from './export-loadout-png.ts';
 import { normalizeCardText, normalizeTags } from './export-loadout-metadata.ts';
 
@@ -72,4 +73,11 @@ void test('PNG encoding resolves, rejects null output, and times out safely', as
     canvasToPngBlob({ toBlob: () => undefined }, 1),
     /PNG encoding timeout/,
   );
+});
+
+void test('font readiness never blocks a local export indefinitely', async () => {
+  await waitForDocumentFonts(undefined);
+  await waitForDocumentFonts(Promise.resolve());
+  await waitForDocumentFonts(Promise.reject(new Error('font failed')));
+  await waitForDocumentFonts(new Promise(() => {}), 1);
 });
