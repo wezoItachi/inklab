@@ -433,13 +433,16 @@ export function selectActiveRotation(
   now = new Date(),
 ) {
   const timestamp = now.getTime();
-  return (
-    rotations.find(
-      (item) =>
-        Date.parse(item.startTime) <= timestamp &&
-        timestamp < Date.parse(item.endTime),
-    ) ??
-    rotations.find((item) => Date.parse(item.startTime) > timestamp) ??
-    null
-  );
+  const active = rotations.reduce<SalmonRotation | null>((best, item) => {
+    const start = Date.parse(item.startTime);
+    const end = Date.parse(item.endTime);
+    if (start > timestamp || timestamp >= end) return best;
+    return !best || start > Date.parse(best.startTime) ? item : best;
+  }, null);
+  if (active) return active;
+  return rotations.reduce<SalmonRotation | null>((best, item) => {
+    const start = Date.parse(item.startTime);
+    if (start <= timestamp) return best;
+    return !best || start < Date.parse(best.startTime) ? item : best;
+  }, null);
 }

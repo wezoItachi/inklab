@@ -176,3 +176,29 @@ void test('schedule parser accepts wrapped splatoon3.ink data and selects curren
     'Current',
   );
 });
+
+void test('active rotation selection does not depend on upstream array order', () => {
+  const rotation = (stage: string, startTime: string, endTime: string) => ({
+    stage,
+    startTime,
+    endTime,
+    weapons: [],
+  });
+  const rotations = [
+    rotation('Later', '2026-10-10T00:00:00Z', '2026-10-11T00:00:00Z'),
+    rotation('Next', '2026-10-09T00:00:00Z', '2026-10-10T00:00:00Z'),
+    rotation('Current', '2026-10-08T00:00:00Z', '2026-10-09T00:00:00Z'),
+  ];
+  assert.equal(
+    selectActiveRotation(rotations, new Date('2026-10-08T12:00:00Z'))?.stage,
+    'Current',
+  );
+  assert.equal(
+    selectActiveRotation(rotations, new Date('2026-10-07T12:00:00Z'))?.stage,
+    'Current',
+  );
+  assert.equal(
+    selectActiveRotation(rotations, new Date('2026-10-12T00:00:00Z')),
+    null,
+  );
+});
