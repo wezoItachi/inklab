@@ -1,6 +1,11 @@
 import assert from 'node:assert/strict';
 import test from 'node:test';
-import { getPageHash, parsePageHash } from './page-navigation.ts';
+import {
+  getPageHash,
+  getPageTitle,
+  pageIds,
+  parsePageHash,
+} from './page-navigation.ts';
 
 void test('page hashes resolve every public Web section', () => {
   assert.equal(parsePageHash('#lab'), 'lab');
@@ -19,4 +24,10 @@ void test('page hash parsing is tolerant and safely defaults to the laboratory',
 void test('page hash generation keeps section links stable', () => {
   assert.equal(getPageHash('lab'), '#lab');
   assert.equal(getPageHash('library'), '#library');
+});
+
+void test('every public section receives a distinct browser title', () => {
+  const titles = pageIds.map(getPageTitle);
+  assert.equal(new Set(titles).size, pageIds.length);
+  for (const title of titles) assert.match(title, /INKLAB/);
 });

@@ -65,7 +65,12 @@ import { copyTextToClipboard } from '@/lib/clipboard';
 import { WeaponPicker } from '@/components/weapon-picker';
 import { SectionErrorBoundary } from '@/components/section-error-boundary';
 import type { WeaponPickerItem } from '@/lib/weapon-picker';
-import { getPageHash, parsePageHash, type PageId } from '@/lib/page-navigation';
+import {
+  getPageHash,
+  getPageTitle,
+  parsePageHash,
+  type PageId,
+} from '@/lib/page-navigation';
 import {
   buildAbilityContext,
   getAbilityLabScopeNote,
@@ -309,6 +314,9 @@ export default function Home() {
       window.removeEventListener('hashchange', syncPageFromHash);
     };
   }, []);
+  useEffect(() => {
+    document.title = getPageTitle(page);
+  }, [page]);
   const selectedPart =
     selectedSlot === null ? null : getAbilityPartForSlot(selectedSlot);
   const filtered =
