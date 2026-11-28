@@ -427,6 +427,15 @@ export default function Home() {
     return () => window.clearTimeout(timer);
   }, [clearNotice]);
   useEffect(() => {
+    if (!clearedSlots || slots.every(([abilityId]) => abilityId === null))
+      return undefined;
+    const timer = window.setTimeout(() => {
+      setClearedSlots(null);
+      setClearNotice('idle');
+    }, 0);
+    return () => window.clearTimeout(timer);
+  }, [clearedSlots, slots]);
+  useEffect(() => {
     if (!localReady) return undefined;
     const timer = window.setTimeout(() => setShareStatus('idle'), 0);
     return () => window.clearTimeout(timer);
