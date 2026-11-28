@@ -1,4 +1,5 @@
 import type { EditableLoadoutSlot } from './loadouts.ts';
+import { canPlaceAbilityInSlot } from './abilities.ts';
 
 export const LOCAL_LOADOUT_KEY = 'inklab:loadout:v1';
 
@@ -78,6 +79,13 @@ export function decodeLoadoutQuery(
   if (slots.length !== 12 || slots.some((slot) => !slot)) return undefined;
   const validSlots = slots as EditableLoadoutSlot[];
   if (validSlots.some(([, ap], index) => ap !== (index % 4 === 0 ? 10 : 3)))
+    return undefined;
+  if (
+    validSlots.some(
+      ([abilityId], index) =>
+        abilityId !== null && !canPlaceAbilityInSlot(abilityId, index),
+    )
+  )
     return undefined;
   return focusAbilityId
     ? { weaponId, slots: validSlots, focusAbilityId }

@@ -100,6 +100,33 @@ void test('share query rejects unknown required ids and malformed AP totals', ()
   );
 });
 
+void test('share query rejects exclusive abilities outside their main gear slot', () => {
+  const slots = clonePresetSlots(0);
+  slots[1] = ['og', 3];
+  assert.equal(
+    decodeLoadoutQuery(
+      encodeLoadoutQuery({ weaponId: weapons[0].id, slots }),
+      weaponIds,
+      abilityIds,
+    ),
+    undefined,
+  );
+
+  const wrongPartSlots = clonePresetSlots(0);
+  wrongPartSlots[4] = ['stealth', 10];
+  assert.equal(
+    decodeLoadoutQuery(
+      encodeLoadoutQuery({
+        weaponId: weapons[0].id,
+        slots: wrongPartSlots,
+      }),
+      weaponIds,
+      abilityIds,
+    ),
+    undefined,
+  );
+});
+
 void test('share query ignores a stale optional analysis id', () => {
   const state = {
     weaponId: weapons[0].id,
