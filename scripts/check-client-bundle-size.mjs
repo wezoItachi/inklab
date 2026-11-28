@@ -38,6 +38,18 @@ if (!pageChunkEntry) {
   throw new Error('构建清单中未找到首页脚本。');
 }
 
+const globalErrorEntry = manifestEntryByName('global-error');
+if (!globalErrorEntry) {
+  throw new Error('生产构建未生成自定义根布局故障恢复脚本。');
+}
+const globalErrorSource = readManifestFile(globalErrorEntry[1]).toString(
+  'utf8',
+);
+if (!globalErrorSource.includes('实验室界面未能完整启动')) {
+  throw new Error('根布局故障恢复脚本缺少 INKLAB 自定义恢复界面。');
+}
+console.log(`根布局故障恢复检查通过：${globalErrorEntry[1].file}。`);
+
 const [, pageChunk] = pageChunkEntry;
 const source = readManifestFile(pageChunk);
 const rawBytes = source.byteLength;
