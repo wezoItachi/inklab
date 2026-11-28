@@ -2,6 +2,7 @@ import type { EditableLoadoutSlot } from './loadouts.ts';
 import { canPlaceAbilityInSlot } from './abilities.ts';
 
 export const LOCAL_LOADOUT_KEY = 'inklab:loadout:v1';
+const MAX_ENCODED_SLOTS_LENGTH = 512;
 
 export type ShareableLoadout = {
   weaponId: string;
@@ -59,11 +60,18 @@ export function decodeLoadoutQuery(
     encodedFocusAbilityId && abilityIds.has(encodedFocusAbilityId)
       ? encodedFocusAbilityId
       : null;
-  if (!weaponId || !weaponIds.has(weaponId) || !encodedSlots) return undefined;
+  if (
+    !weaponId ||
+    !weaponIds.has(weaponId) ||
+    !encodedSlots ||
+    encodedSlots.length > MAX_ENCODED_SLOTS_LENGTH
+  )
+    return undefined;
 
-  const slots = encodedSlots
-    .split(',')
-    .map((encoded): EditableLoadoutSlot | undefined => {
+  const encodedSlotList = encodedSlots.split(',');
+  if (encodedSlotList.length !== 12) return undefined;
+  const slots = encodedSlotList.map(
+    (encoded): EditableLoadoutSlot | undefined => {
       const separator = encoded.lastIndexOf('.');
       if (separator < 1) return undefined;
       const abilityId = encoded.slice(0, separator);
@@ -74,9 +82,10 @@ export function decodeLoadoutQuery(
       )
         return undefined;
       return [abilityId === '_' ? null : abilityId, ap];
-    });
+    },
+  );
 
-  if (slots.length !== 12 || slots.some((slot) => !slot)) return undefined;
+  if (slots.some((slot) => !slot)) return undefined;
   const validSlots = slots as EditableLoadoutSlot[];
   if (validSlots.some(([, ap], index) => ap !== (index % 4 === 0 ? 10 : 3)))
     return undefined;

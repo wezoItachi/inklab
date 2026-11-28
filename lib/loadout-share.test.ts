@@ -110,6 +110,14 @@ void test('share query rejects unknown required ids and malformed AP totals', ()
     decodeLoadoutQuery(valid.replace('ssu', 'unknown'), weaponIds, abilityIds),
     undefined,
   );
+  assert.equal(
+    decodeLoadoutQuery(
+      `w=${weapons[0].id}&g=${'x'.repeat(513)}`,
+      weaponIds,
+      abilityIds,
+    ),
+    undefined,
+  );
 });
 
 void test('share query rejects exclusive abilities outside their main gear slot', () => {
