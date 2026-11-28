@@ -24,17 +24,24 @@ async function readBoundedResponseText(response: Response) {
   const decoder = new TextDecoder('utf-8', { fatal: true });
   let size = 0;
   let body = '';
-  while (true) {
-    const { done, value } = await reader.read();
-    if (done) break;
-    size += value.byteLength;
-    if (size > MAX_UPSTREAM_BYTES) {
-      await reader.cancel();
-      throw new Error('upstream payload too large');
+  try {
+    while (true) {
+      const { done, value } = await reader.read();
+      if (done) break;
+      size += value.byteLength;
+      if (size > MAX_UPSTREAM_BYTES)
+        throw new Error('upstream payload too large');
+      body += decoder.decode(value, { stream: true });
     }
-    body += decoder.decode(value, { stream: true });
+    return body + decoder.decode();
+  } catch (error) {
+    try {
+      await reader.cancel();
+    } catch {
+      // Preserve the validation error if canceling a broken stream also fails.
+    }
+    throw error;
   }
-  return body + decoder.decode();
 }
 
 export async function fetchSalmonSchedule(fetcher: ScheduleFetcher = fetch) {

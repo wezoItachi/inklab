@@ -54,6 +54,7 @@ void test('schedule proxy validates upstream data before publishing it', async (
 });
 
 void test('schedule proxy rejects invalid and oversized upstream payloads', async () => {
+  let malformedStreamCanceled = false;
   await assert.rejects(
     fetchSalmonSchedule(async () => Response.json({ data: {} })),
     /invalid upstream schedule/,
@@ -75,10 +76,21 @@ void test('schedule proxy rejects invalid and oversized upstream payloads', asyn
   );
   await assert.rejects(
     fetchSalmonSchedule(
-      async () => new Response(Uint8Array.from([0xff, 0xfe, 0xfd])),
+      async () =>
+        new Response(
+          new ReadableStream<Uint8Array>({
+            start(controller) {
+              controller.enqueue(Uint8Array.from([0xff, 0xfe, 0xfd]));
+            },
+            cancel() {
+              malformedStreamCanceled = true;
+            },
+          }),
+        ),
     ),
     /encoded data was not valid|encoding/i,
   );
+  assert.equal(malformedStreamCanceled, true);
 });
 
 void test('schedule endpoint publishes a cacheable validated envelope', async () => {
