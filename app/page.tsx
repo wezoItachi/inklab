@@ -790,7 +790,10 @@ export default function Home() {
       >
         <span className="visually-hidden">{pageMeta.label}内容开始</span>
       </span>
-      <SectionErrorBoundary key={page} sectionLabel={pageMeta.label}>
+      <SectionErrorBoundary
+        key={page === 'lab' ? `${page}:${labMode}` : page}
+        sectionLabel={pageMeta.label}
+      >
         {page === 'salmon' ? (
           <Suspense
             fallback={
