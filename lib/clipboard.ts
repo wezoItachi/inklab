@@ -50,15 +50,21 @@ function legacyCopyText(text: string) {
   textarea.setAttribute('aria-hidden', 'true');
   textarea.style.position = 'fixed';
   textarea.style.opacity = '0';
-  document.body.appendChild(textarea);
-  textarea.select();
+  let appended = false;
   try {
+    document.body.appendChild(textarea);
+    appended = true;
+    textarea.select();
     // oxlint-disable-next-line typescript/no-deprecated -- Intentional fallback for browsers that deny the modern Clipboard API.
     return document.execCommand('copy');
   } catch {
     return false;
   } finally {
-    textarea.remove();
+    try {
+      if (appended) textarea.remove();
+    } catch {
+      // A hostile DOM shim must not prevent the original focus from returning.
+    }
     try {
       activeElement?.focus({ preventScroll: true });
     } catch {

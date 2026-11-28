@@ -133,3 +133,63 @@ void test('legacy copy exceptions remain explicit and restore the active element
     else Reflect.deleteProperty(globalThis, 'HTMLElement');
   }
 });
+
+void test('legacy selection failures still remove the temporary input', async () => {
+  const documentDescriptor = Object.getOwnPropertyDescriptor(
+    globalThis,
+    'document',
+  );
+  const htmlElementDescriptor = Object.getOwnPropertyDescriptor(
+    globalThis,
+    'HTMLElement',
+  );
+  let focusRestored = false;
+  let textareaRemoved = false;
+
+  class FakeHTMLElement {
+    focus() {
+      focusRestored = true;
+    }
+  }
+  const textarea = {
+    value: '',
+    readOnly: false,
+    tabIndex: 0,
+    style: { position: '', opacity: '' },
+    setAttribute() {},
+    select() {
+      throw new Error('selection unavailable');
+    },
+    remove() {
+      textareaRemoved = true;
+    },
+  };
+  Object.defineProperty(globalThis, 'HTMLElement', {
+    configurable: true,
+    value: FakeHTMLElement,
+  });
+  Object.defineProperty(globalThis, 'document', {
+    configurable: true,
+    value: {
+      activeElement: new FakeHTMLElement(),
+      createElement: () => textarea,
+      body: { appendChild() {} },
+      execCommand: () => true,
+    },
+  });
+  try {
+    assert.equal(
+      await copyTextToClipboard('share-url', { clipboard: null }),
+      false,
+    );
+    assert.equal(textareaRemoved, true);
+    assert.equal(focusRestored, true);
+  } finally {
+    if (documentDescriptor)
+      Object.defineProperty(globalThis, 'document', documentDescriptor);
+    else Reflect.deleteProperty(globalThis, 'document');
+    if (htmlElementDescriptor)
+      Object.defineProperty(globalThis, 'HTMLElement', htmlElementDescriptor);
+    else Reflect.deleteProperty(globalThis, 'HTMLElement');
+  }
+});
