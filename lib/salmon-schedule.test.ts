@@ -8,6 +8,7 @@ import {
   readSalmonScheduleCache,
   SALMON_SCHEDULE_CACHE_KEY,
   writeSalmonScheduleCache,
+  parseSalmonRotations,
 } from './salmon-schedule.ts';
 
 const rotations = [
@@ -61,6 +62,35 @@ void test('schedule envelope rejects malformed dates and partial weapons', () =>
     }),
     null,
   );
+});
+
+void test('upstream schedule parser rejects blank weapon names and normalizes text', () => {
+  const payload = {
+    data: {
+      coopGroupingSchedule: {
+        regularSchedules: {
+          nodes: [
+            {
+              startTime: rotations[0].startTime,
+              endTime: rotations[0].endTime,
+              setting: {
+                coopStage: { name: '  Sockeye Station  ' },
+                weapons: rotations[0].weapons.map((weapon) => ({
+                  id: `  ${weapon.id}  `,
+                  name: `  ${weapon.name}  `,
+                })),
+              },
+            },
+          ],
+        },
+      },
+    },
+  };
+  assert.deepEqual(parseSalmonRotations(payload), rotations);
+
+  payload.data.coopGroupingSchedule.regularSchedules.nodes[0].setting.weapons[2].name =
+    '   ';
+  assert.deepEqual(parseSalmonRotations(payload), []);
 });
 
 void test('schedule cache failure remains non-fatal', () => {

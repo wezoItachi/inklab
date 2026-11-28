@@ -82,18 +82,21 @@ export function parseSalmonRotations(payload: unknown): SalmonRotation[] {
         id?: unknown;
         name?: unknown;
       };
-      if (typeof candidate.name !== 'string') return [];
+      if (typeof candidate.name !== 'string' || !candidate.name.trim())
+        return [];
+      const name = candidate.name.trim();
       const rawId = candidate.__splatoon3ink_id ?? candidate.id;
       const id =
-        typeof rawId === 'string' || typeof rawId === 'number'
-          ? String(rawId)
-          : candidate.name;
-      return [{ id, name: candidate.name }];
+        (typeof rawId === 'string' || typeof rawId === 'number') &&
+        String(rawId).trim()
+          ? String(rawId).trim()
+          : name;
+      return [{ id, name }];
     });
     if (parsedWeapons.length !== 4) return [];
     return [
       {
-        stage: value.setting.coopStage.name,
+        stage: value.setting.coopStage.name.trim(),
         startTime: value.startTime,
         endTime: value.endTime,
         weapons: parsedWeapons,
@@ -136,10 +139,13 @@ function parseRotation(value: unknown): SalmonRotation | null {
   if (weapons.length !== 4 || weapons.length !== candidate.weapons.length)
     return null;
   return {
-    stage: candidate.stage,
+    stage: candidate.stage.trim(),
     startTime: candidate.startTime,
     endTime: candidate.endTime,
-    weapons,
+    weapons: weapons.map(({ id, name }) => ({
+      id: id.trim(),
+      name: name.trim(),
+    })),
   };
 }
 
