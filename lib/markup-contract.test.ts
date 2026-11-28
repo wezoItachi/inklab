@@ -52,6 +52,10 @@ function containsExternalUrl(value: string | null) {
   return Boolean(value && /(?:^|[\s,])(?:https?:)?\/\//i.test(value.trim()));
 }
 
+function containsActiveUrlScheme(value: string | null) {
+  return Boolean(value && /^\s*(?:javascript|vbscript):/i.test(value));
+}
+
 void test('browser network gate distinguishes external and same-origin targets', () => {
   assert.equal(containsExternalUrl('https://example.com/data.json'), true);
   assert.equal(containsExternalUrl('//example.com/socket'), true);
@@ -61,6 +65,10 @@ void test('browser network gate distinguishes external and same-origin targets',
   );
   assert.equal(containsExternalUrl('/api/salmon-schedule'), false);
   assert.equal(containsExternalUrl(null), false);
+  assert.equal(containsActiveUrlScheme('javascript:alert(1)'), true);
+  assert.equal(containsActiveUrlScheme('  VBSCRIPT:msgbox(1)'), true);
+  assert.equal(containsActiveUrlScheme('/lab#analysis'), false);
+  assert.equal(containsActiveUrlScheme(null), false);
 });
 
 void test('native controls and images preserve baseline markup contracts', () => {
@@ -83,6 +91,8 @@ void test('native controls and images preserve baseline markup contracts', () =>
         const tag = node.tagName.getText(sourceFile);
         if (getAttribute(node, 'dangerouslySetInnerHTML'))
           problems.push(`${label}:${line} 禁止注入原始 HTML`);
+        if (['embed', 'object'].includes(tag))
+          problems.push(`${label}:${line} 禁止可执行嵌入对象`);
         if (tag === 'button' && !getAttribute(node, 'type'))
           problems.push(`${label}:${line} button 缺少显式 type`);
         if (tag === 'img' && !getAttribute(node, 'alt'))
@@ -104,6 +114,27 @@ void test('native controls and images preserve baseline markup contracts', () =>
           )
         )
           problems.push(`${label}:${line} link 资源必须使用同源地址`);
+        if (
+          tag === 'form' &&
+          containsExternalUrl(
+            getLiteralAttributeValue(getAttribute(node, 'action')),
+          )
+        )
+          problems.push(`${label}:${line} form 提交必须使用同源地址`);
+        if (
+          ['button', 'input'].includes(tag) &&
+          containsExternalUrl(
+            getLiteralAttributeValue(getAttribute(node, 'formAction')),
+          )
+        )
+          problems.push(`${label}:${line} formAction 必须使用同源地址`);
+        if (
+          tag === 'a' &&
+          containsActiveUrlScheme(
+            getLiteralAttributeValue(getAttribute(node, 'href')),
+          )
+        )
+          problems.push(`${label}:${line} 链接禁止使用可执行 URL 协议`);
         if (
           ['input', 'select', 'textarea'].includes(tag) &&
           !getAttribute(node, 'aria-label') &&
