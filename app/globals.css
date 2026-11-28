@@ -2878,7 +2878,10 @@ button {
   width: 224px;
   height: 224px;
   margin: 14px auto 18px;
+  border: 0;
   border-radius: 50%;
+  padding: 0;
+  color: inherit;
   touch-action: none;
   background:
     radial-gradient(circle, #fff 0 10%, transparent 11%),

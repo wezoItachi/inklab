@@ -36,7 +36,8 @@ export function MotionLab() {
   });
   const previousRef = useRef({ x: 0, y: -1, time: 0 }),
     reverseAtRef = useRef(0),
-    sourceRef = useRef('键鼠');
+    sourceRef = useRef('键鼠'),
+    controllerRef = useRef<string | null>(null);
   const setInput = useCallback(
     (rawX: number, rawY: number, source = '键鼠') => {
       const length = Math.hypot(rawX, rawY),
@@ -92,13 +93,21 @@ export function MotionLab() {
       const pads = navigator.getGamepads?.() || [],
         pad = Array.from(pads).find(Boolean);
       if (pad) {
-        setController(pad.id);
+        if (controllerRef.current !== pad.id) {
+          controllerRef.current = pad.id;
+          setController(pad.id);
+        }
         const x = Math.abs(pad.axes[0] || 0) > 0.07 ? pad.axes[0] || 0 : 0,
           y = Math.abs(pad.axes[1] || 0) > 0.07 ? pad.axes[1] || 0 : 0;
         if (x || y || sourceRef.current === '手柄') setInput(x, y, '手柄');
         const pressed = !!pad.buttons[0]?.pressed;
         if (pressed && !lastButton) jump();
         lastButton = pressed;
+      } else if (controllerRef.current !== null) {
+        controllerRef.current = null;
+        lastButton = false;
+        setController('未连接');
+        setInput(0, 0, '键鼠');
       }
       if (runningRef.current && ++frame % 3 === 0) {
         const v = stickRef.current;
@@ -128,8 +137,9 @@ export function MotionLab() {
       );
     const down = (e: KeyboardEvent) => {
       if (
-        ['input', 'textarea'].includes(
-          (e.target as HTMLElement)?.tagName?.toLowerCase(),
+        e.target instanceof Element &&
+        e.target.closest(
+          'button, a, input, textarea, select, [contenteditable="true"]',
         )
       )
         return;
@@ -153,7 +163,7 @@ export function MotionLab() {
       window.removeEventListener('keyup', up);
     };
   }, [jump, setInput]);
-  const pointer = (e: PointerEvent<HTMLDivElement>) => {
+  const pointer = (e: PointerEvent<HTMLButtonElement>) => {
     const r = e.currentTarget.getBoundingClientRect();
     setInput(
       (e.clientX - r.left - r.width / 2) / (r.width * 0.42),
@@ -210,8 +220,16 @@ export function MotionLab() {
           <Title n="02" text="模拟摇杆">
             <small>拖动圆盘，Space / 手柄 A 跳跃</small>
           </Title>
-          <div
+          <button
+            type="button"
             className="stick-zone"
+            aria-label="模拟摇杆触控区；也可以使用 WASD、方向键和空格"
+            onKeyDown={(event) => {
+              if (event.key === ' ' || event.key === 'Enter') {
+                event.preventDefault();
+                jump();
+              }
+            }}
             onPointerDown={(e) => {
               e.currentTarget.setPointerCapture(e.pointerId);
               pointer(e);
@@ -223,6 +241,8 @@ export function MotionLab() {
               e.currentTarget.releasePointerCapture(e.pointerId);
               setInput(0, 0, '触摸 / 鼠标');
             }}
+            onPointerCancel={() => setInput(0, 0, '触摸 / 鼠标')}
+            onLostPointerCapture={() => setInput(0, 0, '触摸 / 鼠标')}
           >
             <i />
             <b
@@ -232,7 +252,7 @@ export function MotionLab() {
             >
               <span />
             </b>
-          </div>
+          </button>
           <div
             className={
               'motion-status ' +
@@ -242,6 +262,8 @@ export function MotionLab() {
                   ? 'error'
                   : '')
             }
+            aria-live="polite"
+            aria-atomic="true"
           >
             <span>
               {status.startsWith('滚行时机命中')
