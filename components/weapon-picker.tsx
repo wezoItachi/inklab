@@ -255,6 +255,8 @@ export function WeaponPicker({
                           <img
                             src={item.imageUrl}
                             alt=""
+                            loading="lazy"
+                            decoding="async"
                             onError={(event) => {
                               event.currentTarget.hidden = true;
                             }}
