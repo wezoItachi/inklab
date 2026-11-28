@@ -13,3 +13,10 @@ void test('every referenced CSS custom property is declared', () => {
   const missing = [...referenced].filter((name) => !declared.has(name)).sort();
   assert.deepEqual(missing, []);
 });
+
+void test('laboratory motion respects the browser reduction preference', () => {
+  const stylesheet = readFileSync('app/globals.css', 'utf8');
+  assert.match(stylesheet, /@media \(prefers-reduced-motion: reduce\)/);
+  assert.match(stylesheet, /transition-duration:\s*0\.01ms !important/);
+  assert.match(stylesheet, /animation-iteration-count:\s*1 !important/);
+});
