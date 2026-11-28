@@ -43,7 +43,7 @@ export function MainWeaponParameterAudit({ weaponId }: { weaponId: string }) {
           {summary['not-applicable'] > 0
             ? `；另有 ${summary['not-applicable']} 项机制不适用`
             : ''}
-          。待验证字段不用于精确攻略结论。
+          。待验证字段不用于精确攻略结论；覆盖率只统计当前已建且适用字段，不代表整把武器研究完成度。
         </p>
       ) : (
         <p>
@@ -51,7 +51,7 @@ export function MainWeaponParameterAudit({ weaponId }: { weaponId: string }) {
           {summary['not-applicable'] > 0
             ? `；另有 ${summary['not-applicable']} 项机制不适用`
             : ''}
-          。这只代表现有字段覆盖，不等同于整把武器的所有机制均已建模。
+          。这只代表现有字段覆盖，不代表整把武器研究完成度或所有机制均已建模。
         </p>
       )}
       {verificationRoutes.breakdown.length > 0 ? (
