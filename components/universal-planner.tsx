@@ -56,6 +56,7 @@ export function UniversalPlanner({
     () => buildUniversalGearPlan(selectedWeapons, goal, selectedPartId),
     [goal, selectedPartId, selectedWeapons],
   );
+  const goalLabel = goals.find((item) => item.id === goal)?.label ?? goal;
 
   const addWeapon = (id: string) => {
     setSelectedIds((current) =>
@@ -178,6 +179,15 @@ export function UniversalPlanner({
           )}
         </section>
         <aside className="planner-result">
+          <output
+            className="visually-hidden"
+            aria-live="polite"
+            aria-atomic="true"
+          >
+            {plan.candidate
+              ? `已比较 ${plan.selectedCount} 把武器；${selectedPartId ? '手动检查' : `按${goalLabel}推荐`}${plan.candidate.partLabel}，共通度 ${plan.candidate.compatibilityPercent}%`
+              : `当前选择 ${plan.selectedCount} 把武器；至少需要两把武器`}
+          </output>
           {plan.candidate ? (
             <PlannerResult
               plan={plan}
