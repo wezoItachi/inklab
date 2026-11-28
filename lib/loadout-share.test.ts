@@ -142,6 +142,26 @@ void test('share query marks the current schema and rejects unknown versions', (
   );
 });
 
+void test('share query rejects ambiguous duplicate loadout fields', () => {
+  const current = encodeLoadoutQuery({
+    weaponId: weapons[0].id,
+    slots: clonePresetSlots(0),
+  });
+
+  for (const duplicate of [
+    `${current}&v=1`,
+    `${current}&w=${weapons[1].id}`,
+    `${current}&g=${encodeURIComponent('_.10')}`,
+    `${current}&a=ism&a=iss`,
+  ]) {
+    assert.equal(
+      decodeLoadoutQuery(duplicate, weaponIds, abilityIds),
+      undefined,
+    );
+    assert.equal(hasLoadoutShareQuery(duplicate), true);
+  }
+});
+
 void test('share query rejects exclusive abilities outside their main gear slot', () => {
   const slots = clonePresetSlots(0);
   slots[1] = ['og', 3];

@@ -15,6 +15,10 @@ const legacyWeaponIdAliases: Readonly<Record<string, string>> = {
   'shooter-short-cstm11': 'shooter-precision',
 };
 
+function hasDuplicateLoadoutFields(query: URLSearchParams) {
+  return ['v', 'w', 'g', 'a'].some((key) => query.getAll(key).length > 1);
+}
+
 export function encodeLoadoutQuery({
   weaponId,
   slots,
@@ -54,6 +58,7 @@ export function decodeLoadoutQuery(
 ): ShareableLoadout | undefined {
   if (search.length > MAX_LOADOUT_QUERY_LENGTH) return undefined;
   const query = new URLSearchParams(search);
+  if (hasDuplicateLoadoutFields(query)) return undefined;
   const version = query.get('v');
   if (version !== null && version !== '1') return undefined;
   const encodedWeaponId = query.get('w');
