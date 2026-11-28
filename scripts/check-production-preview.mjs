@@ -147,6 +147,10 @@ try {
     'name="theme-color"',
     'property="og:title"',
     'class="javascript-required"',
+    'Data provided by Lean',
+    'AGPL-3.0 · 不提供担保',
+    'docs/DATA_AND_ASSETS.md',
+    'SECURITY.md',
   ]) {
     if (!pageBody.includes(marker)) {
       throw new Error(`首页缺少服务端渲染标记：${marker}`);
@@ -218,7 +222,7 @@ try {
   }
 
   console.log(
-    '生产预览检查通过：首页服务端内容、元数据、标题层级、安全响应头、同源资源边界、字体隐私、健康接口与 404 页面均正常。',
+    '生产预览检查通过：首页服务端内容、法律与来源入口、元数据、标题层级、安全响应头、同源资源边界、字体隐私、健康接口与 404 页面均正常。',
   );
 } finally {
   if (preview.exitCode === null) preview.kill('SIGTERM');
