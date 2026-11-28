@@ -85,6 +85,7 @@ Ver. 12.0.0 的 174 把对战武器名称直接取自固定上游快照的 `Comm
 - 加特林射击中续蓄和伞面发射共有 15 个上游叶对象省略的布尔字段。省略不直接记为 `false`；界面与 [`verification/Capability-observation-protocol-v11.3.0.md`](verification/Capability-observation-protocol-v11.3.0.md) 已定义正／负结果、复测次数与排除条件，等待运行时默认值或实机录像关闭字段。
 - 版本状态：Nintendo 已于 2026-11-18 发布 Ver. 12.0.0；Leanny 已公开 `data/parameter/1200` 参数快照。当前字段固定核对到上游提交 `b669d55e0eef1f1a7f18cb7468c636ed7746c189`，迁移边界见 [`verification/Version-transition-v12.0.0.md`](verification/Version-transition-v12.0.0.md)。
 - `lib/weapon-parameter-status.ts`：把每个字段分为“已核对 / 不适用 / 待验证 / 原型演示”，界面按字段展示状态。已核对与不适用字段必须带来源记录；待验证字段不得输出精确攻略结论。
+- 实验室的主武器核验表在正式构建中仍保持默认折叠但可主动展开。每个已核对字段会显示核对日期、完整字段路径，并链接到 `sources.json` 固定提交中的准确上游文件；待验证字段明确显示尚未关闭证据，不会只给出一个容易被误读的总百分比。
 
 Nintendo 官方更新公告用于确认版本发布和公开平衡调整；Sendou.ink 的公开实现仅用于公式与显示结果的交叉验证。正式数值导入时将保留版本、上游路径、参数字段和验证状态，不把第三方数据误标为 INKLAB 自有内容。Leanny 数据按其回复要求使用 **Data provided by Lean** 并链接 [`Leanny/splat3`](https://github.com/Leanny/splat3)。2026-10-26 的追加回复确认了请求中列出的鲑鱼跑／通用参数、未来版本更新和选定图片用途；这不应扩大解释为可以镜像完整上游仓库，也不代表 Nintendo 对游戏素材、名称和商标的底层权利已经转移。Sendouc 关于能力图标实际来源的说明仍作为单独证据保留。源码仓库已于 2026-10-20 公开，网站仍未部署。
 
