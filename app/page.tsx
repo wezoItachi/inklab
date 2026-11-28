@@ -286,7 +286,7 @@ export default function Home() {
     null,
   );
   const [shareStatus, setShareStatus] = useState<
-    'idle' | 'copied' | 'error' | 'unavailable'
+    'idle' | 'copying' | 'copied' | 'error' | 'unavailable'
   >('idle');
   const [localReady, setLocalReady] = useState(false);
   const [syncShareUrl, setSyncShareUrl] = useState(false);
@@ -487,6 +487,11 @@ export default function Home() {
   }, [clearedSlots, slots]);
   useEffect(() => {
     if (!localReady) return undefined;
+    shareOperationId.current += 1;
+    if (shareResetTimer.current !== null) {
+      window.clearTimeout(shareResetTimer.current);
+      shareResetTimer.current = null;
+    }
     const timer = window.setTimeout(() => setShareStatus('idle'), 0);
     return () => window.clearTimeout(timer);
   }, [focus, localReady, slots, weaponId]);
@@ -601,7 +606,7 @@ export default function Home() {
       window.clearTimeout(shareResetTimer.current);
       shareResetTimer.current = null;
     }
-    setShareStatus('idle');
+    setShareStatus('copying');
     const url = buildLoadoutShareUrl(
       window.location.origin,
       window.location.pathname,
@@ -705,23 +710,25 @@ export default function Home() {
         ? '配装图片保存失败，可以重试。'
         : shareStatus === 'copied'
           ? '分享链接已复制。'
-          : shareStatus === 'error'
-            ? '分享链接复制失败，链接已写入浏览器地址栏。'
-            : shareStatus === 'unavailable'
-              ? '分享链接复制失败，浏览器也拒绝更新地址栏。'
-              : restoreNotice === 'url'
-                ? '已从分享链接导入武器、完整槽位状态与当前分析能力。'
-                : restoreNotice === 'local'
-                  ? '已恢复此浏览器上次保存的配装与分析能力。'
-                  : restoreNotice === 'invalid'
-                    ? '分享链接无效，已使用安全回退配装；原地址保持不变。'
-                    : clearNotice === 'cleared'
-                      ? '配装已清空，五秒内可以撤销。'
-                      : clearNotice === 'restored'
-                        ? '已撤销清空并恢复原配装。'
-                        : storageStatus === 'unavailable'
-                          ? '浏览器本地存储不可用，本次编辑不会自动保存在此浏览器。'
-                          : '';
+          : shareStatus === 'copying'
+            ? '正在复制分享链接。'
+            : shareStatus === 'error'
+              ? '分享链接复制失败，链接已写入浏览器地址栏。'
+              : shareStatus === 'unavailable'
+                ? '分享链接复制失败，浏览器也拒绝更新地址栏。'
+                : restoreNotice === 'url'
+                  ? '已从分享链接导入武器、完整槽位状态与当前分析能力。'
+                  : restoreNotice === 'local'
+                    ? '已恢复此浏览器上次保存的配装与分析能力。'
+                    : restoreNotice === 'invalid'
+                      ? '分享链接无效，已使用安全回退配装；原地址保持不变。'
+                      : clearNotice === 'cleared'
+                        ? '配装已清空，五秒内可以撤销。'
+                        : clearNotice === 'restored'
+                          ? '已撤销清空并恢复原配装。'
+                          : storageStatus === 'unavailable'
+                            ? '浏览器本地存储不可用，本次编辑不会自动保存在此浏览器。'
+                            : '';
   return (
     <main className={`lab-surface zone-${pageMeta.zone}`}>
       <a className="skip-link" href="#workspace-start">
@@ -1281,15 +1288,21 @@ export default function Home() {
                             撤销清空
                           </button>
                         ) : null}
-                        <button type="button" onClick={copyShareLink}>
+                        <button
+                          type="button"
+                          disabled={shareStatus === 'copying'}
+                          onClick={copyShareLink}
+                        >
                           <Copy size={13} />
                           {shareStatus === 'copied'
                             ? '链接已复制'
-                            : shareStatus === 'error'
-                              ? '复制失败'
-                              : shareStatus === 'unavailable'
-                                ? '无法复制'
-                                : '复制分享链接'}
+                            : shareStatus === 'copying'
+                              ? '正在复制'
+                              : shareStatus === 'error'
+                                ? '复制失败'
+                                : shareStatus === 'unavailable'
+                                  ? '无法复制'
+                                  : '复制分享链接'}
                         </button>
                         <b>{equippedAp} / 57 AP</b>
                       </div>

@@ -90,6 +90,7 @@ export function SchemeLibrary({
         focusAbilityId: scheme.focusAbilityId,
       },
     );
+    setCopyStatus(`copying:${scheme.id}`);
     const copied = await copyTextToClipboard(url);
     if (operationId !== copyOperationId.current) return;
     if (copied) {
@@ -107,13 +108,15 @@ export function SchemeLibrary({
   return (
     <section className="workspace library-page">
       <output className="visually-hidden" aria-live="polite" aria-atomic="true">
-        {copyStatus?.startsWith('error:')
-          ? '分享链接复制失败，链接已写入浏览器地址栏。'
-          : copyStatus?.startsWith('unavailable:')
-            ? '分享链接复制失败，浏览器也拒绝更新地址栏。'
-            : copyStatus
-              ? '分享链接已复制。'
-              : ''}
+        {copyStatus?.startsWith('copying:')
+          ? '正在复制分享链接。'
+          : copyStatus?.startsWith('error:')
+            ? '分享链接复制失败，链接已写入浏览器地址栏。'
+            : copyStatus?.startsWith('unavailable:')
+              ? '分享链接复制失败，浏览器也拒绝更新地址栏。'
+              : copyStatus
+                ? '分享链接已复制。'
+                : ''}
       </output>
       <div className="intro">
         <div>
@@ -346,15 +349,21 @@ export function SchemeLibrary({
                   <p>{scheme.note}</p>
                 </div>
                 <div className="build-actions">
-                  <button type="button" onClick={() => copyScheme(scheme)}>
+                  <button
+                    type="button"
+                    disabled={copyStatus?.startsWith('copying:')}
+                    onClick={() => copyScheme(scheme)}
+                  >
                     <Copy size={14} />{' '}
                     {copyStatus === scheme.id
                       ? '链接已复制'
-                      : copyStatus === 'error:' + scheme.id
-                        ? '复制失败'
-                        : copyStatus === 'unavailable:' + scheme.id
-                          ? '无法复制'
-                          : '复制分享链接'}
+                      : copyStatus === 'copying:' + scheme.id
+                        ? '正在复制'
+                        : copyStatus === 'error:' + scheme.id
+                          ? '复制失败'
+                          : copyStatus === 'unavailable:' + scheme.id
+                            ? '无法复制'
+                            : '复制分享链接'}
                   </button>
                   <button
                     type="button"
