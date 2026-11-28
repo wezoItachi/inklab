@@ -11,7 +11,9 @@ const MAX_DATE_LENGTH = 64;
 function parseBoundedText(value: unknown, maxLength = MAX_TEXT_LENGTH) {
   if (typeof value !== 'string') return null;
   const text = value.trim();
-  return text && text.length <= maxLength ? text : null;
+  return text && text.length <= maxLength && !/[\p{Cc}\p{Cf}]/u.test(text)
+    ? text
+    : null;
 }
 
 function isValidDateText(value: unknown): value is string {

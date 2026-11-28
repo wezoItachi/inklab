@@ -146,6 +146,16 @@ void test('upstream schedule parser rejects blank weapon names and normalizes te
   payload.data.coopGroupingSchedule.regularSchedules.nodes[0].setting.weapons =
     [...rotations[0].weapons, { id: 'ignored', name: '   ' }];
   assert.deepEqual(parseSalmonRotations(payload), []);
+
+  payload.data.coopGroupingSchedule.regularSchedules.nodes[0].setting.weapons =
+    rotations[0].weapons;
+  payload.data.coopGroupingSchedule.regularSchedules.nodes[0].setting.coopStage.name =
+    'Sockeye\u202e Station';
+  assert.deepEqual(parseSalmonRotations(payload), []);
+
+  payload.data.coopGroupingSchedule.regularSchedules.nodes[0].setting.coopStage.name =
+    'Sockeye\nStation';
+  assert.deepEqual(parseSalmonRotations(payload), []);
 });
 
 void test('schedule cache failure remains non-fatal', () => {
