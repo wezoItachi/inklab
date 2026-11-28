@@ -99,6 +99,10 @@ try {
     '<html lang="zh-CN"',
     'INKLAB · Splatoon 3 配装实验室',
     '配装实验室',
+    'name="description"',
+    'name="viewport"',
+    'name="theme-color"',
+    'property="og:title"',
   ]) {
     if (!pageBody.includes(marker)) {
       throw new Error(`首页缺少服务端渲染标记：${marker}`);
@@ -108,7 +112,10 @@ try {
     Number(match[1]),
   );
   if (headingLevels[0] !== 1) {
-    throw new Error('首页必须从唯一的一级标题开始。');
+    throw new Error('首页必须从一级标题开始。');
+  }
+  if (headingLevels.filter((level) => level === 1).length !== 1) {
+    throw new Error('首页必须只包含一个一级标题。');
   }
   for (let index = 1; index < headingLevels.length; index += 1) {
     if (headingLevels[index] > headingLevels[index - 1] + 1) {
@@ -144,7 +151,7 @@ try {
   }
 
   console.log(
-    '生产预览检查通过：首页服务端内容、安全响应头、字体隐私与健康接口均正常。',
+    '生产预览检查通过：首页服务端内容、元数据、标题层级、安全响应头、字体隐私与健康接口均正常。',
   );
 } finally {
   if (preview.exitCode === null) preview.kill('SIGTERM');
