@@ -31,6 +31,8 @@ function legacyCopyText(text: string) {
   try {
     // oxlint-disable-next-line typescript/no-deprecated -- Intentional fallback for browsers that deny the modern Clipboard API.
     return document.execCommand('copy');
+  } catch {
+    return false;
   } finally {
     textarea.remove();
     activeElement?.focus({ preventScroll: true });

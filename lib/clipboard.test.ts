@@ -45,3 +45,66 @@ void test('copy failure remains explicit when no method succeeds', async () => {
     false,
   );
 });
+
+void test('legacy copy exceptions remain explicit and restore the active element', async () => {
+  const documentDescriptor = Object.getOwnPropertyDescriptor(
+    globalThis,
+    'document',
+  );
+  const htmlElementDescriptor = Object.getOwnPropertyDescriptor(
+    globalThis,
+    'HTMLElement',
+  );
+  let focusRestored = false;
+  let textareaRemoved = false;
+
+  class FakeHTMLElement {
+    focus() {
+      focusRestored = true;
+    }
+  }
+  const textarea = {
+    value: '',
+    readOnly: false,
+    tabIndex: 0,
+    style: { position: '', opacity: '' },
+    setAttribute() {},
+    select() {},
+    remove() {
+      textareaRemoved = true;
+    },
+  };
+  const fakeDocument = {
+    activeElement: new FakeHTMLElement(),
+    createElement: () => textarea,
+    body: { appendChild() {} },
+    execCommand: () => {
+      throw new Error('copy unavailable');
+    },
+  };
+
+  Object.defineProperty(globalThis, 'HTMLElement', {
+    configurable: true,
+    value: FakeHTMLElement,
+  });
+  Object.defineProperty(globalThis, 'document', {
+    configurable: true,
+    value: fakeDocument,
+  });
+  try {
+    assert.equal(
+      await copyTextToClipboard('share-url', { clipboard: null }),
+      false,
+    );
+    assert.equal(textarea.value, 'share-url');
+    assert.equal(textareaRemoved, true);
+    assert.equal(focusRestored, true);
+  } finally {
+    if (documentDescriptor)
+      Object.defineProperty(globalThis, 'document', documentDescriptor);
+    else Reflect.deleteProperty(globalThis, 'document');
+    if (htmlElementDescriptor)
+      Object.defineProperty(globalThis, 'HTMLElement', htmlElementDescriptor);
+    else Reflect.deleteProperty(globalThis, 'HTMLElement');
+  }
+});
