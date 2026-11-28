@@ -21,7 +21,7 @@ type ScheduleFetcher = (
 async function readBoundedResponseText(response: Response) {
   if (!response.body) return '';
   const reader = response.body.getReader();
-  const decoder = new TextDecoder();
+  const decoder = new TextDecoder('utf-8', { fatal: true });
   let size = 0;
   let body = '';
   while (true) {
