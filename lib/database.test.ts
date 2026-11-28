@@ -107,6 +107,35 @@ void test('database manifest keeps game data and authorization boundaries explic
   );
 });
 
+void test('source index keeps unique HTTPS references and valid review metadata', () => {
+  const ids = sourcesDocument.sources.map(({ id }) => id);
+  assert.equal(new Set(ids).size, ids.length);
+  for (const source of sourcesDocument.sources) {
+    assert.match(source.id, /^[a-z0-9][a-z0-9.-]*$/);
+    assert.ok(source.label.trim(), source.id);
+    assert.match(source.checkedAt, /^\d{4}-\d{2}-\d{2}$/);
+    assert.equal(
+      new Date(`${source.checkedAt}T00:00:00Z`).toISOString().slice(0, 10),
+      source.checkedAt,
+      source.id,
+    );
+    for (const key of [
+      'url',
+      'projectUrl',
+      'detailsUrl',
+      'permissionRecord',
+      'followUpPermissionRequest',
+      'followUpPermissionRecord',
+      'upstreamSource',
+    ] as const) {
+      const value = key in source ? source[key] : undefined;
+      if (typeof value === 'string') assert.match(value, /^https:\/\//, key);
+    }
+    if ('sourceCommit' in source && typeof source.sourceCommit === 'string')
+      assert.match(source.sourceCommit, /^[a-f0-9]{40}$/);
+  }
+});
+
 void test('battle parameter gap audit accounts for every normalized field', () => {
   assert.equal(battleParameterGapReport.gameVersion, '12.0.0');
   assert.equal(battleParameterGapReport.summary.weaponCount, 174);
