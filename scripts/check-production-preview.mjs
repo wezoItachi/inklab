@@ -35,6 +35,45 @@ const expectedHeaders = {
 };
 const forbiddenFontHosts = ['fonts.googleapis.com', 'fonts.gstatic.com'];
 
+function assertNoThirdPartyEmbeddedResources(html) {
+  for (const tagMatch of html.matchAll(
+    /<(script|img|link|iframe|source|video|audio)\b[^>]*>/gi,
+  )) {
+    const tag = tagMatch[0];
+    for (const attributeMatch of tag.matchAll(
+      /\b(?:src|srcset|href)\s*=\s*(?:"([^"]*)"|'([^']*)'|([^\s>]+))/gi,
+    )) {
+      const value = (
+        attributeMatch[1] ??
+        attributeMatch[2] ??
+        attributeMatch[3] ??
+        ''
+      ).trim();
+      if (/(?:^|[\s,])(?:https?:)?\/\//i.test(value)) {
+        throw new Error(`首页不应嵌入第三方资源：${value}`);
+      }
+    }
+  }
+}
+
+function assertNoThirdPartyStyleResources(directory) {
+  for (const entry of readdirSync(directory, { withFileTypes: true })) {
+    const path = join(directory, entry.name);
+    if (entry.isDirectory()) {
+      assertNoThirdPartyStyleResources(path);
+      continue;
+    }
+    if (extname(entry.name) !== '.css') continue;
+    const contents = readFileSync(path, 'utf8');
+    const externalUrl = contents.match(
+      /(?:url\(\s*['"]?|@import\s+['"])((?:https?:)?\/\/[^)'"\s;]+)/i,
+    )?.[1];
+    if (externalUrl) {
+      throw new Error(`页面样式不应嵌入第三方资源：${externalUrl}`);
+    }
+  }
+}
+
 function assertNoThirdPartyFontHosts(directory) {
   for (const entry of readdirSync(directory, { withFileTypes: true })) {
     const path = join(directory, entry.name);
@@ -133,6 +172,8 @@ try {
       throw new Error(`首页不应加载第三方字体资源：${forbiddenHost}`);
     }
   }
+  assertNoThirdPartyEmbeddedResources(pageBody);
+  assertNoThirdPartyStyleResources(resolve(root, 'dist', 'client'));
   if (
     /<link\s+rel="preload"\s+as="image"\s+href="\/assets\/abilities\//i.test(
       pageBody,
@@ -176,7 +217,7 @@ try {
   }
 
   console.log(
-    '生产预览检查通过：首页服务端内容、元数据、标题层级、安全响应头、字体隐私、健康接口与 404 页面均正常。',
+    '生产预览检查通过：首页服务端内容、元数据、标题层级、安全响应头、同源资源边界、字体隐私、健康接口与 404 页面均正常。',
   );
 } finally {
   if (preview.exitCode === null) preview.kill('SIGTERM');
