@@ -1670,6 +1670,27 @@ export default function Home() {
         >
           AGPL-3.0 · 不提供担保
         </a>
+        <a
+          href="https://github.com/wezoItachi/inklab/blob/main/docs/PRIVACY.md"
+          target="_blank"
+          rel="noreferrer"
+        >
+          隐私说明
+        </a>
+        <a
+          href="https://github.com/wezoItachi/inklab/blob/main/docs/DISCLAIMER.md"
+          target="_blank"
+          rel="noreferrer"
+        >
+          免责声明
+        </a>
+        <a
+          href="https://github.com/wezoItachi/inklab/issues"
+          target="_blank"
+          rel="noreferrer"
+        >
+          问题与反馈
+        </a>
         <span className="weapon-data-credit">
           <a
             href="https://github.com/Leanny/splat3"
