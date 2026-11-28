@@ -44,6 +44,10 @@ void test('database guide stays aligned with generated verification counts', asy
     document,
     new RegExp(`${verificationQueue.summary.groupedTasks} 组可执行核验任务`),
   );
+  assert.match(
+    document,
+    /pnpm data:refresh-remaining-verification -- --source-dir/,
+  );
 });
 
 void test('public verification summaries stay aligned with generated counts', async () => {

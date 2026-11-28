@@ -24,7 +24,7 @@ pnpm assets:import-weapon-images
 
 当前目录包含完整的 Ver. 12.0.0 武器身份与套装关系。全部 174 把对战武器都已按共享参数文件导入上游明确给出的字段，并至少含一个已核验主武字段；没有显式来源或含义仍有歧义的值继续保持 `pending`，不会借用同类武器的缺省值。副武器耗墨、增强对象和快速配装建议也只在已经核验时提供。
 
-射击枪参数可通过以下命令重复生成；输入目录必须来自报告记录的固定提交：
+当前主武参数可通过以下分步命令重复生成；输入目录必须来自报告记录的固定提交：
 
 ```bash
 pnpm data:import-shooter-parameters -- --source-dir <1200/weapon 参数目录>
@@ -33,7 +33,12 @@ pnpm data:import-roller-parameters -- --source-dir <1200/weapon 参数目录>
 pnpm data:import-charger-parameters -- --source-dir <1200/weapon 参数目录>
 pnpm data:import-remaining-parameters -- --source-dir <1200/weapon 参数目录>
 pnpm data:import-salmon-ink-cycle -- --source-dir <1200 参数目录>
-pnpm data:audit-battle-gaps
+```
+
+要重建剩余字段的来源审计、不适用判定、缺口报告和验证队列，应使用统一的顺序入口；它会在任一步失败时停止，不会留下看似完整的半套报告：
+
+```bash
+pnpm data:refresh-remaining-verification -- --source-dir <1200/weapon 参数目录>
 ```
 
 第三方授权标记为 `pending` 时，只能保留人工独立核对的数据和来源记录，不批量镜像上游数据库。新增正式参数必须记录来源、游戏版本和核对日期，并通过测试后才能在界面标为“已核对”。
