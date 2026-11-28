@@ -1,14 +1,14 @@
 'use client';
 
-import { useMemo, useState, type ReactNode } from 'react';
+import { useMemo, type ReactNode } from 'react';
 import { ArrowRight, Check, Layers, Plus, X } from 'lucide-react';
 import { WeaponPicker } from '@/components/weapon-picker';
 import { abilities } from '@/lib/abilities';
 import { getMainWeaponAssetUrl } from '@/lib/weapon-assets';
 import {
   buildUniversalGearPlan,
-  DEFAULT_UNIVERSAL_PLANNER_WEAPON_IDS,
   type PlannerGoal,
+  type UniversalPlannerViewState,
 } from '@/lib/universal-planner';
 import { getWeapon, weapons, type Weapon } from '@/lib/weapon-catalog';
 import type { WeaponPickerItem } from '@/lib/weapon-picker';
@@ -34,16 +34,14 @@ const abilityShort = (id: string) =>
 
 export function UniversalPlanner({
   onOpenWeapon,
+  state,
+  onStateChange,
 }: {
   onOpenWeapon: (weaponId: string) => void;
+  state: UniversalPlannerViewState;
+  onStateChange: (state: UniversalPlannerViewState) => void;
 }) {
-  const [selectedIds, setSelectedIds] = useState<string[]>([
-    ...DEFAULT_UNIVERSAL_PLANNER_WEAPON_IDS,
-  ]);
-  const [goal, setGoal] = useState<PlannerGoal>('shared-slots');
-  const [selectedPartId, setSelectedPartId] = useState<
-    'head' | 'clothes' | 'shoes' | null
-  >(null);
+  const { selectedIds, goal, selectedPartId } = state;
   const selectedWeapons = useMemo(
     () => selectedIds.map((id) => getWeapon(id)),
     [selectedIds],
@@ -59,14 +57,15 @@ export function UniversalPlanner({
   const goalLabel = goals.find((item) => item.id === goal)?.label ?? goal;
 
   const addWeapon = (id: string) => {
-    setSelectedIds((current) =>
-      current.includes(id) || current.length >= 5 ? current : [...current, id],
-    );
+    if (selectedIds.includes(id) || selectedIds.length >= 5) return;
+    onStateChange({ ...state, selectedIds: [...selectedIds, id] });
   };
   const removeWeapon = (id: string) => {
-    setSelectedIds((current) =>
-      current.length <= 2 ? current : current.filter((item) => item !== id),
-    );
+    if (selectedIds.length <= 2) return;
+    onStateChange({
+      ...state,
+      selectedIds: selectedIds.filter((item) => item !== id),
+    });
   };
 
   return (
@@ -129,8 +128,11 @@ export function UniversalPlanner({
                 className={goal === item.id ? 'active' : ''}
                 aria-pressed={goal === item.id}
                 onClick={() => {
-                  setGoal(item.id);
-                  setSelectedPartId(null);
+                  onStateChange({
+                    ...state,
+                    goal: item.id,
+                    selectedPartId: null,
+                  });
                 }}
                 key={item.id}
               >
@@ -157,9 +159,13 @@ export function UniversalPlanner({
                     : '手动检查此部位'
                 }
                 onClick={() =>
-                  setSelectedPartId((current) =>
-                    current === candidate.partId ? null : candidate.partId,
-                  )
+                  onStateChange({
+                    ...state,
+                    selectedPartId:
+                      selectedPartId === candidate.partId
+                        ? null
+                        : candidate.partId,
+                  })
                 }
               >
                 <b>{candidate.partLabel}</b>
@@ -172,7 +178,7 @@ export function UniversalPlanner({
             <button
               type="button"
               className="planner-auto-part"
-              onClick={() => setSelectedPartId(null)}
+              onClick={() => onStateChange({ ...state, selectedPartId: null })}
             >
               恢复系统推荐部位
             </button>

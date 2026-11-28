@@ -8,11 +8,24 @@ import type { Weapon } from './weapon-catalog.ts';
 
 export type PlannerGoal = 'shared-slots' | 'main-conflict' | 'verified-first';
 
+export type UniversalPlannerViewState = {
+  selectedIds: string[];
+  goal: PlannerGoal;
+  selectedPartId: UniversalGearCandidate['partId'] | null;
+};
+
 export const DEFAULT_UNIVERSAL_PLANNER_WEAPON_IDS = [
   'shooter-quickmiddle-cstm01',
   'shooter-normalt',
   'main-11',
 ] as const;
+
+export const createDefaultUniversalPlannerViewState =
+  (): UniversalPlannerViewState => ({
+    selectedIds: [...DEFAULT_UNIVERSAL_PLANNER_WEAPON_IDS],
+    goal: 'shared-slots',
+    selectedPartId: null,
+  });
 
 export type UniversalGearCandidate = {
   partId: 'head' | 'clothes' | 'shoes';

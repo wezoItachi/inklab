@@ -2,6 +2,7 @@ import assert from 'node:assert/strict';
 import test from 'node:test';
 import {
   buildUniversalGearPlan,
+  createDefaultUniversalPlannerViewState,
   DEFAULT_UNIVERSAL_PLANNER_WEAPON_IDS,
 } from './universal-planner.ts';
 import { getWeapon, weapons } from './weapon-catalog.ts';
@@ -16,6 +17,15 @@ void test('planner defaults remain valid and unique after catalog updates', () =
   );
   for (const id of DEFAULT_UNIVERSAL_PLANNER_WEAPON_IDS)
     assert.equal(catalogIds.has(id), true, `missing planner default ${id}`);
+});
+
+void test('planner view state starts from a fresh editable copy', () => {
+  const first = createDefaultUniversalPlannerViewState();
+  const second = createDefaultUniversalPlannerViewState();
+  assert.deepEqual(first.selectedIds, DEFAULT_UNIVERSAL_PLANNER_WEAPON_IDS);
+  assert.equal(first.goal, 'shared-slots');
+  assert.equal(first.selectedPartId, null);
+  assert.notEqual(first.selectedIds, second.selectedIds);
 });
 
 void test('planner derives a shared gear structure from real system suggestions', () => {

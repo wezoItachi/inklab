@@ -93,6 +93,10 @@ import {
   getSpecialWeaponAssetUrl,
   getSubWeaponAssetUrl,
 } from '@/lib/weapon-assets';
+import {
+  createDefaultUniversalPlannerViewState,
+  type UniversalPlannerViewState,
+} from '@/lib/universal-planner';
 
 const SalmonRunLab = lazy(() =>
   import('@/components/salmon-run-lab').then(({ SalmonRunLab }) => ({
@@ -259,6 +263,9 @@ const focusWorkspaceStart = () =>
 export default function Home() {
   const [page, setPage] = useState<PageId>('lab'),
     [labMode, setLabMode] = useState<LabMode>('single');
+  const [plannerState, setPlannerState] = useState<UniversalPlannerViewState>(
+    createDefaultUniversalPlannerViewState,
+  );
   const [weaponId, setWeaponId] = useState(weapons[0].id);
   const [group, setGroup] = useState<AbilityFilterGroup>('全部'),
     [query, setQuery] = useState('');
@@ -922,7 +929,11 @@ export default function Home() {
                   </section>
                 }
               >
-                <UniversalPlanner onOpenWeapon={openPlannerWeapon} />
+                <UniversalPlanner
+                  onOpenWeapon={openPlannerWeapon}
+                  state={plannerState}
+                  onStateChange={setPlannerState}
+                />
               </Suspense>
             ) : (
               <section className="workspace analyzer-workspace">
