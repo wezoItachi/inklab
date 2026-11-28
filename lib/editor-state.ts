@@ -1,5 +1,6 @@
 import { clonePresetSlots, type EditableLoadoutSlot } from './loadouts.ts';
 import { decodeLoadoutQuery, type ShareableLoadout } from './loadout-share.ts';
+import { getAbility } from './abilities.ts';
 
 export type EditorState = ShareableLoadout & {
   activePreset: number;
@@ -13,17 +14,29 @@ export type RestoredEditorState = {
 };
 
 function customEditorState(loadout: ShareableLoadout): EditorState {
+  const focus =
+    loadout.focusAbilityId ??
+    loadout.slots.find(([abilityId]) => abilityId !== null)?.[0] ??
+    'iss';
+  const equippedFocusIndex = loadout.slots.findIndex(
+    ([abilityId]) => abilityId === focus,
+  );
+  const focusGroup = getAbility(focus)?.group;
   return {
     ...loadout,
     slots: loadout.slots.map(
       ([abilityId, ap]) => [abilityId, ap] as EditableLoadoutSlot,
     ),
     activePreset: -1,
-    focus:
-      loadout.focusAbilityId ??
-      loadout.slots.find(([abilityId]) => abilityId !== null)?.[0] ??
-      'iss',
-    selectedSlot: 0,
+    focus,
+    selectedSlot:
+      equippedFocusIndex >= 0
+        ? equippedFocusIndex
+        : focusGroup === '服装限定'
+          ? 4
+          : focusGroup === '鞋子限定'
+            ? 8
+            : 0,
   };
 }
 

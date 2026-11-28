@@ -103,3 +103,36 @@ void test('a changed weapon and custom slots survive a persistence round trip', 
   assert.equal(restored.state.activePreset, -1);
   assert.equal(restored.state.focus, 'subp');
 });
+
+void test('restored analysis selects the equipped ability slot and correct gear part', () => {
+  const slots = clonePresetSlots(0);
+  slots[8] = ['stealth', 10];
+  const restored = resolveInitialEditorState({
+    urlSearch: encodeLoadoutQuery({
+      weaponId: weapons[0].id,
+      slots,
+      focusAbilityId: 'stealth',
+    }),
+    savedSearch: null,
+    defaultWeaponId: weapons[0].id,
+    weaponIds,
+    abilityIds,
+  });
+
+  assert.equal(restored.state.focus, 'stealth');
+  assert.equal(restored.state.selectedSlot, 8);
+
+  const unEquipped = resolveInitialEditorState({
+    urlSearch: encodeLoadoutQuery({
+      weaponId: weapons[0].id,
+      slots: clonePresetSlots(0),
+      focusAbilityId: 'drop',
+    }),
+    savedSearch: null,
+    defaultWeaponId: weapons[0].id,
+    weaponIds,
+    abilityIds,
+  });
+  assert.equal(unEquipped.state.focus, 'drop');
+  assert.equal(unEquipped.state.selectedSlot, 8);
+});
