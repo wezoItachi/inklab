@@ -7,16 +7,11 @@ import { abilities } from '@/lib/abilities';
 import { getMainWeaponAssetUrl } from '@/lib/weapon-assets';
 import {
   buildUniversalGearPlan,
+  DEFAULT_UNIVERSAL_PLANNER_WEAPON_IDS,
   type PlannerGoal,
 } from '@/lib/universal-planner';
 import { getWeapon, weapons, type Weapon } from '@/lib/weapon-catalog';
 import type { WeaponPickerItem } from '@/lib/weapon-picker';
-
-const initialWeaponIds = [
-  'shooter-quickmiddle-cstm01',
-  'shooter-normalt',
-  'main-11',
-];
 
 const pickerItems: readonly WeaponPickerItem[] = weapons.map((weapon) => ({
   id: weapon.id,
@@ -42,7 +37,9 @@ export function UniversalPlanner({
 }: {
   onOpenWeapon: (weaponId: string) => void;
 }) {
-  const [selectedIds, setSelectedIds] = useState(initialWeaponIds);
+  const [selectedIds, setSelectedIds] = useState<string[]>([
+    ...DEFAULT_UNIVERSAL_PLANNER_WEAPON_IDS,
+  ]);
   const [goal, setGoal] = useState<PlannerGoal>('shared-slots');
   const [selectedPartId, setSelectedPartId] = useState<
     'head' | 'clothes' | 'shoes' | null

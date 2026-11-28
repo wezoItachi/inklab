@@ -1,13 +1,22 @@
 import assert from 'node:assert/strict';
 import test from 'node:test';
-import { buildUniversalGearPlan } from './universal-planner.ts';
-import { getWeapon } from './weapon-catalog.ts';
+import {
+  buildUniversalGearPlan,
+  DEFAULT_UNIVERSAL_PLANNER_WEAPON_IDS,
+} from './universal-planner.ts';
+import { getWeapon, weapons } from './weapon-catalog.ts';
 
-const shooterSet = [
-  getWeapon('shooter-quickmiddle-cstm01'),
-  getWeapon('shooter-normalt'),
-  getWeapon('main-11'),
-];
+const shooterSet = DEFAULT_UNIVERSAL_PLANNER_WEAPON_IDS.map(getWeapon);
+
+void test('planner defaults remain valid and unique after catalog updates', () => {
+  const catalogIds = new Set(weapons.map(({ id }) => id));
+  assert.equal(
+    new Set(DEFAULT_UNIVERSAL_PLANNER_WEAPON_IDS).size,
+    DEFAULT_UNIVERSAL_PLANNER_WEAPON_IDS.length,
+  );
+  for (const id of DEFAULT_UNIVERSAL_PLANNER_WEAPON_IDS)
+    assert.equal(catalogIds.has(id), true, `missing planner default ${id}`);
+});
 
 void test('planner derives a shared gear structure from real system suggestions', () => {
   const plan = buildUniversalGearPlan(shooterSet, 'shared-slots');

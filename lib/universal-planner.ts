@@ -8,6 +8,12 @@ import type { Weapon } from './weapon-catalog.ts';
 
 export type PlannerGoal = 'shared-slots' | 'main-conflict' | 'verified-first';
 
+export const DEFAULT_UNIVERSAL_PLANNER_WEAPON_IDS = [
+  'shooter-quickmiddle-cstm01',
+  'shooter-normalt',
+  'main-11',
+] as const;
+
 export type UniversalGearCandidate = {
   partId: 'head' | 'clothes' | 'shoes';
   partLabel: '头部' | '服装' | '鞋子';
