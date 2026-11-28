@@ -230,7 +230,7 @@ button {
   font: 800 10px monospace;
   color: var(--purple);
 }
-.title h3 {
+.title h2 {
   font-size: 14px;
   margin: 0;
 }
@@ -6391,7 +6391,7 @@ button {
   border: 1px solid #d7d0fa;
   background: #f3f0ff;
 }
-.title h3 {
+.title h2 {
   letter-spacing: 0.01em;
 }
 .title > small {

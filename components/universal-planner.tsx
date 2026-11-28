@@ -363,7 +363,7 @@ function Title({
     <div className="title">
       <div>
         <span>{n}</span>
-        <h3>{text}</h3>
+        <h2>{text}</h2>
       </div>
       {children}
     </div>
