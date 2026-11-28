@@ -1661,7 +1661,20 @@ button {
   background: #faf9f6;
   padding: 9px;
 }
-.planner-selected-weapon > img {
+.planner-weapon-image {
+  position: relative;
+  display: grid;
+  width: 46px;
+  height: 46px;
+  place-items: center;
+  border: 1px solid var(--line);
+  background: #fff;
+  color: var(--purple);
+  font: 900 10px monospace;
+}
+.planner-weapon-image img {
+  position: absolute;
+  inset: 0;
   width: 46px;
   height: 46px;
   object-fit: contain;

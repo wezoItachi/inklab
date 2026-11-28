@@ -202,8 +202,17 @@ function SelectedWeapon({
 }) {
   return (
     <article className="planner-selected-weapon">
-      {/* oxlint-disable-next-line next/no-img-element -- Versioned local weapon images retain audited upstream bytes. */}
-      <img src={getMainWeaponAssetUrl(weapon.id)} alt="" />
+      <span className="planner-weapon-image" aria-hidden="true">
+        {weapon.badge || weapon.name.slice(0, 1)}
+        {/* oxlint-disable-next-line next/no-img-element -- Versioned local weapon images retain audited upstream bytes. */}
+        <img
+          src={getMainWeaponAssetUrl(weapon.id)}
+          alt=""
+          onError={(event) => {
+            event.currentTarget.hidden = true;
+          }}
+        />
+      </span>
       <div>
         <b>{weapon.name}</b>
         <small>
