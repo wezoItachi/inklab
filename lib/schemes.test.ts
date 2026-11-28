@@ -1,6 +1,6 @@
 import assert from 'node:assert/strict';
 import test from 'node:test';
-import { abilities } from './abilities.ts';
+import { abilities, canPlaceAbilityInSlot } from './abilities.ts';
 import { totalAp } from './loadouts.ts';
 import {
   cloneSchemeSlots,
@@ -40,6 +40,12 @@ void test('example schemes are complete editable 57 AP loadouts', () => {
     assert.equal(scheme.slots.filter(([, ap]) => ap === 3).length, 9);
     assert.equal(
       scheme.slots.every(([abilityId]) => abilityIds.has(abilityId)),
+      true,
+    );
+    assert.equal(
+      scheme.slots.every(([abilityId], slotIndex) =>
+        canPlaceAbilityInSlot(abilityId, slotIndex),
+      ),
       true,
     );
   }

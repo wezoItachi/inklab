@@ -1,6 +1,6 @@
 import assert from 'node:assert/strict';
 import test from 'node:test';
-import { abilities } from './abilities.ts';
+import { abilities, canPlaceAbilityInSlot } from './abilities.ts';
 import { totalAp } from './loadouts.ts';
 import {
   compareRecommendationToSlots,
@@ -30,6 +30,11 @@ void test('every weapon receives three deterministic 57 AP system suggestions', 
       assert.equal(suggestion.slots.filter(([, ap]) => ap === 10).length, 3);
       assert.equal(suggestion.slots.filter(([, ap]) => ap === 3).length, 9);
       assert.ok(suggestion.slots.every(([id]) => abilityIds.has(id)));
+      assert.ok(
+        suggestion.slots.every(([id], slotIndex) =>
+          canPlaceAbilityInSlot(id, slotIndex),
+        ),
+      );
       assert.ok(suggestion.rationale.length > 20);
       assert.equal(suggestion.evidence.length, 3);
       const allocation = summarizeRecommendationAp(suggestion.slots);
@@ -68,16 +73,19 @@ void test('active recommendation is derived from the exact editable slots', () =
 
 void test('recommendation comparison separates ability AP from physical slot layout', () => {
   const recommendation = getSystemRecommendations(weapons[0])[0];
-  assert.deepEqual(compareRecommendationToSlots(recommendation.slots, recommendation), {
-    matchingSlots: 12,
-    changedSlots: 0,
-    changedSlotIndices: [],
-    changedParts: [],
-    sharedAbilityAp: 57,
-    changedAbilityAp: 0,
-    missingAbilityAp: [],
-    extraAbilityAp: [],
-  });
+  assert.deepEqual(
+    compareRecommendationToSlots(recommendation.slots, recommendation),
+    {
+      matchingSlots: 12,
+      changedSlots: 0,
+      changedSlotIndices: [],
+      changedParts: [],
+      sharedAbilityAp: 57,
+      changedAbilityAp: 0,
+      missingAbilityAp: [],
+      extraAbilityAp: [],
+    },
+  );
 
   const rearranged: Array<[string | null, number]> = recommendation.slots.map(
     (slot) => [...slot],
@@ -85,9 +93,7 @@ void test('recommendation comparison separates ability AP from physical slot lay
   const firstIndex = rearranged.findIndex(([, ap]) => ap === 3);
   const secondIndex = rearranged.findIndex(
     ([abilityId, ap], index) =>
-      index > firstIndex &&
-      ap === 3 &&
-      abilityId !== rearranged[firstIndex][0],
+      index > firstIndex && ap === 3 && abilityId !== rearranged[firstIndex][0],
   );
   assert.ok(firstIndex >= 0 && secondIndex >= 0);
   [rearranged[firstIndex], rearranged[secondIndex]] = [
