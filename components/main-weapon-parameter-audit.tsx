@@ -135,6 +135,10 @@ export function MainWeaponParameterAudit({ weaponId }: { weaponId: string }) {
               <small>{filterCounts[id]}</small>
             </button>
           ))}
+          <output aria-live="polite" aria-atomic="true">
+            当前显示：{parameterAuditFilterLabels[filter]}{' '}
+            {visibleParameters.length} 项
+          </output>
         </fieldset>
         <div className="parameter-audit-table">
           {visibleParameters.map((parameter) => {

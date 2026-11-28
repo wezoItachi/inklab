@@ -4951,6 +4951,13 @@ button {
   color: inherit;
   font: 700 7px monospace;
 }
+.parameter-audit-filters output {
+  align-self: center;
+  margin-left: auto;
+  color: #777;
+  font-size: 8px;
+  font-weight: 700;
+}
 .parameter-audit-row {
   display: grid;
   grid-template-columns: minmax(150px, 1.4fr) 70px 72px 62px;
@@ -5147,6 +5154,10 @@ button {
   }
   .parameter-audit > summary em {
     margin-left: auto;
+  }
+  .parameter-audit-filters output {
+    width: 100%;
+    margin-left: 0;
   }
   .parameter-audit-row {
     grid-template-columns: 1fr auto;
