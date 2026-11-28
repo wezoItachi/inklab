@@ -11,8 +11,10 @@ import {
 import { Gamepad2, Pause, Play, RotateCcw, Sparkles } from 'lucide-react';
 import {
   angleDifferenceDegrees,
+  getMotionSampleScale,
   isRollJumpTiming,
   isRollReverse,
+  MOTION_SAMPLE_INTERVAL_MS,
 } from '@/lib/analysis';
 import { getFirstAvailableGamepad } from '@/lib/gamepad';
 
@@ -88,9 +90,9 @@ export function MotionLab() {
     runningRef.current = running;
   }, [running]);
   useEffect(() => {
-    let frame = 0,
-      lastButton = false;
-    const tick = () => {
+    let lastButton = false,
+      lastMotionAt: number | null = null;
+    const tick = (timestamp: number) => {
       const pad = getFirstAvailableGamepad(navigator);
       if (pad) {
         if (controllerRef.current !== pad.id) {
@@ -109,12 +111,23 @@ export function MotionLab() {
         setController('未连接');
         setInput(0, 0, '键鼠');
       }
-      if (runningRef.current && ++frame % 3 === 0) {
-        const v = stickRef.current;
-        if (Math.hypot(v.x, v.y) > 0.08) {
+      const v = stickRef.current;
+      if (!runningRef.current || Math.hypot(v.x, v.y) <= 0.08) {
+        lastMotionAt = timestamp;
+      } else if (
+        lastMotionAt === null ||
+        timestamp - lastMotionAt >= MOTION_SAMPLE_INTERVAL_MS
+      ) {
+        const scale = getMotionSampleScale(
+          lastMotionAt === null
+            ? MOTION_SAMPLE_INTERVAL_MS
+            : timestamp - lastMotionAt,
+        );
+        lastMotionAt = timestamp;
+        if (scale > 0) {
           const next = {
-            x: Math.max(3, Math.min(97, posRef.current.x + v.x * 1.05)),
-            y: Math.max(4, Math.min(96, posRef.current.y + v.y * 1.05)),
+            x: Math.max(3, Math.min(97, posRef.current.x + v.x * 1.05 * scale)),
+            y: Math.max(4, Math.min(96, posRef.current.y + v.y * 1.05 * scale)),
           };
           posRef.current = next;
           setTrail((t) => [...t.slice(-179), next]);
