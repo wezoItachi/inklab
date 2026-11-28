@@ -9,7 +9,7 @@ const MAX_TEXT_LENGTH = 120;
 const MAX_DATE_LENGTH = 64;
 const MAX_CACHE_TEXT_LENGTH = 128 * 1024;
 const ISO_DATE_TIME_PATTERN =
-  /^\d{4}-\d{2}-\d{2}T\d{2}:\d{2}:\d{2}(?:\.\d{1,3})?(?:Z|[+-]\d{2}:\d{2})$/;
+  /^(\d{4})-(\d{2})-(\d{2})T(\d{2}):(\d{2}):(\d{2})(?:\.\d{1,3})?(?:Z|[+-]\d{2}:\d{2})$/;
 
 function parseBoundedText(value: unknown, maxLength = MAX_TEXT_LENGTH) {
   if (typeof value !== 'string') return null;
@@ -20,10 +20,21 @@ function parseBoundedText(value: unknown, maxLength = MAX_TEXT_LENGTH) {
 }
 
 function isValidDateText(value: unknown): value is string {
+  if (typeof value !== 'string' || value.length > MAX_DATE_LENGTH) return false;
+  const parts = ISO_DATE_TIME_PATTERN.exec(value);
+  if (!parts) return false;
+  const [year, month, day, hour, minute, second] = parts
+    .slice(1, 7)
+    .map(Number);
+  const daysInMonth = new Date(Date.UTC(year, month, 0)).getUTCDate();
   return (
-    typeof value === 'string' &&
-    value.length <= MAX_DATE_LENGTH &&
-    ISO_DATE_TIME_PATTERN.test(value) &&
+    month >= 1 &&
+    month <= 12 &&
+    day >= 1 &&
+    day <= daysInMonth &&
+    hour <= 23 &&
+    minute <= 59 &&
+    second <= 59 &&
     Number.isFinite(Date.parse(value))
   );
 }

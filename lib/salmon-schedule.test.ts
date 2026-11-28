@@ -77,6 +77,14 @@ void test('schedule envelope rejects malformed dates and partial weapons', () =>
     }),
     null,
   );
+  for (const startTime of ['2026-02-31T00:00:00Z', '2026-11-20T24:00:00Z'])
+    assert.equal(
+      parseSalmonScheduleEnvelope({
+        ...envelope,
+        rotations: [{ ...rotations[0], startTime }],
+      }),
+      null,
+    );
 });
 
 void test('schedule payloads reject oversized untrusted text and rotation lists', () => {
