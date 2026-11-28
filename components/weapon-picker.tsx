@@ -66,6 +66,7 @@ export function WeaponPicker({
 
   const close = useCallback(() => {
     setOpen(false);
+    setFamily('全部');
     setQuery('');
     requestAnimationFrame(() => triggerRef.current?.focus());
   }, []);
