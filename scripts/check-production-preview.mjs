@@ -102,6 +102,19 @@ try {
       throw new Error(`首页缺少服务端渲染标记：${marker}`);
     }
   }
+  const headingLevels = [...pageBody.matchAll(/<h([1-6])\b/gi)].map((match) =>
+    Number(match[1]),
+  );
+  if (headingLevels[0] !== 1) {
+    throw new Error('首页必须从唯一的一级标题开始。');
+  }
+  for (let index = 1; index < headingLevels.length; index += 1) {
+    if (headingLevels[index] > headingLevels[index - 1] + 1) {
+      throw new Error(
+        `首页标题层级跳跃：h${headingLevels[index - 1]} 后直接出现 h${headingLevels[index]}。`,
+      );
+    }
+  }
   for (const forbiddenHost of forbiddenFontHosts) {
     if (pageBody.includes(forbiddenHost)) {
       throw new Error(`首页不应加载第三方字体资源：${forbiddenHost}`);
