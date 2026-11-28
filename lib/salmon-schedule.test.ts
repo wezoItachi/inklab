@@ -3,6 +3,7 @@ import test from 'node:test';
 import {
   createSalmonScheduleEnvelope,
   getSalmonScheduleRefreshDelay,
+  isSalmonScheduleExpired,
   localizeSalmonStageName,
   parseSalmonScheduleEnvelope,
   readSalmonScheduleCache,
@@ -190,4 +191,7 @@ void test('schedule refresh waits for the next rotation boundary', () => {
     1_000,
   );
   assert.equal(getSalmonScheduleRefreshDelay('invalid', now), 300_000);
+  assert.equal(isSalmonScheduleExpired('2026-11-20T00:00:00Z', now), true);
+  assert.equal(isSalmonScheduleExpired('2026-11-20T00:00:01Z', now), false);
+  assert.equal(isSalmonScheduleExpired('invalid', now), true);
 });

@@ -65,6 +65,11 @@ export function getSalmonScheduleRefreshDelay(
   return Math.min(Math.max(end - now + 5_000, 1_000), 2_147_483_647);
 }
 
+export function isSalmonScheduleExpired(endTime: string, now = Date.now()) {
+  const end = Date.parse(endTime);
+  return !Number.isFinite(end) || end <= now;
+}
+
 export function parseSalmonRotations(payload: unknown): SalmonRotation[] {
   const root = payload as { data?: unknown };
   const body = (

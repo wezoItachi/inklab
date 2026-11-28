@@ -23,6 +23,7 @@ import {
 } from '@/lib/salmon-run';
 import {
   getSalmonScheduleRefreshDelay,
+  isSalmonScheduleExpired,
   localizeSalmonStageName,
   parseSalmonScheduleEnvelope,
   readSalmonScheduleCache,
@@ -247,6 +248,23 @@ export function SalmonRunLab() {
       getSalmonScheduleRefreshDelay(rotationEndTime),
     );
     return () => window.clearTimeout(timer);
+  }, [rotationEndTime]);
+  useEffect(() => {
+    if (!rotationEndTime) return;
+    const refreshExpiredRotation = () => {
+      if (
+        document.visibilityState === 'visible' &&
+        !scheduleRequest.current &&
+        isSalmonScheduleExpired(rotationEndTime)
+      )
+        refreshSchedule.current();
+    };
+    window.addEventListener('focus', refreshExpiredRotation);
+    document.addEventListener('visibilitychange', refreshExpiredRotation);
+    return () => {
+      window.removeEventListener('focus', refreshExpiredRotation);
+      document.removeEventListener('visibilitychange', refreshExpiredRotation);
+    };
   }, [rotationEndTime]);
   const replaceWeapon = (index: number, id: string) => {
     manuallyEdited.current = true;
