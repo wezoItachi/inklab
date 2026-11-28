@@ -899,7 +899,7 @@ export default function Home() {
           </Suspense>
         ) : (
           <>
-            <div className="lab-switch">
+            <div className="lab-switch" role="group" aria-label="配装实验模式">
               <button
                 type="button"
                 className={labMode === 'single' ? 'active' : ''}
