@@ -437,8 +437,8 @@ export async function exportLoadoutPng(data: LoadoutCardData) {
   anchor.download = sanitizePngFilename(data.title);
   anchor.href = url;
   anchor.hidden = true;
-  document.body.appendChild(anchor);
   try {
+    document.body.appendChild(anchor);
     anchor.click();
   } finally {
     anchor.remove();
