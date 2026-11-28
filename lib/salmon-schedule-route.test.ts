@@ -1,6 +1,9 @@
 import assert from 'node:assert/strict';
 import test from 'node:test';
-import { fetchSalmonSchedule } from '../app/api/salmon-schedule/route.ts';
+import {
+  fetchSalmonSchedule,
+  getSalmonScheduleResponse,
+} from '../app/api/salmon-schedule/route.ts';
 import { SALMON_SCHEDULE_SOURCE_URL } from './salmon-schedule.ts';
 
 const validPayload = {
@@ -64,4 +67,38 @@ void test('schedule proxy rejects invalid and oversized upstream payloads', asyn
     ),
     /payload too large/,
   );
+});
+
+void test('schedule endpoint publishes a cacheable validated envelope', async () => {
+  const response = await getSalmonScheduleResponse(async () =>
+    Response.json(validPayload),
+  );
+  assert.equal(response.status, 200);
+  assert.equal(
+    response.headers.get('cache-control'),
+    'public, s-maxage=300, stale-while-revalidate=3600',
+  );
+  assert.equal(
+    response.headers.get('content-type'),
+    'application/json; charset=utf-8',
+  );
+  assert.equal(response.headers.get('x-content-type-options'), 'nosniff');
+  const payload = (await response.json()) as {
+    schemaVersion: number;
+    rotations: { weapons: unknown[] }[];
+  };
+  assert.equal(payload.schemaVersion, 1);
+  assert.equal(payload.rotations[0]?.weapons.length, 4);
+});
+
+void test('schedule endpoint converts upstream failures into a private 503', async () => {
+  const response = await getSalmonScheduleResponse(async () =>
+    Response.json({ message: 'failed' }, { status: 502 }),
+  );
+  assert.equal(response.status, 503);
+  assert.equal(response.headers.get('cache-control'), 'no-store');
+  assert.equal(response.headers.get('x-content-type-options'), 'nosniff');
+  assert.deepEqual(await response.json(), {
+    error: 'salmon_schedule_unavailable',
+  });
 });

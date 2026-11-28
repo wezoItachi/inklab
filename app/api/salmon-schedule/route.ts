@@ -36,9 +36,11 @@ export async function fetchSalmonSchedule(fetcher: ScheduleFetcher = fetch) {
   return createSalmonScheduleEnvelope(rotations);
 }
 
-export async function GET() {
+export async function getSalmonScheduleResponse(
+  fetcher: ScheduleFetcher = fetch,
+) {
   try {
-    return Response.json(await fetchSalmonSchedule(), {
+    return Response.json(await fetchSalmonSchedule(fetcher), {
       headers: cacheHeaders,
     });
   } catch {
@@ -54,4 +56,8 @@ export async function GET() {
       },
     );
   }
+}
+
+export async function GET() {
+  return getSalmonScheduleResponse();
 }
