@@ -4,6 +4,7 @@ import {
   buildUniversalGearPlan,
   createDefaultUniversalPlannerViewState,
   DEFAULT_UNIVERSAL_PLANNER_WEAPON_IDS,
+  isDefaultUniversalPlannerViewState,
 } from './universal-planner.ts';
 import { getWeapon, weapons } from './weapon-catalog.ts';
 
@@ -26,6 +27,21 @@ void test('planner view state starts from a fresh editable copy', () => {
   assert.equal(first.goal, 'shared-slots');
   assert.equal(first.selectedPartId, null);
   assert.notEqual(first.selectedIds, second.selectedIds);
+  assert.equal(isDefaultUniversalPlannerViewState(first), true);
+  assert.equal(
+    isDefaultUniversalPlannerViewState({
+      ...first,
+      selectedIds: [...first.selectedIds].reverse(),
+    }),
+    false,
+  );
+  assert.equal(
+    isDefaultUniversalPlannerViewState({
+      ...first,
+      goal: 'verified-first',
+    }),
+    false,
+  );
 });
 
 void test('planner derives a shared gear structure from real system suggestions', () => {

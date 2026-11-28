@@ -7,6 +7,8 @@ import { abilities } from '@/lib/abilities';
 import { getMainWeaponAssetUrl } from '@/lib/weapon-assets';
 import {
   buildUniversalGearPlan,
+  createDefaultUniversalPlannerViewState,
+  isDefaultUniversalPlannerViewState,
   type PlannerGoal,
   type UniversalPlannerViewState,
 } from '@/lib/universal-planner';
@@ -136,6 +138,17 @@ export function UniversalPlanner({
             至少保留 2 把，最多 5
             把。比较依据是每把武器当前的“主武基础型”系统建议。
           </p>
+          {!isDefaultUniversalPlannerViewState(state) ? (
+            <button
+              type="button"
+              className="planner-reset-state"
+              onClick={() =>
+                onStateChange(createDefaultUniversalPlannerViewState())
+              }
+            >
+              恢复示例武器与默认排序
+            </button>
+          ) : null}
           <Title n="02" text="排序目标">
             <small>只改变候选部位排序，不改变原始建议</small>
           </Title>

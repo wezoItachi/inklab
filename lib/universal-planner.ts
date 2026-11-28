@@ -27,6 +27,19 @@ export const createDefaultUniversalPlannerViewState =
     selectedPartId: null,
   });
 
+export function isDefaultUniversalPlannerViewState(
+  state: UniversalPlannerViewState,
+) {
+  return (
+    state.goal === 'shared-slots' &&
+    state.selectedPartId === null &&
+    state.selectedIds.length === DEFAULT_UNIVERSAL_PLANNER_WEAPON_IDS.length &&
+    state.selectedIds.every(
+      (id, index) => id === DEFAULT_UNIVERSAL_PLANNER_WEAPON_IDS[index],
+    )
+  );
+}
+
 export type UniversalGearCandidate = {
   partId: 'head' | 'clothes' | 'shoes';
   partLabel: '头部' | '服装' | '鞋子';

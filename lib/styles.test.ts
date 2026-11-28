@@ -48,6 +48,7 @@ void test('compact public controls preserve a practical touch target', () => {
     '.parameter-field-note a',
     '.parameter-audit-evidence a',
     '.planner-auto-part',
+    '.planner-reset-state',
     '.trade button',
     '.weapon-picker-tools input',
     '.wiki-search input',

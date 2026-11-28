@@ -1755,6 +1755,18 @@ button {
   font-size: 8px;
   line-height: 1.5;
 }
+.planner-reset-state {
+  min-height: 24px;
+  margin-top: 6px;
+  border: 0;
+  background: transparent;
+  padding: 4px 0;
+  color: var(--purple);
+  font-size: 8px;
+  font-weight: 800;
+  text-decoration: underline;
+  text-underline-offset: 3px;
+}
 .weapon-list div {
   display: flex;
   flex-direction: column;
