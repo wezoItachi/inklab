@@ -1,6 +1,6 @@
 # 参与 INKLAB
 
-感谢你帮助改进 INKLAB。项目仍处于原型阶段，提交内容应尽量小而明确。
+感谢你帮助改进 INKLAB。项目当前处于只读 Public Alpha 开发阶段，提交内容应尽量小而明确。
 
 项目维护者：[`wezoItachi`](https://github.com/wezoItachi)。
 
