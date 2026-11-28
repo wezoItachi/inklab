@@ -1,7 +1,8 @@
 import { spawn } from 'node:child_process';
+import { readdirSync, readFileSync } from 'node:fs';
 import { createServer } from 'node:net';
 import { fileURLToPath } from 'node:url';
-import { dirname, resolve } from 'node:path';
+import { dirname, extname, join, resolve } from 'node:path';
 
 const root = resolve(dirname(fileURLToPath(import.meta.url)), '..');
 const port = await new Promise((resolvePort, rejectPort) => {
@@ -30,6 +31,25 @@ const expectedHeaders = {
   'x-frame-options': 'DENY',
   'x-permitted-cross-domain-policies': 'none',
 };
+const forbiddenFontHosts = ['fonts.googleapis.com', 'fonts.gstatic.com'];
+
+function assertNoThirdPartyFontHosts(directory) {
+  for (const entry of readdirSync(directory, { withFileTypes: true })) {
+    const path = join(directory, entry.name);
+    if (entry.isDirectory()) {
+      assertNoThirdPartyFontHosts(path);
+      continue;
+    }
+    if (!['.css', '.html', '.js'].includes(extname(entry.name))) continue;
+    const contents = readFileSync(path, 'utf8');
+    const forbiddenHost = forbiddenFontHosts.find((host) =>
+      contents.includes(host),
+    );
+    if (forbiddenHost) {
+      throw new Error(`生产产物不应加载第三方字体资源：${forbiddenHost}`);
+    }
+  }
+}
 
 let output = '';
 const preview = spawn(
@@ -82,11 +102,12 @@ try {
       throw new Error(`首页缺少服务端渲染标记：${marker}`);
     }
   }
-  for (const forbiddenHost of ['fonts.googleapis.com', 'fonts.gstatic.com']) {
+  for (const forbiddenHost of forbiddenFontHosts) {
     if (pageBody.includes(forbiddenHost)) {
       throw new Error(`首页不应加载第三方字体资源：${forbiddenHost}`);
     }
   }
+  assertNoThirdPartyFontHosts(resolve(root, 'dist', 'client'));
 
   const health = await waitForResponse('/api/health');
   const healthBody = await health.json();
