@@ -18,6 +18,7 @@ import {
   salmonWeapons,
   selectActiveRotation,
   type SalmonRotation,
+  type SalmonWeapon,
 } from '@/lib/salmon-run';
 import {
   getSalmonScheduleRefreshDelay,
@@ -60,6 +61,12 @@ const salmonWeaponPickerItems: readonly WeaponPickerItem[] = salmonWeapons.map(
     tags: weapon.tags,
   }),
 );
+
+function isMatchedWeapon(
+  weapon: SalmonWeapon | undefined,
+): weapon is SalmonWeapon {
+  return weapon !== undefined;
+}
 
 export function SalmonRunLab() {
   const [selectedIds, setSelectedIds] = useState(defaultIds),
@@ -140,12 +147,13 @@ export function SalmonRunLab() {
     setStatus(mode);
     setScheduleFetchedAt(envelope.fetchedAt);
     const matches = active.weapons.map((item) => matchSalmonWeapon(item.name));
+    const matchedWeapons = matches.filter(isMatchedWeapon);
     if (
       !manuallyEdited.current &&
       matches.length === 4 &&
-      matches.every(Boolean)
+      matchedWeapons.length === 4
     )
-      setSelectedIds(matches.map((item) => item!.id));
+      setSelectedIds(matchedWeapons.map((item) => item.id));
   };
   const getScheduleStorage = () => {
     try {
@@ -227,7 +235,7 @@ export function SalmonRunLab() {
   const applyLive = () => {
     if (!canApplyLive) return;
     manuallyEdited.current = true;
-    setSelectedIds(liveMatches.map((item) => item!.id));
+    setSelectedIds(liveMatches.filter(isMatchedWeapon).map((item) => item.id));
   };
   const applyPressurePreset = (weaponIds: readonly string[]) => {
     manuallyEdited.current = true;

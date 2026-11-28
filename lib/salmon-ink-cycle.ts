@@ -13,11 +13,15 @@ export const salmonRecoveryModelGate = {
   blockers: document.modelGate.reasons,
 } as const;
 
+function readSplatBombValue(key: 'inkConsumption' | 'inkRecoveryLock') {
+  const field = document.evidence.salmonSplatBomb.fields.find(
+    (candidate) => candidate.key === key,
+  );
+  if (!field) throw new Error(`缺少打工三角雷证据字段：${key}`);
+  return field.value;
+}
+
 export const salmonSplatBombCycle = {
-  inkConsumptionPercent: document.evidence.salmonSplatBomb.fields.find(
-    ({ key }) => key === 'inkConsumption',
-  )!.value,
-  inkRecoveryLockFrames: document.evidence.salmonSplatBomb.fields.find(
-    ({ key }) => key === 'inkRecoveryLock',
-  )!.value,
+  inkConsumptionPercent: readSplatBombValue('inkConsumption'),
+  inkRecoveryLockFrames: readSplatBombValue('inkRecoveryLock'),
 } as const;
