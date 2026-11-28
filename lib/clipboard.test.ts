@@ -44,6 +44,15 @@ void test('copy failure remains explicit when no method succeeds', async () => {
     }),
     false,
   );
+  assert.equal(
+    await copyTextToClipboard('share-url', {
+      clipboard: null,
+      fallback: () => {
+        throw new Error('legacy copy failed');
+      },
+    }),
+    false,
+  );
 });
 
 void test('legacy copy exceptions remain explicit and restore the active element', async () => {

@@ -35,7 +35,11 @@ function legacyCopyText(text: string) {
     return false;
   } finally {
     textarea.remove();
-    activeElement?.focus({ preventScroll: true });
+    try {
+      activeElement?.focus({ preventScroll: true });
+    } catch {
+      // Focus restoration is best effort and must not turn a copy result into an exception.
+    }
   }
 }
 
@@ -53,5 +57,9 @@ export async function copyTextToClipboard(
       // Permission-denied and embedded browsers can still support the legacy path.
     }
   }
-  return (options.fallback ?? legacyCopyText)(text);
+  try {
+    return (options.fallback ?? legacyCopyText)(text);
+  } catch {
+    return false;
+  }
 }
