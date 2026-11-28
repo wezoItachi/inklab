@@ -71,6 +71,7 @@ export function AbilityWiki({
             enterKeyHint="search"
             autoComplete="off"
             spellCheck={false}
+            aria-controls="ability-wiki-results"
             maxLength={80}
             value={query}
             onChange={(event) => setQuery(event.target.value)}
@@ -102,7 +103,7 @@ export function AbilityWiki({
           <output className="wiki-count" aria-live="polite" aria-atomic="true">
             <b>{shown.length}</b> 个能力符合条件 <span>可组合多个标签</span>
           </output>
-          <div className="wiki-abilities">
+          <div id="ability-wiki-results" className="wiki-abilities">
             {shown.map((ability) => (
               <button
                 type="button"

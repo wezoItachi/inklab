@@ -899,7 +899,8 @@ export default function Home() {
           </Suspense>
         ) : (
           <>
-            <div className="lab-switch" role="group" aria-label="配装实验模式">
+            <fieldset className="lab-switch">
+              <legend className="visually-hidden">配装实验模式</legend>
               <button
                 type="button"
                 className={labMode === 'single' ? 'active' : ''}
@@ -916,7 +917,7 @@ export default function Home() {
               >
                 <Layers size={15} /> 通用装备规划
               </button>
-            </div>
+            </fieldset>
             {labMode === 'planner' ? (
               <Suspense
                 fallback={
@@ -1455,6 +1456,7 @@ export default function Home() {
                           enterKeyHint="search"
                           autoComplete="off"
                           spellCheck={false}
+                          aria-controls="ability-pool-results"
                           aria-describedby="ability-filter-count"
                           maxLength={80}
                           value={query}
@@ -1464,7 +1466,10 @@ export default function Home() {
                       </label>
                     </div>
                     {selectedSlot === null ? (
-                      <div className="stone-pool-empty">
+                      <div
+                        id="ability-pool-results"
+                        className="stone-pool-empty"
+                      >
                         <b>当前没有选中槽位</b>
                         <span>
                           选择上方头部、服装、鞋子，或直接点击配装中的能力槽。
@@ -1477,7 +1482,10 @@ export default function Home() {
                         </button>
                       </div>
                     ) : (
-                      <div className="stone-pool-groups">
+                      <div
+                        id="ability-pool-results"
+                        className="stone-pool-groups"
+                      >
                         {exclusiveAbilities.length > 0 && (
                           <section className="exclusive-ability-shelf">
                             <header>

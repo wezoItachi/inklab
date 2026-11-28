@@ -135,10 +135,13 @@ void test('native controls and images preserve baseline markup contracts', () =>
           tag === 'input' &&
           getLiteralAttributeValue(getAttribute(node, 'placeholder'))?.includes(
             '搜索',
-          ) &&
-          getLiteralAttributeValue(getAttribute(node, 'type')) !== 'search'
-        )
-          problems.push(`${label}:${line} 搜索输入缺少 search 类型`);
+          )
+        ) {
+          if (getLiteralAttributeValue(getAttribute(node, 'type')) !== 'search')
+            problems.push(`${label}:${line} 搜索输入缺少 search 类型`);
+          if (!getAttribute(node, 'aria-controls'))
+            problems.push(`${label}:${line} 搜索输入没有关联结果区域`);
+        }
         if (
           tag === 'dialog' &&
           !getAttribute(node, 'aria-label') &&

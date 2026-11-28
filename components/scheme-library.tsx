@@ -148,6 +148,7 @@ export function SchemeLibrary({
             enterKeyHint="search"
             autoComplete="off"
             spellCheck={false}
+            aria-controls="scheme-library-results"
             maxLength={80}
             value={query}
             onChange={(event) => setQuery(event.target.value)}
@@ -211,7 +212,7 @@ export function SchemeLibrary({
         </FilterRow>
       </section>
       <div className="build-gallery">
-        <div className="build-list">
+        <div id="scheme-library-results" className="build-list">
           {visibleSchemes.map((scheme) => {
             const schemeWeapon = getWeapon(scheme.weaponId);
             const schemeFocusAbility = abilities.find(

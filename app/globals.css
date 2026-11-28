@@ -1628,8 +1628,10 @@ button {
 }
 
 .lab-switch {
+  min-width: 0;
   max-width: 1260px;
   margin: 22px auto 0;
+  border: 0;
   padding: 0 4vw;
   display: flex;
   gap: 7px;
