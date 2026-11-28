@@ -133,7 +133,8 @@ function parseRotation(value: unknown): SalmonRotation | null {
       return [];
     return [{ id: item.id, name: item.name }];
   });
-  if (weapons.length !== candidate.weapons.length) return null;
+  if (weapons.length !== 4 || weapons.length !== candidate.weapons.length)
+    return null;
   return {
     stage: candidate.stage,
     startTime: candidate.startTime,

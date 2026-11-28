@@ -30,6 +30,7 @@ const validPayload = {
 void test('schedule proxy validates upstream data before publishing it', async () => {
   let requestedUrl = '';
   let hasTimeoutSignal = false;
+  let redirectMode: RequestRedirect | undefined;
   const envelope = await fetchSalmonSchedule(async (input, init) => {
     requestedUrl =
       typeof input === 'string'
@@ -38,10 +39,12 @@ void test('schedule proxy validates upstream data before publishing it', async (
           ? input.href
           : input.url;
     hasTimeoutSignal = init?.signal !== undefined;
+    redirectMode = init?.redirect;
     return Response.json(validPayload);
   });
   assert.equal(requestedUrl, SALMON_SCHEDULE_SOURCE_URL);
   assert.equal(hasTimeoutSignal, true);
+  assert.equal(redirectMode, 'error');
   assert.equal(envelope.schemaVersion, 1);
   assert.equal(envelope.rotations.length, 1);
   assert.equal(envelope.rotations[0]?.weapons.length, 4);

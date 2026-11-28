@@ -15,7 +15,12 @@ const rotations = [
     stage: 'Sockeye Station',
     startTime: '2026-11-19T16:00:00Z',
     endTime: '2026-11-21T08:00:00Z',
-    weapons: [{ id: 'hash', name: "N-ZAP '85" }],
+    weapons: [
+      { id: '1', name: "N-ZAP '85" },
+      { id: '2', name: 'Splat Roller' },
+      { id: '3', name: 'Splat Charger' },
+      { id: '4', name: 'Tri-Stringer' },
+    ],
   },
 ];
 
@@ -44,6 +49,15 @@ void test('schedule envelope rejects malformed dates and partial weapons', () =>
     parseSalmonScheduleEnvelope({
       ...envelope,
       rotations: [{ ...rotations[0], weapons: [{ id: 'hash' }] }],
+    }),
+    null,
+  );
+  assert.equal(
+    parseSalmonScheduleEnvelope({
+      ...envelope,
+      rotations: [
+        { ...rotations[0], weapons: rotations[0].weapons.slice(0, 3) },
+      ],
     }),
     null,
   );

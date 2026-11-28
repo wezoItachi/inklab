@@ -21,6 +21,7 @@ type ScheduleFetcher = (
 export async function fetchSalmonSchedule(fetcher: ScheduleFetcher = fetch) {
   const response = await fetcher(SALMON_SCHEDULE_SOURCE_URL, {
     headers: { Accept: 'application/json' },
+    redirect: 'error',
     signal: AbortSignal.timeout(UPSTREAM_TIMEOUT_MS),
   });
   if (!response.ok) throw new Error(`upstream ${response.status}`);
@@ -37,7 +38,9 @@ export async function fetchSalmonSchedule(fetcher: ScheduleFetcher = fetch) {
 
 export async function GET() {
   try {
-    return Response.json(await fetchSalmonSchedule(), { headers: cacheHeaders });
+    return Response.json(await fetchSalmonSchedule(), {
+      headers: cacheHeaders,
+    });
   } catch {
     return Response.json(
       { error: 'salmon_schedule_unavailable' },
