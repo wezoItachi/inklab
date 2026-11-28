@@ -613,6 +613,10 @@ export default function Home() {
     }
   };
   const savePng = async () => {
+    if (exportResetTimer.current !== null) {
+      window.clearTimeout(exportResetTimer.current);
+      exportResetTimer.current = null;
+    }
     setExportStatus('working');
     const title =
       normalizeCardText(cardTitle, 30) ||
@@ -655,12 +659,10 @@ export default function Home() {
         })),
       });
       setExportStatus('saved');
-      if (exportResetTimer.current !== null)
-        window.clearTimeout(exportResetTimer.current);
-      exportResetTimer.current = window.setTimeout(
-        () => setExportStatus('idle'),
-        1800,
-      );
+      exportResetTimer.current = window.setTimeout(() => {
+        setExportStatus('idle');
+        exportResetTimer.current = null;
+      }, 1800);
     } catch {
       setExportStatus('error');
     }
