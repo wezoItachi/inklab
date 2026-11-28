@@ -237,6 +237,10 @@ const describeChangedParts = (
   parts
     .map((part) => ({ head: '头', clothes: '衣', shoes: '鞋' })[part])
     .join('／');
+const focusWorkspaceStart = () =>
+  window.requestAnimationFrame(() =>
+    document.getElementById('workspace-start')?.focus({ preventScroll: false }),
+  );
 export default function Home() {
   const [page, setPage] = useState<PageId>('lab'),
     [labMode, setLabMode] = useState<'planner' | 'single'>('single');
@@ -271,10 +275,19 @@ export default function Home() {
     'checking' | 'available' | 'unavailable'
   >('checking');
   useEffect(() => {
-    const syncPageFromHash = () => setPage(parsePageHash(window.location.hash));
-    syncPageFromHash();
+    const syncPageFromHash = () => {
+      setPage(parsePageHash(window.location.hash));
+      focusWorkspaceStart();
+    };
+    const initialSync = window.setTimeout(
+      () => setPage(parsePageHash(window.location.hash)),
+      0,
+    );
     window.addEventListener('hashchange', syncPageFromHash);
-    return () => window.removeEventListener('hashchange', syncPageFromHash);
+    return () => {
+      window.clearTimeout(initialSync);
+      window.removeEventListener('hashchange', syncPageFromHash);
+    };
   }, []);
   const selectedPart =
     selectedSlot === null ? null : getAbilityPartForSlot(selectedSlot);
@@ -438,6 +451,7 @@ export default function Home() {
     setPage(nextPage);
     const nextHash = getPageHash(nextPage);
     if (window.location.hash !== nextHash) window.location.hash = nextHash;
+    focusWorkspaceStart();
   };
   const openScheme = (
     nextWeaponId: string,
@@ -659,7 +673,9 @@ export default function Home() {
         id="workspace-start"
         className="workspace-focus-anchor"
         tabIndex={-1}
-      />
+      >
+        <span className="visually-hidden">{pageMeta.label}内容开始</span>
+      </span>
       <SectionErrorBoundary key={page} sectionLabel={pageMeta.label}>
         {page === 'salmon' ? (
           <Suspense
