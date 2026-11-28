@@ -73,3 +73,27 @@ void test('planner can inspect a non-recommended gear part without changing its 
   assert.deepEqual(inspected.candidates, automatic.candidates);
   assert.equal(inspected.weaponRequirements.length, shooterSet.length);
 });
+
+void test('planner goals keep their distinct scoring routes', () => {
+  const weaponsWithMainConflict = [
+    'main-1022',
+    'main-2001',
+    'main-31',
+    'main-1042',
+  ].map(getWeapon);
+  assert.equal(
+    buildUniversalGearPlan(weaponsWithMainConflict, 'shared-slots').candidate
+      ?.partId,
+    'shoes',
+  );
+  assert.equal(
+    buildUniversalGearPlan(weaponsWithMainConflict, 'main-conflict').candidate
+      ?.partId,
+    'head',
+  );
+  assert.equal(
+    buildUniversalGearPlan(weaponsWithMainConflict, 'verified-first').candidate
+      ?.partId,
+    'shoes',
+  );
+});
