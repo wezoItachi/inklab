@@ -1,0 +1,72 @@
+import assert from 'node:assert/strict';
+import { readdirSync, readFileSync } from 'node:fs';
+import { join, relative } from 'node:path';
+import test from 'node:test';
+import ts from 'typescript';
+
+const roots = ['app', 'components'];
+
+function collectTsxFiles(directory: string): string[] {
+  return readdirSync(directory, { withFileTypes: true }).flatMap((entry) => {
+    const path = join(directory, entry.name);
+    if (entry.isDirectory()) return collectTsxFiles(path);
+    return entry.isFile() && entry.name.endsWith('.tsx') ? [path] : [];
+  });
+}
+
+function getAttribute(
+  node: ts.JsxOpeningLikeElement,
+  name: string,
+): ts.JsxAttribute | undefined {
+  return node.attributes.properties.find(
+    (attribute): attribute is ts.JsxAttribute =>
+      ts.isJsxAttribute(attribute) && attribute.name.getText() === name,
+  );
+}
+
+function getLiteralAttributeValue(attribute: ts.JsxAttribute | undefined) {
+  return attribute?.initializer && ts.isStringLiteral(attribute.initializer)
+    ? attribute.initializer.text
+    : null;
+}
+
+void test('native controls and images preserve baseline markup contracts', () => {
+  const problems: string[] = [];
+  for (const file of roots.flatMap(collectTsxFiles)) {
+    const source = readFileSync(file, 'utf8');
+    const label = relative(process.cwd(), file);
+    const sourceFile = ts.createSourceFile(
+      file,
+      source,
+      ts.ScriptTarget.Latest,
+      true,
+      ts.ScriptKind.TSX,
+    );
+    const inspect = (node: ts.Node) => {
+      if (ts.isJsxOpeningElement(node) || ts.isJsxSelfClosingElement(node)) {
+        const tag = node.tagName.getText(sourceFile);
+        const line =
+          sourceFile.getLineAndCharacterOfPosition(node.getStart(sourceFile))
+            .line + 1;
+        if (tag === 'button' && !getAttribute(node, 'type'))
+          problems.push(`${label}:${line} button 缺少显式 type`);
+        if (tag === 'img' && !getAttribute(node, 'alt'))
+          problems.push(`${label}:${line} img 缺少 alt`);
+        if (
+          tag === 'a' &&
+          getLiteralAttributeValue(getAttribute(node, 'target')) === '_blank'
+        ) {
+          const rel = getLiteralAttributeValue(getAttribute(node, 'rel')) ?? '';
+          const tokens = new Set(rel.split(/\s+/));
+          if (!tokens.has('noreferrer'))
+            problems.push(`${label}:${line} 新窗口链接缺少 noreferrer`);
+          if (!tokens.has('noopener') && !tokens.has('noreferrer'))
+            problems.push(`${label}:${line} 新窗口链接缺少窗口隔离`);
+        }
+      }
+      ts.forEachChild(node, inspect);
+    };
+    inspect(sourceFile);
+  }
+  assert.deepEqual(problems, []);
+});
