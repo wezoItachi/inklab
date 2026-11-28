@@ -67,6 +67,7 @@ import {
 } from '@/lib/editor-state';
 import { copyTextToClipboard } from '@/lib/clipboard';
 import { tryReplaceHistoryUrl } from '@/lib/browser-history';
+import { withTimeout } from '@/lib/promise-timeout';
 import { WeaponPicker } from '@/components/weapon-picker';
 import { SectionErrorBoundary } from '@/components/section-error-boundary';
 import type { WeaponPickerItem } from '@/lib/weapon-picker';
@@ -640,7 +641,11 @@ export default function Home() {
     if (!tags.length)
       tags.push(weapon.family, currentPresetName, `${equippedAp}AP`);
     try {
-      const { exportLoadoutPng } = await import('@/lib/export-loadout-png');
+      const { exportLoadoutPng } = await withTimeout(
+        import('@/lib/export-loadout-png'),
+        10_000,
+        'loadout export module timeout',
+      );
       await exportLoadoutPng({
         title,
         author: normalizeCardText(cardAuthor, 18) || '匿名玩家',
