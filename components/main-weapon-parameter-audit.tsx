@@ -118,6 +118,7 @@ export function MainWeaponParameterAudit({ weaponId }: { weaponId: string }) {
                             href={evidence.href}
                             target="_blank"
                             rel="noreferrer"
+                            aria-label={`${evidence.label}（在新窗口打开）`}
                           >
                             {evidence.label}
                           </a>

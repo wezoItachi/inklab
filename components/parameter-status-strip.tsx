@@ -45,7 +45,12 @@ export function ParameterStatusStrip({
                   <small>
                     证据来源：
                     {'url' in source ? (
-                      <a href={source.url} target="_blank" rel="noreferrer">
+                      <a
+                        href={source.url}
+                        target="_blank"
+                        rel="noreferrer"
+                        aria-label={`${source.label}（在新窗口打开）`}
+                      >
                         {source.label}
                       </a>
                     ) : (

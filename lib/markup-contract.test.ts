@@ -152,6 +152,8 @@ void test('native controls and images preserve baseline markup contracts', () =>
             problems.push(`${label}:${line} 新窗口链接缺少 noreferrer`);
           if (!tokens.has('noopener') && !tokens.has('noreferrer'))
             problems.push(`${label}:${line} 新窗口链接缺少窗口隔离`);
+          if (!getAttribute(node, 'aria-label'))
+            problems.push(`${label}:${line} 新窗口链接没有说明打开方式`);
         }
       }
       if (
