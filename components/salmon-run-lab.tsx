@@ -14,6 +14,7 @@ import {
   getCompositionAnalysis,
   GRIZZCO_FAMILY,
   grizzcoWeapons,
+  isRandomSalmonWeaponName,
   matchSalmonWeapon,
   regularSalmonWeapons,
   salmonWeapons,
@@ -100,6 +101,9 @@ export function SalmonRunLab() {
   const liveMatches =
     rotation?.weapons.map((item) => matchSalmonWeapon(item.name)) ?? [];
   const canApplyLive = liveMatches.length === 4 && liveMatches.every(Boolean);
+  const hasRandomLiveWeapons =
+    rotation?.weapons.some((item) => isRandomSalmonWeaponName(item.name)) ??
+    false;
   const verifiedDps = selectedIds.filter(
     (id) => getSalmonWeaponPerformance(id) !== null,
   ).length;
@@ -366,7 +370,10 @@ export function SalmonRunLab() {
             {rotation.weapons.map((item, index) => (
               <span key={`${item.id}-${index}`} title={item.name}>
                 <b>0{index + 1}</b>
-                {matchSalmonWeapon(item.name)?.name ?? item.name}
+                {matchSalmonWeapon(item.name)?.name ??
+                  (isRandomSalmonWeaponName(item.name)
+                    ? '随机武器'
+                    : item.name)}
               </span>
             ))}
           </div>
@@ -404,7 +411,9 @@ export function SalmonRunLab() {
             页面会在本期轮换结束后自动刷新。
             {!canApplyLive && rotation ? (
               <small id="salmon-live-apply-reason">
-                当期至少一把武器尚未匹配本地目录，不能整组带入；下方手动编成仍可使用。
+                {hasRandomLiveWeapons
+                  ? '本期为随机武器轮换，开工前没有固定四武器可带入；下方手动编成仍可使用。'
+                  : '当期至少一把武器尚未匹配本地目录，不能整组带入；下方手动编成仍可使用。'}
               </small>
             ) : null}
           </span>
@@ -417,7 +426,9 @@ export function SalmonRunLab() {
             title={
               canApplyLive
                 ? '把当期四把武器带入下方'
-                : '当期武器中有尚未建立标签的武器'
+                : hasRandomLiveWeapons
+                  ? '随机武器轮换不能作为固定四武器带入'
+                  : '当期武器中有尚未建立标签的武器'
             }
             onClick={applyLive}
           >

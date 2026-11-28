@@ -426,6 +426,10 @@ function normalizeName(value: string) {
   return value.toLowerCase().replace(/[\s·・_'’.-]/g, '');
 }
 
+export function isRandomSalmonWeaponName(name: string) {
+  return normalizeName(name) === 'random';
+}
+
 export function matchSalmonWeapon(name: string) {
   const normalized = normalizeName(name);
   return salmonWeapons.find((item) =>

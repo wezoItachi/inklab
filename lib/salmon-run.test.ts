@@ -7,6 +7,7 @@ import {
   GRIZZCO_FAMILY,
   grizzcoWeapons,
   matchSalmonWeapon,
+  isRandomSalmonWeaponName,
   regularSalmonWeapons,
   salmonWeapons,
   selectActiveRotation,
@@ -107,6 +108,13 @@ void test('current live English rotation names match local weapon chassis', () =
   assert.equal(matchSalmonWeapon('Splat Dualies')?.name, '斯普拉机动枪');
   assert.equal(matchSalmonWeapon('Mini Splatling')?.name, '斯普拉旋转枪');
   assert.equal(matchSalmonWeapon('Bamboozler 14 Mk I')?.name, '14式竹筒枪·甲');
+});
+
+void test('random rotations stay distinct from a fixed weapon chassis', () => {
+  assert.equal(isRandomSalmonWeaponName('Random'), true);
+  assert.equal(isRandomSalmonWeaponName(' random '), true);
+  assert.equal(isRandomSalmonWeaponName('Splat Roller'), false);
+  assert.equal(matchSalmonWeapon('Random'), undefined);
 });
 
 void test('composition signature describes role repetition', () => {
