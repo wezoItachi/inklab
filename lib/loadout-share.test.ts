@@ -120,6 +120,12 @@ void test('share query rejects unknown required ids and malformed AP totals', ()
   );
 });
 
+void test('share query rejects an oversized address before parsing fields', () => {
+  const oversized = `?w=${weapons[0].id}&g=${'x'.repeat(2_048)}`;
+  assert.equal(hasLoadoutShareQuery(oversized), false);
+  assert.equal(decodeLoadoutQuery(oversized, weaponIds, abilityIds), undefined);
+});
+
 void test('share query rejects exclusive abilities outside their main gear slot', () => {
   const slots = clonePresetSlots(0);
   slots[1] = ['og', 3];

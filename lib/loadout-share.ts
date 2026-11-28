@@ -3,6 +3,7 @@ import { canPlaceAbilityInSlot } from './abilities.ts';
 
 export const LOCAL_LOADOUT_KEY = 'inklab:loadout:v1';
 const MAX_ENCODED_SLOTS_LENGTH = 512;
+const MAX_LOADOUT_QUERY_LENGTH = 2_048;
 
 export type ShareableLoadout = {
   weaponId: string;
@@ -40,6 +41,7 @@ export function buildLoadoutShareUrl(
 }
 
 export function hasLoadoutShareQuery(search: string) {
+  if (search.length > MAX_LOADOUT_QUERY_LENGTH) return false;
   const query = new URLSearchParams(search);
   return query.has('w') && query.has('g');
 }
@@ -49,6 +51,7 @@ export function decodeLoadoutQuery(
   weaponIds: ReadonlySet<string>,
   abilityIds: ReadonlySet<string>,
 ): ShareableLoadout | undefined {
+  if (search.length > MAX_LOADOUT_QUERY_LENGTH) return undefined;
   const query = new URLSearchParams(search);
   const encodedWeaponId = query.get('w');
   const weaponId = encodedWeaponId
