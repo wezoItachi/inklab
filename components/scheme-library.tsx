@@ -35,6 +35,7 @@ export function SchemeLibrary({
 }) {
   const [query, setQuery] = useState(''),
     [copyStatus, setCopyStatus] = useState<string | null>(null);
+  const searchRef = useRef<HTMLInputElement>(null);
   const copyResetTimer = useRef<number | null>(null);
   const copyOperationId = useRef(0);
   const [filters, setFilters] = useState<SchemeFilters>({
@@ -60,7 +61,10 @@ export function SchemeLibrary({
           : [...values, value],
       } as SchemeFilters;
     });
-  const clearFilters = () => setFilters({ tags: [], modes: [], weaponIds: [] });
+  const clearFilters = () => {
+    setFilters({ tags: [], modes: [], weaponIds: [] });
+    window.requestAnimationFrame(() => searchRef.current?.focus());
+  };
   const visibleSchemes = exampleSchemes.filter(
     (scheme) =>
       schemeMatchesFilters(scheme, filters) &&
@@ -144,6 +148,7 @@ export function SchemeLibrary({
           <Search size={14} />
           <span className="visually-hidden">搜索玩家方案</span>
           <input
+            ref={searchRef}
             type="search"
             enterKeyHint="search"
             autoComplete="off"

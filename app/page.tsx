@@ -307,6 +307,9 @@ export default function Home() {
   const exportResetTimer = useRef<number | null>(null);
   const shareOperationId = useRef(0);
   const exportOperationId = useRef(0);
+  const abilitySearchRef = useRef<HTMLInputElement>(null);
+  const clearLoadoutButtonRef = useRef<HTMLButtonElement>(null);
+  const undoClearButtonRef = useRef<HTMLButtonElement>(null);
   const exportInFlight = useRef(false);
   useEffect(
     () => () => {
@@ -599,6 +602,7 @@ export default function Home() {
     setSelectedSlot(0);
     setAnalysisApPreview(null);
     setClearNotice('cleared');
+    window.requestAnimationFrame(() => undoClearButtonRef.current?.focus());
   };
   const undoResetLoadout = () => {
     if (!clearedSlots) return;
@@ -607,6 +611,7 @@ export default function Home() {
     setAnalysisApPreview(null);
     setClearedSlots(null);
     setClearNotice('restored');
+    window.requestAnimationFrame(() => clearLoadoutButtonRef.current?.focus());
   };
   const copyShareLink = async () => {
     const operationId = ++shareOperationId.current;
@@ -1287,6 +1292,7 @@ export default function Home() {
                       </div>
                       <div className="loadout-actions">
                         <button
+                          ref={clearLoadoutButtonRef}
                           type="button"
                           disabled={equippedAp === 0}
                           onClick={resetLoadout}
@@ -1295,7 +1301,11 @@ export default function Home() {
                           清空配装
                         </button>
                         {clearedSlots ? (
-                          <button type="button" onClick={undoResetLoadout}>
+                          <button
+                            ref={undoClearButtonRef}
+                            type="button"
+                            onClick={undoResetLoadout}
+                          >
                             <RotateCcw size={13} />
                             撤销清空
                           </button>
@@ -1452,6 +1462,7 @@ export default function Home() {
                         <Search size={14} />
                         <span className="visually-hidden">搜索装备能力</span>
                         <input
+                          ref={abilitySearchRef}
                           type="search"
                           enterKeyHint="search"
                           autoComplete="off"
@@ -1476,7 +1487,12 @@ export default function Home() {
                         </span>
                         <button
                           type="button"
-                          onClick={() => selectAbilityPart(0)}
+                          onClick={() => {
+                            selectAbilityPart(0);
+                            window.requestAnimationFrame(() =>
+                              abilitySearchRef.current?.focus(),
+                            );
+                          }}
                         >
                           从头部开始
                         </button>
@@ -1567,6 +1583,9 @@ export default function Home() {
                                 onClick={() => {
                                   setGroup('全部');
                                   setQuery('');
+                                  window.requestAnimationFrame(() =>
+                                    abilitySearchRef.current?.focus(),
+                                  );
                                 }}
                               >
                                 查看全部可用碎片

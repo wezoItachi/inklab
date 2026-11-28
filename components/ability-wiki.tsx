@@ -1,6 +1,6 @@
 'use client';
 
-import { useState } from 'react';
+import { useRef, useState } from 'react';
 import { Check, ChevronRight, Search, Zap } from 'lucide-react';
 import { AbilityIcon } from '@/components/ability-icon';
 import { AbilityCurvePanel } from '@/components/ability-curve-panel';
@@ -19,6 +19,7 @@ export function AbilityWiki({
   setFocus: (id: string) => void;
   onOpenLab: () => void;
 }) {
+  const searchRef = useRef<HTMLInputElement>(null);
   const modelCoverage = getAbilityModelCoverage();
   const [filters, setFilters] = useState<string[]>([]);
   const [query, setQuery] = useState('');
@@ -67,6 +68,7 @@ export function AbilityWiki({
           <Search size={15} />
           <span className="visually-hidden">搜索能力</span>
           <input
+            ref={searchRef}
             type="search"
             enterKeyHint="search"
             autoComplete="off"
@@ -134,6 +136,9 @@ export function AbilityWiki({
                   onClick={() => {
                     setQuery('');
                     setFilters([]);
+                    window.requestAnimationFrame(() =>
+                      searchRef.current?.focus(),
+                    );
                   }}
                 >
                   查看全部能力
