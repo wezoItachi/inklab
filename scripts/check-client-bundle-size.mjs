@@ -23,8 +23,8 @@ const [, pageChunk] = pageChunkEntry;
 const source = readManifestFile(pageChunk);
 const rawBytes = source.byteLength;
 const gzipBytes = gzipSync(source).byteLength;
-const rawLimit = 980_000;
-const gzipLimit = 70_000;
+const rawLimit = 260_000;
+const gzipLimit = 50_000;
 
 console.log(
   `首页脚本 ${pageChunk.file}：${(rawBytes / 1000).toFixed(1)} kB，gzip ${(gzipBytes / 1000).toFixed(1)} kB。`,
