@@ -82,6 +82,11 @@ try {
       throw new Error(`首页缺少服务端渲染标记：${marker}`);
     }
   }
+  for (const forbiddenHost of ['fonts.googleapis.com', 'fonts.gstatic.com']) {
+    if (pageBody.includes(forbiddenHost)) {
+      throw new Error(`首页不应加载第三方字体资源：${forbiddenHost}`);
+    }
+  }
 
   const health = await waitForResponse('/api/health');
   const healthBody = await health.json();
@@ -95,7 +100,9 @@ try {
     );
   }
 
-  console.log('生产预览检查通过：首页服务端内容、安全响应头与健康接口均正常。');
+  console.log(
+    '生产预览检查通过：首页服务端内容、安全响应头、字体隐私与健康接口均正常。',
+  );
 } finally {
   if (preview.exitCode === null) preview.kill('SIGTERM');
   await Promise.race([
