@@ -28,6 +28,8 @@ type WeaponPickerProps = {
   trigger: ReactNode;
   triggerClassName?: string;
   triggerLabel: string;
+  disabled?: boolean;
+  triggerTitle?: string;
 };
 
 const focusableSelector =
@@ -42,6 +44,8 @@ export function WeaponPicker({
   trigger,
   triggerClassName = '',
   triggerLabel,
+  disabled = false,
+  triggerTitle,
 }: WeaponPickerProps) {
   const [open, setOpen] = useState(false);
   const [family, setFamily] = useState('全部');
@@ -142,8 +146,10 @@ export function WeaponPicker({
         type="button"
         className={`weapon-picker-trigger ${triggerClassName}`}
         aria-haspopup="dialog"
-        aria-expanded={open}
+        aria-expanded={disabled ? false : open}
         aria-label={triggerLabel}
+        disabled={disabled}
+        title={triggerTitle}
         onClick={() => setOpen(true)}
       >
         {trigger}

@@ -5511,6 +5511,10 @@ button {
 .weapon-picker-trigger > svg {
   flex: none;
 }
+.weapon-picker-trigger:disabled {
+  cursor: not-allowed;
+  opacity: 0.5;
+}
 .weapon-title-picker {
   min-height: 48px;
   padding: 11px 16px;

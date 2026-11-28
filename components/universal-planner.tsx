@@ -51,6 +51,10 @@ export function UniversalPlanner({
     () => selectedIds.map((id) => getWeapon(id)),
     [selectedIds],
   );
+  const availablePickerItems = useMemo(
+    () => pickerItems.filter(({ id }) => !selectedIds.includes(id)),
+    [selectedIds],
+  );
   const plan = useMemo(
     () => buildUniversalGearPlan(selectedWeapons, goal, selectedPartId),
     [goal, selectedPartId, selectedWeapons],
@@ -83,13 +87,19 @@ export function UniversalPlanner({
         <section className="planner-controls">
           <Title n="01" text="选择要比较的武器">
             <WeaponPicker
-              items={pickerItems}
-              value={selectedIds[0]}
+              items={availablePickerItems}
+              value=""
               onChange={addWeapon}
               title="添加比较武器"
               description="最多同时比较五把武器；已加入的武器不会重复添加。"
               triggerClassName="planner-add-weapon"
-              triggerLabel="添加武器"
+              triggerLabel={
+                selectedIds.length >= 5 ? '已达到五把武器上限' : '添加武器'
+              }
+              triggerTitle={
+                selectedIds.length >= 5 ? '最多同时比较五把武器' : undefined
+              }
+              disabled={selectedIds.length >= 5}
               trigger={
                 <>
                   <Plus size={14} /> 添加武器
@@ -119,6 +129,7 @@ export function UniversalPlanner({
               <button
                 type="button"
                 className={goal === item.id ? 'active' : ''}
+                aria-pressed={goal === item.id}
                 onClick={() => {
                   setGoal(item.id);
                   setSelectedPartId(null);
