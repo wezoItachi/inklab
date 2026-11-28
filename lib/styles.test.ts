@@ -41,11 +41,13 @@ void test('compact public controls preserve a practical touch target', () => {
   for (const selector of [
     '.ability-category-filter label input',
     '.context-analysis-link',
+    '.library-toolbar input',
     '.salmon-source-note a',
     '.build-weapon button',
     '.parameter-field-note a',
     '.parameter-audit-evidence a',
     '.trade button',
+    '.wiki-search input',
   ]) {
     const escaped = selector.replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
     assert.match(
