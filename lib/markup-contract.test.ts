@@ -48,15 +48,19 @@ function getStaticText(node: ts.Expression | undefined) {
     : null;
 }
 
-function isExternalUrl(value: string | null) {
-  return Boolean(value && /^(?:https?:)?\/\//i.test(value.trim()));
+function containsExternalUrl(value: string | null) {
+  return Boolean(value && /(?:^|[\s,])(?:https?:)?\/\//i.test(value.trim()));
 }
 
 void test('browser network gate distinguishes external and same-origin targets', () => {
-  assert.equal(isExternalUrl('https://example.com/data.json'), true);
-  assert.equal(isExternalUrl('//example.com/socket'), true);
-  assert.equal(isExternalUrl('/api/salmon-schedule'), false);
-  assert.equal(isExternalUrl(null), false);
+  assert.equal(containsExternalUrl('https://example.com/data.json'), true);
+  assert.equal(containsExternalUrl('//example.com/socket'), true);
+  assert.equal(
+    containsExternalUrl('/local.webp 1x, https://example.com/remote.webp 2x'),
+    true,
+  );
+  assert.equal(containsExternalUrl('/api/salmon-schedule'), false);
+  assert.equal(containsExternalUrl(null), false);
 });
 
 void test('native controls and images preserve baseline markup contracts', () => {
@@ -83,6 +87,23 @@ void test('native controls and images preserve baseline markup contracts', () =>
           problems.push(`${label}:${line} button 缺少显式 type`);
         if (tag === 'img' && !getAttribute(node, 'alt'))
           problems.push(`${label}:${line} img 缺少 alt`);
+        if (
+          ['audio', 'iframe', 'img', 'script', 'source', 'video'].includes(
+            tag,
+          ) &&
+          [
+            getLiteralAttributeValue(getAttribute(node, 'src')),
+            getLiteralAttributeValue(getAttribute(node, 'srcSet')),
+          ].some(containsExternalUrl)
+        )
+          problems.push(`${label}:${line} 嵌入资源必须使用同源地址`);
+        if (
+          tag === 'link' &&
+          containsExternalUrl(
+            getLiteralAttributeValue(getAttribute(node, 'href')),
+          )
+        )
+          problems.push(`${label}:${line} link 资源必须使用同源地址`);
         if (
           ['input', 'select', 'textarea'].includes(tag) &&
           !getAttribute(node, 'aria-label') &&
@@ -132,7 +153,7 @@ void test('native controls and images preserve baseline markup contracts', () =>
         ts.isCallExpression(node) &&
         ts.isIdentifier(node.expression) &&
         node.expression.text === 'fetch' &&
-        isExternalUrl(getStaticText(node.arguments[0]))
+        containsExternalUrl(getStaticText(node.arguments[0]))
       )
         problems.push(`${label}:${line} 浏览器 fetch 必须使用同源接口`);
       if (
@@ -140,14 +161,14 @@ void test('native controls and images preserve baseline markup contracts', () =>
         ts.isPropertyAccessExpression(node.expression) &&
         node.expression.expression.getText(sourceFile) === 'navigator' &&
         node.expression.name.text === 'sendBeacon' &&
-        isExternalUrl(getStaticText(node.arguments[0]))
+        containsExternalUrl(getStaticText(node.arguments[0]))
       )
         problems.push(`${label}:${line} 浏览器 sendBeacon 必须使用同源接口`);
       if (
         ts.isNewExpression(node) &&
         ts.isIdentifier(node.expression) &&
         ['EventSource', 'WebSocket'].includes(node.expression.text) &&
-        isExternalUrl(getStaticText(node.arguments?.[0]))
+        containsExternalUrl(getStaticText(node.arguments?.[0]))
       )
         problems.push(
           `${label}:${line} 浏览器 ${node.expression.text} 必须使用同源接口`,
