@@ -17,6 +17,7 @@
     "build": "vite build",
     "start": "node scripts/start-production.mjs",
     "test": "node --experimental-strip-types --test lib/*.test.ts",
+    "test:coverage": "node --experimental-strip-types --experimental-test-coverage --test-coverage-lines=90 --test-coverage-branches=80 --test-coverage-functions=90 --test lib/*.test.ts",
     "data:import-weapons": "node scripts/import-leanny-weapons.mjs",
     "data:import-shooter-parameters": "node scripts/import-leanny-shooter-parameters.mjs",
     "data:import-blaster-parameters": "node scripts/import-leanny-blaster-parameters.mjs",
@@ -40,7 +41,7 @@
     "lint": "oxlint",
     "format": "oxfmt",
     "check": "pnpm lint && pnpm typecheck && pnpm test",
-    "check:release": "pnpm check && pnpm build && pnpm check:bundle && pnpm check:preview && pnpm check:public -- --history && git diff --check",
+    "check:release": "pnpm lint && pnpm typecheck && pnpm test:coverage && pnpm build && pnpm check:bundle && pnpm check:preview && pnpm check:public -- --history && git diff --check",
     "check:public": "node scripts/check-public-readiness.mjs",
     "check:preview": "node scripts/check-production-preview.mjs",
     "check:bundle": "node scripts/check-client-bundle-size.mjs"

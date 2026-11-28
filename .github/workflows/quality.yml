@@ -46,8 +46,8 @@ jobs:
       - name: Check patch whitespace
         run: git diff --check
 
-      - name: Run tests
-        run: pnpm test
+      - name: Run tests with coverage floor
+        run: pnpm test:coverage
 
       - name: Check types
         run: pnpm typecheck
