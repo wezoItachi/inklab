@@ -6780,3 +6780,30 @@ button {
     padding: 11px 13px;
   }
 }
+
+/* Search remains a primary way to navigate dense Public Alpha catalogs on
+   phones; stack it instead of removing it from the narrow layout. */
+@media (max-width: 680px) {
+  .ability-category-filter {
+    align-items: stretch;
+    flex-direction: column;
+  }
+  .ability-category-filter label,
+  .wiki-search,
+  .library-toolbar label {
+    display: flex;
+    width: 100%;
+  }
+  .ability-category-filter label input,
+  .wiki-search input,
+  .library-toolbar input {
+    min-width: 0;
+    width: 100%;
+  }
+  .library-toolbar {
+    align-items: stretch;
+    flex-direction: column;
+    gap: 8px;
+    overflow: visible;
+  }
+}
