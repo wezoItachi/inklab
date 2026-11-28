@@ -132,6 +132,19 @@ void test('native controls and images preserve baseline markup contracts', () =>
         if (tag === 'img' && !getAttribute(node, 'alt'))
           problems.push(`${label}:${line} img 缺少 alt`);
         if (
+          tag === 'dialog' &&
+          !getAttribute(node, 'aria-label') &&
+          !getAttribute(node, 'aria-labelledby')
+        )
+          problems.push(`${label}:${line} dialog 缺少可访问名称`);
+        if (
+          tag === 'summary' &&
+          ts.isJsxOpeningElement(node) &&
+          ts.isJsxElement(node.parent) &&
+          !hasPotentialAccessibleContent(node.parent)
+        )
+          problems.push(`${label}:${line} summary 缺少可访问名称`);
+        if (
           ['audio', 'iframe', 'img', 'script', 'source', 'video'].includes(
             tag,
           ) &&
