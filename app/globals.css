@@ -1,5 +1,4 @@
 @import 'tailwindcss';
-@import 'shadcn/tailwind.css';
 :root {
   --ink: #202027;
   --paper: #f5f3ee;
