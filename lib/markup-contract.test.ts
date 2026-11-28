@@ -139,6 +139,16 @@ void test('native controls and images preserve baseline markup contracts', () =>
         ) {
           if (getLiteralAttributeValue(getAttribute(node, 'type')) !== 'search')
             problems.push(`${label}:${line} 搜索输入缺少 search 类型`);
+          if (
+            getLiteralAttributeValue(getAttribute(node, 'enterKeyHint')) !==
+            'search'
+          )
+            problems.push(`${label}:${line} 搜索输入缺少搜索键盘提示`);
+          if (
+            getLiteralAttributeValue(getAttribute(node, 'autoComplete')) !==
+            'off'
+          )
+            problems.push(`${label}:${line} 搜索输入没有关闭自动补全`);
           if (!getAttribute(node, 'aria-controls'))
             problems.push(`${label}:${line} 搜索输入没有关联结果区域`);
         }
