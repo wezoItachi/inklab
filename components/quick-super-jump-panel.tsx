@@ -31,12 +31,11 @@ export function QuickSuperJumpPanel({
       <div className="effect-main main-ink-context">
         <AbilityIcon ability={ability} />
         <div>
-          <small>
-            {weapon.name} · 超级跳跃 · 60 帧制
-          </small>
+          <small>{weapon.name} · 超级跳跃 · 60 帧制</small>
           <strong>起跳准备 {analysis.chargeFrames} 帧</strong>
           <p>
-            {analysis.ap}AP 已进入起跳准备与飞行公式；按完整帧显示时，低投入的飞行帧数可能暂时不变。隐身跳跃惩罚另行计算。
+            {analysis.ap}AP
+            已进入起跳准备与飞行公式；按完整帧显示时，低投入的飞行帧数可能暂时不变。隐身跳跃惩罚另行计算。
           </p>
         </div>
         <span>曲线已核对</span>
@@ -91,6 +90,7 @@ export function QuickSuperJumpPanel({
           <button
             type="button"
             className={analysis.ap === value ? 'active' : ''}
+            aria-pressed={analysis.ap === value}
             onClick={() => setAp(value)}
             key={value}
           >
@@ -108,7 +108,8 @@ export function QuickSuperJumpPanel({
       </p>
       <p className="effect-source">
         <Check size={13} />
-        起跳准备与飞行曲线来自 Leanny Ver. 12.0.0 固定快照，并经 Sendou.ink 公开分析器实现交叉核对。这里只计算游戏参数中的跳跃阶段，不包含玩家选点、确认与落地后的操作时间。
+        起跳准备与飞行曲线来自 Leanny Ver. 12.0.0 固定快照，并经 Sendou.ink
+        公开分析器实现交叉核对。这里只计算游戏参数中的跳跃阶段，不包含玩家选点、确认与落地后的操作时间。
       </p>
     </>
   );

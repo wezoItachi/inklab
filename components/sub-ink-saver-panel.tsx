@@ -126,6 +126,7 @@ export function SubInkSaverPanel({
           <button
             type="button"
             className={analysis.ap === value ? 'active' : ''}
+            aria-pressed={analysis.ap === value}
             onClick={() => setAp(value)}
             key={value}
           >

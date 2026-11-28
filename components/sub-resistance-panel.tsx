@@ -107,6 +107,7 @@ export function SubResistancePanel({
           <button
             type="button"
             className={result.ap === value ? 'active' : ''}
+            aria-pressed={result.ap === value}
             onClick={() => setAp(value)}
             key={value}
           >

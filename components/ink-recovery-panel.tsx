@@ -36,7 +36,8 @@ export function InkRecoveryPanel({
             潜墨回满 {analysis.squid.adjustedSeconds.toFixed(2)} 秒
           </strong>
           <p>
-            {analysis.ap}AP 同时缩短潜墨与非潜墨状态的回满时间；两种状态使用不同曲线。
+            {analysis.ap}AP
+            同时缩短潜墨与非潜墨状态的回满时间；两种状态使用不同曲线。
           </p>
         </div>
         <span>曲线已核对</span>
@@ -74,7 +75,8 @@ export function InkRecoveryPanel({
       </div>
       {analysis.tankCapacity !== 100 && (
         <p className="effect-boundary">
-          {weapon.name} 使用 {analysis.tankCapacity}% 容量墨水槽；页面显示的是从空槽回满该武器整槽所需时间。
+          {weapon.name} 使用 {analysis.tankCapacity}%
+          容量墨水槽；页面显示的是从空槽回满该武器整槽所需时间。
         </p>
       )}
       <div className="ap-preview-label">
@@ -95,6 +97,7 @@ export function InkRecoveryPanel({
           <button
             type="button"
             className={analysis.ap === value ? 'active' : ''}
+            aria-pressed={analysis.ap === value}
             onClick={() => setAp(value)}
             key={value}
           >
@@ -112,7 +115,8 @@ export function InkRecoveryPanel({
       </p>
       <p className="effect-source">
         <Check size={13} />
-        两条回墨曲线来自 Leanny Ver. 12.0.0 固定快照，并经 Sendou.ink 公开分析器实现交叉核对。射击或副武后的墨锁时间不包含在回满时间中；鲑鱼跑适用性继续保持待验证。
+        两条回墨曲线来自 Leanny Ver. 12.0.0 固定快照，并经 Sendou.ink
+        公开分析器实现交叉核对。射击或副武后的墨锁时间不包含在回满时间中；鲑鱼跑适用性继续保持待验证。
       </p>
     </>
   );

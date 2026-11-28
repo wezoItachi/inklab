@@ -532,6 +532,7 @@ export function SalmonRunLab() {
               type="button"
               disabled
               className={pressureStrategy === 'synchronized' ? 'active' : ''}
+              aria-pressed={pressureStrategy === 'synchronized'}
               onClick={() => setPressureStrategy('synchronized')}
             >
               同时循环 · 待验证
@@ -540,6 +541,7 @@ export function SalmonRunLab() {
               type="button"
               disabled
               className={pressureStrategy === 'staggered' ? 'active' : ''}
+              aria-pressed={pressureStrategy === 'staggered'}
               onClick={() => setPressureStrategy('staggered')}
             >
               交替循环 · 待验证

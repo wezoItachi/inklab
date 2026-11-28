@@ -32,7 +32,9 @@ export function SpecialGaugePanel({
   const isCharge = abilityId === 'scu';
   const charge = analyzeSpecialCharge(weapon.id, ap);
   const saver = analyzeSpecialSaver(ap, { hasRespawnPunisher });
-  const versionAdjustment = isCharge ? getSpecialPointAdjustment(weapon.id) : null;
+  const versionAdjustment = isCharge
+    ? getSpecialPointAdjustment(weapon.id)
+    : null;
   const quickAp = [3, 6, 10, 20, 30, 57];
 
   return (
@@ -131,6 +133,7 @@ export function SpecialGaugePanel({
           <button
             type="button"
             className={ap === value ? 'active' : ''}
+            aria-pressed={ap === value}
             onClick={() => setAp(value)}
             key={value}
           >
