@@ -129,6 +129,7 @@ export function SchemeLibrary({
           <Search size={14} />
           <span className="visually-hidden">搜索玩家方案</span>
           <input
+            maxLength={80}
             value={query}
             onChange={(event) => setQuery(event.target.value)}
             placeholder="搜索武器、标签或说明"

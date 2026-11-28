@@ -67,6 +67,7 @@ export function AbilityWiki({
           <Search size={15} />
           <span className="visually-hidden">搜索能力</span>
           <input
+            maxLength={80}
             value={query}
             onChange={(event) => setQuery(event.target.value)}
             placeholder="搜索能力名称"

@@ -195,6 +195,7 @@ export function WeaponPicker({
                   <Search size={16} />
                   <span className="visually-hidden">搜索武器</span>
                   <input
+                    maxLength={80}
                     ref={searchRef}
                     value={query}
                     aria-controls={resultsId}
