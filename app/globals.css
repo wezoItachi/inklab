@@ -4902,6 +4902,41 @@ button {
   display: flex;
   flex-direction: column;
 }
+.parameter-audit-filters {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+  margin: 0;
+  padding: 8px 11px;
+  border: 0;
+  border-bottom: 1px solid #ece8df;
+  background: #f7f5f0;
+}
+.parameter-audit-filters legend {
+  width: 100%;
+  color: #777;
+  font-size: 8px;
+  font-weight: 700;
+}
+.parameter-audit-filters button {
+  min-height: 30px;
+  padding: 5px 8px;
+  border: 1px solid #d8d3c8;
+  background: #fff;
+  color: #55515f;
+  font-size: 8px;
+  font-weight: 800;
+}
+.parameter-audit-filters button[aria-pressed='true'] {
+  border-color: var(--purple);
+  background: var(--purple);
+  color: #fff;
+}
+.parameter-audit-filters button small {
+  margin-left: 5px;
+  color: inherit;
+  font: 700 7px monospace;
+}
 .parameter-audit-row {
   display: grid;
   grid-template-columns: minmax(150px, 1.4fr) 70px 72px 62px;

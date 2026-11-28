@@ -8,7 +8,7 @@ export function MainWeaponVerification({ weaponId }: { weaponId: string }) {
   return (
     <>
       <ParameterStatusStrip snapshot={getWeaponParameterSnapshot(weapon)} />
-      <MainWeaponParameterAudit weaponId={weaponId} />
+      <MainWeaponParameterAudit key={weaponId} weaponId={weaponId} />
     </>
   );
 }

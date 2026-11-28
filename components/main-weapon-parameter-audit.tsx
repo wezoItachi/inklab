@@ -1,3 +1,7 @@
+'use client';
+
+import { useState } from 'react';
+import type { ParameterVerificationStatus } from '@/database/schema';
 import {
   getMainWeaponParameters,
   summarizeMainWeaponParameters,
@@ -11,12 +15,39 @@ import {
 import { getParameterEvidenceReference } from '@/lib/parameter-evidence';
 import { verificationStatusLabels } from '@/lib/weapon-parameter-status';
 
+type ParameterAuditFilter = 'all' | ParameterVerificationStatus;
+
+const parameterAuditFilterLabels: Readonly<
+  Record<ParameterAuditFilter, string>
+> = {
+  all: '全部',
+  verified: '已核对',
+  pending: '待验证',
+  'not-applicable': '不适用',
+  demo: '原型',
+};
+
 export function MainWeaponParameterAudit({ weaponId }: { weaponId: string }) {
+  const [filter, setFilter] = useState<ParameterAuditFilter>('all');
   const record = getMainWeaponParameters(weaponId);
   const summary = summarizeMainWeaponParameters(weaponId);
   const { applicableTotal, isComplete, verifiedPercent } =
     getParameterCoverageStats(summary);
   const verificationRoutes = getWeaponVerificationRouteSummary(weaponId);
+  const filterCounts: Readonly<Record<ParameterAuditFilter, number>> = {
+    all: record.parameters.length,
+    verified: summary.verified,
+    pending: summary.pending,
+    'not-applicable': summary['not-applicable'],
+    demo: summary.demo,
+  };
+  const availableFilters = (
+    Object.keys(parameterAuditFilterLabels) as ParameterAuditFilter[]
+  ).filter((id) => id === 'all' || filterCounts[id] > 0);
+  const visibleParameters =
+    filter === 'all'
+      ? record.parameters
+      : record.parameters.filter((parameter) => parameter.status === filter);
   const coveragePanel = (
     <section className="parameter-public-audit" aria-label="主武器参数核验进度">
       <header>
@@ -91,8 +122,22 @@ export function MainWeaponParameterAudit({ weaponId }: { weaponId: string }) {
               : ''}
           </em>
         </summary>
+        <fieldset className="parameter-audit-filters">
+          <legend>按核验状态筛选字段</legend>
+          {availableFilters.map((id) => (
+            <button
+              type="button"
+              aria-pressed={filter === id}
+              key={id}
+              onClick={() => setFilter(id)}
+            >
+              {parameterAuditFilterLabels[id]}
+              <small>{filterCounts[id]}</small>
+            </button>
+          ))}
+        </fieldset>
         <div className="parameter-audit-table">
-          {record.parameters.map((parameter) => {
+          {visibleParameters.map((parameter) => {
             const evidence = getParameterEvidenceReference(parameter);
             return (
               <div
