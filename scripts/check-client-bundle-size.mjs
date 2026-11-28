@@ -1,10 +1,29 @@
 import { gzipSync } from 'node:zlib';
-import { readFileSync } from 'node:fs';
+import { readdirSync, readFileSync } from 'node:fs';
 import { join } from 'node:path';
 
 const clientDirectory = join('dist', 'client');
 const manifestPath = join('dist', 'client', '.vite', 'manifest.json');
 const manifest = JSON.parse(readFileSync(manifestPath, 'utf8'));
+
+const cssDirectory = join(clientDirectory, '_next', 'static', 'css');
+const cssFiles = readdirSync(cssDirectory).filter((file) =>
+  file.endsWith('.css'),
+);
+if (cssFiles.length === 0) throw new Error('生产构建未生成页面样式文件。');
+const cssSource = Buffer.concat(
+  cssFiles.map((file) => readFileSync(join(cssDirectory, file))),
+);
+const cssRawBytes = cssSource.byteLength;
+const cssGzipBytes = gzipSync(cssSource).byteLength;
+console.log(
+  `页面样式：${(cssRawBytes / 1000).toFixed(1)} kB，gzip ${(cssGzipBytes / 1000).toFixed(1)} kB。`,
+);
+if (cssRawBytes > 180_000 || cssGzipBytes > 32_000) {
+  throw new Error(
+    '页面样式超过 180 kB／gzip 32 kB 预算，请检查是否重复引入样式或未拆除遗留规则。',
+  );
+}
 
 function manifestEntryByName(name) {
   return Object.entries(manifest).find(([, entry]) => entry.name === name);
