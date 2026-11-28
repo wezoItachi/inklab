@@ -126,6 +126,22 @@ void test('share query rejects an oversized address before parsing fields', () =
   assert.equal(decodeLoadoutQuery(oversized, weaponIds, abilityIds), undefined);
 });
 
+void test('share query marks the current schema and rejects unknown versions', () => {
+  const current = encodeLoadoutQuery({
+    weaponId: weapons[0].id,
+    slots: clonePresetSlots(0),
+  });
+  assert.equal(new URLSearchParams(current).get('v'), '1');
+  assert.equal(
+    decodeLoadoutQuery(current.replace('v=1', 'v=2'), weaponIds, abilityIds),
+    undefined,
+  );
+  assert.equal(hasLoadoutShareQuery(current.replace('v=1', 'v=2')), false);
+  assert.ok(
+    decodeLoadoutQuery(current.replace('v=1&', ''), weaponIds, abilityIds),
+  );
+});
+
 void test('share query rejects exclusive abilities outside their main gear slot', () => {
   const slots = clonePresetSlots(0);
   slots[1] = ['og', 3];

@@ -21,6 +21,7 @@ export function encodeLoadoutQuery({
   focusAbilityId,
 }: ShareableLoadout) {
   const query = new URLSearchParams();
+  query.set('v', '1');
   query.set('w', weaponId);
   query.set(
     'g',
@@ -43,7 +44,10 @@ export function buildLoadoutShareUrl(
 export function hasLoadoutShareQuery(search: string) {
   if (search.length > MAX_LOADOUT_QUERY_LENGTH) return false;
   const query = new URLSearchParams(search);
-  return query.has('w') && query.has('g');
+  const version = query.get('v');
+  return (
+    (version === null || version === '1') && query.has('w') && query.has('g')
+  );
 }
 
 export function decodeLoadoutQuery(
@@ -53,6 +57,8 @@ export function decodeLoadoutQuery(
 ): ShareableLoadout | undefined {
   if (search.length > MAX_LOADOUT_QUERY_LENGTH) return undefined;
   const query = new URLSearchParams(search);
+  const version = query.get('v');
+  if (version !== null && version !== '1') return undefined;
   const encodedWeaponId = query.get('w');
   const weaponId = encodedWeaponId
     ? (legacyWeaponIdAliases[encodedWeaponId] ?? encodedWeaponId)
