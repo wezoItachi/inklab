@@ -39,7 +39,7 @@ export function formatExportSlotAp(ap: number) {
 }
 
 export function sanitizePngFilename(value: string) {
-  const printable = value.trim().replace(/\p{Cc}/gu, '');
+  const printable = value.trim().replace(/[\p{Cc}\p{Cf}]/gu, '');
   const safe = printable
     .replace(/[<>:"/\\|?*]/g, '-')
     .replace(/\s+/g, '-')

@@ -27,6 +27,7 @@ void test('card text collapses line breaks and removes control characters', () =
   );
   assert.equal(normalizeCardText('一二三四五六', 4), '一二三四');
   assert.equal(normalizeCardText('配装🎨测试', 3), '配装🎨');
+  assert.equal(normalizeCardText('安全\u202e名称', 20), '安全 名称');
   assert.deepEqual(normalizeTags('正常，\u0000异常标签'), ['正常', '异常标签']);
 });
 
@@ -38,6 +39,7 @@ void test('PNG filenames remove filesystem-reserved characters', () => {
   assert.equal(sanitizePngFilename('   '), 'inklab-loadout.png');
   assert.equal(sanitizePngFilename('CON'), 'inklab-CON.png');
   assert.equal(sanitizePngFilename('NUL.'), 'inklab-NUL.png');
+  assert.equal(sanitizePngFilename('安全\u202e名称'), '安全名称.png');
   assert.equal(
     sanitizePngFilename(`${'配'.repeat(63)}🎨额外文字`),
     `${'配'.repeat(63)}🎨.png`,
