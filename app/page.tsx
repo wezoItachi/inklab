@@ -1694,6 +1694,7 @@ export default function Home() {
           href="https://github.com/sendou-ink/assets"
           target="_blank"
           rel="noreferrer"
+          aria-label="图标来源（在新窗口打开）"
         >
           图标来源
         </a>
@@ -1701,6 +1702,7 @@ export default function Home() {
           href="https://github.com/wezoItachi/inklab"
           target="_blank"
           rel="noreferrer"
+          aria-label="INKLAB 源代码（在新窗口打开）"
         >
           源代码
         </a>
@@ -1708,6 +1710,7 @@ export default function Home() {
           href="https://github.com/wezoItachi/inklab/blob/main/LICENSE"
           target="_blank"
           rel="noreferrer"
+          aria-label="AGPL-3.0 许可证与不提供担保说明（在新窗口打开）"
         >
           AGPL-3.0 · 不提供担保
         </a>
@@ -1715,6 +1718,7 @@ export default function Home() {
           href="https://github.com/wezoItachi/inklab/blob/main/docs/PRIVACY.md"
           target="_blank"
           rel="noreferrer"
+          aria-label="隐私说明（在新窗口打开）"
         >
           隐私说明
         </a>
@@ -1722,6 +1726,7 @@ export default function Home() {
           href="https://github.com/wezoItachi/inklab/blob/main/docs/FAQ.md"
           target="_blank"
           rel="noreferrer"
+          aria-label="常见问题（在新窗口打开）"
         >
           常见问题
         </a>
@@ -1729,6 +1734,7 @@ export default function Home() {
           href="https://github.com/wezoItachi/inklab/blob/main/docs/DISCLAIMER.md"
           target="_blank"
           rel="noreferrer"
+          aria-label="免责声明（在新窗口打开）"
         >
           免责声明
         </a>
@@ -1736,6 +1742,7 @@ export default function Home() {
           href="https://github.com/wezoItachi/inklab/issues"
           target="_blank"
           rel="noreferrer"
+          aria-label="问题与反馈（在新窗口打开）"
         >
           问题与反馈
         </a>
@@ -1744,6 +1751,7 @@ export default function Home() {
             href="https://github.com/Leanny/splat3"
             target="_blank"
             rel="noreferrer"
+            aria-label="Data provided by Lean（在新窗口打开）"
           >
             Data provided by Lean
           </a>

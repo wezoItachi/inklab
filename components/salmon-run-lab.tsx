@@ -304,6 +304,7 @@ export function SalmonRunLab() {
               href="https://splatoon3.ink/salmonrun"
               target="_blank"
               rel="noreferrer"
+              aria-label="在新窗口查看 splatoon3.ink 地图详情与更换时间"
             >
               地图详情与更换时间
               <ExternalLink size={13} />
@@ -341,7 +342,12 @@ export function SalmonRunLab() {
         <div className="salmon-source-note">
           <span>
             日程来源：
-            <a href="https://splatoon3.ink" target="_blank" rel="noreferrer">
+            <a
+              href="https://splatoon3.ink"
+              target="_blank"
+              rel="noreferrer"
+              aria-label="splatoon3.ink（在新窗口打开）"
+            >
               splatoon3.ink
             </a>
             。当前仅经 INKLAB 接口读取地图与武器名称，不复制上游图片素材。
