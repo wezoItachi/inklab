@@ -4,6 +4,24 @@ export const SALMON_SCHEDULE_SOURCE_URL =
   'https://splatoon3.ink/data/schedules.json';
 export const SALMON_SCHEDULE_CACHE_KEY = 'inklab:salmon-schedule:v1';
 
+const MAX_ROTATIONS = 32;
+const MAX_TEXT_LENGTH = 120;
+const MAX_DATE_LENGTH = 64;
+
+function parseBoundedText(value: unknown, maxLength = MAX_TEXT_LENGTH) {
+  if (typeof value !== 'string') return null;
+  const text = value.trim();
+  return text && text.length <= maxLength ? text : null;
+}
+
+function isValidDateText(value: unknown): value is string {
+  return (
+    typeof value === 'string' &&
+    value.length <= MAX_DATE_LENGTH &&
+    Number.isFinite(Date.parse(value))
+  );
+}
+
 const salmonStageNames: Readonly<Record<string, string>> = {
   'Barnacle & Dime': '塔拉波特购物公园',
   'Bonerattle Arena': '鲑鱼心脏斗技场',
@@ -56,7 +74,7 @@ export function parseSalmonRotations(payload: unknown): SalmonRotation[] {
       : payload
   ) as { coopGroupingSchedule?: { regularSchedules?: { nodes?: unknown[] } } };
   const nodes = body?.coopGroupingSchedule?.regularSchedules?.nodes;
-  if (!Array.isArray(nodes)) return [];
+  if (!Array.isArray(nodes) || nodes.length > MAX_ROTATIONS) return [];
   return nodes.flatMap((node) => {
     if (!node || typeof node !== 'object') return [];
     const value = node as {
@@ -64,39 +82,41 @@ export function parseSalmonRotations(payload: unknown): SalmonRotation[] {
       endTime?: unknown;
       setting?: { coopStage?: { name?: unknown }; weapons?: unknown[] };
     };
+    const setting = value.setting;
     if (
-      typeof value.startTime !== 'string' ||
-      !Number.isFinite(Date.parse(value.startTime)) ||
-      typeof value.endTime !== 'string' ||
-      !Number.isFinite(Date.parse(value.endTime)) ||
+      !isValidDateText(value.startTime) ||
+      !isValidDateText(value.endTime) ||
       Date.parse(value.startTime) >= Date.parse(value.endTime) ||
-      typeof value.setting?.coopStage?.name !== 'string' ||
-      !value.setting.coopStage.name.trim() ||
-      !Array.isArray(value.setting.weapons)
+      !setting ||
+      !Array.isArray(setting.weapons) ||
+      setting.weapons.length !== 4
     )
       return [];
-    const parsedWeapons = value.setting.weapons.flatMap((weapon) => {
+    const stage = parseBoundedText(setting.coopStage?.name);
+    if (!stage) return [];
+    const parsedWeapons = setting.weapons.flatMap((weapon) => {
       if (!weapon || typeof weapon !== 'object') return [];
       const candidate = weapon as {
         __splatoon3ink_id?: unknown;
         id?: unknown;
         name?: unknown;
       };
-      if (typeof candidate.name !== 'string' || !candidate.name.trim())
-        return [];
-      const name = candidate.name.trim();
+      const name = parseBoundedText(candidate.name);
+      if (!name) return [];
       const rawId = candidate.__splatoon3ink_id ?? candidate.id;
-      const id =
+      const id = parseBoundedText(
         (typeof rawId === 'string' || typeof rawId === 'number') &&
-        String(rawId).trim()
-          ? String(rawId).trim()
-          : name;
+          String(rawId).trim()
+          ? String(rawId)
+          : name,
+      );
+      if (!id) return [];
       return [{ id, name }];
     });
-    if (parsedWeapons.length !== 4) return [];
+    if (parsedWeapons.length !== setting.weapons.length) return [];
     return [
       {
-        stage: value.setting.coopStage.name.trim(),
+        stage,
         startTime: value.startTime,
         endTime: value.endTime,
         weapons: parsedWeapons,
@@ -114,38 +134,28 @@ function parseRotation(value: unknown): SalmonRotation | null {
     weapons?: unknown;
   };
   if (
-    typeof candidate.stage !== 'string' ||
-    !candidate.stage.trim() ||
-    typeof candidate.startTime !== 'string' ||
-    !Number.isFinite(Date.parse(candidate.startTime)) ||
-    typeof candidate.endTime !== 'string' ||
-    !Number.isFinite(Date.parse(candidate.endTime)) ||
+    !isValidDateText(candidate.startTime) ||
+    !isValidDateText(candidate.endTime) ||
     Date.parse(candidate.startTime) >= Date.parse(candidate.endTime) ||
     !Array.isArray(candidate.weapons)
   )
     return null;
+  const stage = parseBoundedText(candidate.stage);
+  if (!stage) return null;
   const weapons = candidate.weapons.flatMap((weapon) => {
     if (!weapon || typeof weapon !== 'object') return [];
     const item = weapon as { id?: unknown; name?: unknown };
-    if (
-      typeof item.id !== 'string' ||
-      !item.id.trim() ||
-      typeof item.name !== 'string' ||
-      !item.name.trim()
-    )
-      return [];
-    return [{ id: item.id, name: item.name }];
+    const id = parseBoundedText(item.id);
+    const name = parseBoundedText(item.name);
+    return id && name ? [{ id, name }] : [];
   });
   if (weapons.length !== 4 || weapons.length !== candidate.weapons.length)
     return null;
   return {
-    stage: candidate.stage.trim(),
+    stage,
     startTime: candidate.startTime,
     endTime: candidate.endTime,
-    weapons: weapons.map(({ id, name }) => ({
-      id: id.trim(),
-      name: name.trim(),
-    })),
+    weapons,
   };
 }
 
@@ -171,9 +181,9 @@ export function parseSalmonScheduleEnvelope(
     candidate.schemaVersion !== 1 ||
     candidate.source !== 'splatoon3.ink' ||
     candidate.sourceUrl !== SALMON_SCHEDULE_SOURCE_URL ||
-    typeof candidate.fetchedAt !== 'string' ||
-    !Number.isFinite(Date.parse(candidate.fetchedAt)) ||
-    !Array.isArray(candidate.rotations)
+    !isValidDateText(candidate.fetchedAt) ||
+    !Array.isArray(candidate.rotations) ||
+    candidate.rotations.length > MAX_ROTATIONS
   )
     return null;
   const rotations = candidate.rotations.flatMap((item) => {

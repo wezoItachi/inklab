@@ -64,6 +64,42 @@ void test('schedule envelope rejects malformed dates and partial weapons', () =>
   );
 });
 
+void test('schedule payloads reject oversized untrusted text and rotation lists', () => {
+  const envelope = createSalmonScheduleEnvelope(rotations);
+  assert.equal(
+    parseSalmonScheduleEnvelope({
+      ...envelope,
+      rotations: [{ ...rotations[0], stage: 'S'.repeat(121) }],
+    }),
+    null,
+  );
+  assert.equal(
+    parseSalmonScheduleEnvelope({
+      ...envelope,
+      rotations: Array.from({ length: 33 }, () => rotations[0]),
+    }),
+    null,
+  );
+
+  const upstream = {
+    data: {
+      coopGroupingSchedule: {
+        regularSchedules: {
+          nodes: Array.from({ length: 33 }, () => ({
+            startTime: rotations[0].startTime,
+            endTime: rotations[0].endTime,
+            setting: {
+              coopStage: { name: rotations[0].stage },
+              weapons: rotations[0].weapons,
+            },
+          })),
+        },
+      },
+    },
+  };
+  assert.deepEqual(parseSalmonRotations(upstream), []);
+});
+
 void test('schedule envelope keeps only the reviewed public schema', () => {
   const parsed = parseSalmonScheduleEnvelope({
     ...createSalmonScheduleEnvelope(rotations, '2026-11-20T00:00:00Z'),
@@ -105,6 +141,10 @@ void test('upstream schedule parser rejects blank weapon names and normalizes te
 
   payload.data.coopGroupingSchedule.regularSchedules.nodes[0].setting.weapons[2].name =
     '   ';
+  assert.deepEqual(parseSalmonRotations(payload), []);
+
+  payload.data.coopGroupingSchedule.regularSchedules.nodes[0].setting.weapons =
+    [...rotations[0].weapons, { id: 'ignored', name: '   ' }];
   assert.deepEqual(parseSalmonRotations(payload), []);
 });
 
