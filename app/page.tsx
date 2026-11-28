@@ -1837,6 +1837,22 @@ export default function Home() {
           免责声明
         </a>
         <a
+          href="https://github.com/wezoItachi/inklab/blob/main/docs/DATA_AND_ASSETS.md"
+          target="_blank"
+          rel="noreferrer"
+          aria-label="数据与素材来源（在新窗口打开）"
+        >
+          数据与素材来源
+        </a>
+        <a
+          href="https://github.com/wezoItachi/inklab/blob/main/SECURITY.md"
+          target="_blank"
+          rel="noreferrer"
+          aria-label="安全说明与私密报告方式（在新窗口打开）"
+        >
+          安全说明
+        </a>
+        <a
           href="https://github.com/wezoItachi/inklab/issues"
           target="_blank"
           rel="noreferrer"
