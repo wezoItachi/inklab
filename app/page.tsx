@@ -1191,6 +1191,9 @@ export default function Home() {
                               .map(([id, ap], i) => {
                                 const index = r * 4 + i,
                                   isSelected = selectedSlot === index,
+                                  slotAbility = abilities.find(
+                                    (ability) => ability.id === id,
+                                  ),
                                   differsFromClosest =
                                     activePreset < 0 &&
                                     recommendationComparisons[
@@ -1206,11 +1209,11 @@ export default function Home() {
                                   <button
                                     type="button"
                                     data-slot-index={index}
-                                    aria-label={`${g}${i === 0 ? '主技能' : '小技能'}槽位${id ? '，当前已装备' : '，当前为空'}${differsFromClosest ? '，与最近系统模板不同' : ''}`}
+                                    aria-label={`${g}${i === 0 ? '主技能' : '小技能'}槽位${slotAbility ? `，当前为${slotAbility.name}` : '，当前为空'}${differsFromClosest ? '，与最近系统模板不同' : ''}`}
                                     aria-pressed={isSelected}
                                     title={
-                                      isSelected && id
-                                        ? `再次点击移除${g}${i === 0 ? '主技能' : '小技能'}`
+                                      isSelected && slotAbility
+                                        ? `再次点击移除${slotAbility.name}`
                                         : `选择${g}${i === 0 ? '主技能' : '小技能'}槽位`
                                     }
                                     className={`${i === 0 ? 'main ' : ''}${isSelected ? 'selected-slot ' : ''}${id === null ? 'empty-slot ' : ''}${canDrop ? 'drag-available ' : ''}${differsFromClosest ? 'template-difference' : ''}`}
@@ -1233,12 +1236,7 @@ export default function Home() {
                                       setDraggedAbilityId(null);
                                     }}
                                   >
-                                    <AbilityIcon
-                                      small
-                                      ability={abilities.find(
-                                        (a) => a.id === id,
-                                      )}
-                                    />
+                                    <AbilityIcon small ability={slotAbility} />
                                     {id !== null && <em>{ap}</em>}
                                   </button>
                                 );
