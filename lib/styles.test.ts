@@ -20,3 +20,10 @@ void test('laboratory motion respects the browser reduction preference', () => {
   assert.match(stylesheet, /transition-duration:\s*0\.01ms !important/);
   assert.match(stylesheet, /animation-iteration-count:\s*1 !important/);
 });
+
+void test('high contrast mode preserves focus and selected controls', () => {
+  const stylesheet = readFileSync('app/globals.css', 'utf8');
+  assert.match(stylesheet, /@media \(forced-colors: active\)/);
+  assert.match(stylesheet, /outline:\s*3px solid Highlight/);
+  assert.match(stylesheet, /button\[aria-pressed='true'\]/);
+});

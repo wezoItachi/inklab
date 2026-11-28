@@ -568,6 +568,21 @@ button {
     display: none;
   }
 }
+
+@media (forced-colors: active) {
+  :where(button, a, input, select, textarea, [tabindex]):focus-visible {
+    outline: 3px solid Highlight;
+    outline-offset: 3px;
+    box-shadow: none !important;
+  }
+  :where(button[aria-pressed='true'], [aria-current='page']) {
+    border-color: Highlight;
+    outline: 1px solid Highlight;
+  }
+  progress {
+    forced-color-adjust: auto;
+  }
+}
 .presets > button.picked {
   border: 2px solid var(--purple);
   padding: 9px;
