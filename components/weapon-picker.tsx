@@ -108,7 +108,10 @@ export function WeaponPicker({
   useEffect(() => {
     if (!open) return;
     const previousOverflow = document.body.style.overflow;
+    const background = document.querySelector<HTMLElement>('.lab-surface');
+    const backgroundWasInert = background?.inert ?? false;
     document.body.style.overflow = 'hidden';
+    if (background) background.inert = true;
     const focusFrame = requestAnimationFrame(() => searchRef.current?.focus());
     const handleKey = (event: KeyboardEvent) => {
       if (event.key === 'Escape') {
@@ -136,6 +139,7 @@ export function WeaponPicker({
     return () => {
       cancelAnimationFrame(focusFrame);
       document.body.style.overflow = previousOverflow;
+      if (background) background.inert = backgroundWasInert;
       window.removeEventListener('keydown', handleKey);
     };
   }, [close, open]);
