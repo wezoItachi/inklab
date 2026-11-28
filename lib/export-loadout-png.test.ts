@@ -35,6 +35,8 @@ void test('PNG filenames remove filesystem-reserved characters', () => {
     'N-ZAP89-双投-机动.png',
   );
   assert.equal(sanitizePngFilename('   '), 'inklab-loadout.png');
+  assert.equal(sanitizePngFilename('CON'), 'inklab-CON.png');
+  assert.equal(sanitizePngFilename('NUL.'), 'inklab-NUL.png');
 });
 
 void test('PNG export reports actual equipped AP and labels empty slots honestly', () => {

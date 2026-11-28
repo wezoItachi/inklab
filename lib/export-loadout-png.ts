@@ -44,8 +44,14 @@ export function sanitizePngFilename(value: string) {
     .replace(/[<>:"/\\|?*]/g, '-')
     .replace(/\s+/g, '-')
     .replace(/-+/g, '-')
+    .replace(/[. ]+$/g, '')
     .slice(0, 64);
-  return `${safe || 'inklab-loadout'}.png`;
+  const stem = safe || 'inklab-loadout';
+  const windowsSafeStem =
+    /^(?:con|prn|aux|nul|com[1-9]|lpt[1-9])(?:\.|$)/i.test(stem)
+      ? `inklab-${stem}`
+      : stem;
+  return `${windowsSafeStem}.png`;
 }
 
 function roundedRect(
