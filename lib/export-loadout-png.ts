@@ -471,15 +471,20 @@ export async function exportLoadoutPng(data: LoadoutCardData) {
 
   const blob = await canvasToPngBlob(canvas);
   const url = URL.createObjectURL(blob);
-  const anchor = document.createElement('a');
-  anchor.download = sanitizePngFilename(data.title);
-  anchor.href = url;
-  anchor.hidden = true;
+  let anchor: HTMLAnchorElement | null = null;
   try {
+    anchor = document.createElement('a');
+    anchor.download = sanitizePngFilename(data.title);
+    anchor.href = url;
+    anchor.hidden = true;
     document.body.appendChild(anchor);
     anchor.click();
   } finally {
-    anchor.remove();
+    try {
+      anchor?.remove();
+    } catch {
+      // DOM cleanup must not prevent the Blob URL from being reclaimed.
+    }
     setTimeout(() => URL.revokeObjectURL(url), 1000);
   }
 }
