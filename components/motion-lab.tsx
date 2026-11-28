@@ -156,11 +156,22 @@ export function MotionLab() {
       keys.delete(e.key.toLowerCase());
       update();
     };
+    const releaseKeyboardInput = () => {
+      keys.clear();
+      if (sourceRef.current === '键盘') setInput(0, 0, '键盘');
+    };
+    const visibility = () => {
+      if (document.visibilityState === 'hidden') releaseKeyboardInput();
+    };
     window.addEventListener('keydown', down);
     window.addEventListener('keyup', up);
+    window.addEventListener('blur', releaseKeyboardInput);
+    document.addEventListener('visibilitychange', visibility);
     return () => {
       window.removeEventListener('keydown', down);
       window.removeEventListener('keyup', up);
+      window.removeEventListener('blur', releaseKeyboardInput);
+      document.removeEventListener('visibilitychange', visibility);
     };
   }, [jump, setInput]);
   const pointer = (e: PointerEvent<HTMLButtonElement>) => {
