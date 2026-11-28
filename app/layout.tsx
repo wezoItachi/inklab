@@ -35,7 +35,15 @@ export default function RootLayout({
 }>) {
   return (
     <html lang="zh-CN">
-      <body className="antialiased">{children}</body>
+      <body className="antialiased">
+        <noscript>
+          <p className="javascript-required">
+            INKLAB 的配装计算、栏目切换与本地保存需要浏览器启用
+            JavaScript；工具不会因此自动上传配装或个人信息。
+          </p>
+        </noscript>
+        {children}
+      </body>
     </html>
   );
 }

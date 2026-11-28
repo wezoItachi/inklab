@@ -18,6 +18,15 @@ body {
   color: var(--ink);
   font-family: Arial, 'Microsoft YaHei', sans-serif;
 }
+.javascript-required {
+  margin: 0;
+  border-bottom: 3px solid var(--acid);
+  background: var(--ink);
+  padding: 12px 4vw;
+  color: #fff;
+  font-size: 13px;
+  line-height: 1.6;
+}
 button,
 input {
   font: inherit;
