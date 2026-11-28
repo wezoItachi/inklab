@@ -323,6 +323,8 @@ export function SalmonRunLab() {
         <output aria-live="polite" className={`salmon-fetch-state ${status}`}>
           {status === 'live' ? (
             <Check size={14} />
+          ) : status === 'loading' ? (
+            <RefreshCw size={14} />
           ) : (
             <AlertTriangle size={14} />
           )}

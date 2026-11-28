@@ -96,7 +96,10 @@ if (parameterRawBytes > 900_000 || parameterGzipBytes > 35_000) {
 
 for (const [featureName, label] of [
   ['salmon-run-lab', '鲑鱼跑实验室'],
+  ['ability-wiki', '能力百科'],
   ['scheme-library', '玩家方案库'],
+  ['motion-lab', '操作实验'],
+  ['universal-planner', '通用装备规划'],
 ]) {
   const featureEntry = manifestEntryByName(featureName);
   if (!featureEntry) throw new Error(`${label}缺少构建清单记录。`);
