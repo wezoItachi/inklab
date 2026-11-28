@@ -46,10 +46,8 @@ export function buildLoadoutShareUrl(
 }
 
 export function hasLoadoutShareQuery(search: string) {
-  const query = search.startsWith('?') ? search.slice(1) : search;
-  const hasField = (name: string) =>
-    new RegExp(`(?:^|&)${name}(?:=|&|$)`).test(query);
-  return hasField('w') && hasField('g');
+  const query = new URLSearchParams(search);
+  return query.has('w') && query.has('g');
 }
 
 export function decodeLoadoutQuery(

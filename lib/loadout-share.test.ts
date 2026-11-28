@@ -129,6 +129,7 @@ void test('share query rejects an oversized address before parsing fields', () =
 void test('share query detection only accepts complete parameter names', () => {
   assert.equal(hasLoadoutShareQuery('?preview=a&w=x&g=y'), true);
   assert.equal(hasLoadoutShareQuery('?preview=w=x%26g=y'), false);
+  assert.equal(hasLoadoutShareQuery('?%77=x&%67=y'), true);
   assert.equal(hasLoadoutShareQuery('?weapon=x&gear=y'), false);
   assert.equal(hasLoadoutShareQuery('?w&g'), true);
 });
