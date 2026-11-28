@@ -187,6 +187,11 @@ export function SalmonRunLab() {
   const requestSchedule = () => {
     scheduleRequest.current?.abort();
     const controller = new AbortController();
+    let timedOut = false;
+    const timeout = window.setTimeout(() => {
+      timedOut = true;
+      controller.abort();
+    }, 12_000);
     scheduleRequest.current = controller;
     void fetchSchedule(controller.signal)
       .then((envelope) => {
@@ -196,10 +201,11 @@ export function SalmonRunLab() {
         if (storage) writeSalmonScheduleCache(storage, envelope);
       })
       .catch(() => {
-        if (controller.signal.aborted) return;
+        if (controller.signal.aborted && !timedOut) return;
         if (!acceptCachedSchedule()) setStatus('error');
       })
       .finally(() => {
+        window.clearTimeout(timeout);
         if (scheduleRequest.current === controller)
           scheduleRequest.current = null;
       });
