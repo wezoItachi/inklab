@@ -72,6 +72,11 @@ export function SchemeLibrary({
     [],
   );
   const copyScheme = async (scheme: ExampleScheme) => {
+    if (copyResetTimer.current !== null) {
+      window.clearTimeout(copyResetTimer.current);
+      copyResetTimer.current = null;
+    }
+    setCopyStatus(null);
     const url = buildLoadoutShareUrl(
       window.location.origin,
       window.location.pathname,
@@ -83,12 +88,10 @@ export function SchemeLibrary({
     );
     if (await copyTextToClipboard(url)) {
       setCopyStatus(scheme.id);
-      if (copyResetTimer.current !== null)
-        window.clearTimeout(copyResetTimer.current);
-      copyResetTimer.current = window.setTimeout(
-        () => setCopyStatus(null),
-        1800,
-      );
+      copyResetTimer.current = window.setTimeout(() => {
+        setCopyStatus(null);
+        copyResetTimer.current = null;
+      }, 1800);
     } else {
       window.history.replaceState(null, '', url);
       setCopyStatus('error:' + scheme.id);

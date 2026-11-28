@@ -586,6 +586,11 @@ export default function Home() {
     setClearNotice('restored');
   };
   const copyShareLink = async () => {
+    if (shareResetTimer.current !== null) {
+      window.clearTimeout(shareResetTimer.current);
+      shareResetTimer.current = null;
+    }
+    setShareStatus('idle');
     const url = buildLoadoutShareUrl(
       window.location.origin,
       window.location.pathname,
@@ -599,12 +604,10 @@ export default function Home() {
     setSyncShareUrl(true);
     if (await copyTextToClipboard(url)) {
       setShareStatus('copied');
-      if (shareResetTimer.current !== null)
-        window.clearTimeout(shareResetTimer.current);
-      shareResetTimer.current = window.setTimeout(
-        () => setShareStatus('idle'),
-        1800,
-      );
+      shareResetTimer.current = window.setTimeout(() => {
+        setShareStatus('idle');
+        shareResetTimer.current = null;
+      }, 1800);
     } else {
       setShareStatus('error');
     }
