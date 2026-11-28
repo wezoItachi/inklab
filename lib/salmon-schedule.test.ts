@@ -64,6 +64,21 @@ void test('schedule envelope rejects malformed dates and partial weapons', () =>
   );
 });
 
+void test('schedule envelope keeps only the reviewed public schema', () => {
+  const parsed = parseSalmonScheduleEnvelope({
+    ...createSalmonScheduleEnvelope(rotations, '2026-11-20T00:00:00Z'),
+    unexpected: 'discard me',
+  });
+  assert.ok(parsed);
+  assert.deepEqual(Object.keys(parsed).sort(), [
+    'fetchedAt',
+    'rotations',
+    'schemaVersion',
+    'source',
+    'sourceUrl',
+  ]);
+});
+
 void test('upstream schedule parser rejects blank weapon names and normalizes text', () => {
   const payload = {
     data: {

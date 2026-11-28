@@ -182,7 +182,13 @@ export function parseSalmonScheduleEnvelope(
   });
   if (!rotations.length || rotations.length !== candidate.rotations.length)
     return null;
-  return { ...candidate, rotations } as SalmonScheduleEnvelope;
+  return {
+    schemaVersion: 1,
+    source: 'splatoon3.ink',
+    sourceUrl: SALMON_SCHEDULE_SOURCE_URL,
+    fetchedAt: candidate.fetchedAt,
+    rotations,
+  };
 }
 
 export function readSalmonScheduleCache(
