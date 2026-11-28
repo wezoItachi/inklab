@@ -701,6 +701,7 @@ button {
   margin-top: 5px;
 }
 .custom-loadout-part-actions button {
+  min-height: 24px;
   padding: 4px 6px;
   border: 1px solid #c9bdf5;
   background: #fff;

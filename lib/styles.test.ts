@@ -41,6 +41,7 @@ void test('compact public controls preserve a practical touch target', () => {
   for (const selector of [
     '.ability-category-filter label input',
     '.context-analysis-link',
+    '.custom-loadout-part-actions button',
     '.library-toolbar input',
     '.salmon-source-note a',
     '.build-weapon button',
