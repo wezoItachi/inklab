@@ -3,6 +3,7 @@ import {
   summarizeMainWeaponParameters,
 } from '@/lib/weapons';
 import { getWeaponVerificationRouteSummary } from '@/lib/battle-verification-queue';
+import { getParameterCoverageStats } from '@/lib/parameter-coverage';
 import {
   formatParameterUnit,
   formatParameterValue,
@@ -13,12 +14,8 @@ import { verificationStatusLabels } from '@/lib/weapon-parameter-status';
 export function MainWeaponParameterAudit({ weaponId }: { weaponId: string }) {
   const record = getMainWeaponParameters(weaponId);
   const summary = summarizeMainWeaponParameters(weaponId);
-  const hasPendingParameters = summary.pending > 0;
-  const applicableTotal = summary.total - summary['not-applicable'];
-  const verifiedPercent =
-    applicableTotal === 0
-      ? 100
-      : Math.round((summary.verified / applicableTotal) * 100);
+  const { applicableTotal, isComplete, verifiedPercent } =
+    getParameterCoverageStats(summary);
   const verificationRoutes = getWeaponVerificationRouteSummary(weaponId);
   const coveragePanel = (
     <section className="parameter-public-audit" aria-label="主武器参数核验进度">
@@ -37,13 +34,15 @@ export function MainWeaponParameterAudit({ weaponId }: { weaponId: string }) {
         value={verifiedPercent}
         max={100}
       />
-      {hasPendingParameters ? (
+      {!isComplete ? (
         <p>
-          仍有 {summary.pending} 项待验证
+          {summary.pending > 0 ? `仍有 ${summary.pending} 项待验证` : ''}
+          {summary.pending > 0 && summary.demo > 0 ? '；' : ''}
+          {summary.demo > 0 ? `${summary.demo} 项仍为原型演示` : ''}
           {summary['not-applicable'] > 0
             ? `；另有 ${summary['not-applicable']} 项机制不适用`
             : ''}
-          。待验证字段不用于精确攻略结论；覆盖率只统计当前已建且适用字段，不代表整把武器研究完成度。
+          。未完成字段不用于精确攻略结论；覆盖率只统计当前已建且适用字段，不代表整把武器研究完成度。
         </p>
       ) : (
         <p>
