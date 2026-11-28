@@ -86,6 +86,9 @@ export function UniversalPlanner({
       ...state,
       selectedIds: selectedIds.filter((item) => item !== id),
     });
+    window.requestAnimationFrame(() => {
+      document.querySelector<HTMLButtonElement>('.planner-add-weapon')?.focus();
+    });
   };
   const restoreDefaultState = () => {
     onStateChange(createDefaultUniversalPlannerViewState());

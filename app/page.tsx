@@ -526,6 +526,13 @@ export default function Home() {
     setSelectedSlot(partIndex * 4);
     setFocus(recommendation.slots[partIndex * 4]?.[0] ?? focus);
     setAnalysisApPreview(null);
+    window.requestAnimationFrame(() => {
+      document
+        .querySelector<HTMLButtonElement>(
+          `[data-slot-index="${partIndex * 4}"]`,
+        )
+        ?.focus();
+    });
   };
   const openPlannerWeapon = (nextWeaponId: string) => {
     const nextWeapon = getWeapon(nextWeaponId);
