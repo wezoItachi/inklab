@@ -43,6 +43,7 @@ void test('compact public controls preserve a practical touch target', () => {
     '.salmon-source-note a',
     '.build-weapon button',
     '.parameter-field-note a',
+    '.parameter-audit-evidence a',
     '.trade button',
   ]) {
     const escaped = selector.replace(/[.*+?^${}()|[\]\\]/g, '\\$&');

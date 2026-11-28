@@ -127,7 +127,7 @@ export function getWeaponParameterSnapshot(
         evidenceNote:
           pendingMainParameters === 0
             ? undefined
-            : '字段级来源见下方审计表；汇总状态不会把部分来源冒充全量来源',
+            : '字段级来源见下方逐字段核验表；汇总状态不会把部分来源冒充全量来源',
         shortNote: verificationRoutes.shortLabel,
         note: `已建 ${mainParameters.length} 个字段 · ${verifiedMainParameters} 个已核对 · ${notApplicableMainParameters} 个不适用 · ${pendingMainParameters} 个待验证`,
       },

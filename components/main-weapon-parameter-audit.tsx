@@ -3,6 +3,7 @@ import {
   summarizeMainWeaponParameters,
 } from '@/lib/weapons';
 import { getWeaponVerificationRouteSummary } from '@/lib/battle-verification-queue';
+import { getParameterEvidenceReference } from '@/lib/parameter-evidence';
 import { verificationStatusLabels } from '@/lib/weapon-parameter-status';
 
 export function MainWeaponParameterAudit({ weaponId }: { weaponId: string }) {
@@ -71,10 +72,6 @@ export function MainWeaponParameterAudit({ weaponId }: { weaponId: string }) {
     </section>
   );
 
-  if (process.env.NODE_ENV === 'production') {
-    return coveragePanel;
-  }
-
   return (
     <>
       {coveragePanel}
@@ -82,7 +79,7 @@ export function MainWeaponParameterAudit({ weaponId }: { weaponId: string }) {
         <summary>
           <span>
             <b>主武器参数核验表</b>
-            <small>开发者诊断 · 正式构建隐藏完整表格</small>
+            <small>逐字段数值、来源与证据边界</small>
           </span>
           <em>
             {summary.verified}/{applicableTotal} 已核对 · {verifiedPercent}%
@@ -92,27 +89,61 @@ export function MainWeaponParameterAudit({ weaponId }: { weaponId: string }) {
           </em>
         </summary>
         <div className="parameter-audit-table">
-          {record.parameters.map((parameter) => (
-            <div
-              className={`parameter-audit-row ${parameter.status}`}
-              key={parameter.key}
-            >
-              <span>
-                <b>{parameter.label}</b>
-                <code>{parameter.key}</code>
-              </span>
-              <strong>
-                {parameter.status === 'not-applicable'
-                  ? '不适用'
-                  : parameter.value === null
-                    ? '待录入'
-                    : String(parameter.value)}
-              </strong>
-              <small>{parameter.unit ?? '—'}</small>
-              <em>{verificationStatusLabels[parameter.status]}</em>
-              <p>{parameter.note}</p>
-            </div>
-          ))}
+          {record.parameters.map((parameter) => {
+            const evidence = getParameterEvidenceReference(parameter);
+            return (
+              <div
+                className={`parameter-audit-row ${parameter.status}`}
+                key={parameter.key}
+              >
+                <span>
+                  <b>{parameter.label}</b>
+                  <code>{parameter.key}</code>
+                </span>
+                <strong>
+                  {parameter.status === 'not-applicable'
+                    ? '不适用'
+                    : parameter.value === null
+                      ? '待录入'
+                      : String(parameter.value)}
+                </strong>
+                <small>{parameter.unit ?? '—'}</small>
+                <em>{verificationStatusLabels[parameter.status]}</em>
+                <p>{parameter.note}</p>
+                <div className="parameter-audit-evidence">
+                  {evidence ? (
+                    <>
+                      <span>
+                        证据来源：
+                        {evidence.href ? (
+                          <a
+                            href={evidence.href}
+                            target="_blank"
+                            rel="noreferrer"
+                          >
+                            {evidence.label}
+                          </a>
+                        ) : (
+                          evidence.label
+                        )}
+                        {' · '}核对 {evidence.checkedAt}
+                      </span>
+                      {evidence.upstreamPath ? (
+                        <code>{evidence.upstreamPath}</code>
+                      ) : null}
+                    </>
+                  ) : (
+                    <span>
+                      证据状态：
+                      {parameter.status === 'pending'
+                        ? '尚待按既定路线采集或定位来源'
+                        : '当前记录没有可公开跳转的单一来源'}
+                    </span>
+                  )}
+                </div>
+              </div>
+            );
+          })}
         </div>
       </details>
     </>

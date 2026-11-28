@@ -4946,6 +4946,29 @@ button {
   color: #777;
   font-size: 8px;
 }
+.parameter-audit-evidence {
+  display: grid;
+  grid-column: 1/-1;
+  gap: 2px;
+  color: #777;
+  font-size: 8px;
+  line-height: 1.5;
+}
+.parameter-audit-evidence a {
+  display: inline-block;
+  min-height: 24px;
+  padding-block: 4px;
+  color: var(--purple);
+  font-weight: 800;
+  line-height: 16px;
+}
+.parameter-audit-evidence code {
+  overflow: visible;
+  color: #8b8791;
+  overflow-wrap: anywhere;
+  text-overflow: clip;
+  white-space: normal;
+}
 .parameter-public-note {
   margin: -7px 0 14px;
   padding: 9px 11px;
