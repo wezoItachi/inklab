@@ -1,6 +1,6 @@
 'use client';
 
-import { useState, type ReactNode } from 'react';
+import { useEffect, useRef, useState, type ReactNode } from 'react';
 import { Copy, Plus, Search, Sparkles, Zap } from 'lucide-react';
 import { AbilityIcon } from '@/components/ability-icon';
 import { abilities } from '@/lib/abilities';
@@ -34,6 +34,7 @@ export function SchemeLibrary({
 }) {
   const [query, setQuery] = useState(''),
     [copyStatus, setCopyStatus] = useState<string | null>(null);
+  const copyResetTimer = useRef<number | null>(null);
   const [filters, setFilters] = useState<SchemeFilters>({
     tags: [],
     modes: [],
@@ -63,6 +64,13 @@ export function SchemeLibrary({
       schemeMatchesFilters(scheme, filters) &&
       schemeMatchesQuery(scheme, getWeapon(scheme.weaponId).name, query),
   );
+  useEffect(
+    () => () => {
+      if (copyResetTimer.current !== null)
+        window.clearTimeout(copyResetTimer.current);
+    },
+    [],
+  );
   const copyScheme = async (scheme: ExampleScheme) => {
     const url = buildLoadoutShareUrl(
       window.location.origin,
@@ -75,7 +83,12 @@ export function SchemeLibrary({
     );
     if (await copyTextToClipboard(url)) {
       setCopyStatus(scheme.id);
-      setTimeout(() => setCopyStatus(null), 1800);
+      if (copyResetTimer.current !== null)
+        window.clearTimeout(copyResetTimer.current);
+      copyResetTimer.current = window.setTimeout(
+        () => setCopyStatus(null),
+        1800,
+      );
     } else {
       window.history.replaceState(null, '', url);
       setCopyStatus('error:' + scheme.id);

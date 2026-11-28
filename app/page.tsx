@@ -1,5 +1,5 @@
 'use client';
-import { Suspense, lazy, useEffect, useMemo, useState } from 'react';
+import { Suspense, lazy, useEffect, useMemo, useRef, useState } from 'react';
 import {
   Check,
   Copy,
@@ -280,6 +280,17 @@ export default function Home() {
   const [storageStatus, setStorageStatus] = useState<
     'checking' | 'available' | 'unavailable'
   >('checking');
+  const shareResetTimer = useRef<number | null>(null);
+  const exportResetTimer = useRef<number | null>(null);
+  useEffect(
+    () => () => {
+      if (shareResetTimer.current !== null)
+        window.clearTimeout(shareResetTimer.current);
+      if (exportResetTimer.current !== null)
+        window.clearTimeout(exportResetTimer.current);
+    },
+    [],
+  );
   useEffect(() => {
     const syncPageFromHash = () => {
       setPage(parsePageHash(window.location.hash));
@@ -555,7 +566,12 @@ export default function Home() {
     window.history.replaceState(null, '', url);
     if (await copyTextToClipboard(url)) {
       setShareStatus('copied');
-      setTimeout(() => setShareStatus('idle'), 1800);
+      if (shareResetTimer.current !== null)
+        window.clearTimeout(shareResetTimer.current);
+      shareResetTimer.current = window.setTimeout(
+        () => setShareStatus('idle'),
+        1800,
+      );
     } else {
       setShareStatus('error');
     }
@@ -600,7 +616,12 @@ export default function Home() {
         })),
       });
       setExportStatus('saved');
-      setTimeout(() => setExportStatus('idle'), 1800);
+      if (exportResetTimer.current !== null)
+        window.clearTimeout(exportResetTimer.current);
+      exportResetTimer.current = window.setTimeout(
+        () => setExportStatus('idle'),
+        1800,
+      );
     } catch {
       setExportStatus('error');
     }
