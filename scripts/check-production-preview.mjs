@@ -1,9 +1,24 @@
 import { spawn } from 'node:child_process';
+import { createServer } from 'node:net';
 import { fileURLToPath } from 'node:url';
 import { dirname, resolve } from 'node:path';
 
 const root = resolve(dirname(fileURLToPath(import.meta.url)), '..');
-const port = 4199;
+const port = await new Promise((resolvePort, rejectPort) => {
+  const server = createServer();
+  server.once('error', rejectPort);
+  server.listen(0, '127.0.0.1', () => {
+    const address = server.address();
+    if (!address || typeof address === 'string') {
+      server.close();
+      rejectPort(new Error('无法分配生产预览端口'));
+      return;
+    }
+    server.close((error) =>
+      error ? rejectPort(error) : resolvePort(address.port),
+    );
+  });
+});
 const origin = `http://127.0.0.1:${port}`;
 const expectedHeaders = {
   'content-security-policy':
@@ -57,6 +72,16 @@ try {
       throw new Error(`${name} 响应头不匹配：${actual ?? '缺失'}`);
     }
   }
+  const pageBody = await page.text();
+  for (const marker of [
+    '<html lang="zh-CN"',
+    'INKLAB · Splatoon 3 配装实验室',
+    '配装实验室',
+  ]) {
+    if (!pageBody.includes(marker)) {
+      throw new Error(`首页缺少服务端渲染标记：${marker}`);
+    }
+  }
 
   const health = await waitForResponse('/api/health');
   const healthBody = await health.json();
@@ -70,7 +95,7 @@ try {
     );
   }
 
-  console.log('生产预览检查通过：首页、安全响应头与健康接口均正常。');
+  console.log('生产预览检查通过：首页服务端内容、安全响应头与健康接口均正常。');
 } finally {
   if (preview.exitCode === null) preview.kill('SIGTERM');
   await Promise.race([
