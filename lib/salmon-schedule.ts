@@ -8,6 +8,8 @@ const MAX_ROTATIONS = 32;
 const MAX_TEXT_LENGTH = 120;
 const MAX_DATE_LENGTH = 64;
 const MAX_CACHE_TEXT_LENGTH = 128 * 1024;
+const ISO_DATE_TIME_PATTERN =
+  /^\d{4}-\d{2}-\d{2}T\d{2}:\d{2}:\d{2}(?:\.\d{1,3})?(?:Z|[+-]\d{2}:\d{2})$/;
 
 function parseBoundedText(value: unknown, maxLength = MAX_TEXT_LENGTH) {
   if (typeof value !== 'string') return null;
@@ -21,6 +23,7 @@ function isValidDateText(value: unknown): value is string {
   return (
     typeof value === 'string' &&
     value.length <= MAX_DATE_LENGTH &&
+    ISO_DATE_TIME_PATTERN.test(value) &&
     Number.isFinite(Date.parse(value))
   );
 }
