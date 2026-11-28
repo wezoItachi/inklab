@@ -1,7 +1,7 @@
 'use client';
 
 import { useState } from 'react';
-import { Plus, Search, Zap } from 'lucide-react';
+import { Check, ChevronRight, Search, Zap } from 'lucide-react';
 import { AbilityIcon } from '@/components/ability-icon';
 import { AbilityCurvePanel } from '@/components/ability-curve-panel';
 import { abilities } from '@/lib/abilities';
@@ -111,7 +111,11 @@ export function AbilityWiki({
                   <b>{ability.short}</b>
                   <small>{ability.name}</small>
                 </div>
-                <Plus size={14} />
+                {focus === ability.id ? (
+                  <Check size={14} />
+                ) : (
+                  <ChevronRight size={14} />
+                )}
               </button>
             ))}
             {shown.length === 0 ? (
