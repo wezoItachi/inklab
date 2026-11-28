@@ -30,6 +30,17 @@ function getLiteralAttributeValue(attribute: ts.JsxAttribute | undefined) {
     : null;
 }
 
+function hasLabelAncestor(node: ts.Node) {
+  for (let parent = node.parent; parent; parent = parent.parent) {
+    if (
+      ts.isJsxElement(parent) &&
+      parent.openingElement.tagName.getText() === 'label'
+    )
+      return true;
+  }
+  return false;
+}
+
 void test('native controls and images preserve baseline markup contracts', () => {
   const problems: string[] = [];
   for (const file of roots.flatMap(collectTsxFiles)) {
@@ -52,6 +63,13 @@ void test('native controls and images preserve baseline markup contracts', () =>
           problems.push(`${label}:${line} button 缺少显式 type`);
         if (tag === 'img' && !getAttribute(node, 'alt'))
           problems.push(`${label}:${line} img 缺少 alt`);
+        if (
+          ['input', 'select', 'textarea'].includes(tag) &&
+          !getAttribute(node, 'aria-label') &&
+          !getAttribute(node, 'aria-labelledby') &&
+          !hasLabelAncestor(node)
+        )
+          problems.push(`${label}:${line} ${tag} 缺少可访问标签`);
         if (
           tag === 'a' &&
           getLiteralAttributeValue(getAttribute(node, 'target')) === '_blank'
