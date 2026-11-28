@@ -6,10 +6,10 @@
 
 ## 已处理
 
-- 未被组件或脚本调用的 `shadcn` CLI 已从开发依赖移除；保留的 `components.json` 仅是无执行能力的组件布局配置，未来确需生成组件时再单独复核工具版本。
+- 未被组件或脚本调用的 `shadcn` CLI、`components.json`、样式合并工具和唯一的旧脚手架辅助文件均已移除；未来确需引入生成式组件工具时再单独复核其版本、依赖和产物。
 - `oxfmt` 升级到 0.80.0，退出含已知远程代码执行公告的旧版 `tinypool` 依赖链。
 - Cloudflare Vite 插件、Workers 类型与 Wrangler 升级到同一轮可用版本，退出旧版 Miniflare／Undici 安全公告依赖链；本地生产预览仍按项目内 `.wrangler` 状态目录运行。
-- 移除未引用的 UI 脚手架运行时与动画样式包，安装图减少 83 个包；生产许可证组合由 243 项降至 153 项，重新审计仍未发现已知漏洞。
+- 移除未引用的 UI 脚手架运行时、样式合并工具与动画样式包；生产许可证组合和精确安装数量以当前锁文件及 `pnpm licenses list --prod` 为准，重新审计仍未发现已知漏洞。
 - React、React DOM 与 React Server DOM 升级到 19.3.1。
 - vinext 升级到 1.4.7，Vite 更新到 8.3.5，并采用 vinext 要求的 `@vitejs/plugin-rsc` 0.5.39；生产预览已验证 `next.config.ts` 响应头会真实下发。
 - 对已有兼容补丁的 `fast-uri`、`fflate`、`source-map-js` 和 PostCSS 统一锁定安全版本。
