@@ -238,15 +238,12 @@ export function SchemeLibrary({
                   <time>Ver. {DATA_VERSION}</time>
                 </div>
                 <div className="build-weapon">
-                  <div
-                    className="build-weapon-visual"
-                    aria-label={`${schemeWeapon.name}、${schemeWeapon.sub.name}、${schemeWeapon.special}`}
-                  >
+                  <div className="build-weapon-visual">
                     {/* oxlint-disable-next-line next/no-img-element -- Audited local weapon artwork is served without altering its recorded bytes. */}
                     <img
                       className="build-main-image"
                       src={getMainWeaponAssetUrl(schemeWeapon.id)}
-                      alt={`${schemeWeapon.name} 主武器图标`}
+                      alt=""
                       loading="lazy"
                       decoding="async"
                       onError={(event) => {
@@ -258,7 +255,7 @@ export function SchemeLibrary({
                       {/* oxlint-disable-next-line next/no-img-element -- Audited local weapon artwork is served without altering its recorded bytes. */}
                       <img
                         src={getSubWeaponAssetUrl(schemeWeapon.sub.id)}
-                        alt={`${schemeWeapon.sub.name} 副武器图标`}
+                        alt=""
                         loading="lazy"
                         decoding="async"
                         onError={(event) => {
@@ -268,7 +265,7 @@ export function SchemeLibrary({
                       {/* oxlint-disable-next-line next/no-img-element -- Audited local weapon artwork is served without altering its recorded bytes. */}
                       <img
                         src={getSpecialWeaponAssetUrl(schemeWeapon.specialId)}
-                        alt={`${schemeWeapon.special} 特殊武器图标`}
+                        alt=""
                         loading="lazy"
                         decoding="async"
                         onError={(event) => {

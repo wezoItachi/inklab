@@ -915,17 +915,14 @@ export default function Home() {
                         />
                       </header>
                       <div className="weapon-kit-visual">
-                        <div
-                          className="weapon-main-visual"
-                          aria-label={`主武器：${weapon.name}`}
-                        >
+                        <div className="weapon-main-visual">
                           <div className="weapon-image-placeholder">
                             <span>MAIN WEAPON / 主武器大图</span>
                             {/* oxlint-disable-next-line next/no-img-element -- Versioned local PNGs keep their audited upstream bytes and hashes. */}
                             <img
                               key={weapon.id}
                               src={getMainWeaponAssetUrl(weapon.id)}
-                              alt={`${weapon.name} 主武器图标`}
+                              alt=""
                               onError={(event) => {
                                 event.currentTarget.hidden = true;
                               }}
@@ -939,13 +936,13 @@ export default function Home() {
                           </p>
                         </div>
                         <div className="weapon-side-visuals">
-                          <div aria-label={`副武器：${weapon.sub.name}`}>
+                          <div>
                             <span>SUB / 副武器</span>
                             {/* oxlint-disable-next-line next/no-img-element -- Versioned local PNGs keep their audited upstream bytes and hashes. */}
                             <img
                               key={weapon.sub.id}
                               src={getSubWeaponAssetUrl(weapon.sub.id)}
-                              alt={`${weapon.sub.name} 副武器图标`}
+                              alt=""
                               onError={(event) => {
                                 event.currentTarget.hidden = true;
                               }}
@@ -953,13 +950,13 @@ export default function Home() {
                             <strong>{weapon.sub.name}</strong>
                             <small>Data provided by Lean</small>
                           </div>
-                          <div aria-label={`特殊武器：${weapon.special}`}>
+                          <div>
                             <span>SPECIAL / 特殊武器</span>
                             {/* oxlint-disable-next-line next/no-img-element -- Versioned local PNGs keep their audited upstream bytes and hashes. */}
                             <img
                               key={weapon.specialId}
                               src={getSpecialWeaponAssetUrl(weapon.specialId)}
-                              alt={`${weapon.special} 特殊武器图标`}
+                              alt=""
                               onError={(event) => {
                                 event.currentTarget.hidden = true;
                               }}
