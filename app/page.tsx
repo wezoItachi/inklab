@@ -744,7 +744,13 @@ export default function Home() {
               onOpenLab={() => {
                 navigatePage('lab');
                 setLabMode('single');
-                setSelectedSlot(0);
+                setSelectedSlot(
+                  focusedAbility?.group === '服装限定'
+                    ? 4
+                    : focusedAbility?.group === '鞋子限定'
+                      ? 8
+                      : 0,
+                );
               }}
             />
           </Suspense>
