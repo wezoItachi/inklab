@@ -117,10 +117,10 @@ void test('run speed and rule-only abilities stay visible in their own sections'
   assert.match(mobility?.metrics[0]?.note ?? '', /普通人形态速度/);
   assert.equal(survival?.metrics[0]?.label, '回归');
   assert.equal(survival?.metrics[0]?.state, 'equipped');
-  assert.match(survival?.metrics[0]?.note ?? '', /固定主能力/);
+  assert.match(survival?.metrics[0]?.note ?? '', /临时能力量/);
   assert.equal(other?.metrics[0]?.label, '开局');
   assert.equal(other?.metrics[0]?.value, '10AP');
-  assert.match(other?.metrics[0]?.note ?? '', /固定主能力/);
+  assert.match(other?.metrics[0]?.note ?? '', /开局/);
 });
 
 void test('unverified kit fields remain visibly pending', () => {
