@@ -11,7 +11,7 @@
 - Cloudflare Vite 插件、Workers 类型与 Wrangler 升级到同一轮可用版本，退出旧版 Miniflare／Undici 安全公告依赖链；本地生产预览仍按项目内 `.wrangler` 状态目录运行。
 - 移除未引用的 UI 脚手架运行时与动画样式包，安装图减少 83 个包；生产许可证组合由 243 项降至 153 项，重新审计仍未发现已知漏洞。
 - React、React DOM 与 React Server DOM 升级到 19.3.1。
-- vinext 升级到 1.4.7，Vite 保持 8.3.3，并采用 vinext 要求的 `@vitejs/plugin-rsc` 0.5.39；生产预览已验证 `next.config.ts` 响应头会真实下发。
+- vinext 升级到 1.4.7，Vite 更新到 8.3.5，并采用 vinext 要求的 `@vitejs/plugin-rsc` 0.5.39；生产预览已验证 `next.config.ts` 响应头会真实下发。
 - 对已有兼容补丁的 `fast-uri`、`fflate`、`source-map-js` 和 PostCSS 统一锁定安全版本。
 
 ## 已退出当前依赖图
