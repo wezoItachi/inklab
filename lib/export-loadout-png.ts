@@ -135,10 +135,10 @@ function truncate(
 async function loadImages(urls: string[]) {
   const entries = await Promise.all(
     urls.map(async (url) => {
-      const image = new Image();
-      image.src = url;
       let timeout: ReturnType<typeof setTimeout> | undefined;
       try {
+        const image = new Image();
+        image.src = url;
         await Promise.race([
           image.decode(),
           new Promise<never>((_, reject) => {
