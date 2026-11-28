@@ -366,10 +366,18 @@ export function SalmonRunLab() {
             </a>
             。当前仅经 INKLAB 接口读取地图与武器名称，不复制上游图片素材。
             页面会在本期轮换结束后自动刷新。
+            {!canApplyLive && rotation ? (
+              <small id="salmon-live-apply-reason">
+                当期至少一把武器尚未匹配本地目录，不能整组带入；下方手动编成仍可使用。
+              </small>
+            ) : null}
           </span>
           <button
             type="button"
             disabled={!canApplyLive}
+            aria-describedby={
+              !canApplyLive && rotation ? 'salmon-live-apply-reason' : undefined
+            }
             title={
               canApplyLive
                 ? '把当期四把武器带入下方'

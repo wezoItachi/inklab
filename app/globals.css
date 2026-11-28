@@ -3348,6 +3348,12 @@ button {
   color: var(--purple);
   font-weight: 800;
 }
+.salmon-source-note > span > small {
+  display: block;
+  margin-top: 3px;
+  color: #8a5b12;
+  font-size: inherit;
+}
 .salmon-source-note button {
   flex: none;
   border: 0;
