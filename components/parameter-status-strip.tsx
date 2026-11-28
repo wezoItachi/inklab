@@ -37,6 +37,7 @@ export function ParameterStatusStrip({
                   {field.shortNote ? <small>{field.shortNote}</small> : null}
                 </span>
                 <b>{verificationStatusLabels[field.status]}</b>
+                <i className="parameter-disclosure-icon" aria-hidden="true" />
               </summary>
               <div className="parameter-field-note">
                 <p>{field.note}</p>

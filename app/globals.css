@@ -4342,6 +4342,7 @@ button {
 }
 .parameter-field > summary span {
   display: flex;
+  flex: 1;
   min-width: 0;
   flex-direction: column;
   gap: 2px;
@@ -4374,6 +4375,22 @@ button {
 .parameter-field.demo b {
   background: #eee9ff;
   color: #583ca4;
+}
+.parameter-disclosure-icon {
+  display: grid;
+  width: 16px;
+  height: 16px;
+  flex: 0 0 16px;
+  place-items: center;
+  border: 1px solid #d9d4ca;
+  color: #656159;
+  font: 800 10px/1 monospace;
+}
+.parameter-disclosure-icon::before {
+  content: '+';
+}
+.parameter-field[open] .parameter-disclosure-icon::before {
+  content: '−';
 }
 .parameter-field-note {
   border-top: 1px solid #eee9df;
