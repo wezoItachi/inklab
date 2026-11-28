@@ -14,6 +14,7 @@ import {
   isRollJumpTiming,
   isRollReverse,
 } from '@/lib/analysis';
+import { getFirstAvailableGamepad } from '@/lib/gamepad';
 
 type MotionPoint = { x: number; y: number };
 export function MotionLab() {
@@ -90,8 +91,7 @@ export function MotionLab() {
     let frame = 0,
       lastButton = false;
     const tick = () => {
-      const pads = navigator.getGamepads?.() || [],
-        pad = Array.from(pads).find(Boolean);
+      const pad = getFirstAvailableGamepad(navigator);
       if (pad) {
         if (controllerRef.current !== pad.id) {
           controllerRef.current = pad.id;
