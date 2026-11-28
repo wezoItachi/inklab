@@ -31,6 +31,55 @@ void test('composition assessment lowers the verdict when key coverage is missin
   assert.notEqual(assessSalmonComposition(shortRange).grade, 'strong');
 });
 
+void test('every composition verdict remains reachable from reviewed catalog tags', () => {
+  const cases = [
+    {
+      expected: 'balanced',
+      ids: [
+        'salmon-maneuver-stepper-00',
+        'salmon-shooter-short-00',
+        'salmon-charger-long-00',
+        'salmon-spinner-quick-00',
+      ],
+    },
+    {
+      expected: 'mixed',
+      ids: [
+        'salmon-stringer-short-00',
+        'salmon-slosher-diffusion-00',
+        'grizzco-stringer',
+        'salmon-blaster-long-00',
+      ],
+    },
+    {
+      expected: 'demanding',
+      ids: ['tri-stringer', 'grizzco-splatana', 'explosher', 'grizzco-charger'],
+    },
+  ] as const;
+  for (const { expected, ids } of cases)
+    assert.equal(assessSalmonComposition(ids.map(weapon)).grade, expected);
+});
+
+void test('event cards preserve all four visible pressure levels', () => {
+  const splattershot = weapon('splattershot');
+  const events = assessSalmonEvents([
+    splattershot,
+    splattershot,
+    splattershot,
+    splattershot,
+  ]);
+  assert.deepEqual(
+    new Set(events.map(({ tone }) => tone)),
+    new Set(['easy', 'steady', 'caution', 'hard']),
+  );
+  assert.equal(
+    events.every(({ label }) =>
+      ['较低压力', '中等压力', '需要留意', '高压倾向'].includes(label),
+    ),
+    true,
+  );
+});
+
 void test('all eight special events receive an explicit provisional assessment', () => {
   const events = assessSalmonEvents([
     weapon('splat-roller'),
@@ -52,8 +101,14 @@ void test('all eight special events receive an explicit provisional assessment',
       'tornado',
     ],
   );
-  assert.equal(events.every((event) => event.label.length > 0), true);
-  assert.equal(events.every((event) => event.summary.length > 0), true);
+  assert.equal(
+    events.every((event) => event.label.length > 0),
+    true,
+  );
+  assert.equal(
+    events.every((event) => event.summary.length > 0),
+    true,
+  );
   assert.deepEqual(
     events.map((event) => event.name),
     [
@@ -71,5 +126,8 @@ void test('all eight special events receive an explicit provisional assessment',
     events.find((event) => event.id === 'mothership')?.alias,
     '走私关',
   );
-  assert.equal(events.find((event) => event.id === 'tornado')?.alias, undefined);
+  assert.equal(
+    events.find((event) => event.id === 'tornado')?.alias,
+    undefined,
+  );
 });
