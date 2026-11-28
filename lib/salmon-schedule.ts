@@ -85,6 +85,15 @@ export function isSalmonScheduleExpired(endTime: string, now = Date.now()) {
   return !Number.isFinite(end) || end <= now;
 }
 
+export function shouldRefreshSalmonSchedule(
+  status: 'loading' | 'live' | 'cached' | 'error',
+  endTime: string | null,
+  now = Date.now(),
+) {
+  if (status === 'loading') return false;
+  return status !== 'live' || !endTime || isSalmonScheduleExpired(endTime, now);
+}
+
 export function parseSalmonRotations(payload: unknown): SalmonRotation[] {
   const root = payload as { data?: unknown };
   const body = (

@@ -23,10 +23,10 @@ import {
 } from '@/lib/salmon-run';
 import {
   getSalmonScheduleRefreshDelay,
-  isSalmonScheduleExpired,
   localizeSalmonStageName,
   parseSalmonScheduleEnvelope,
   readSalmonScheduleCache,
+  shouldRefreshSalmonSchedule,
   writeSalmonScheduleCache,
   type SalmonScheduleEnvelope,
 } from '@/lib/salmon-schedule';
@@ -250,22 +250,23 @@ export function SalmonRunLab() {
     return () => window.clearTimeout(timer);
   }, [rotationEndTime]);
   useEffect(() => {
-    if (!rotationEndTime) return;
-    const refreshExpiredRotation = () => {
+    const refreshStaleSchedule = () => {
       if (
         document.visibilityState === 'visible' &&
         !scheduleRequest.current &&
-        isSalmonScheduleExpired(rotationEndTime)
+        shouldRefreshSalmonSchedule(status, rotationEndTime ?? null)
       )
         refreshSchedule.current();
     };
-    window.addEventListener('focus', refreshExpiredRotation);
-    document.addEventListener('visibilitychange', refreshExpiredRotation);
+    window.addEventListener('focus', refreshStaleSchedule);
+    window.addEventListener('online', refreshStaleSchedule);
+    document.addEventListener('visibilitychange', refreshStaleSchedule);
     return () => {
-      window.removeEventListener('focus', refreshExpiredRotation);
-      document.removeEventListener('visibilitychange', refreshExpiredRotation);
+      window.removeEventListener('focus', refreshStaleSchedule);
+      window.removeEventListener('online', refreshStaleSchedule);
+      document.removeEventListener('visibilitychange', refreshStaleSchedule);
     };
-  }, [rotationEndTime]);
+  }, [rotationEndTime, status]);
   const replaceWeapon = (index: number, id: string) => {
     manuallyEdited.current = true;
     setSelectedIds((current) =>

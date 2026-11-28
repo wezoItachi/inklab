@@ -8,6 +8,7 @@ import {
   parseSalmonScheduleEnvelope,
   readSalmonScheduleCache,
   SALMON_SCHEDULE_CACHE_KEY,
+  shouldRefreshSalmonSchedule,
   writeSalmonScheduleCache,
   parseSalmonRotations,
 } from './salmon-schedule.ts';
@@ -223,4 +224,18 @@ void test('schedule refresh waits for the next rotation boundary', () => {
   assert.equal(isSalmonScheduleExpired('2026-11-20T00:00:00Z', now), true);
   assert.equal(isSalmonScheduleExpired('2026-11-20T00:00:01Z', now), false);
   assert.equal(isSalmonScheduleExpired('invalid', now), true);
+  assert.equal(
+    shouldRefreshSalmonSchedule('live', '2026-11-20T00:00:01Z', now),
+    false,
+  );
+  assert.equal(
+    shouldRefreshSalmonSchedule('live', '2026-11-20T00:00:00Z', now),
+    true,
+  );
+  assert.equal(
+    shouldRefreshSalmonSchedule('cached', '2026-11-20T00:00:01Z', now),
+    true,
+  );
+  assert.equal(shouldRefreshSalmonSchedule('error', null, now), true);
+  assert.equal(shouldRefreshSalmonSchedule('loading', null, now), false);
 });
