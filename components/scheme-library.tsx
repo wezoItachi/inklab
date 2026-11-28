@@ -6,6 +6,7 @@ import { AbilityIcon } from '@/components/ability-icon';
 import { abilities } from '@/lib/abilities';
 import { buildLoadoutShareUrl } from '@/lib/loadout-share';
 import { copyTextToClipboard } from '@/lib/clipboard';
+import { tryReplaceHistoryUrl } from '@/lib/browser-history';
 import type { EditableLoadoutSlot } from '@/lib/loadouts';
 import {
   cloneSchemeSlots,
@@ -98,8 +99,9 @@ export function SchemeLibrary({
         copyResetTimer.current = null;
       }, 1800);
     } else {
-      window.history.replaceState(null, '', url);
-      setCopyStatus('error:' + scheme.id);
+      setCopyStatus(
+        `${tryReplaceHistoryUrl(window.history, url) ? 'error' : 'unavailable'}:${scheme.id}`,
+      );
     }
   };
   return (
@@ -107,9 +109,11 @@ export function SchemeLibrary({
       <output className="visually-hidden" aria-live="polite" aria-atomic="true">
         {copyStatus?.startsWith('error:')
           ? '分享链接复制失败，链接已写入浏览器地址栏。'
-          : copyStatus
-            ? '分享链接已复制。'
-            : ''}
+          : copyStatus?.startsWith('unavailable:')
+            ? '分享链接复制失败，浏览器也拒绝更新地址栏。'
+            : copyStatus
+              ? '分享链接已复制。'
+              : ''}
       </output>
       <div className="intro">
         <div>
@@ -348,7 +352,9 @@ export function SchemeLibrary({
                       ? '链接已复制'
                       : copyStatus === 'error:' + scheme.id
                         ? '复制失败'
-                        : '复制分享链接'}
+                        : copyStatus === 'unavailable:' + scheme.id
+                          ? '无法复制'
+                          : '复制分享链接'}
                   </button>
                   <button
                     type="button"

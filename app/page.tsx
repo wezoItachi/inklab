@@ -66,6 +66,7 @@ import {
   resolveInitialEditorState,
 } from '@/lib/editor-state';
 import { copyTextToClipboard } from '@/lib/clipboard';
+import { tryReplaceHistoryUrl } from '@/lib/browser-history';
 import { WeaponPicker } from '@/components/weapon-picker';
 import { SectionErrorBoundary } from '@/components/section-error-boundary';
 import type { WeaponPickerItem } from '@/lib/weapon-picker';
@@ -283,9 +284,9 @@ export default function Home() {
   const [analysisApPreview, setAnalysisApPreview] = useState<number | null>(
     null,
   );
-  const [shareStatus, setShareStatus] = useState<'idle' | 'copied' | 'error'>(
-    'idle',
-  );
+  const [shareStatus, setShareStatus] = useState<
+    'idle' | 'copied' | 'error' | 'unavailable'
+  >('idle');
   const [localReady, setLocalReady] = useState(false);
   const [syncShareUrl, setSyncShareUrl] = useState(false);
   const [restoreNotice, setRestoreNotice] = useState<
@@ -436,6 +437,7 @@ export default function Home() {
   useEffect(() => {
     if (localReady) {
       let nextStorageStatus: 'available' | 'unavailable';
+      let shareUrlUpdateFailed = false;
       try {
         localStorage.setItem(
           LOCAL_LOADOUT_KEY,
@@ -446,9 +448,8 @@ export default function Home() {
         nextStorageStatus = 'unavailable';
       }
       if (syncShareUrl) {
-        window.history.replaceState(
-          null,
-          '',
+        const updated = tryReplaceHistoryUrl(
+          window.history,
           buildLoadoutShareUrl(
             window.location.origin,
             window.location.pathname,
@@ -456,11 +457,12 @@ export default function Home() {
             window.location.hash || '#lab',
           ),
         );
+        shareUrlUpdateFailed = !updated;
       }
-      const timer = window.setTimeout(
-        () => setStorageStatus(nextStorageStatus),
-        0,
-      );
+      const timer = window.setTimeout(() => {
+        setStorageStatus(nextStorageStatus);
+        if (shareUrlUpdateFailed) setSyncShareUrl(false);
+      }, 0);
       return () => window.clearTimeout(timer);
     }
     return undefined;
@@ -608,8 +610,8 @@ export default function Home() {
         focusAbilityId: focus,
       },
     );
-    window.history.replaceState(null, '', url);
-    setSyncShareUrl(true);
+    const addressUpdated = tryReplaceHistoryUrl(window.history, url);
+    setSyncShareUrl(addressUpdated);
     const copied = await copyTextToClipboard(url);
     if (operationId !== shareOperationId.current) return;
     if (copied) {
@@ -619,7 +621,7 @@ export default function Home() {
         shareResetTimer.current = null;
       }, 1800);
     } else {
-      setShareStatus('error');
+      setShareStatus(addressUpdated ? 'error' : 'unavailable');
     }
   };
   const savePng = async () => {
@@ -700,19 +702,21 @@ export default function Home() {
           ? '分享链接已复制。'
           : shareStatus === 'error'
             ? '分享链接复制失败，链接已写入浏览器地址栏。'
-            : restoreNotice === 'url'
-              ? '已从分享链接导入武器、完整槽位状态与当前分析能力。'
-              : restoreNotice === 'local'
-                ? '已恢复此浏览器上次保存的配装与分析能力。'
-                : restoreNotice === 'invalid'
-                  ? '分享链接无效，已使用安全回退配装；原地址保持不变。'
-                  : clearNotice === 'cleared'
-                    ? '配装已清空，五秒内可以撤销。'
-                    : clearNotice === 'restored'
-                      ? '已撤销清空并恢复原配装。'
-                      : storageStatus === 'unavailable'
-                        ? '浏览器本地存储不可用，本次编辑不会自动保存在此浏览器。'
-                        : '';
+            : shareStatus === 'unavailable'
+              ? '分享链接复制失败，浏览器也拒绝更新地址栏。'
+              : restoreNotice === 'url'
+                ? '已从分享链接导入武器、完整槽位状态与当前分析能力。'
+                : restoreNotice === 'local'
+                  ? '已恢复此浏览器上次保存的配装与分析能力。'
+                  : restoreNotice === 'invalid'
+                    ? '分享链接无效，已使用安全回退配装；原地址保持不变。'
+                    : clearNotice === 'cleared'
+                      ? '配装已清空，五秒内可以撤销。'
+                      : clearNotice === 'restored'
+                        ? '已撤销清空并恢复原配装。'
+                        : storageStatus === 'unavailable'
+                          ? '浏览器本地存储不可用，本次编辑不会自动保存在此浏览器。'
+                          : '';
   return (
     <main className={`lab-surface zone-${pageMeta.zone}`}>
       <a className="skip-link" href="#workspace-start">
@@ -1278,7 +1282,9 @@ export default function Home() {
                             ? '链接已复制'
                             : shareStatus === 'error'
                               ? '复制失败'
-                              : '复制分享链接'}
+                              : shareStatus === 'unavailable'
+                                ? '无法复制'
+                                : '复制分享链接'}
                         </button>
                         <b>{equippedAp} / 57 AP</b>
                       </div>
