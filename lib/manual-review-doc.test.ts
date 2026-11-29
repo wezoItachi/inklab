@@ -4,7 +4,11 @@ import test from 'node:test';
 import gapReport from '../database/battle-parameter-gap-report.v12.0.0.json' with { type: 'json' };
 import verificationQueue from '../database/battle-parameter-verification-queue.v12.0.0.json' with { type: 'json' };
 import { salmonWeaponPerformance } from './salmon-pressure.ts';
-import { salmonWeapons } from './salmon-run.ts';
+import {
+  grizzcoWeapons,
+  regularSalmonWeapons,
+  salmonWeapons,
+} from './salmon-run.ts';
 import { COMPATIBLE_CLIENT_VERSION, DATA_VERSION, weapons } from './weapons.ts';
 
 void test('public README stays aligned with the current catalogs and versions', async () => {
@@ -101,6 +105,31 @@ void test('public verification summaries stay aligned with generated counts', as
     roadmap,
     new RegExp(
       `${verificationQueue.summary.pendingFieldOccurrences} 次待验证，归并为 ${verificationQueue.summary.groupedTasks} 组任务`,
+    ),
+  );
+  assert.match(roadmap, new RegExp(`全部 ${weapons.length} 把对战主武器`));
+  assert.match(
+    roadmap,
+    new RegExp(`鲑鱼跑 ${salmonWeapons.length} 把武器选择`),
+  );
+  assert.match(
+    roadmap,
+    new RegExp(
+      `${regularSalmonWeapons.length} 把常规打工武器与 ${grizzcoWeapons.length} 把熊武`,
+    ),
+  );
+  assert.match(
+    dataGuide,
+    new RegExp(`Ver\\. ${DATA_VERSION} 的 ${weapons.length} 把对战武器名称`),
+  );
+  assert.match(
+    dataGuide,
+    new RegExp(`${salmonWeapons.length} 把打工武器的来源参数`),
+  );
+  assert.match(
+    dataGuide,
+    new RegExp(
+      `启用 ${salmonWeaponPerformance.length} 把动作边界已经解释清楚的武器`,
     ),
   );
   assert.match(
