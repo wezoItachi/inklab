@@ -192,7 +192,8 @@ function drawContainedImage(
   width: number,
   height: number,
 ) {
-  if (!image) return;
+  if (!image || image.naturalWidth <= 0 || image.naturalHeight <= 0)
+    return false;
   const scale = Math.min(
     width / image.naturalWidth,
     height / image.naturalHeight,
@@ -206,6 +207,7 @@ function drawContainedImage(
     drawWidth,
     drawHeight,
   );
+  return true;
 }
 
 export function canvasToPngBlob(
@@ -369,20 +371,29 @@ export async function exportLoadoutPng(data: LoadoutCardData) {
     184,
     275,
   );
-  for (const [index, imageUrl] of [
-    data.weapon.subImageUrl,
-    data.weapon.specialImageUrl,
+  for (const [index, support] of [
+    { imageUrl: data.weapon.subImageUrl, fallback: '副武' },
+    { imageUrl: data.weapon.specialImageUrl, fallback: '特殊' },
   ].entries()) {
     const x = 660 + index * 58;
     fillRoundedRect(context, x, 226, 50, 50, 10, '#363640');
-    drawContainedImage(
+    const drawn = drawContainedImage(
       context,
-      imageUrl ? images.get(imageUrl) : undefined,
+      support.imageUrl ? images.get(support.imageUrl) : undefined,
       x + 5,
       231,
       40,
       40,
     );
+    if (!drawn) {
+      context.fillStyle = '#ffffff';
+      context.font = `800 10px ${font}`;
+      context.textAlign = 'center';
+      context.textBaseline = 'middle';
+      context.fillText(support.fallback, x + 25, 251);
+      context.textAlign = 'left';
+      context.textBaseline = 'alphabetic';
+    }
   }
 
   const gearNames = ['头部', '服装', '鞋子'];
