@@ -127,6 +127,7 @@ void test('schedule endpoint publishes a cacheable validated envelope', async ()
     'application/json; charset=utf-8',
   );
   assert.equal(response.headers.get('x-content-type-options'), 'nosniff');
+  assert.equal(response.headers.get('x-robots-tag'), 'noindex, nofollow');
   const payload = (await response.json()) as {
     schemaVersion: number;
     rotations: { weapons: unknown[] }[];
@@ -143,6 +144,7 @@ void test('schedule endpoint converts upstream failures into a private 503', asy
   assert.equal(response.headers.get('cache-control'), 'no-store');
   assert.equal(response.headers.get('retry-after'), '60');
   assert.equal(response.headers.get('x-content-type-options'), 'nosniff');
+  assert.equal(response.headers.get('x-robots-tag'), 'noindex, nofollow');
   assert.deepEqual(await response.json(), {
     error: 'salmon_schedule_unavailable',
   });

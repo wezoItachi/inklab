@@ -11,6 +11,7 @@ const cacheHeaders = {
   'Cache-Control': 'public, s-maxage=300, stale-while-revalidate=3600',
   'Content-Type': 'application/json; charset=utf-8',
   'X-Content-Type-Options': 'nosniff',
+  'X-Robots-Tag': 'noindex, nofollow',
 };
 
 type ScheduleFetcher = (
@@ -77,6 +78,7 @@ export async function getSalmonScheduleResponse(
           'Content-Type': 'application/json; charset=utf-8',
           'Retry-After': '60',
           'X-Content-Type-Options': 'nosniff',
+          'X-Robots-Tag': 'noindex, nofollow',
         },
       },
     );

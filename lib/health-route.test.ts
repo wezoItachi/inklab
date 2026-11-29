@@ -7,6 +7,7 @@ void test('health route exposes only stable public service metadata', async () =
   assert.equal(response.status, 200);
   assert.equal(response.headers.get('cache-control'), 'no-store');
   assert.equal(response.headers.get('x-content-type-options'), 'nosniff');
+  assert.equal(response.headers.get('x-robots-tag'), 'noindex, nofollow');
   assert.deepEqual(await response.json(), {
     status: 'ok',
     service: 'inklab',

@@ -240,6 +240,9 @@ try {
   if (health.headers.get('x-content-type-options') !== 'nosniff') {
     throw new Error('健康检查缺少 nosniff 响应头。');
   }
+  if (health.headers.get('x-robots-tag') !== 'noindex, nofollow') {
+    throw new Error('健康检查不得进入搜索引擎索引。');
+  }
   const healthBody = await health.json();
   if (
     !health.ok ||
