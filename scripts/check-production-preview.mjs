@@ -207,8 +207,8 @@ try {
     !health.ok ||
     healthBody.status !== 'ok' ||
     healthBody.service !== 'inklab' ||
-    healthBody.schemaVersion !== 1 ||
-    healthBody.gameData?.version !== databaseManifest.gameVersion ||
+    healthBody.schemaVersion !== 2 ||
+    healthBody.gameData?.parameterVersion !== databaseManifest.gameVersion ||
     healthBody.gameData?.compatibleClientVersion !==
       databaseManifest.compatibleClientVersion ||
     healthBody.gameData?.updatedAt !== databaseManifest.updatedAt

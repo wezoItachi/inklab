@@ -8,16 +8,16 @@ INKLAB 的只读 Public Alpha 提供 `GET /api/health` 健康检查端点。它�
 {
   "status": "ok",
   "service": "inklab",
-  "schemaVersion": 1,
+  "schemaVersion": 2,
   "gameData": {
-    "version": "12.0.0",
+    "parameterVersion": "12.0.0",
     "compatibleClientVersion": "12.0.1",
     "updatedAt": "2026-11-22"
   }
 }
 ```
 
-`gameData.version` 是参数数据集版本；`compatibleClientVersion` 是已经核对更新公告、但不一定产生新参数快照的游戏客户端版本。Ver. 12.0.1 只修复匹配问题且可与 Ver. 12.0.0 共用对战回放，因此当前不会把 Ver. 12.0.0 参数误标成 12.0.1。
+`gameData.parameterVersion` 是参数数据集版本；`compatibleClientVersion` 是已经核对更新公告、但不一定产生新参数快照的游戏客户端版本。Ver. 12.0.1 只修复匹配问题且可与 Ver. 12.0.0 共用对战回放，因此当前不会把 Ver. 12.0.0 参数误标成 12.0.1。接口在正式部署前升级为 schema 2，用明确字段名替代了容易与客户端版本混淆的 `gameData.version`。
 
 此端点不读取 Cookie、配装、本地存储、IP 地址或用户标识，也不在应用层保存访问记录。托管平台自身可能产生基础请求日志；正式部署前需要按实际平台补充保存期限和访问权限说明。
 

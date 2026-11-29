@@ -11,9 +11,9 @@ export async function GET() {
     {
       status: 'ok',
       service: 'inklab',
-      schemaVersion: 1,
+      schemaVersion: 2,
       gameData: {
-        version: databaseManifest.gameVersion,
+        parameterVersion: databaseManifest.gameVersion,
         compatibleClientVersion: databaseManifest.compatibleClientVersion,
         updatedAt: databaseManifest.updatedAt,
       },

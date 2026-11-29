@@ -10,9 +10,9 @@ void test('health route exposes only stable public service metadata', async () =
   assert.deepEqual(await response.json(), {
     status: 'ok',
     service: 'inklab',
-    schemaVersion: 1,
+    schemaVersion: 2,
     gameData: {
-      version: '12.0.0',
+      parameterVersion: '12.0.0',
       compatibleClientVersion: '12.0.1',
       updatedAt: '2026-11-22',
     },
