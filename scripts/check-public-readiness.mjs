@@ -115,6 +115,12 @@ const trackedFiles = git('ls-files', '-z').split('\0').filter(Boolean);
 const failures = scanNames(trackedFiles, '当前文件名');
 
 const packageMetadata = JSON.parse(readFileSync('package.json', 'utf8'));
+const hostingConfig = JSON.parse(readFileSync('.openai/hosting.json', 'utf8'));
+if (hostingConfig.d1 !== null || hostingConfig.r2 !== null) {
+  failures.push(
+    '当前配置: 只读 Public Alpha 不应在部署确认前绑定 D1 或 R2 存储',
+  );
+}
 const packageMetadataRequirements = [
   ['name', packageMetadata.name, 'inklab'],
   [
