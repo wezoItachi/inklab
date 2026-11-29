@@ -104,6 +104,12 @@ function assertSecurityHeaders(response, label) {
   }
 }
 
+function assertNoApplicationCookies(response, label) {
+  if (response.headers.has('set-cookie')) {
+    throw new Error(`${label}不应设置应用 Cookie。`);
+  }
+}
+
 let output = '';
 const preview = spawn(
   process.execPath,
@@ -140,6 +146,7 @@ try {
   const page = await waitForResponse('/');
   if (!page.ok) throw new Error(`首页返回 ${page.status}。`);
   assertSecurityHeaders(page, '首页');
+  assertNoApplicationCookies(page, '首页');
   const pageBody = await page.text();
   for (const marker of [
     '<html lang="zh-CN"',
@@ -206,6 +213,7 @@ try {
   assertNoThirdPartyFontHosts(resolve(root, 'dist', 'client'));
 
   const manifestResponse = await waitForResponse('/site.webmanifest');
+  assertNoApplicationCookies(manifestResponse, '站点清单');
   const manifestContentType = manifestResponse.headers.get('content-type');
   if (
     !manifestContentType ||
@@ -247,6 +255,7 @@ try {
 
   const health = await waitForResponse('/api/health');
   assertSecurityHeaders(health, '健康接口');
+  assertNoApplicationCookies(health, '健康接口');
   if (health.headers.get('cache-control') !== 'no-store') {
     throw new Error('健康检查不得被浏览器或共享缓存保存。');
   }
@@ -274,6 +283,7 @@ try {
 
   const notFound = await waitForResponse('/missing-public-route');
   assertSecurityHeaders(notFound, '404 页面');
+  assertNoApplicationCookies(notFound, '404 页面');
   const notFoundBody = await notFound.text();
   if (
     notFound.status !== 404 ||
@@ -286,7 +296,7 @@ try {
   }
 
   console.log(
-    '生产预览检查通过：首页服务端内容、法律与来源入口、移动站点清单、搜索引擎规则、元数据、标题层级、安全响应头、同源资源边界、字体隐私、健康接口与 404 页面均正常。',
+    '生产预览检查通过：首页服务端内容、法律与来源入口、移动站点清单、搜索引擎规则、无应用 Cookie 边界、元数据、标题层级、安全响应头、同源资源边界、字体隐私、健康接口与 404 页面均正常。',
   );
 } finally {
   if (preview.exitCode === null) preview.kill('SIGTERM');
