@@ -4872,6 +4872,8 @@ button {
 }
 .loadout-title > div:first-child {
   display: flex;
+  min-width: 0;
+  flex: 1;
   flex-direction: column;
   gap: 3px;
 }
@@ -4881,10 +4883,16 @@ button {
 }
 .loadout-title > div:first-child small.imported-version-warning {
   align-self: flex-start;
+  max-width: 100%;
   border-left: 2px solid #d79c00;
+  border-radius: 0 4px 4px 0;
   background: #fff4cb;
   color: #6d4a00;
   padding: 3px 6px;
+  font-size: 11px;
+  font-weight: 700;
+  line-height: 1.45;
+  overflow-wrap: anywhere;
 }
 .loadout-actions {
   display: flex;
