@@ -41,11 +41,14 @@ export function getParameterEvidenceReference(
     /^[a-z0-9][a-z0-9_./-]*$/i.test(repositoryPath ?? '') &&
     !repositoryPath?.split('/').includes('..') &&
     /^[a-f0-9]{40}$/.test(source.sourceCommit ?? '');
+  const reviewableRepositoryPath = hasReviewableRepositoryPath
+    ? repositoryPath
+    : undefined;
   return {
     label: source.label,
     checkedAt: field.checkedAt ?? source.checkedAt,
-    href: hasReviewableRepositoryPath
-      ? `${safeSourceUrl}/blob/${source.sourceCommit}/${encodeRepositoryPath(repositoryPath!)}`
+    href: reviewableRepositoryPath
+      ? `${safeSourceUrl}/blob/${source.sourceCommit}/${encodeRepositoryPath(reviewableRepositoryPath)}`
       : safeSourceUrl,
     upstreamPath,
   };

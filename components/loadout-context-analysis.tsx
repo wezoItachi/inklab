@@ -50,6 +50,7 @@ export function LoadoutContextAnalysis({
           </summary>
           <div className="context-analysis-grid">
             {section.metrics.map((metric) => {
+              const abilityId = metric.abilityId;
               const isPrimarySelected = metric.abilityId === selectedAbilityId;
               const isSelected = metricMatchesAbility(
                 metric,
@@ -66,12 +67,12 @@ export function LoadoutContextAnalysis({
                   </div>
                   <strong>{metric.value}</strong>
                   <p>{metric.note}</p>
-                  {metric.abilityId && (
+                  {abilityId && (
                     <button
                       type="button"
                       className="context-analysis-link"
                       aria-pressed={isPrimarySelected}
-                      onClick={() => onSelectAbility(metric.abilityId!)}
+                      onClick={() => onSelectAbility(abilityId)}
                     >
                       {isPrimarySelected
                         ? '当前正在分析'
