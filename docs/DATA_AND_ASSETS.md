@@ -40,7 +40,7 @@ Ver. 12.0.0 的 174 把对战武器名称直接取自固定上游快照的 `Comm
 - 数据源：[`Leanny/splat3`](https://github.com/Leanny/splat3)
 - 参数浏览：[`Splatoon 3 Parameter Database`](https://leanny.github.io/splat3/parameters.html)
 - 当前参数数据集：Ver. 12.0.0
-- 已核对兼容客户端：Ver. 12.0.1（仅匹配修复，没有对应的新参数快照）
+- 已核对兼容客户端：Ver. 12.0.1（仅匹配修复，没有对应的新参数快照；见[热修复核对记录](verification/Client-hotfix-v12.0.1.md)）
 - 用途：基础参数、武器套装关系及版本化数据
 - 要求署名：**Data provided by Lean**
 - 许可记录：[`Leanny/splat3#7` 回复](https://github.com/Leanny/splat3/issues/7#issuecomment-5566028905)

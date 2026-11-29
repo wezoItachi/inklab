@@ -1801,7 +1801,11 @@ export default function Home() {
                             placeholder={`围绕 ${weapon.name} 的 ${currentPresetName} 方向继续微调。`}
                           />
                         </label>
-                        <p>这些内容只用于生成本机 PNG，不会上传服务器。</p>
+                        <p>
+                          这些内容只用于生成本机
+                          PNG，不会上传服务器。标签可用空格、逗号或顿号分隔，最多取前
+                          5 个且自动去重。
+                        </p>
                       </div>
                     </details>
                     <div
