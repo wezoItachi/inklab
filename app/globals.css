@@ -75,12 +75,16 @@ button {
   display: flex;
   gap: 28px;
 }
-.topbar nav button {
+.topbar nav :is(a, button) {
+  display: flex;
+  align-items: center;
   border: 0;
   background: none;
   color: #999;
+  padding: 2px 6px;
   font-weight: 700;
   position: relative;
+  text-decoration: none;
 }
 .topbar nav .active {
   color: #fff;
@@ -3270,7 +3274,7 @@ button {
     gap: 6px;
     overflow-x: auto;
   }
-  .topbar nav button {
+  .topbar nav :is(a, button) {
     font-size: 9px;
     white-space: nowrap;
   }
@@ -6473,17 +6477,17 @@ button {
   color: #9c9ca7;
   letter-spacing: 0.05em;
 }
-.topbar nav button {
+.topbar nav :is(a, button) {
   display: flex;
   align-items: center;
   gap: 5px;
 }
-.topbar nav button:before {
+.topbar nav :is(a, button):before {
   content: attr(data-code);
   color: #686874;
   font: 700 7px monospace;
 }
-.topbar nav button.active:before {
+.topbar nav :is(a, button).active:before {
   color: var(--acid);
 }
 .lab-system-status {
@@ -6830,7 +6834,7 @@ button {
   .topbar nav {
     gap: 15px;
   }
-  .topbar nav button:before {
+  .topbar nav :is(a, button):before {
     display: none;
   }
 }

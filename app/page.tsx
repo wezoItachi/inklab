@@ -1,5 +1,13 @@
 'use client';
-import { Suspense, lazy, useEffect, useMemo, useRef, useState } from 'react';
+import {
+  Suspense,
+  lazy,
+  useEffect,
+  useMemo,
+  useRef,
+  useState,
+  type MouseEvent as ReactMouseEvent,
+} from 'react';
 import {
   Check,
   Copy,
@@ -588,6 +596,23 @@ export default function Home() {
     if (window.location.hash !== nextHash) window.location.hash = nextHash;
     focusWorkspaceStart();
   };
+  const navigateFromLink = (
+    event: ReactMouseEvent<HTMLAnchorElement>,
+    nextPage: PageId,
+    resetLabMode = false,
+  ) => {
+    if (
+      event.button !== 0 ||
+      event.altKey ||
+      event.ctrlKey ||
+      event.metaKey ||
+      event.shiftKey
+    )
+      return;
+    event.preventDefault();
+    navigatePage(nextPage);
+    if (resetLabMode) setLabMode('single');
+  };
   const openScheme = (
     nextWeaponId: string,
     nextSlots: EditableLoadoutSlot[],
@@ -796,54 +821,51 @@ export default function Home() {
           </div>
         </div>
         <nav ref={primaryNavRef} aria-label="主要栏目">
-          <button
-            type="button"
+          <a
+            href={getPageHash('lab')}
             data-code="01"
             className={page === 'lab' ? 'active' : ''}
             aria-current={page === 'lab' ? 'page' : undefined}
-            onClick={() => {
-              navigatePage('lab');
-              setLabMode('single');
-            }}
+            onClick={(event) => navigateFromLink(event, 'lab', true)}
           >
             实验室
-          </button>
-          <button
-            type="button"
+          </a>
+          <a
+            href={getPageHash('salmon')}
             data-code="02"
             className={page === 'salmon' ? 'active' : ''}
             aria-current={page === 'salmon' ? 'page' : undefined}
-            onClick={() => navigatePage('salmon')}
+            onClick={(event) => navigateFromLink(event, 'salmon')}
           >
             鲑鱼跑实验室
-          </button>
-          <button
-            type="button"
+          </a>
+          <a
+            href={getPageHash('wiki')}
             data-code="03"
             className={page === 'wiki' ? 'active' : ''}
             aria-current={page === 'wiki' ? 'page' : undefined}
-            onClick={() => navigatePage('wiki')}
+            onClick={(event) => navigateFromLink(event, 'wiki')}
           >
             能力百科
-          </button>
-          <button
-            type="button"
+          </a>
+          <a
+            href={getPageHash('library')}
             data-code="04"
             className={page === 'library' ? 'active' : ''}
             aria-current={page === 'library' ? 'page' : undefined}
-            onClick={() => navigatePage('library')}
+            onClick={(event) => navigateFromLink(event, 'library')}
           >
             玩家方案
-          </button>
-          <button
-            type="button"
+          </a>
+          <a
+            href={getPageHash('motion')}
             data-code="05"
             className={page === 'motion' ? 'active' : ''}
             aria-current={page === 'motion' ? 'page' : undefined}
-            onClick={() => navigatePage('motion')}
+            onClick={(event) => navigateFromLink(event, 'motion')}
           >
             操作实验
-          </button>
+          </a>
         </nav>
         <output className="ghost lab-system-status" aria-label="本地系统在线">
           <i /> 系统在线 <small>LOCAL</small>
