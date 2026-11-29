@@ -370,6 +370,7 @@ export function SchemeLibrary({
                   <button
                     type="button"
                     disabled={copyStatus?.startsWith('copying:')}
+                    aria-busy={copyStatus === `copying:${scheme.id}`}
                     onClick={() => copyScheme(scheme)}
                   >
                     <Copy size={14} />{' '}

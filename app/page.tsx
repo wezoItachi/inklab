@@ -1355,6 +1355,7 @@ export default function Home() {
                         <button
                           type="button"
                           disabled={shareStatus === 'copying'}
+                          aria-busy={shareStatus === 'copying'}
                           onClick={copyShareLink}
                         >
                           <Copy size={13} />
