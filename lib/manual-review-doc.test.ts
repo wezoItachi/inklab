@@ -3,6 +3,7 @@ import { readFile } from 'node:fs/promises';
 import test from 'node:test';
 import gapReport from '../database/battle-parameter-gap-report.v12.0.0.json' with { type: 'json' };
 import verificationQueue from '../database/battle-parameter-verification-queue.v12.0.0.json' with { type: 'json' };
+import { salmonWeaponPerformance } from './salmon-pressure.ts';
 import { salmonWeapons } from './salmon-run.ts';
 import { COMPATIBLE_CLIENT_VERSION, DATA_VERSION, weapons } from './weapons.ts';
 
@@ -16,6 +17,10 @@ void test('public README stays aligned with the current catalogs and versions', 
     new RegExp(`${weapons.length} 把 Ver\\. ${DATA_VERSION}`),
   );
   assert.match(document, new RegExp(`${salmonWeapons.length} 把武器选择`));
+  assert.match(
+    document,
+    new RegExp(`${salmonWeaponPerformance.length} 把动作边界明确武器`),
+  );
   assert.match(
     document,
     new RegExp(`兼容游戏客户端 Ver\\. ${COMPATIBLE_CLIENT_VERSION}`),
