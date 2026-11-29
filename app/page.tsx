@@ -267,6 +267,7 @@ export default function Home() {
     createDefaultUniversalPlannerViewState,
   );
   const [weaponId, setWeaponId] = useState(weapons[0].id);
+  const primaryNavRef = useRef<HTMLElement>(null);
   const [group, setGroup] = useState<AbilityFilterGroup>('全部'),
     [query, setQuery] = useState('');
   const [cardTitle, setCardTitle] = useState(''),
@@ -341,6 +342,27 @@ export default function Home() {
   useEffect(() => {
     document.title = getPageTitle(page, labMode);
   }, [labMode, page]);
+  useEffect(() => {
+    const frame = window.requestAnimationFrame(() => {
+      const navigation = primaryNavRef.current;
+      const active = navigation?.querySelector<HTMLElement>(
+        '[aria-current="page"]',
+      );
+      if (
+        !navigation ||
+        !active ||
+        navigation.scrollWidth <= navigation.clientWidth
+      )
+        return;
+      const centered =
+        active.offsetLeft - (navigation.clientWidth - active.offsetWidth) / 2;
+      navigation.scrollLeft = Math.min(
+        Math.max(0, centered),
+        navigation.scrollWidth - navigation.clientWidth,
+      );
+    });
+    return () => window.cancelAnimationFrame(frame);
+  }, [page]);
   const selectedPart =
     selectedSlot === null ? null : getAbilityPartForSlot(selectedSlot);
   const filtered =
@@ -764,7 +786,7 @@ export default function Home() {
             INKLAB <b>墨水研究与配装实验室</b>
           </div>
         </div>
-        <nav aria-label="主要栏目">
+        <nav ref={primaryNavRef} aria-label="主要栏目">
           <button
             type="button"
             data-code="01"
