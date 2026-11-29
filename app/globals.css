@@ -2265,8 +2265,8 @@ button {
   font-weight: 800;
 }
 .ap-recipes small {
-  font-size: 7px;
-  color: #888;
+  color: #6f6b64;
+  font-size: 8px;
 }
 .ability-curve {
   border: 1px solid #cfc4ff;
@@ -2284,7 +2284,7 @@ button {
 }
 .ability-curve-head small {
   color: var(--purple);
-  font: 800 7px monospace;
+  font: 800 8px monospace;
 }
 .ability-curve-head h3 {
   margin: 3px 0 0;
@@ -2293,7 +2293,7 @@ button {
 .ability-curve-head > span {
   max-width: 145px;
   text-align: right;
-  font: 700 7px/1.45 monospace;
+  font: 700 8px/1.45 monospace;
   color: #716b84;
 }
 .ability-curve-bars {
@@ -2319,11 +2319,11 @@ button {
   background: linear-gradient(180deg, var(--acid), var(--purple));
 }
 .ability-curve-bars b {
-  font: 800 7px monospace;
+  font: 800 8px monospace;
 }
 .ability-curve-bars small {
-  font: 700 7px monospace;
-  color: #817b91;
+  color: #716b84;
+  font: 700 8px monospace;
 }
 .ability-curve-rule {
   border-left: 3px solid var(--acid);
@@ -2382,7 +2382,7 @@ button {
 }
 .ability-fixed-rules dt {
   color: #587667;
-  font: 800 7px/1.4 monospace;
+  font: 800 8px/1.4 monospace;
 }
 .ability-fixed-rules dd {
   margin: 3px 0 0;
@@ -2726,8 +2726,8 @@ button {
 }
 .build-weapon small {
   grid-column: 1/-1;
-  font-size: 7px;
-  color: #888;
+  color: #6f6b64;
+  font-size: 8px;
 }
 .build-weapon b {
   font-size: 12px;
@@ -2760,8 +2760,8 @@ button {
   font-weight: 900;
 }
 .gear-reference small {
-  font-size: 7px;
-  color: #aaa;
+  color: #6f6b64;
+  font-size: 8px;
 }
 .gear-reference.with-reference {
   background: #edf9e2;
@@ -2787,9 +2787,12 @@ button {
   background: #292930;
 }
 .submitted-gear em {
-  font: 700 7px monospace;
+  font: 700 8px monospace;
   color: #999;
   font-style: normal;
+}
+.submitted-gear section > div:not(.main) em {
+  color: #6f6b64;
 }
 .author-note {
   border-left: 4px solid var(--purple);
@@ -3954,7 +3957,7 @@ button {
 }
 .scheme-filter-board > header span {
   color: #aaa;
-  font-size: 7px;
+  font-size: 8px;
 }
 .scheme-filter-board > header button {
   border: 1px solid #666;
