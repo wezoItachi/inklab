@@ -1,6 +1,7 @@
 {
   "name": "inklab",
   "version": "0.1.0",
+  "description": "Splatoon 3 配装研究与操作实验工具",
   "license": "AGPL-3.0-only",
   "private": true,
   "packageManager": "pnpm@11.19.0",
@@ -8,6 +9,10 @@
   "repository": {
     "type": "git",
     "url": "https://github.com/wezoItachi/inklab.git"
+  },
+  "homepage": "https://github.com/wezoItachi/inklab#readme",
+  "bugs": {
+    "url": "https://github.com/wezoItachi/inklab/issues"
   },
   "engines": {
     "node": ">=22.13.0"

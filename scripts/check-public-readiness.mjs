@@ -105,6 +105,36 @@ function scanLocalMarkdownLinks(file, content) {
 const trackedFiles = git('ls-files', '-z').split('\0').filter(Boolean);
 const failures = scanNames(trackedFiles, '当前文件名');
 
+const packageMetadata = JSON.parse(readFileSync('package.json', 'utf8'));
+const packageMetadataRequirements = [
+  ['name', packageMetadata.name, 'inklab'],
+  ['license', packageMetadata.license, 'AGPL-3.0-only'],
+  [
+    'repository.url',
+    packageMetadata.repository?.url,
+    'https://github.com/wezoItachi/inklab.git',
+  ],
+  [
+    'homepage',
+    packageMetadata.homepage,
+    'https://github.com/wezoItachi/inklab#readme',
+  ],
+  [
+    'bugs.url',
+    packageMetadata.bugs?.url,
+    'https://github.com/wezoItachi/inklab/issues',
+  ],
+];
+for (const [field, actual, expected] of packageMetadataRequirements) {
+  if (actual !== expected)
+    failures.push(`当前配置: package.json 的 ${field} 必须保持为 ${expected}`);
+}
+if (packageMetadata.private !== true) {
+  failures.push(
+    '当前配置: package.json 必须保留 private=true，避免误发布为 npm 包',
+  );
+}
+
 const projectNpmrc = readFileSync('.npmrc', 'utf8');
 if (!/^store-dir=\.\.\/\.pnpm-store$/m.test(projectNpmrc)) {
   failures.push(
