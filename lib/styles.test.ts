@@ -105,6 +105,8 @@ void test('first-fold laboratory microcopy keeps readable contrast', () => {
     ['.lab-system-status small', '#2b2b33'],
     ['.lab-telemetry', '#e9e6de'],
     ['.lab-telemetry > b', '#e9e6de'],
+    ['.system-evidence > small', '#f2efff'],
+    [".context-analysis-link[aria-pressed='true']", '#eee8ff'],
   ] as const) {
     assert.ok(
       contrastRatio(getRuleColor(stylesheet, selector), background) >= 4.5,

@@ -766,7 +766,7 @@ button {
   margin-top: 3px;
   padding-top: 6px;
   border-top: 1px solid #d8cffd;
-  color: #8b6b00;
+  color: #765900;
   font-size: 8px;
 }
 .recommendation-source-tabs {
@@ -1588,7 +1588,7 @@ button {
 .context-analysis-link[aria-pressed='true'] {
   border-color: var(--purple);
   background: #eee8ff;
-  color: var(--purple);
+  color: #5537db;
 }
 .ability-context-grid {
   display: grid;
