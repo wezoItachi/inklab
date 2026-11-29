@@ -82,6 +82,7 @@ export function AbilityWiki({
             autoComplete="off"
             spellCheck={false}
             aria-controls="ability-wiki-results"
+            aria-describedby="ability-wiki-count"
             maxLength={80}
             value={query}
             onChange={(event) => setQuery(event.target.value)}
@@ -110,7 +111,12 @@ export function AbilityWiki({
       </fieldset>
       <div className="wiki-grid">
         <section>
-          <output className="wiki-count" aria-live="polite" aria-atomic="true">
+          <output
+            id="ability-wiki-count"
+            className="wiki-count"
+            aria-live="polite"
+            aria-atomic="true"
+          >
             <b>{shown.length}</b> 个能力符合条件 <span>可组合多个标签</span>
           </output>
           <div id="ability-wiki-results" className="wiki-abilities">

@@ -56,6 +56,7 @@ export function WeaponPicker({
   const resultRefs = useRef<Array<HTMLButtonElement | null>>([]);
   const titleId = useId();
   const descriptionId = useId();
+  const countId = useId();
   const resultsId = useId();
   const families = useMemo(() => getWeaponPickerFamilies(items), [items]);
   const shown = useMemo(
@@ -207,6 +208,7 @@ export function WeaponPicker({
                     ref={searchRef}
                     value={query}
                     aria-controls={resultsId}
+                    aria-describedby={countId}
                     onChange={(event) => setQuery(event.target.value)}
                     onKeyDown={(event) => {
                       if (event.key === 'ArrowDown' && shown.length > 0) {
@@ -217,7 +219,7 @@ export function WeaponPicker({
                     placeholder="搜索武器、种类或标签（空格组合）"
                   />
                 </label>
-                <b aria-live="polite" aria-atomic="true">
+                <b id={countId} aria-live="polite" aria-atomic="true">
                   <span className="visually-hidden">武器筛选结果：</span>
                   {shown.length} / {items.length}
                 </b>

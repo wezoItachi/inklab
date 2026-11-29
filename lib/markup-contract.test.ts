@@ -151,6 +151,8 @@ void test('native controls and images preserve baseline markup contracts', () =>
             problems.push(`${label}:${line} 搜索输入没有关闭自动补全`);
           if (!getAttribute(node, 'aria-controls'))
             problems.push(`${label}:${line} 搜索输入没有关联结果区域`);
+          if (!getAttribute(node, 'aria-describedby'))
+            problems.push(`${label}:${line} 搜索输入没有关联结果数量`);
         }
         if (
           tag === 'dialog' &&

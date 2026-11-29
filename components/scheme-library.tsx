@@ -144,7 +144,7 @@ export function SchemeLibrary({
           <span className="library-scope-label">
             {activeFilterCount > 0 || query.trim() ? '筛选结果' : '全部示例'}
           </span>
-          <span aria-live="polite" aria-atomic="true">
+          <span id="scheme-library-count" aria-live="polite" aria-atomic="true">
             <span className="visually-hidden">玩家方案筛选结果：</span>
             {visibleSchemes.length} / {exampleSchemes.length}
           </span>
@@ -159,6 +159,7 @@ export function SchemeLibrary({
             autoComplete="off"
             spellCheck={false}
             aria-controls="scheme-library-results"
+            aria-describedby="scheme-library-count"
             maxLength={80}
             value={query}
             onChange={(event) => setQuery(event.target.value)}
