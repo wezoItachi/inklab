@@ -169,6 +169,7 @@ for (const [group, dependencies] of Object.entries({
 }
 
 const projectNodeVersion = readFileSync('.node-version', 'utf8').trim();
+const npmConfig = readFileSync('.npmrc', 'utf8');
 if (
   projectNodeVersion !== '22.13.0' ||
   packageMetadata.engines?.node !== '>=22.13.0' ||
@@ -176,6 +177,11 @@ if (
 ) {
   failures.push(
     '当前配置: .node-version、package.json engines 与 packageManager 必须保持 Node 22.13.0 最低线和 pnpm 11.19.0',
+  );
+}
+if (!/^store-dir=\.\.\/\.pnpm-store$/m.test(npmConfig)) {
+  failures.push(
+    '当前配置: pnpm store 必须继续固定在工作区 .pnpm-store，不得回退到磁盘根目录',
   );
 }
 
