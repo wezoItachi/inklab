@@ -2995,7 +2995,7 @@ button {
   padding: 5px 7px;
   background: #3b3b44;
   color: var(--acid);
-  font: 700 7px monospace;
+  font: 700 8px monospace;
 }
 .stick-zone {
   position: relative;
@@ -3091,8 +3091,8 @@ button {
   font-size: 9px;
 }
 .motion-status small {
-  font-size: 7px;
-  color: #777;
+  color: #6f6b64;
+  font-size: 8px;
   line-height: 1.45;
 }
 .jump-button {
@@ -3211,8 +3211,8 @@ button {
   font: 900 17px monospace;
 }
 .motion-metrics small {
-  font-size: 7px;
-  color: #999;
+  color: #6f6b64;
+  font-size: 8px;
 }
 .motion-metrics i {
   height: 3px;
@@ -3518,7 +3518,7 @@ button {
   background: #e9e3ff;
   padding: 4px 6px;
   color: #604ab0;
-  font-size: 7px;
+  font-size: 8px;
   font-weight: 800;
 }
 .salmon-slots h3 {
@@ -3536,7 +3536,7 @@ button {
   background: #fff;
   padding: 4px 6px;
   color: #68635a;
-  font-size: 7px;
+  font-size: 8px;
 }
 .salmon-draft-note {
   display: flex;
@@ -3565,7 +3565,7 @@ button {
 .salmon-verdict small {
   display: block;
   color: #aaa;
-  font: 800 7px monospace;
+  font: 800 8px monospace;
   letter-spacing: 0.1em;
 }
 .salmon-verdict strong {
@@ -3601,7 +3601,7 @@ button {
   border-top: 1px solid #46464e;
   padding-top: 8px;
   color: #92929c;
-  font: 700 7px monospace;
+  font: 700 8px monospace;
   font-style: normal;
 }
 .salmon-findings {
@@ -3672,8 +3672,8 @@ button {
   gap: 8px;
 }
 .salmon-event-grid small {
-  color: #858078;
-  font: 800 7px monospace;
+  color: #68635a;
+  font: 800 8px monospace;
 }
 .salmon-event-grid h3 {
   margin: 4px 0 0;
@@ -3681,8 +3681,8 @@ button {
 }
 .salmon-event-grid h3 span {
   margin-left: 5px;
-  color: #817a91;
-  font-size: 7px;
+  color: #685f76;
+  font-size: 8px;
   font-weight: 700;
 }
 .salmon-event-grid header > strong {
@@ -3691,7 +3691,7 @@ button {
   background: #292930;
   padding: 5px 7px;
   color: #fff;
-  font-size: 7px;
+  font-size: 8px;
 }
 .salmon-event-grid article.easy header > strong {
   background: #dfff66;
@@ -3824,14 +3824,14 @@ button {
   font-size: 9px;
 }
 .glowfly-weapons em {
-  color: #a26c00;
-  font: 800 7px monospace;
+  color: #886000;
+  font: 800 8px monospace;
   font-style: normal;
 }
 .glowfly-weapons i {
   margin-top: 2px;
   color: #8c6d76;
-  font-size: 6px;
+  font-size: 8px;
   font-style: normal;
   line-height: 1.35;
 }
@@ -6246,14 +6246,14 @@ button {
 }
 .glowfly-weapons small {
   color: #716c63;
-  font: 700 7px monospace;
+  font: 700 8px monospace;
   line-height: 1.35;
 }
 .salmon-action-labels {
   display: block;
   margin-bottom: 5px;
   color: var(--purple);
-  font: 800 7px monospace;
+  font: 800 8px monospace;
 }
 .salmon-target-lab {
   margin-top: 13px;
@@ -6302,8 +6302,8 @@ button {
 .salmon-target-head label output {
   grid-column: 1 / -1;
   min-height: 12px;
-  color: #817b8c;
-  font-size: 7px;
+  color: #6b6478;
+  font-size: 8px;
   font-weight: 700;
   text-align: right;
 }
@@ -6378,8 +6378,8 @@ button {
   box-shadow: inset 0 -2px var(--acid);
 }
 .salmon-target-buttons small {
-  color: #8d877d;
-  font: 800 7px monospace;
+  color: #68635a;
+  font: 800 8px monospace;
 }
 .salmon-target-buttons button.active small {
   color: var(--acid);
@@ -6403,8 +6403,8 @@ button {
   padding: 13px 15px;
 }
 .salmon-target-result small {
-  color: #79736b;
-  font-size: 7px;
+  color: #68635a;
+  font-size: 8px;
   font-weight: 800;
 }
 .salmon-target-result strong {
@@ -6926,8 +6926,8 @@ button {
   grid-column: 1/-1;
 }
 .salmon-target-profile > div:first-child small {
-  color: #79736b;
-  font: 800 7px monospace;
+  color: #68635a;
+  font: 800 8px monospace;
   letter-spacing: 0.08em;
 }
 .salmon-target-profile > div:first-child strong {
@@ -6961,7 +6961,7 @@ button {
     linear-gradient(#6d4aff0b 1px, transparent 1px),
     linear-gradient(90deg, #6d4aff0b 1px, transparent 1px);
   background-size: 22px 22px;
-  color: #8d887f;
+  color: #69646f;
 }
 .salmon-target-image-slot:before,
 .salmon-target-image-slot:after {
@@ -6983,7 +6983,7 @@ button {
   border-bottom: 2px solid #ada6c8;
 }
 .salmon-target-image-slot span {
-  font: 800 7px monospace;
+  font: 800 8px monospace;
   letter-spacing: 0.08em;
 }
 .salmon-target-image-slot strong {
@@ -6991,8 +6991,8 @@ button {
   font-size: 18px;
 }
 .salmon-target-image-slot small {
-  color: #99938a;
-  font: 800 6px monospace;
+  color: #69646f;
+  font: 800 8px monospace;
   letter-spacing: 0.12em;
 }
 .salmon-target-result > .salmon-weapon-results {
@@ -7029,7 +7029,7 @@ button {
 }
 .salmon-weapon-results article header small {
   color: var(--purple);
-  font: 900 7px monospace;
+  font: 900 8px monospace;
   letter-spacing: 0.08em;
 }
 .salmon-weapon-results article header b {

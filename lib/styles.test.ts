@@ -116,11 +116,56 @@ void test('laboratory functional microcopy keeps readable contrast', () => {
     ['.build-weapon small', '#ffffff'],
     ['.gear-reference small', '#faf9f6'],
     ['.submitted-gear section > div:not(.main) em', '#f4f2ed'],
+    ['.motion-status small', '#f0eee8'],
+    ['.motion-metrics small', '#ffffff'],
+    ['.salmon-event-grid small', '#f7f5f0'],
+    ['.salmon-event-grid h3 span', '#f7f5f0'],
+    ['.glowfly-weapons em', '#ffffff'],
+    ['.salmon-target-head label output', '#f5f2ff'],
+    ['.salmon-target-buttons small', '#faf9f6'],
+    ['.salmon-target-result small', '#faf9f6'],
+    ['.salmon-target-profile > div:first-child small', '#ffffff'],
+    ['.salmon-target-image-slot', '#e9e7e0'],
+    ['.salmon-target-image-slot small', '#e9e7e0'],
     [".context-analysis-link[aria-pressed='true']", '#eee8ff'],
   ] as const) {
     assert.ok(
       contrastRatio(getRuleColor(stylesheet, selector), background) >= 4.5,
       `${selector} must keep at least 4.5:1 contrast`,
+    );
+  }
+});
+
+void test('motion and Salmon Run result labels stay at least eight pixels', () => {
+  const stylesheet = readFileSync('app/globals.css', 'utf8');
+  for (const selector of [
+    '.device-card > span',
+    '.motion-status small',
+    '.motion-metrics small',
+    '.salmon-slots article header span',
+    '.salmon-slots article small',
+    '.salmon-verdict small',
+    '.salmon-verdict em',
+    '.salmon-event-grid small',
+    '.salmon-event-grid h3 span',
+    '.salmon-event-grid header > strong',
+    '.glowfly-weapons em',
+    '.glowfly-weapons i',
+    '.glowfly-weapons small',
+    '.salmon-action-labels',
+    '.salmon-target-head label output',
+    '.salmon-target-buttons small',
+    '.salmon-target-result small',
+    '.salmon-target-profile > div:first-child small',
+    '.salmon-target-image-slot span',
+    '.salmon-target-image-slot small',
+    '.salmon-weapon-results article header small',
+  ]) {
+    const escaped = selector.replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
+    assert.match(
+      stylesheet,
+      new RegExp(`${escaped}\\s*\\{[^}]*font(?:-size)?:[^;}]*8px`, 's'),
+      `${selector} must not fall below 8px`,
     );
   }
 });
