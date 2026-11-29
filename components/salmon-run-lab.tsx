@@ -660,7 +660,7 @@ export function SalmonRunLab() {
             <p>
               {pressureComparison
                 ? '这套编成可对照极限与日常两种主武器动作输出。'
-                : `71 把武器已有部分来源参数；其中 ${salmonWeaponPerformance.length} 把已建立可用于本实验的双手法动作模型，其余继续显示待核验。`}
+                : `${salmonWeapons.length} 把武器已有部分来源参数；其中 ${salmonWeaponPerformance.length} 把已建立可用于本实验的双手法动作模型，其余继续显示待核验。`}
             </p>
           </div>
           <div className="glowfly-weapons">
