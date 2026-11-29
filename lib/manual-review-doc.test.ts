@@ -4,7 +4,7 @@ import test from 'node:test';
 import gapReport from '../database/battle-parameter-gap-report.v12.0.0.json' with { type: 'json' };
 import verificationQueue from '../database/battle-parameter-verification-queue.v12.0.0.json' with { type: 'json' };
 import { analyzeMainWeaponRangeEvidence } from './main-weapon-range-evidence.ts';
-import { salmonWeaponPerformance } from './salmon-pressure.ts';
+import { salmonTargets, salmonWeaponPerformance } from './salmon-pressure.ts';
 import {
   grizzcoWeapons,
   regularSalmonWeapons,
@@ -183,6 +183,8 @@ void test('public verification summaries stay aligned with generated counts', as
       `启用 ${salmonWeaponPerformance.length} 把动作边界已经解释清楚的武器`,
     ),
   );
+  assert.match(dataGuide, new RegExp(`${salmonTargets.length} 个自由目标`));
+  assert.match(dataGuide, new RegExp(`${salmonTargets.length} 组生命值`));
   assert.match(
     releaseChecklist,
     new RegExp(`${salmonWeapons.length} 把鲑鱼跑武器的部分参数`),
