@@ -132,7 +132,7 @@ button {
 }
 .intro p {
   margin: 0;
-  color: #777;
+  color: #6f6b64;
   font-size: 13px;
 }
 .steps {
@@ -658,8 +658,8 @@ button {
   color: #42691d;
 }
 .system-presets em {
-  color: #777;
-  font-size: 8px;
+  color: #6f6b64;
+  font-size: 9px;
   font-style: normal;
   line-height: 1.45;
 }
@@ -1028,8 +1028,8 @@ button {
   gap: 3px;
 }
 .effect-main small {
-  font-size: 8px;
-  color: #888;
+  color: #625f59;
+  font-size: 9px;
 }
 .effect-main strong {
   font-size: 11px;
@@ -1319,8 +1319,8 @@ button {
   background: #f1edff;
 }
 .stone-pool small {
-  font-size: 7px;
-  color: #777;
+  color: #6f6b64;
+  font-size: 8px;
 }
 .analysis-head {
   display: flex;
@@ -1381,8 +1381,8 @@ button {
 }
 .share-scope-note {
   margin: 5px 0 0;
-  color: #777;
-  font-size: 8px;
+  color: #6f6b64;
+  font-size: 9px;
   line-height: 1.5;
 }
 .share-copy-feedback {
@@ -1483,7 +1483,7 @@ button {
 }
 .accordions details > div {
   padding: 0 16px 14px 32px;
-  color: #65708a;
+  color: #4d586d;
   font-size: 9px;
   line-height: 1.6;
 }
@@ -4378,7 +4378,7 @@ button {
   font-size: 12px;
 }
 .parameter-status-head span {
-  color: #777;
+  color: #625f59;
   font: 700 10px monospace;
 }
 .parameter-status-fields {
@@ -4886,7 +4886,7 @@ button {
   gap: 3px;
 }
 .loadout-title > div:first-child small {
-  color: #85817a;
+  color: #625f59;
   font-size: 10px;
 }
 .loadout-title > div:first-child small.imported-version-warning {
@@ -6540,8 +6540,8 @@ button {
 }
 .lab-system-status small {
   margin-left: 3px;
-  color: #8e8e99;
-  font: 800 7px monospace;
+  color: #b8b8c4;
+  font: 800 8px monospace;
 }
 .lab-telemetry {
   height: 25px;
@@ -6552,8 +6552,8 @@ button {
   padding: 0 4vw;
   border-bottom: 1px solid #cac5b9;
   background: #e9e6de;
-  color: #6f6a61;
-  font: 700 7px monospace;
+  color: #625f59;
+  font: 700 8px monospace;
   letter-spacing: 0.08em;
 }
 .lab-telemetry span,
@@ -6568,8 +6568,8 @@ button {
   gap: 7px;
   color: #312d39;
 }
-.lab-telemetry b {
-  color: var(--purple);
+.lab-telemetry > b {
+  color: #5537db;
 }
 .zone-field .lab-telemetry {
   border-bottom-color: #413d4b;
