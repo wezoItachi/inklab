@@ -62,7 +62,7 @@ void test('high contrast mode preserves focus and selected controls', () => {
   );
 });
 
-void test('first-fold laboratory microcopy keeps readable contrast', () => {
+void test('laboratory functional microcopy keeps readable contrast', () => {
   const stylesheet = readFileSync('app/globals.css', 'utf8');
   for (const [selector, background] of [
     ['.title > small', '#ffffff'],
