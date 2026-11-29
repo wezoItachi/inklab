@@ -3,13 +3,16 @@ import { readFile } from 'node:fs/promises';
 import test from 'node:test';
 import gapReport from '../database/battle-parameter-gap-report.v12.0.0.json' with { type: 'json' };
 import verificationQueue from '../database/battle-parameter-verification-queue.v12.0.0.json' with { type: 'json' };
+import { actionIntensifyData } from './action-intensify.ts';
 import { analyzeMainWeaponRangeEvidence } from './main-weapon-range-evidence.ts';
+import { actionMovementData } from './movement-speed.ts';
 import { salmonTargets, salmonWeaponPerformance } from './salmon-pressure.ts';
 import {
   grizzcoWeapons,
   regularSalmonWeapons,
   salmonWeapons,
 } from './salmon-run.ts';
+import { specialGaugeData } from './special-gauge.ts';
 import {
   COMPATIBLE_CLIENT_VERSION,
   DATA_VERSION,
@@ -38,6 +41,24 @@ void test('public README stays aligned with the current catalogs and versions', 
   assert.match(
     document,
     new RegExp(`参数数据集继续准确标记为 Ver\\. ${DATA_VERSION}`),
+  );
+  assert.match(
+    document,
+    new RegExp(
+      `${actionMovementData.counts.weaponsWithStates} 套武器同时展示来源完整的射击／蓄力动作走速`,
+    ),
+  );
+  assert.match(
+    document,
+    new RegExp(
+      `${actionIntensifyData.counts.weaponsWithJumpSpreadEffect} 套武器可计算行动强化对跳跃额外扩散的影响`,
+    ),
+  );
+  assert.match(
+    document,
+    new RegExp(
+      `${specialGaugeData.records.length} 套武器使用各自的实际特殊武器必要点数`,
+    ),
   );
 });
 
