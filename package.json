@@ -52,7 +52,7 @@
     "check:bundle": "node scripts/check-client-bundle-size.mjs"
   },
   "dependencies": {
-    "lucide-react": "1.31.0",
+    "lucide-react": "1.82.0",
     "react": "19.3.1",
     "react-dom": "19.3.1",
     "react-server-dom-webpack": "19.3.1",
