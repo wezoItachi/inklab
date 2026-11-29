@@ -222,6 +222,7 @@ try {
     manifest.start_url !== '/' ||
     manifest.scope !== '/' ||
     manifest.display !== 'browser' ||
+    manifest.prefer_related_applications !== false ||
     manifest.lang !== 'zh-CN' ||
     manifest.theme_color !== '#6d4aff' ||
     !Array.isArray(manifest.icons) ||

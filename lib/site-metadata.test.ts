@@ -29,6 +29,7 @@ void test('mobile web metadata keeps the browser-only product boundary explicit'
     start_url: string;
     scope: string;
     display: string;
+    prefer_related_applications: boolean;
     lang: string;
     theme_color: string;
     icons: { src: string; type: string }[];
@@ -38,6 +39,7 @@ void test('mobile web metadata keeps the browser-only product boundary explicit'
   assert.equal(manifest.start_url, '/');
   assert.equal(manifest.scope, '/');
   assert.equal(manifest.display, 'browser');
+  assert.equal(manifest.prefer_related_applications, false);
   assert.equal(manifest.lang, 'zh-CN');
   assert.equal(manifest.theme_color.toLowerCase(), purple.toLowerCase());
   assert.deepEqual(manifest.icons, [
