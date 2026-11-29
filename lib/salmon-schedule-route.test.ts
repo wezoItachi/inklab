@@ -1,6 +1,7 @@
 import assert from 'node:assert/strict';
 import test from 'node:test';
 import {
+  GET,
   fetchSalmonSchedule,
   getSalmonScheduleResponse,
 } from '../app/api/salmon-schedule/route.ts';
@@ -126,4 +127,26 @@ void test('schedule endpoint converts upstream failures into a private 503', asy
   assert.deepEqual(await response.json(), {
     error: 'salmon_schedule_unavailable',
   });
+});
+
+void test('public schedule GET delegates through the validated proxy', async () => {
+  const originalFetch = globalThis.fetch;
+  let requestCount = 0;
+  globalThis.fetch = async () => {
+    requestCount += 1;
+    return Response.json(validPayload);
+  };
+  try {
+    const response = await GET();
+    assert.equal(response.status, 200);
+    assert.equal(requestCount, 1);
+    const payload = (await response.json()) as {
+      schemaVersion: number;
+      rotations: { stage: string }[];
+    };
+    assert.equal(payload.schemaVersion, 1);
+    assert.equal(payload.rotations[0]?.stage, 'Sockeye Station');
+  } finally {
+    globalThis.fetch = originalFetch;
+  }
 });
