@@ -3,6 +3,7 @@ import test from 'node:test';
 import { abilities } from './abilities.ts';
 import {
   createDefaultEditorState,
+  describeImportedBuild,
   getFocusedAbilitySlotIndex,
   getRestoredEditorDataVersion,
   resolveInitialEditorState,
@@ -76,6 +77,35 @@ void test('restored data version follows the state source rather than the reject
       savedSearch: '?d=11.3.0',
     }),
     undefined,
+  );
+});
+
+void test('cross-version warnings distinguish links, local builds, and unknown versions', () => {
+  assert.deepEqual(
+    describeImportedBuild({ dataVersion: '11.3.0', source: 'url' }, '12.0.0'),
+    {
+      short: '由参数 11.3.0 链接导入 · 当前按 12.0.0 重新计算',
+      announcement:
+        '已从参数数据 11.3.0 的分享链接导入；当前页面按 12.0.0 数据重新计算。',
+    },
+  );
+  assert.deepEqual(
+    describeImportedBuild({ dataVersion: '11.3.0', source: 'local' }, '12.0.0'),
+    {
+      short: '由参数 11.3.0 的本机配装恢复 · 当前按 12.0.0 重新计算',
+      announcement:
+        '已恢复参数数据 11.3.0 的本机配装；当前页面按 12.0.0 数据重新计算。',
+    },
+  );
+  assert.match(
+    describeImportedBuild({ dataVersion: null, source: 'url' }, '12.0.0')
+      .announcement,
+    /未记录参数版本的旧分享链接导入/,
+  );
+  assert.match(
+    describeImportedBuild({ dataVersion: null, source: 'local' }, '12.0.0')
+      .announcement,
+    /恢复未记录参数版本的本机旧配装/,
   );
 });
 

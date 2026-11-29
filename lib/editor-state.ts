@@ -17,6 +17,38 @@ export type RestoredEditorState = {
   state: EditorState;
 };
 
+export type ImportedBuildState = {
+  dataVersion: string | null;
+  source: 'url' | 'local';
+};
+
+export function describeImportedBuild(
+  imported: ImportedBuildState,
+  currentDataVersion: string,
+) {
+  if (imported.dataVersion)
+    return {
+      short:
+        imported.source === 'local'
+          ? `由参数 ${imported.dataVersion} 的本机配装恢复 · 当前按 ${currentDataVersion} 重新计算`
+          : `由参数 ${imported.dataVersion} 链接导入 · 当前按 ${currentDataVersion} 重新计算`,
+      announcement:
+        imported.source === 'local'
+          ? `已恢复参数数据 ${imported.dataVersion} 的本机配装；当前页面按 ${currentDataVersion} 数据重新计算。`
+          : `已从参数数据 ${imported.dataVersion} 的分享链接导入；当前页面按 ${currentDataVersion} 数据重新计算。`,
+    };
+  return {
+    short:
+      imported.source === 'local'
+        ? `由未记录参数版本的本机旧配装恢复 · 当前按 ${currentDataVersion} 重新计算`
+        : `由未记录参数版本的旧链接导入 · 当前按 ${currentDataVersion} 重新计算`,
+    announcement:
+      imported.source === 'local'
+        ? `已恢复未记录参数版本的本机旧配装；当前页面按 ${currentDataVersion} 数据重新计算。`
+        : `已从未记录参数版本的旧分享链接导入；当前页面按 ${currentDataVersion} 数据重新计算。`,
+  };
+}
+
 export function getRestoredEditorDataVersion({
   source,
   urlSearch,

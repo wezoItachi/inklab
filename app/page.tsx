@@ -72,9 +72,11 @@ import {
   LOCAL_LOADOUT_KEY,
 } from '@/lib/loadout-share';
 import {
+  describeImportedBuild,
   getFocusedAbilitySlotIndex,
   getRestoredEditorDataVersion,
   resolveInitialEditorState,
+  type ImportedBuildState,
 } from '@/lib/editor-state';
 import { copyTextToClipboard } from '@/lib/clipboard';
 import { tryReplaceHistoryUrl } from '@/lib/browser-history';
@@ -321,11 +323,11 @@ export default function Home() {
   const [restoreNotice, setRestoreNotice] = useState<
     'url' | 'local' | 'invalid' | null
   >(null);
-  const [importedShare, setImportedShare] = useState<{
-    dataVersion: string | null;
-    source: 'url' | 'local';
-    stateKey: string;
-  } | null>(null);
+  const [importedShare, setImportedShare] = useState<
+    ImportedBuildState & {
+      stateKey: string;
+    }
+  >();
   const [storageStatus, setStorageStatus] = useState<
     'checking' | 'available' | 'unavailable'
   >('checking');
@@ -455,8 +457,9 @@ export default function Home() {
   });
   const activeImportedShare =
     importedShare?.stateKey === currentBuildStateKey ? importedShare : null;
-  const importedDataVersion = activeImportedShare?.dataVersion ?? null;
-  const importedDataSource = activeImportedShare?.source ?? null;
+  const importedBuildWarning = activeImportedShare
+    ? describeImportedBuild(activeImportedShare, DATA_VERSION)
+    : null;
   useEffect(() => {
     let noticeTimer: number | undefined;
     const timer = window.setTimeout(() => {
@@ -822,27 +825,20 @@ export default function Home() {
               ? '分享链接复制失败，链接已写入浏览器地址栏。'
               : shareStatus === 'unavailable'
                 ? '分享链接复制失败，浏览器也拒绝更新地址栏。'
-                : restoreNotice === 'url'
-                  ? activeImportedShare
-                    ? importedDataVersion
-                      ? importedDataSource === 'local'
-                        ? `已恢复参数数据 ${importedDataVersion} 的本机配装；当前页面按 ${DATA_VERSION} 数据重新计算。`
-                        : `已从参数数据 ${importedDataVersion} 的分享链接导入；当前页面按 ${DATA_VERSION} 数据重新计算。`
-                      : importedDataSource === 'local'
-                        ? `已恢复未记录参数版本的本机旧配装；当前页面按 ${DATA_VERSION} 数据重新计算。`
-                        : `已从未记录参数版本的旧分享链接导入；当前页面按 ${DATA_VERSION} 数据重新计算。`
-                    : '已从分享链接导入武器、完整槽位状态与当前分析能力。'
-                  : restoreNotice === 'local'
-                    ? '已恢复此浏览器上次保存的配装与分析能力。'
-                    : restoreNotice === 'invalid'
-                      ? '分享链接无效，已使用安全回退配装；原地址保持不变。'
-                      : clearNotice === 'cleared'
-                        ? '配装已清空，五秒内可以撤销。'
-                        : clearNotice === 'restored'
-                          ? '已撤销清空并恢复原配装。'
-                          : storageStatus === 'unavailable'
-                            ? '浏览器本地存储不可用，本次编辑不会自动保存在此浏览器。'
-                            : '';
+                : restoreNotice === 'url' || restoreNotice === 'local'
+                  ? (importedBuildWarning?.announcement ??
+                    (restoreNotice === 'url'
+                      ? '已从分享链接导入武器、完整槽位状态与当前分析能力。'
+                      : '已恢复此浏览器上次保存的配装与分析能力。'))
+                  : restoreNotice === 'invalid'
+                    ? '分享链接无效，已使用安全回退配装；原地址保持不变。'
+                    : clearNotice === 'cleared'
+                      ? '配装已清空，五秒内可以撤销。'
+                      : clearNotice === 'restored'
+                        ? '已撤销清空并恢复原配装。'
+                        : storageStatus === 'unavailable'
+                          ? '浏览器本地存储不可用，本次编辑不会自动保存在此浏览器。'
+                          : '';
   return (
     <main className={`lab-surface zone-${pageMeta.zone}`}>
       <a className="skip-link" href="#workspace-start">
@@ -1315,19 +1311,13 @@ export default function Home() {
                         <h3>{currentPresetName}</h3>
                         <small
                           className={
-                            activeImportedShare
+                            importedBuildWarning
                               ? 'imported-version-warning'
                               : undefined
                           }
                         >
-                          {activeImportedShare
-                            ? importedDataVersion
-                              ? importedDataSource === 'local'
-                                ? `由参数 ${importedDataVersion} 的本机配装恢复 · 当前按 ${DATA_VERSION} 重新计算`
-                                : `由参数 ${importedDataVersion} 链接导入 · 当前按 ${DATA_VERSION} 重新计算`
-                              : importedDataSource === 'local'
-                                ? `由未记录参数版本的本机旧配装恢复 · 当前按 ${DATA_VERSION} 重新计算`
-                                : `由未记录参数版本的旧链接导入 · 当前按 ${DATA_VERSION} 重新计算`
+                          {importedBuildWarning
+                            ? importedBuildWarning.short
                             : restoreNotice === 'url'
                               ? '已从分享链接导入 · 可继续修改'
                               : restoreNotice === 'local'
