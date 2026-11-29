@@ -1,6 +1,6 @@
 import type { EditableLoadoutSlot } from './loadouts.ts';
 import { canPlaceAbilityInSlot } from './abilities.ts';
-import { DATA_VERSION } from './weapon-catalog.ts';
+import { DATA_VERSION } from './data-release.ts';
 
 export const LOCAL_LOADOUT_KEY = 'inklab:loadout:v1';
 const MAX_ENCODED_SLOTS_LENGTH = 512;
