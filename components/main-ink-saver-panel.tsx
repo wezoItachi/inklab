@@ -12,6 +12,7 @@ export function MainInkSaverPanel({
   isPreview,
   equippedAp,
   clearPreview,
+  dataVersion,
 }: {
   weapon: Weapon;
   ability?: Ability;
@@ -20,6 +21,7 @@ export function MainInkSaverPanel({
   isPreview: boolean;
   equippedAp: number;
   clearPreview: () => void;
+  dataVersion: string;
 }) {
   const analysis = getMainInkSaverAnalysis(weapon.id, ap);
   const primary = analysis.profiles[0];
@@ -161,8 +163,8 @@ export function MainInkSaverPanel({
       </p>
       <p className="effect-source">
         <Check size={13} />
-        能力曲线按《喷射战士 3》主武省墨表核对；基础耗墨来自 Leanny Ver. 12.0.0
-        固定快照。未计入最后冲刺、回归或其他临时能力。
+        能力曲线按《喷射战士 3》主武省墨表核对；基础耗墨来自 Leanny Ver.{' '}
+        {dataVersion} 固定快照。未计入最后冲刺、回归或其他临时能力。
       </p>
     </>
   );

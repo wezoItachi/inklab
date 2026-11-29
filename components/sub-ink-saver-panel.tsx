@@ -12,6 +12,7 @@ export function SubInkSaverPanel({
   isPreview,
   equippedAp,
   clearPreview,
+  dataVersion,
 }: {
   weapon: Weapon;
   ability?: Ability;
@@ -20,6 +21,7 @@ export function SubInkSaverPanel({
   isPreview: boolean;
   equippedAp: number;
   clearPreview: () => void;
+  dataVersion: string;
 }) {
   const analysis = getSubInkSaverAnalysis(weapon, ap);
   if (!analysis) {
@@ -152,8 +154,8 @@ export function SubInkSaverPanel({
       </p>
       <p className="effect-source">
         <Check size={13} />
-        基础耗墨与副省档位来自 Leanny Ver. 12.0.0 固定快照；五档倍率与插值方式经
-        Sendou.ink 公开分析器实现交叉核对。第 0–4
+        基础耗墨与副省档位来自 Leanny Ver. {dataVersion}{' '}
+        固定快照；五档倍率与插值方式经 Sendou.ink 公开分析器实现交叉核对。第 0–4
         档是内部耗墨曲线档位，不是玩家等级。
       </p>
     </>

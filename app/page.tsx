@@ -2145,6 +2145,7 @@ function EffectPanel({
             isPreview={isPreview}
             equippedAp={equippedAp}
             clearPreview={clearPreview}
+            dataVersion={DATA_VERSION}
           />
         </Suspense>
       ) : panelKind === 'sub-ink-saver' ? (
@@ -2159,6 +2160,7 @@ function EffectPanel({
             isPreview={isPreview}
             equippedAp={equippedAp}
             clearPreview={clearPreview}
+            dataVersion={DATA_VERSION}
           />
         </Suspense>
       ) : panelKind === 'ink-recovery' ? (
