@@ -1142,10 +1142,17 @@ export default function Home() {
                       {recommendationSource === 'system' ? (
                         <button
                           type="button"
+                          aria-pressed={activePreset === 0}
                           onClick={() => applyRecommendation(0)}
                         >
-                          <RotateCcw size={14} />
-                          应用主武基础型
+                          {activePreset === 0 ? (
+                            <Check size={14} />
+                          ) : (
+                            <RotateCcw size={14} />
+                          )}
+                          {activePreset === 0
+                            ? '主武基础型已采用'
+                            : '恢复主武基础型'}
                         </button>
                       ) : (
                         <small>社区模块预留</small>

@@ -279,7 +279,7 @@ export function SchemeLibrary({
                   <span>{scheme.id.replace('sample-', '方案 #')}</span>
                   <span>首要分析 · {schemeFocusAbility?.short}</span>
                   <time aria-label={`参数数据版本 ${DATA_VERSION}`}>
-                    Ver. {DATA_VERSION}
+                    参数 Ver. {DATA_VERSION}
                   </time>
                 </div>
                 <div className="build-weapon">
