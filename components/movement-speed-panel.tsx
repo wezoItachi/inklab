@@ -3,6 +3,7 @@ import type { Ability } from '@/lib/abilities';
 import {
   analyzeActionMovement,
   analyzeMovementSpeed,
+  movementClassData,
   type MovementAbilityId,
 } from '@/lib/movement-speed';
 import type { Weapon } from '@/lib/weapon-catalog';
@@ -194,7 +195,7 @@ export function MovementSpeedPanel({
       <p className="effect-source">
         <Check size={13} />
         轻量／中量／重量三套能力值、当前武器的重量级来源字段（WeaponSpeedType）
-        与已显示的动作基础速度来自 Leanny Ver. 12.0.0
+        与已显示的动作基础速度来自 Leanny Ver. {movementClassData.gameVersion}
         固定快照；鱿鱼忍者和真格鱼虎持有修正经 Sendou.ink
         公开分析器实现交叉核对。数值按分析器口径显示为游戏单位/帧，不换算成现实距离。
       </p>
