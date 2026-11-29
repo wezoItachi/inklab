@@ -150,6 +150,8 @@ try {
     'name="description"',
     'name="viewport"',
     'name="theme-color"',
+    'rel="manifest"',
+    'href="/site.webmanifest"',
     'property="og:title"',
     'class="javascript-required"',
     'Data provided by Lean',
@@ -196,6 +198,34 @@ try {
   }
   assertNoThirdPartyFontHosts(resolve(root, 'dist', 'client'));
 
+  const manifestResponse = await waitForResponse('/site.webmanifest');
+  const manifestContentType = manifestResponse.headers.get('content-type');
+  if (
+    !manifestContentType ||
+    !/(?:application|text)\/(?:manifest\+json|json)/i.test(manifestContentType)
+  ) {
+    throw new Error(
+      `站点清单 Content-Type 无效：${manifestContentType ?? '缺失'}`,
+    );
+  }
+  const manifest = await manifestResponse.json();
+  if (
+    !manifestResponse.ok ||
+    manifest.name !== 'INKLAB · Splatoon 3 配装实验室' ||
+    manifest.short_name !== 'INKLAB' ||
+    manifest.start_url !== '/' ||
+    manifest.scope !== '/' ||
+    manifest.display !== 'browser' ||
+    manifest.lang !== 'zh-CN' ||
+    manifest.theme_color !== '#6842ff' ||
+    !Array.isArray(manifest.icons) ||
+    !manifest.icons.some(
+      (icon) => icon?.src === '/favicon.svg' && icon?.type === 'image/svg+xml',
+    )
+  ) {
+    throw new Error(`站点清单响应无效：${JSON.stringify(manifest)}`);
+  }
+
   const health = await waitForResponse('/api/health');
   assertSecurityHeaders(health, '健康接口');
   if (health.headers.get('cache-control') !== 'no-store') {
@@ -232,7 +262,7 @@ try {
   }
 
   console.log(
-    '生产预览检查通过：首页服务端内容、法律与来源入口、元数据、标题层级、安全响应头、同源资源边界、字体隐私、健康接口与 404 页面均正常。',
+    '生产预览检查通过：首页服务端内容、法律与来源入口、移动站点清单、元数据、标题层级、安全响应头、同源资源边界、字体隐私、健康接口与 404 页面均正常。',
   );
 } finally {
   if (preview.exitCode === null) preview.kill('SIGTERM');
