@@ -145,6 +145,8 @@ try {
     '<html lang="zh-CN"',
     'INKLAB · Splatoon 3 配装实验室',
     '配装实验室',
+    'GAME CLIENT / VER.',
+    'DATASET / VER.',
     'name="description"',
     'name="viewport"',
     'name="theme-color"',

@@ -913,7 +913,7 @@ export default function Home() {
           {pageMeta.code} / {pageMeta.label}
         </b>
         <span>
-          CLIENT / VER.{COMPATIBLE_CLIENT_VERSION} · DATASET / VER.
+          GAME CLIENT / VER.{COMPATIBLE_CLIENT_VERSION} · DATASET / VER.
           {DATA_VERSION} · {DATA_UPDATED_AT}
         </span>
         <span>SESSION / LOCAL</span>

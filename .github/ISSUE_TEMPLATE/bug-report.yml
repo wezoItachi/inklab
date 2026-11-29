@@ -42,8 +42,8 @@ body:
   - type: input
     attributes:
       label: 页面显示的版本信息
-      description: 请尽量抄写页面顶部的 CLIENT 与 DATASET；若页面无法打开，可以留空。
-      placeholder: 例如 CLIENT / VER.12.0.1 · DATASET / VER.12.0.0
+      description: 请尽量抄写页面顶部的 GAME CLIENT 与 DATASET；若页面无法打开，可以留空。
+      placeholder: 例如 GAME CLIENT / VER.12.0.1 · DATASET / VER.12.0.0
   - type: textarea
     attributes:
       label: 补充信息

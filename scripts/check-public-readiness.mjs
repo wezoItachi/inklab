@@ -143,7 +143,7 @@ if (packageMetadata.private !== true) {
 const issueTemplateRequirements = [
   {
     file: '.github/ISSUE_TEMPLATE/bug-report.yml',
-    requiredText: ['label: 页面显示的版本信息', 'CLIENT 与 DATASET'],
+    requiredText: ['label: 页面显示的版本信息', 'GAME CLIENT 与 DATASET'],
   },
   {
     file: '.github/ISSUE_TEMPLATE/data-report.yml',
