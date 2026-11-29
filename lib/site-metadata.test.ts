@@ -32,4 +32,10 @@ void test('mobile web metadata keeps the browser-only product boundary explicit'
   assert.deepEqual(manifest.icons, [
     { src: '/favicon.svg', sizes: 'any', type: 'image/svg+xml' },
   ]);
+
+  const favicon = readFileSync('public/favicon.svg', 'utf8');
+  assert.match(favicon, /^<svg\b/);
+  assert.match(favicon, /#6842FF/);
+  assert.match(favicon, /#C9FF24/);
+  assert.doesNotMatch(favicon, /<(?:script|foreignObject)\b|\bon\w+\s*=/i);
 });
