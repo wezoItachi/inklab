@@ -14,6 +14,14 @@ void test('mobile web metadata keeps the browser-only product boundary explicit'
   assert.ok(ink);
   assert.doesNotMatch(styles, /#6842ff/i);
   assert.match(layout, /applicationName: 'INKLAB'/);
+  const descriptions = [
+    ...layout.matchAll(/description:\s*\n?\s*'([^']+)'/g),
+  ].map(([, text]) => text);
+  assert.equal(descriptions.length, 3);
+  assert.equal(
+    descriptions.every((text) => text.includes('非官方')),
+    true,
+  );
   assert.match(layout, /manifest: '\/site\.webmanifest'/);
   assert.match(
     layout,

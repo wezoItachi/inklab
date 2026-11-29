@@ -14,13 +14,13 @@ export const metadata: Metadata = {
     siteName: 'INKLAB',
     title: 'INKLAB · Splatoon 3 配装实验室',
     description:
-      '比较 Splatoon 3 装备能力收益、关键 AP 档位与来源可追溯的武器参数。',
+      '非官方 Splatoon 3 玩家研究工具：比较装备能力收益、关键 AP 档位与来源可追溯的武器参数。',
   },
   twitter: {
     card: 'summary',
     title: 'INKLAB · Splatoon 3 配装实验室',
     description:
-      '比较 Splatoon 3 装备能力收益、关键 AP 档位与来源可追溯的武器参数。',
+      '非官方 Splatoon 3 玩家研究工具：比较装备能力收益、关键 AP 档位与来源可追溯的武器参数。',
   },
   formatDetection: {
     telephone: false,

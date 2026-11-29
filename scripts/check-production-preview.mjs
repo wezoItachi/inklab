@@ -148,6 +148,7 @@ try {
     'GAME CLIENT / VER.',
     'DATASET / VER.',
     'name="description"',
+    '非官方 Splatoon 3 玩家研究工具',
     'name="viewport"',
     'name="theme-color"',
     'name="format-detection"',
