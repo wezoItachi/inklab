@@ -24,6 +24,24 @@ void test('share query round-trips a complete loadout', () => {
   );
 });
 
+void test('every battle weapon survives a versioned share round trip', () => {
+  const slots = clonePresetSlots(2);
+  for (const weapon of weapons) {
+    const state = {
+      weaponId: weapon.id,
+      slots,
+      focusAbilityId: 'qsj',
+    };
+    const encoded = encodeLoadoutQuery(state);
+    assert.ok(encoded.length < 2_048, weapon.id);
+    assert.deepEqual(
+      decodeLoadoutQuery(encoded, weaponIds, abilityIds),
+      state,
+      weapon.id,
+    );
+  }
+});
+
 void test('share query preserves an intentionally empty editable slot', () => {
   const state = {
     weaponId: weapons[2].id,
