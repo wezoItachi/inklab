@@ -26,6 +26,10 @@ void test('high contrast mode preserves focus and selected controls', () => {
   assert.match(stylesheet, /@media \(forced-colors: active\)/);
   assert.match(stylesheet, /outline:\s*3px solid Highlight/);
   assert.match(stylesheet, /button\[aria-pressed='true'\]/);
+  assert.match(
+    stylesheet,
+    /\.imported-version-warning\s*\{[\s\S]*?border:\s*2px solid CanvasText !important;[\s\S]*?background:\s*Canvas !important;[\s\S]*?color:\s*CanvasText !important;/,
+  );
 });
 
 void test('native disclosure controls receive the shared keyboard focus ring', () => {
