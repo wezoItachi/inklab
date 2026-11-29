@@ -3,6 +3,7 @@ import { readFile } from 'node:fs/promises';
 import test from 'node:test';
 import gapReport from '../database/battle-parameter-gap-report.v12.0.0.json' with { type: 'json' };
 import verificationQueue from '../database/battle-parameter-verification-queue.v12.0.0.json' with { type: 'json' };
+import weaponAssetManifest from '../database/weapon-image-assets.v12.0.0.json' with { type: 'json' };
 import { actionIntensifyData } from './action-intensify.ts';
 import { abilities } from './abilities.ts';
 import { analyzeMainWeaponRangeEvidence } from './main-weapon-range-evidence.ts';
@@ -241,6 +242,18 @@ void test('public verification summaries stay aligned with generated counts', as
   assert.match(
     dataGuide,
     new RegExp(`文件范围：${abilities.length} 个装备能力图标`),
+  );
+  assert.match(
+    dataGuide,
+    new RegExp(
+      `页面实际自托管的 ${weaponAssetManifest.counts.total} 张对战武器图片`,
+    ),
+  );
+  assert.match(
+    dataGuide,
+    new RegExp(
+      `${weaponAssetManifest.counts.main} 张对战主武器、${weaponAssetManifest.counts.sub} 张副武器、${weaponAssetManifest.counts.special} 张特殊武器，共 ${weaponAssetManifest.counts.total} 张`,
+    ),
   );
   assert.match(
     transition,
