@@ -173,6 +173,15 @@ if (
   );
 }
 
+const robotsPolicy = readFileSync('public/robots.txt', 'utf8');
+if (
+  !robotsPolicy.includes('User-agent: *') ||
+  !robotsPolicy.includes('Allow: /') ||
+  !robotsPolicy.includes('Disallow: /api/')
+) {
+  failures.push('当前配置: robots.txt 必须允许公开页面并排除 /api/ 机器接口');
+}
+
 const qualityWorkflow = readFileSync('.github/workflows/quality.yml', 'utf8');
 if (
   !/node-version:\s*22\b/.test(qualityWorkflow) ||
