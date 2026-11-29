@@ -102,6 +102,15 @@ function scanLocalMarkdownLinks(file, content) {
   return failures;
 }
 
+function scanSvgSafety(file, content) {
+  if (!file.toLowerCase().endsWith('.svg')) return [];
+  const unsafePattern =
+    /<(?:script|foreignObject)\b|\bon[a-z]+\s*=|\b(?:href|xlink:href)\s*=\s*["']\s*(?:https?:|\/\/|data:)/i;
+  return unsafePattern.test(content)
+    ? [`当前 SVG: ${file}（包含脚本、事件、外部或嵌入式内容）`]
+    : [];
+}
+
 const trackedFiles = git('ls-files', '-z').split('\0').filter(Boolean);
 const failures = scanNames(trackedFiles, '当前文件名');
 
@@ -274,6 +283,7 @@ for (const file of trackedFiles) {
     const content = readFileSync(file, 'utf8');
     failures.push(...scanContent(file, content, '当前内容'));
     failures.push(...scanLocalMarkdownLinks(file, content));
+    failures.push(...scanSvgSafety(file, content));
   } catch {
     // A missing worktree file will already be reported by Git elsewhere.
   }
