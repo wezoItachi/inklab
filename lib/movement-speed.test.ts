@@ -95,6 +95,15 @@ void test('action movement database keeps verified state coverage explicit', () 
   });
 });
 
+void test('weapons without verified action states keep a neutral empty result', () => {
+  assert.deepEqual(analyzeActionMovement('unknown-weapon', 99), {
+    ap: 57,
+    multiplierSourceMode: 'shared-default',
+    multiplier: 1,
+    states: [],
+  });
+});
+
 void test('standard firing movement uses the shared run-speed multiplier', () => {
   const base = analyzeActionMovement('shooter-normalt', 0);
   const maximum = analyzeActionMovement('shooter-normalt', 57);

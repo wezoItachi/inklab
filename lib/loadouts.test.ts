@@ -82,4 +82,7 @@ void test('an empty editor keeps its 12-slot structure and sequential cursor', (
   assert.equal(totalAp(empty), 0);
   assert.equal(getNextLoadoutSlotIndex(0), 1);
   assert.equal(getNextLoadoutSlotIndex(11), 11);
+  assert.throws(() => getNextLoadoutSlotIndex(-1), RangeError);
+  assert.throws(() => getNextLoadoutSlotIndex(12), RangeError);
+  assert.throws(() => getNextLoadoutSlotIndex(1.5), RangeError);
 });
