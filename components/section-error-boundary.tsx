@@ -26,6 +26,16 @@ export class SectionErrorBoundary extends Component<
     // The public fallback remains local and does not transmit error details.
   }
 
+  override componentDidUpdate(
+    _previousProps: SectionErrorBoundaryProps,
+    previousState: SectionErrorBoundaryState,
+  ) {
+    if (previousState.failed && !this.state.failed)
+      window.requestAnimationFrame(() =>
+        document.getElementById('workspace-start')?.focus(),
+      );
+  }
+
   override render() {
     if (!this.state.failed) return this.props.children;
 
@@ -38,13 +48,7 @@ export class SectionErrorBoundary extends Component<
         <div className="section-error-actions">
           <button
             type="button"
-            onClick={() =>
-              this.setState({ failed: false }, () =>
-                window.requestAnimationFrame(() =>
-                  document.getElementById('workspace-start')?.focus(),
-                ),
-              )
-            }
+            onClick={() => this.setState({ failed: false })}
           >
             <RefreshCw size={15} /> 重试当前分区
           </button>
