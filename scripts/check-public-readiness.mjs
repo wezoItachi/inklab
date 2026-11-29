@@ -140,6 +140,25 @@ if (packageMetadata.private !== true) {
   );
 }
 
+const projectNodeVersion = readFileSync('.node-version', 'utf8').trim();
+if (
+  projectNodeVersion !== '22.13.0' ||
+  packageMetadata.engines?.node !== '>=22.13.0' ||
+  packageMetadata.packageManager !== 'pnpm@11.19.0'
+) {
+  failures.push(
+    '当前配置: .node-version、package.json engines 与 packageManager 必须保持 Node 22.13.0 最低线和 pnpm 11.19.0',
+  );
+}
+
+const qualityWorkflow = readFileSync('.github/workflows/quality.yml', 'utf8');
+if (
+  !/node-version:\s*22\b/.test(qualityWorkflow) ||
+  !/version:\s*11\.19\.0\b/.test(qualityWorkflow)
+) {
+  failures.push('当前配置: Quality 工作流必须继续使用 Node 22 与 pnpm 11.19.0');
+}
+
 const issueTemplateRequirements = [
   {
     file: '.github/ISSUE_TEMPLATE/bug-report.yml',

@@ -38,6 +38,8 @@ INKLAB 是一个面向《Splatoon 3》玩家的非官方配装研究工具，帮
 
 ## 本地运行
 
+需要 Node.js 22.13.0 或更高的 22.x 版本，以及 `package.json` 锁定的 pnpm 11.19.0。支持 `.node-version` 的版本管理器会自动选择项目最低 Node 版本；Corepack 用户可先运行 `corepack enable`。
+
 ```bash
 pnpm install
 pnpm dev
