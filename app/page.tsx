@@ -2252,6 +2252,8 @@ function EffectPanel({
             equippedAp={equippedAp}
             clearPreview={clearPreview}
             hasRespawnPunisher={hasRespawnPunisher}
+            catalogWeaponCount={weapons.length}
+            dataVersion={DATA_VERSION}
           />
         </Suspense>
       ) : panelKind === 'quick-respawn' ? (

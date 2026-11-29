@@ -18,6 +18,8 @@ export function SpecialGaugePanel({
   equippedAp,
   clearPreview,
   hasRespawnPunisher,
+  catalogWeaponCount,
+  dataVersion,
 }: {
   weapon: Weapon;
   ability?: Ability;
@@ -28,6 +30,8 @@ export function SpecialGaugePanel({
   equippedAp: number;
   clearPreview: () => void;
   hasRespawnPunisher: boolean;
+  catalogWeaponCount: number;
+  dataVersion: string;
 }) {
   const isCharge = abilityId === 'scu';
   const charge = analyzeSpecialCharge(weapon.id, ap);
@@ -151,8 +155,8 @@ export function SpecialGaugePanel({
       </p>
       <p className="effect-source">
         <Check size={13} />
-        能力三点值与 174 套武器的必要点数来自 Leanny Ver. 12.0.0 固定快照，并经
-        Sendou.ink 公开分析器实现交叉核对。
+        能力三点值与 {catalogWeaponCount} 套武器的必要点数来自 Leanny Ver.{' '}
+        {dataVersion} 固定快照，并经 Sendou.ink 公开分析器实现交叉核对。
       </p>
     </>
   );
