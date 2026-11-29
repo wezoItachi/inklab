@@ -127,11 +127,37 @@ void test('laboratory functional microcopy keeps readable contrast', () => {
     ['.salmon-target-profile > div:first-child small', '#ffffff'],
     ['.salmon-target-image-slot', '#e9e7e0'],
     ['.salmon-target-image-slot small', '#e9e7e0'],
+    ['.parameter-field > summary span small', '#ffffff'],
+    ['.salmon-weapon-picker-trigger small', '#ffffff'],
+    ['.weapon-picker-results small', '#ffffff'],
     [".context-analysis-link[aria-pressed='true']", '#eee8ff'],
   ] as const) {
     assert.ok(
       contrastRatio(getRuleColor(stylesheet, selector), background) >= 4.5,
       `${selector} must keep at least 4.5:1 contrast`,
+    );
+  }
+});
+
+void test('picker and parameter metadata stay at least eight pixels', () => {
+  const stylesheet = readFileSync('app/globals.css', 'utf8');
+  for (const selector of [
+    '.weapon-side-visuals span',
+    '.parameter-field > summary span small',
+    '.parameter-audit-filters button small',
+    '.main-action-cycle-evidence-list dt',
+    '.main-capability-evidence dt',
+    '.salmon-weapon-picker-trigger small',
+    '.weapon-picker-results small',
+    '.weapon-picker-results em',
+    '.tag-board button small',
+    '.specimen-meta',
+  ]) {
+    const escaped = selector.replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
+    assert.match(
+      stylesheet,
+      new RegExp(`${escaped}\\s*\\{[^}]*font(?:-size)?:[^;}]*8px`, 's'),
+      `${selector} must not fall below 8px`,
     );
   }
 });

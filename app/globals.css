@@ -4182,7 +4182,7 @@ button {
 }
 .weapon-side-visuals span {
   color: #a7a2b4;
-  font: 800 7px monospace;
+  font: 800 8px monospace;
   letter-spacing: 0.06em;
 }
 .weapon-side-visuals strong {
@@ -4423,8 +4423,8 @@ button {
 }
 .parameter-field > summary span small {
   overflow: hidden;
-  color: #777;
-  font: 700 7px monospace;
+  color: #6f6b64;
+  font: 700 8px monospace;
   text-overflow: ellipsis;
   white-space: nowrap;
 }
@@ -5030,7 +5030,7 @@ button {
 .parameter-audit-filters button small {
   margin-left: 5px;
   color: inherit;
-  font: 700 7px monospace;
+  font: 700 8px monospace;
 }
 .parameter-audit-filters output {
   align-self: center;
@@ -5402,7 +5402,7 @@ button {
 }
 .main-action-cycle-evidence-list dt {
   color: #637b2c;
-  font: 700 7px monospace;
+  font: 700 8px monospace;
 }
 .main-action-cycle-evidence-list dd,
 .main-action-cycle-evidence-list p {
@@ -5474,7 +5474,7 @@ button {
 .main-capability-evidence dt {
   margin-bottom: 3px;
   color: #087b79;
-  font: 700 7px monospace;
+  font: 700 8px monospace;
 }
 .main-capability-evidence dd {
   margin: 0;
@@ -5876,8 +5876,8 @@ button {
   border: 0 !important;
   background: transparent !important;
   padding: 0 !important;
-  color: #8e887e !important;
-  font: 800 7px monospace !important;
+  color: #68635a !important;
+  font: 800 8px monospace !important;
 }
 .salmon-weapon-picker-trigger b {
   overflow: hidden;
@@ -6076,15 +6076,15 @@ button {
 }
 .weapon-picker-results small {
   overflow: hidden;
-  color: #8a857d;
-  font-size: 7px;
+  color: #68635a;
+  font-size: 8px;
   text-overflow: ellipsis;
   white-space: nowrap;
 }
 .weapon-picker-results em {
   overflow: hidden;
   color: var(--purple);
-  font-size: 7px;
+  font-size: 8px;
   font-style: normal;
   font-weight: 800;
   text-overflow: ellipsis;
@@ -6527,7 +6527,7 @@ button {
 
 .tag-board button small {
   margin-left: 0.35rem;
-  font: 700 7px monospace;
+  font: 700 8px monospace;
 }
 .lab-system-status i,
 .lab-telemetry i,
@@ -6691,7 +6691,7 @@ button {
   border-bottom: 1px solid #44434d;
   background: #18181d;
   color: #9e9aa8;
-  font: 800 7px monospace;
+  font: 800 8px monospace;
   letter-spacing: 0.07em;
 }
 .specimen-meta b {
