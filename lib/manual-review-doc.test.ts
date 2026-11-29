@@ -169,6 +169,10 @@ void test('public verification summaries stay aligned with generated counts', as
     new URL('../docs/PUBLIC_RELEASE_CHECKLIST.md', import.meta.url),
     'utf8',
   );
+  const authorization = await readFile(
+    new URL('../docs/PUBLIC_READINESS_AND_AUTHORIZATION.md', import.meta.url),
+    'utf8',
+  );
   assert.match(
     dataGuide,
     new RegExp(`${verificationQueue.summary.pendingFieldOccurrences} 次待验证`),
@@ -213,6 +217,24 @@ void test('public verification summaries stay aligned with generated counts', as
   assert.match(
     releaseChecklist,
     new RegExp(`当前 ${salmonWeaponPerformance.length} 把动作模型`),
+  );
+  assert.match(
+    authorization,
+    new RegExp(
+      `${actionMovementData.counts.weaponsWithStates} 套武器已接入来源完整的动作走速`,
+    ),
+  );
+  assert.match(
+    authorization,
+    new RegExp(
+      `${actionIntensifyData.counts.weaponsWithJumpSpreadEffect} 套可计算行动强化跳跃扩散`,
+    ),
+  );
+  assert.match(
+    authorization,
+    new RegExp(
+      `${specialGaugeData.records.length} 套已固定实际特殊武器必要点数`,
+    ),
   );
   assert.match(
     transition,
