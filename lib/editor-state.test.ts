@@ -4,6 +4,7 @@ import { abilities } from './abilities.ts';
 import {
   createDefaultEditorState,
   getFocusedAbilitySlotIndex,
+  getRestoredEditorDataVersion,
   resolveInitialEditorState,
 } from './editor-state.ts';
 import { encodeLoadoutQuery } from './loadout-share.ts';
@@ -49,6 +50,33 @@ void test('local state restores when the URL has no valid build', () => {
   assert.equal(restored.state.activePreset, -1);
   assert.equal(restored.state.focus, localLoadout.slots[0][0]);
   assert.equal(restored.state.selectedSlot, 0);
+});
+
+void test('restored data version follows the state source rather than the rejected input', () => {
+  assert.equal(
+    getRestoredEditorDataVersion({
+      source: 'url',
+      urlSearch: '?d=11.3.0',
+      savedSearch: '?d=12.0.0',
+    }),
+    '11.3.0',
+  );
+  assert.equal(
+    getRestoredEditorDataVersion({
+      source: 'local',
+      urlSearch: '?d=broken',
+      savedSearch: '?d=11.3.0',
+    }),
+    '11.3.0',
+  );
+  assert.equal(
+    getRestoredEditorDataVersion({
+      source: 'default',
+      urlSearch: '?d=11.3.0',
+      savedSearch: '?d=11.3.0',
+    }),
+    undefined,
+  );
 });
 
 void test('unsupported shared-link versions preserve a valid local build', () => {

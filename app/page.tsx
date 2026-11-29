@@ -67,12 +67,12 @@ import { CommunitySamplePanel } from '@/components/community-sample-panel';
 import {
   buildLoadoutShareUrl,
   encodeLoadoutQuery,
-  getLoadoutShareDataVersion,
   hasLoadoutShareQuery,
   LOCAL_LOADOUT_KEY,
 } from '@/lib/loadout-share';
 import {
   getFocusedAbilitySlotIndex,
+  getRestoredEditorDataVersion,
   resolveInitialEditorState,
 } from '@/lib/editor-state';
 import { copyTextToClipboard } from '@/lib/clipboard';
@@ -322,6 +322,7 @@ export default function Home() {
   >(null);
   const [importedShare, setImportedShare] = useState<{
     dataVersion: string;
+    source: 'url' | 'local';
     stateKey: string;
   } | null>(null);
   const [storageStatus, setStorageStatus] = useState<
@@ -452,10 +453,10 @@ export default function Home() {
     slots,
     focusAbilityId: focus,
   });
-  const importedDataVersion =
-    importedShare?.stateKey === currentShareStateKey
-      ? importedShare.dataVersion
-      : null;
+  const activeImportedShare =
+    importedShare?.stateKey === currentShareStateKey ? importedShare : null;
+  const importedDataVersion = activeImportedShare?.dataVersion ?? null;
+  const importedDataSource = activeImportedShare?.source ?? null;
   useEffect(() => {
     let noticeTimer: number | undefined;
     const timer = window.setTimeout(() => {
@@ -478,33 +479,32 @@ export default function Home() {
       const invalidShare =
         hasLoadoutShareQuery(window.location.search) &&
         restored.source !== 'url';
-      const sharedDataVersion = getLoadoutShareDataVersion(
-        window.location.search,
-      );
+      const restoredDataVersion = getRestoredEditorDataVersion({
+        source: restored.source,
+        urlSearch: window.location.search,
+        savedSearch: saved,
+      });
       if (restored.source !== 'default') {
         setWeaponId(restored.state.weaponId);
         setSlots(restored.state.slots);
         setFocus(restored.state.focus);
         setSelectedSlot(restored.state.selectedSlot);
-      }
-      if (invalidShare) {
-        setRestoreNotice('invalid');
-        noticeTimer = window.setTimeout(() => setRestoreNotice(null), 5000);
-      } else if (restored.source !== 'default') {
-        setRestoreNotice(restored.source);
-        if (
-          restored.source === 'url' &&
-          sharedDataVersion &&
-          sharedDataVersion !== DATA_VERSION
-        )
+        if (restoredDataVersion && restoredDataVersion !== DATA_VERSION)
           setImportedShare({
-            dataVersion: sharedDataVersion,
+            dataVersion: restoredDataVersion,
+            source: restored.source,
             stateKey: encodeLoadoutQuery({
               weaponId: restored.state.weaponId,
               slots: restored.state.slots,
               focusAbilityId: restored.state.focus,
             }),
           });
+      }
+      if (invalidShare) {
+        setRestoreNotice('invalid');
+        noticeTimer = window.setTimeout(() => setRestoreNotice(null), 5000);
+      } else if (restored.source !== 'default') {
+        setRestoreNotice(restored.source);
         noticeTimer = window.setTimeout(() => setRestoreNotice(null), 5000);
       }
       if (restored.source === 'url') setSyncShareUrl(true);
@@ -825,7 +825,9 @@ export default function Home() {
                 ? '分享链接复制失败，浏览器也拒绝更新地址栏。'
                 : restoreNotice === 'url'
                   ? importedDataVersion
-                    ? `已从参数数据 ${importedDataVersion} 的分享链接导入；当前页面按 ${DATA_VERSION} 数据重新计算。`
+                    ? importedDataSource === 'local'
+                      ? `已恢复参数数据 ${importedDataVersion} 的本机配装；当前页面按 ${DATA_VERSION} 数据重新计算。`
+                      : `已从参数数据 ${importedDataVersion} 的分享链接导入；当前页面按 ${DATA_VERSION} 数据重新计算。`
                     : '已从分享链接导入武器、完整槽位状态与当前分析能力。'
                   : restoreNotice === 'local'
                     ? '已恢复此浏览器上次保存的配装与分析能力。'
@@ -1316,7 +1318,9 @@ export default function Home() {
                           }
                         >
                           {importedDataVersion
-                            ? `由参数 ${importedDataVersion} 链接导入 · 当前按 ${DATA_VERSION} 重新计算`
+                            ? importedDataSource === 'local'
+                              ? `由参数 ${importedDataVersion} 的本机配装恢复 · 当前按 ${DATA_VERSION} 重新计算`
+                              : `由参数 ${importedDataVersion} 链接导入 · 当前按 ${DATA_VERSION} 重新计算`
                             : restoreNotice === 'url'
                               ? '已从分享链接导入 · 可继续修改'
                               : restoreNotice === 'local'

@@ -1,5 +1,9 @@
 import { clonePresetSlots, type EditableLoadoutSlot } from './loadouts.ts';
-import { decodeLoadoutQuery, type ShareableLoadout } from './loadout-share.ts';
+import {
+  decodeLoadoutQuery,
+  getLoadoutShareDataVersion,
+  type ShareableLoadout,
+} from './loadout-share.ts';
 import { getAbility } from './abilities.ts';
 
 export type EditorState = ShareableLoadout & {
@@ -12,6 +16,20 @@ export type RestoredEditorState = {
   source: 'url' | 'local' | 'default';
   state: EditorState;
 };
+
+export function getRestoredEditorDataVersion({
+  source,
+  urlSearch,
+  savedSearch,
+}: Pick<RestoredEditorState, 'source'> & {
+  urlSearch: string;
+  savedSearch?: string | null;
+}) {
+  if (source === 'url') return getLoadoutShareDataVersion(urlSearch);
+  if (source === 'local' && savedSearch)
+    return getLoadoutShareDataVersion(savedSearch);
+  return undefined;
+}
 
 export function getFocusedAbilitySlotIndex(
   slots: readonly EditableLoadoutSlot[],
