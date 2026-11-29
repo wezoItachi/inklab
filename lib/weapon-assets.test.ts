@@ -32,8 +32,14 @@ const manifest = JSON.parse(
 
 void test('weapon image manifest covers the complete battle catalog', () => {
   assert.equal(manifest.gameVersion, '12.0.0');
-  assert.equal(manifest.counts.main, weaponCatalogDatabases.main.weapons.length);
-  assert.equal(manifest.counts.sub, weaponCatalogDatabases.sub.subWeapons.length);
+  assert.equal(
+    manifest.counts.main,
+    weaponCatalogDatabases.main.weapons.length,
+  );
+  assert.equal(
+    manifest.counts.sub,
+    weaponCatalogDatabases.sub.subWeapons.length,
+  );
   assert.equal(
     manifest.counts.special,
     weaponCatalogDatabases.special.specialWeapons.length,
@@ -41,8 +47,21 @@ void test('weapon image manifest covers the complete battle catalog', () => {
   assert.equal(manifest.counts.total, manifest.assets.length);
 
   const keys = new Set(manifest.assets.map(({ kind, id }) => `${kind}:${id}`));
+  assert.equal(keys.size, manifest.assets.length);
+  for (const asset of manifest.assets) {
+    const expectedPath =
+      asset.kind === 'main'
+        ? getMainWeaponAssetUrl(asset.id)
+        : asset.kind === 'sub'
+          ? getSubWeaponAssetUrl(asset.id)
+          : getSpecialWeaponAssetUrl(asset.id);
+    assert.equal(asset.relativePath, expectedPath, `${asset.kind}:${asset.id}`);
+  }
   for (const weapon of weaponCatalogDatabases.main.weapons) {
-    assert.ok(keys.has(`main:${weapon.id}`), `missing main image: ${weapon.id}`);
+    assert.ok(
+      keys.has(`main:${weapon.id}`),
+      `missing main image: ${weapon.id}`,
+    );
   }
   for (const weapon of weaponCatalogDatabases.sub.subWeapons) {
     assert.ok(keys.has(`sub:${weapon.id}`), `missing sub image: ${weapon.id}`);
