@@ -252,6 +252,15 @@ if (
   );
 }
 
+const securityGuide = readFileSync('SECURITY.md', 'utf8');
+if (
+  !securityGuide.includes(
+    'https://github.com/wezoItachi/inklab/security/advisories/new',
+  )
+) {
+  failures.push('当前文档: SECURITY.md 必须保留 GitHub 私密漏洞报告入口');
+}
+
 const projectNpmrc = readFileSync('.npmrc', 'utf8');
 if (!/^store-dir=\.\.\/\.pnpm-store$/m.test(projectNpmrc)) {
   failures.push(

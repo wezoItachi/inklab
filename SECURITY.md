@@ -4,7 +4,7 @@ INKLAB 当前处于源码已公开、网站尚未正式部署的只读 Public Al
 
 ## 报告安全问题
 
-请不要在公开 Issue 中发布密钥、个人数据、可直接利用的漏洞步骤或尚未修复的完整攻击细节。如果仓库的 **Security / Report a vulnerability** 私密报告入口可用，请优先使用该入口。
+请不要在公开 Issue 中发布密钥、个人数据、可直接利用的漏洞步骤或尚未修复的完整攻击细节。请优先使用 GitHub 的 [Security / Report a vulnerability](https://github.com/wezoItachi/inklab/security/advisories/new) 私密报告入口。
 
 如果私密报告入口暂不可用，不应改用公开 Issue 发送敏感复现材料。普通页面错误、数值问题和不含敏感信息的浏览器兼容问题可以使用 Issue。
 
