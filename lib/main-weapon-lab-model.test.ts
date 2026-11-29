@@ -51,3 +51,16 @@ void test('all battle weapons enter their exhaustive laboratory family model', (
     assertFiniteNumbers(model.analysis, `${weapon.id}.${model.kind}`);
   }
 });
+
+void test('laboratory model rejects an unknown family at the runtime boundary', () => {
+  const weapon = weapons[0];
+  assert.ok(weapon);
+  assert.throws(
+    () =>
+      analyzeMainWeaponLabModel(
+        getMainWeaponParameters(weapon.id),
+        '未知武器族' as (typeof weapon)['family'],
+      ),
+    /未覆盖的主武器族：未知武器族/,
+  );
+});

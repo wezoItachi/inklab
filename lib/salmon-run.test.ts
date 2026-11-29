@@ -158,6 +158,23 @@ void test('composition analysis reports missing coverage without claiming a resu
   );
 });
 
+void test('default composition reports each covered role without warnings', () => {
+  const selected = DEFAULT_SALMON_COMPOSITION_IDS.map((id) =>
+    salmonWeapons.find((item) => item.id === id),
+  );
+  assert.equal(selected.every(Boolean), true);
+  const result = getCompositionAnalysis(
+    selected as (typeof salmonWeapons)[number][],
+  );
+  assert.deepEqual(result.warnings, []);
+  assert.deepEqual(result.strengths, [
+    '2 把长手可处理远程目标。',
+    '2 把武器有清杂标签。',
+    '2 把武器偏向头目集火。',
+    '射程、清杂、对单体与机动标签未见明显空缺。',
+  ]);
+});
+
 void test('schedule parser accepts wrapped splatoon3.ink data and selects current rotation', () => {
   const rotations = parseSalmonRotations({
     data: {
