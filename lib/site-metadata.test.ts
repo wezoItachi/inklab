@@ -5,6 +5,7 @@ import test from 'node:test';
 void test('mobile web metadata keeps the browser-only product boundary explicit', () => {
   const layout = readFileSync('app/layout.tsx', 'utf8');
   const styles = readFileSync('app/globals.css', 'utf8');
+  const pngExporter = readFileSync('lib/export-loadout-png.ts', 'utf8');
   const purple = styles.match(/--purple:\s*(#[\da-f]{6})/i)?.[1];
   const acid = styles.match(/--acid:\s*(#[\da-f]{6})/i)?.[1];
   const ink = styles.match(/--ink:\s*(#[\da-f]{6})/i)?.[1];
@@ -47,5 +48,7 @@ void test('mobile web metadata keeps the browser-only product boundary explicit'
   assert.match(favicon, /^<svg\b/);
   for (const color of [purple, acid, ink])
     assert.match(favicon, new RegExp(color, 'i'));
+  for (const color of [purple, acid, ink])
+    assert.match(pngExporter, new RegExp(color, 'i'));
   assert.doesNotMatch(favicon, /<(?:script|foreignObject)\b|\bon\w+\s*=/i);
 });
