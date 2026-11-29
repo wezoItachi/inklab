@@ -258,8 +258,8 @@ button {
   font-size: 10px;
 }
 .title > small {
-  color: #999;
-  font-size: 9px;
+  color: #625f59;
+  font-size: 10px;
 }
 .presets {
   display: grid;
@@ -281,8 +281,8 @@ button {
   transform: translateY(-2px);
 }
 .presets b {
-  color: #bbb;
-  font: 700 9px monospace;
+  color: #625f59;
+  font: 700 10px monospace;
 }
 .presets div {
   display: flex;
@@ -294,8 +294,8 @@ button {
   font-size: 11px;
 }
 .presets small {
-  font-size: 8px;
-  color: #999;
+  color: #625f59;
+  font-size: 9px;
 }
 .presets svg {
   color: var(--purple);
@@ -314,7 +314,7 @@ button {
   border: 0;
   border-bottom: 3px solid transparent;
   background: none;
-  color: #888;
+  color: #5f5c56;
   font-size: 10px;
 }
 .filter button.active {
@@ -441,8 +441,8 @@ button {
   font-weight: 900;
 }
 .gear > div small {
-  font-size: 8px;
-  color: #999;
+  color: #625f59;
+  font-size: 9px;
 }
 .gear section {
   display: grid;
@@ -462,9 +462,12 @@ button {
   background: #292930;
 }
 .gear em {
-  font: 700 7px monospace;
-  color: #999;
+  color: #5f5b54;
+  font: 700 8px monospace;
   font-style: normal;
+}
+.gear section .main em {
+  color: #d2cfd8;
 }
 .summary {
   padding: 13px;
@@ -4112,8 +4115,8 @@ button {
 }
 .weapon-image-placeholder span {
   justify-self: start;
-  color: #918d84;
-  font: 800 7px monospace;
+  color: #68645e;
+  font: 800 8px monospace;
   letter-spacing: 0.08em;
 }
 .weapon-image-placeholder strong {
@@ -4144,8 +4147,8 @@ button {
   position: relative;
   z-index: 2;
   justify-self: end;
-  color: #999;
-  font-size: 7px;
+  color: #68645e;
+  font-size: 8px;
   font-style: normal;
 }
 .weapon-main-visual p {
@@ -4202,8 +4205,8 @@ button {
   max-width: calc(100% - 45px);
 }
 .weapon-side-visuals small {
-  color: #777;
-  font-size: 7px;
+  color: #c2bdcc;
+  font-size: 8px;
 }
 .weapon-side-visuals > div:before {
   content: '';

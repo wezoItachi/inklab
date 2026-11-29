@@ -2,6 +2,36 @@ import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
 import test from 'node:test';
 
+function getRuleColor(stylesheet: string, selector: string) {
+  const escaped = selector.replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
+  const rule = stylesheet.match(new RegExp(`${escaped}\\s*\\{([^}]*)\\}`, 's'));
+  assert.ok(rule, `${selector} must have a CSS rule`);
+  const color = rule[1].match(/(?:^|;)\s*color:\s*(#[\da-f]{6})/i)?.[1];
+  assert.ok(color, `${selector} must have an explicit six-digit text color`);
+  return color;
+}
+
+function contrastRatio(foreground: string, background: string) {
+  const luminance = (color: string) => {
+    const channels = color
+      .slice(1)
+      .match(/.{2}/g)!
+      .map((channel) => Number.parseInt(channel, 16) / 255)
+      .map((channel) =>
+        channel <= 0.04045
+          ? channel / 12.92
+          : ((channel + 0.055) / 1.055) ** 2.4,
+      );
+    return 0.2126 * channels[0] + 0.7152 * channels[1] + 0.0722 * channels[2];
+  };
+  const foregroundLuminance = luminance(foreground);
+  const backgroundLuminance = luminance(background);
+  return (
+    (Math.max(foregroundLuminance, backgroundLuminance) + 0.05) /
+    (Math.min(foregroundLuminance, backgroundLuminance) + 0.05)
+  );
+}
+
 void test('every referenced CSS custom property is declared', () => {
   const stylesheet = readFileSync('app/globals.css', 'utf8');
   const declared = new Set(
@@ -30,6 +60,27 @@ void test('high contrast mode preserves focus and selected controls', () => {
     stylesheet,
     /\.imported-version-warning\s*\{[\s\S]*?border:\s*2px solid CanvasText !important;[\s\S]*?background:\s*Canvas !important;[\s\S]*?color:\s*CanvasText !important;/,
   );
+});
+
+void test('first-fold laboratory microcopy keeps readable contrast', () => {
+  const stylesheet = readFileSync('app/globals.css', 'utf8');
+  for (const [selector, background] of [
+    ['.title > small', '#ffffff'],
+    ['.presets b', '#ffffff'],
+    ['.presets small', '#ffffff'],
+    ['.filter button', '#f0eee8'],
+    ['.gear > div small', '#ffffff'],
+    ['.gear em', '#f4f2ed'],
+    ['.gear section .main em', '#292930'],
+    ['.weapon-image-placeholder span', '#efeee9'],
+    ['.weapon-image-placeholder em', '#efeee9'],
+    ['.weapon-side-visuals small', '#363640'],
+  ] as const) {
+    assert.ok(
+      contrastRatio(getRuleColor(stylesheet, selector), background) >= 4.5,
+      `${selector} must keep at least 4.5:1 contrast`,
+    );
+  }
 });
 
 void test('native disclosure controls receive the shared keyboard focus ring', () => {
