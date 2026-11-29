@@ -41,6 +41,16 @@ function hasLabelAncestor(node: ts.Node) {
   return false;
 }
 
+function hasInteractiveAncestor(node: ts.Node) {
+  for (let parent = node.parent; parent; parent = parent.parent) {
+    if (!ts.isJsxElement(parent)) continue;
+    if (parent.openingElement === node) continue;
+    if (['a', 'button'].includes(parent.openingElement.tagName.getText()))
+      return true;
+  }
+  return false;
+}
+
 function hasPotentialAccessibleContent(node: ts.JsxElement): boolean {
   return node.children.some((child) => {
     if (ts.isJsxText(child)) return child.text.trim().length > 0;
@@ -106,12 +116,25 @@ void test('native controls and images preserve baseline markup contracts', () =>
           .line + 1;
       if (ts.isJsxOpeningElement(node) || ts.isJsxSelfClosingElement(node)) {
         const tag = node.tagName.getText(sourceFile);
+        const role = getLiteralAttributeValue(getAttribute(node, 'role'));
         if (getAttribute(node, 'dangerouslySetInnerHTML'))
           problems.push(`${label}:${line} 禁止注入原始 HTML`);
         if (['embed', 'object'].includes(tag))
           problems.push(`${label}:${line} 禁止可执行嵌入对象`);
         if (tag === 'button' && !getAttribute(node, 'type'))
           problems.push(`${label}:${line} button 缺少显式 type`);
+        if (
+          ['a', 'button', 'input', 'select', 'textarea'].includes(tag) &&
+          hasInteractiveAncestor(node)
+        )
+          problems.push(`${label}:${line} 原生交互控件禁止相互嵌套`);
+        if (
+          ['button', 'checkbox', 'link', 'radio', 'switch', 'tab'].includes(
+            role ?? '',
+          ) &&
+          !['a', 'button', 'input'].includes(tag)
+        )
+          problems.push(`${label}:${line} 应使用原生交互控件而非 role=${role}`);
         if (
           tag === 'button' &&
           ts.isJsxOpeningElement(node) &&
