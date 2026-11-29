@@ -80,6 +80,11 @@ void test('every weapon image matches its recorded path, size, and sha256', asyn
       new URL(`../public${asset.relativePath}`, import.meta.url),
     );
     assert.equal(bytes.byteLength, asset.byteLength, asset.relativePath);
+    assert.deepEqual(
+      [...bytes.subarray(0, 8)],
+      [0x89, 0x50, 0x4e, 0x47, 0x0d, 0x0a, 0x1a, 0x0a],
+      `${asset.relativePath} must remain a PNG file`,
+    );
     assert.equal(
       createHash('sha256').update(bytes).digest('hex'),
       asset.sha256,
