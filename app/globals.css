@@ -786,7 +786,7 @@ button {
   border: 0;
   background: #efede7;
   padding: 9px;
-  color: #777;
+  color: #5f5c56;
   font-size: 10px;
   font-weight: 900;
 }
@@ -798,9 +798,9 @@ button {
   color: #fff;
 }
 .recommendation-source-tabs small {
-  font-size: 7px;
+  color: #625f59;
+  font-size: 8px;
   font-weight: 600;
-  color: #999;
 }
 .recommendation-source-tabs button.active small {
   color: var(--acid);
@@ -928,7 +928,7 @@ button {
   border: 1px solid var(--line);
   background: #f0eee8;
   padding: 8px 10px;
-  color: #777;
+  color: #5f5c56;
 }
 .ability-part-tabs button.active {
   border-color: var(--ink);
@@ -1478,8 +1478,8 @@ button {
   flex: 1;
 }
 .accordions summary b {
-  font-size: 8px;
-  color: #6278a8;
+  color: #45577f;
+  font-size: 9px;
 }
 .accordions details > div {
   padding: 0 16px 14px 32px;
@@ -1490,8 +1490,8 @@ button {
 .main-efficiency-scope-note {
   margin: 0;
   padding: 0 16px 10px 32px;
-  color: #6f7890;
-  font-size: 8px;
+  color: #4d586d;
+  font-size: 9px;
   line-height: 1.5;
 }
 .accordions details > .context-analysis-grid {
@@ -1540,8 +1540,8 @@ button {
   padding: 1px 5px;
   border-radius: 999px;
   background: #e9eefc;
-  color: #61739e;
-  font: 700 7px/1.4 monospace;
+  color: #455778;
+  font: 700 8px/1.4 monospace;
   font-style: normal;
 }
 .context-analysis-grid article.weapon-specific .context-metric-heading em {
@@ -1550,15 +1550,15 @@ button {
 }
 .context-analysis-grid article.equipped .context-metric-heading em {
   background: #eee8ff;
-  color: var(--purple);
+  color: #5537db;
 }
 .context-analysis-grid article.pending .context-metric-heading em {
   background: #fff2d5;
   color: #8c6418;
 }
 .context-analysis-grid small {
-  color: #6278a8;
-  font: 700 8px monospace;
+  color: #45577f;
+  font: 700 9px monospace;
 }
 .context-analysis-grid strong {
   margin-top: 2px;
@@ -1608,8 +1608,8 @@ button {
   display: block;
 }
 .ability-context-grid small {
-  color: #6278a8;
-  font: 700 8px monospace;
+  color: #45577f;
+  font: 700 9px monospace;
 }
 .ability-context-grid strong {
   margin-top: 2px;
@@ -4513,8 +4513,8 @@ button {
   gap: 10px;
 }
 .analysis-summary h3 small {
-  color: #888;
-  font-size: 9px;
+  color: #5f5c56;
+  font-size: 10px;
   font-weight: 500;
 }
 .analysis-summary button.selected-analysis {
@@ -4567,8 +4567,8 @@ button {
   color: var(--purple);
 }
 .exclusive-ability-shelf header span {
-  font-size: 7px;
-  color: #817a98;
+  color: #5f5672;
+  font-size: 8px;
 }
 .stone-pool-exclusive {
   display: flex;
@@ -4595,8 +4595,8 @@ button {
   display: flex;
   align-items: center;
   gap: 8px;
-  color: #8c8780;
-  font-size: 8px;
+  color: #625f59;
+  font-size: 9px;
   font-weight: 800;
 }
 .stone-pool-divider:before,
@@ -4627,8 +4627,8 @@ button {
   border-right: 0;
 }
 .ink-saver-metrics small {
-  font-size: 8px;
-  color: #8a867e;
+  color: #625f59;
+  font-size: 9px;
 }
 .ink-saver-metrics b {
   font-size: 13px;
@@ -5063,8 +5063,8 @@ button {
   font-size: 9px;
 }
 .parameter-audit-row > small {
-  color: #888;
-  font: 700 8px monospace;
+  color: #5f5c56;
+  font: 700 9px monospace;
 }
 .parameter-audit-row > em {
   justify-self: start;
@@ -5309,8 +5309,8 @@ button {
 }
 .main-range-evidence-values em {
   grid-column: 1/-1;
-  color: #765dca;
-  font: 700 7px monospace;
+  color: #553f9c;
+  font: 700 8px monospace;
   font-style: normal;
 }
 .main-range-evidence-policy {
@@ -5326,8 +5326,8 @@ button {
 }
 .main-range-evidence-policy dt {
   margin-bottom: 3px;
-  color: #6742ff;
-  font: 700 7px monospace;
+  color: #5537db;
+  font: 700 8px monospace;
   letter-spacing: 0.06em;
 }
 .main-range-evidence-policy dd {
@@ -5341,8 +5341,8 @@ button {
   display: block;
   margin: 0;
   padding: 7px 12px 9px;
-  color: #717486;
-  font-size: 8px;
+  color: #565b6c;
+  font-size: 9px;
   line-height: 1.55;
 }
 @media (max-width: 760px) {
@@ -5512,16 +5512,16 @@ button {
   line-height: 1;
 }
 .main-efficiency-grid em {
-  color: #6278a8;
-  font: 700 7px monospace;
+  color: #45577f;
+  font: 700 8px monospace;
   font-style: normal;
 }
 .main-efficiency-content > p {
   margin: 0;
   padding: 10px 12px;
   background: #fff;
-  color: #777;
-  font-size: 8px;
+  color: #625f59;
+  font-size: 9px;
   line-height: 1.6;
 }
 .main-efficiency-pending {
@@ -6611,8 +6611,8 @@ button {
   flex-wrap: wrap;
   gap: 6px 12px;
   margin-top: 13px;
-  color: #777;
-  font: 700 7px monospace;
+  color: #625f59;
+  font: 700 8px monospace;
   letter-spacing: 0.06em;
 }
 .lab-protocol span {
@@ -6627,7 +6627,7 @@ button {
   color: var(--purple);
 }
 .lab-protocol small {
-  color: #918b82;
+  color: #625f59;
   font: inherit;
   letter-spacing: 0;
 }
