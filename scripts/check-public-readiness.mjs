@@ -140,6 +140,29 @@ if (packageMetadata.private !== true) {
   );
 }
 
+const issueTemplateRequirements = [
+  {
+    file: '.github/ISSUE_TEMPLATE/bug-report.yml',
+    requiredText: ['label: 页面显示的版本信息', 'CLIENT 与 DATASET'],
+  },
+  {
+    file: '.github/ISSUE_TEMPLATE/data-report.yml',
+    requiredText: [
+      'label: 实测游戏客户端版本',
+      'label: INKLAB 参数数据集版本',
+      '不要用本站参数版本代替',
+    ],
+  },
+];
+for (const requirement of issueTemplateRequirements) {
+  const content = readFileSync(requirement.file, 'utf8');
+  if (requirement.requiredText.some((text) => !content.includes(text))) {
+    failures.push(
+      `当前配置: ${requirement.file} 必须继续区分游戏客户端版本与 INKLAB 参数数据集版本`,
+    );
+  }
+}
+
 const projectNpmrc = readFileSync('.npmrc', 'utf8');
 if (!/^store-dir=\.\.\/\.pnpm-store$/m.test(projectNpmrc)) {
   failures.push(
