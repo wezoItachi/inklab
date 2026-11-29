@@ -2,6 +2,7 @@ import { Check, TrendingUp } from 'lucide-react';
 import type { Ability } from '@/lib/abilities';
 import { analyzeEnemyInkResistance } from '@/lib/enemy-ink-resistance';
 import type { Weapon } from '@/lib/weapon-catalog';
+import { DATA_VERSION } from '@/lib/data-release';
 import { AbilityIcon } from './ability-icon';
 
 export function EnemyInkResistancePanel({
@@ -98,7 +99,7 @@ export function EnemyInkResistancePanel({
       </p>
       <p className="effect-source">
         <Check size={13} />
-        四组三点值来自 Leanny Ver. 12.0.0 固定快照，并经 Sendou.ink
+        四组三点值来自 Leanny Ver. {DATA_VERSION} 固定快照，并经 Sendou.ink
         公开分析器实现交叉核对。数值用于说明参数边界，不等同于实战存活时间。
       </p>
     </>

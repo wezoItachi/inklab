@@ -95,6 +95,18 @@ void test('browser network gate distinguishes external and same-origin targets',
   assert.equal(containsActiveUrlScheme(null), false);
 });
 
+void test('user-facing source labels derive the current dataset version', () => {
+  const problems = roots.flatMap(collectTsxFiles).flatMap((file) => {
+    const source = readFileSync(file, 'utf8');
+    return /Leanny Ver\.\s*\d/i.test(source)
+      ? [
+          `${relative(process.cwd(), file)} hardcodes the Leanny dataset version`,
+        ]
+      : [];
+  });
+  assert.deepEqual(problems, []);
+});
+
 void test('native controls and images preserve baseline markup contracts', () => {
   const problems: string[] = [];
   for (const file of roots.flatMap(collectTsxFiles)) {

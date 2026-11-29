@@ -2,6 +2,7 @@ import { Check, TrendingUp } from 'lucide-react';
 import type { Ability } from '@/lib/abilities';
 import { getQuickSuperJumpAnalysis } from '@/lib/quick-super-jump';
 import type { Weapon } from '@/lib/weapon-catalog';
+import { DATA_VERSION } from '@/lib/data-release';
 import { AbilityIcon } from './ability-icon';
 
 export function QuickSuperJumpPanel({
@@ -108,7 +109,8 @@ export function QuickSuperJumpPanel({
       </p>
       <p className="effect-source">
         <Check size={13} />
-        起跳准备与飞行曲线来自 Leanny Ver. 12.0.0 固定快照，并经 Sendou.ink
+        起跳准备与飞行曲线来自 Leanny Ver. {DATA_VERSION} 固定快照，并经
+        Sendou.ink
         公开分析器实现交叉核对。这里只计算游戏参数中的跳跃阶段，不包含玩家选点、确认与落地后的操作时间。
       </p>
     </>

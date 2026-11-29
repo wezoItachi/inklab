@@ -2,6 +2,7 @@ import { Check, TrendingUp } from 'lucide-react';
 import type { Ability } from '@/lib/abilities';
 import { analyzeQuickRespawn } from '@/lib/quick-respawn';
 import type { Weapon } from '@/lib/weapon-catalog';
+import { DATA_VERSION } from '@/lib/data-release';
 import { AbilityIcon } from './ability-icon';
 
 export function QuickRespawnPanel({
@@ -101,8 +102,8 @@ export function QuickRespawnPanel({
       </p>
       <p className="effect-source">
         <Check size={13} />
-        两段复活时间三点值及复活惩罚边界来自 Leanny Ver. 12.0.0 固定快照，并经
-        Sendou.ink 公开分析器实现交叉核对。
+        两段复活时间三点值及复活惩罚边界来自 Leanny Ver. {DATA_VERSION}{' '}
+        固定快照，并经 Sendou.ink 公开分析器实现交叉核对。
       </p>
     </>
   );

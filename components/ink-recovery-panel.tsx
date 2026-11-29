@@ -2,6 +2,7 @@ import { Check, TrendingUp } from 'lucide-react';
 import type { Ability } from '@/lib/abilities';
 import { getInkRecoveryAnalysis } from '@/lib/ink-recovery';
 import type { Weapon } from '@/lib/weapon-catalog';
+import { DATA_VERSION } from '@/lib/data-release';
 import { AbilityIcon } from './ability-icon';
 
 export function InkRecoveryPanel({
@@ -115,7 +116,7 @@ export function InkRecoveryPanel({
       </p>
       <p className="effect-source">
         <Check size={13} />
-        两条回墨曲线来自 Leanny Ver. 12.0.0 固定快照，并经 Sendou.ink
+        两条回墨曲线来自 Leanny Ver. {DATA_VERSION} 固定快照，并经 Sendou.ink
         公开分析器实现交叉核对。射击或副武后的墨锁时间不包含在回满时间中；鲑鱼跑适用性继续保持待验证。
       </p>
     </>

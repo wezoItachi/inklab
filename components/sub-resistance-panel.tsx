@@ -2,6 +2,7 @@ import { Check, ShieldCheck } from 'lucide-react';
 import type { Ability } from '@/lib/abilities';
 import { analyzeSubResistance } from '@/lib/sub-resistance';
 import type { Weapon } from '@/lib/weapon-catalog';
+import { DATA_VERSION } from '@/lib/data-release';
 import { AbilityIcon } from './ability-icon';
 
 const quickAp = [3, 6, 10, 20, 30, 57];
@@ -125,7 +126,7 @@ export function SubResistancePanel({
       </p>
       <p className="effect-source">
         <Check size={13} />
-        八组三点值来自 Leanny Ver. 12.0.0 固定快照，并经 Sendou.ink
+        八组三点值来自 Leanny Ver. {DATA_VERSION} 固定快照，并经 Sendou.ink
         公开分析器实现交叉核对。结果描述参数边界，不直接预测一次交战的存活结果。
       </p>
     </>

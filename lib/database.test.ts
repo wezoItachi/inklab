@@ -30,11 +30,19 @@ import {
   type SubWeaponDatabase,
   type WeaponKitDatabase,
 } from '../database/schema.ts';
+import {
+  COMPATIBLE_CLIENT_VERSION,
+  DATA_UPDATED_AT,
+  DATA_VERSION,
+} from './data-release.ts';
 
 void test('database manifest keeps game data and authorization boundaries explicit', () => {
   assert.equal(manifest.databaseId, 'inklab-core');
   assert.equal(manifest.gameVersion, mainWeaponDocument.gameVersion);
+  assert.equal(DATA_VERSION, manifest.gameVersion);
   assert.equal(manifest.compatibleClientVersion, '12.0.1');
+  assert.equal(COMPATIBLE_CLIENT_VERSION, manifest.compatibleClientVersion);
+  assert.equal(DATA_UPDATED_AT, manifest.updatedAt);
   assert.equal(manifest.records.mainWeapons, 'main-weapons.v12.0.0.json');
   assert.equal(
     manifest.records.mainWeaponParameters,
