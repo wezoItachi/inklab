@@ -41,15 +41,22 @@ export function AbilityWiki({
       label: '武器专属',
     },
   ];
-  const toggle = (tag: string) =>
-    setFilters(
-      tag === '全部'
-        ? []
-        : (current) =>
-            current.includes(tag)
-              ? current.filter((item) => item !== tag)
-              : [...current, tag],
+  const clearConditions = () => {
+    setQuery('');
+    setFilters([]);
+    window.requestAnimationFrame(() => searchRef.current?.focus());
+  };
+  const toggle = (tag: string) => {
+    if (tag === '全部') {
+      clearConditions();
+      return;
+    }
+    setFilters((current) =>
+      current.includes(tag)
+        ? current.filter((item) => item !== tag)
+        : [...current, tag],
     );
+  };
   const shown = filterAbilitiesForWiki(query, filters);
   const current =
     abilities.find((ability) => ability.id === focus) ?? abilities[0];
@@ -86,7 +93,7 @@ export function AbilityWiki({
         <legend className="visually-hidden">能力组合标签筛选</legend>
         {tags.map((tag) => {
           const selected =
-            (tag.label === '全部' && !filters.length) ||
+            (tag.label === '全部' && !filters.length && !query.trim()) ||
             filters.includes(tag.label);
           return (
             <button
@@ -132,16 +139,7 @@ export function AbilityWiki({
                 <Search size={18} />
                 <b>没有符合当前组合的能力</b>
                 <span>清除搜索词和标签后可查看全部能力。</span>
-                <button
-                  type="button"
-                  onClick={() => {
-                    setQuery('');
-                    setFilters([]);
-                    window.requestAnimationFrame(() =>
-                      searchRef.current?.focus(),
-                    );
-                  }}
-                >
+                <button type="button" onClick={clearConditions}>
                   查看全部能力
                 </button>
               </output>
