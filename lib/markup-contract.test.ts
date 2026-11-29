@@ -90,6 +90,9 @@ void test('native controls and images preserve baseline markup contracts', () =>
   for (const file of roots.flatMap(collectTsxFiles)) {
     const source = readFileSync(file, 'utf8');
     const label = relative(process.cwd(), file);
+    const literalIds = new Set(
+      [...source.matchAll(/\bid=["']([^"']+)["']/g)].map((match) => match[1]),
+    );
     const sourceFile = ts.createSourceFile(
       file,
       source,
@@ -153,6 +156,18 @@ void test('native controls and images preserve baseline markup contracts', () =>
             problems.push(`${label}:${line} 搜索输入没有关联结果区域`);
           if (!getAttribute(node, 'aria-describedby'))
             problems.push(`${label}:${line} 搜索输入没有关联结果数量`);
+          for (const name of ['aria-controls', 'aria-describedby']) {
+            const reference = getLiteralAttributeValue(
+              getAttribute(node, name),
+            );
+            if (
+              reference &&
+              reference.split(/\s+/).some((id) => !literalIds.has(id))
+            )
+              problems.push(
+                `${label}:${line} 搜索输入的 ${name} 没有同文件静态目标`,
+              );
+          }
         }
         if (
           tag === 'dialog' &&
