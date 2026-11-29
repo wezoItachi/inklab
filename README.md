@@ -34,7 +34,7 @@ INKLAB 是一个面向《Splatoon 3》玩家的非官方配装研究工具，帮
 - 手柄／键鼠输入与鱿鱼滚行路径练习原型
 - 本地版本化数据仓库、逐项验证状态，以及可在正式页面展开并跳到固定上游文件的字段来源
 
-开发更新记录见 [Changelog](CHANGELOG.md)；需要维护者或实机证据的剩余工作见[人工复核与实机验证队列](docs/MANUAL_REVIEW_QUEUE.md)。
+开发更新记录见 [Changelog](CHANGELOG.md)；继续开发时从[开发交接总入口](docs/DEVELOPMENT_HANDOFF.md)开始，需要维护者或实机证据的剩余工作见[人工复核与实机验证队列](docs/MANUAL_REVIEW_QUEUE.md)。
 
 ## 本地运行
 

@@ -262,3 +262,29 @@ void test('public verification summaries stay aligned with generated counts', as
     ),
   );
 });
+
+void test('development handoff stays aligned with the active release', async () => {
+  const document = await readFile(
+    new URL('../docs/DEVELOPMENT_HANDOFF.md', import.meta.url),
+    'utf8',
+  );
+  assert.match(document, new RegExp(`参数数据集：Ver[.] ${DATA_VERSION}`));
+  assert.match(
+    document,
+    new RegExp(`兼容游戏客户端：Ver[.] ${COMPATIBLE_CLIENT_VERSION}`),
+  );
+  assert.match(document, new RegExp(`${weapons.length} 把主武器`));
+  assert.match(
+    document,
+    new RegExp(
+      `${regularSalmonWeapons.length} 把常规武器与 ${grizzcoWeapons.length} 把熊武`,
+    ),
+  );
+  assert.match(
+    document,
+    new RegExp(`${salmonWeaponPerformance.length} 把武器已有`),
+  );
+  assert.match(document, new RegExp(`${abilities.length} 项能力均有明确路由`));
+  assert.match(document, /pnpm check:release/);
+  assert.match(document, /pnpm check:public -- --history/);
+});
