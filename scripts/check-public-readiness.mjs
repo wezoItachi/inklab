@@ -149,6 +149,19 @@ if (packageMetadata.private !== true) {
   );
 }
 
+for (const [group, dependencies] of Object.entries({
+  dependencies: packageMetadata.dependencies,
+  devDependencies: packageMetadata.devDependencies,
+})) {
+  for (const [name, version] of Object.entries(dependencies ?? {})) {
+    if (!/^\d+\.\d+\.\d+(?:-[0-9A-Za-z.-]+)?$/.test(version)) {
+      failures.push(
+        `当前配置: package.json ${group}.${name} 必须使用精确版本，当前为 ${version}`,
+      );
+    }
+  }
+}
+
 const projectNodeVersion = readFileSync('.node-version', 'utf8').trim();
 if (
   projectNodeVersion !== '22.13.0' ||
