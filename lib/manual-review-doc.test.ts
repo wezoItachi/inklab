@@ -78,6 +78,29 @@ void test('manual review queue stays aligned with generated verification counts'
     document,
     new RegExp(`${definitionReady} 把仍没有可展示的射程数值`),
   );
+  const actionCycleCategory = verificationQueue.categories.find(
+    ({ category }) => category === 'action-cycle-controlled-capture-required',
+  );
+  assert.ok(actionCycleCategory);
+  assert.match(
+    document,
+    new RegExp(`共有 ${actionCycleCategory.fieldOccurrences} 个待关闭周期字段`),
+  );
+  const capabilityCategory = verificationQueue.categories.find(
+    ({ category }) =>
+      category === 'runtime-default-or-capability-observation-required',
+  );
+  assert.ok(capabilityCategory);
+  const rechargeCount = capabilityCategory.groups.find(
+    ({ key }) => key === 'canRecharge',
+  )?.count;
+  const canopyLaunchCount = capabilityCategory.groups.find(
+    ({ key }) => key === 'canLaunchCanopy',
+  )?.count;
+  assert.ok(rechargeCount);
+  assert.ok(canopyLaunchCount);
+  assert.match(document, new RegExp(`${rechargeCount} 个加特林续蓄`));
+  assert.match(document, new RegExp(`${canopyLaunchCount} 个伞面发射开关`));
 });
 
 void test('database guide stays aligned with generated verification counts', async () => {
