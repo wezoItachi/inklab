@@ -10,17 +10,17 @@ import { getAbilityModelCoverageNote } from './ability-model-coverage.ts';
 
 export const parameterSources = {
   nintendo1200: {
-    label: 'Nintendo Ver. 12.0.0 更新公告',
+    label: `Nintendo Ver. ${DATA_VERSION} 更新公告`,
     url: 'https://support.nintendo.com/jp/switch/software_support/av5ja/1200.html',
     checkedAt: '2026-11-19',
   },
   leanny1200: {
-    label: 'Leanny/splat3 12.0.0 参数快照',
+    label: `Leanny/splat3 ${DATA_VERSION} 参数快照`,
     url: 'https://github.com/Leanny/splat3/tree/b669d55e0eef1f1a7f18cb7468c636ed7746c189/data/parameter/1200',
     checkedAt: '2026-11-19',
   },
   subInkCurveCrossCheck: {
-    label: 'Leanny 12.0 参数与 Sendou.ink 分析器交叉核对',
+    label: `Leanny ${DATA_VERSION} 参数与 Sendou.ink 分析器交叉核对`,
     url: 'https://github.com/sendou-ink/sendou.ink/tree/8bcc6e48c3aec3cae9b6292137c7fc6bf811e9fc/app/features/build-analyzer',
     checkedAt: '2026-11-20',
   },
@@ -51,7 +51,7 @@ export type ParameterField = {
 export type WeaponParameterSnapshot = {
   weaponId: string;
   dataVersion: typeof DATA_VERSION;
-  upstreamSnapshotVersion: '12.0.0';
+  upstreamSnapshotVersion: typeof DATA_VERSION;
   fields: readonly ParameterField[];
 };
 
@@ -97,7 +97,7 @@ export function getWeaponParameterSnapshot(
   return {
     weaponId: weapon.id,
     dataVersion: DATA_VERSION,
-    upstreamSnapshotVersion: '12.0.0',
+    upstreamSnapshotVersion: DATA_VERSION,
     fields: [
       {
         label: '武器套装',

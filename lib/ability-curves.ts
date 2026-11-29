@@ -1,3 +1,5 @@
+import { DATA_VERSION } from './data-release.ts';
+
 export const MAX_ABILITY_POINTS = 57;
 
 export const representableAbilityPoints = Object.freeze(
@@ -147,8 +149,7 @@ const mainInkSaverCurve: AbilityCurveDefinition = {
   title: '主武器耗墨倍率',
   outputLabel: '耗墨降低',
   formulaLabel: '1 − 0.45 × AP 效果强度',
-  sourceNote:
-    '效果曲线已与 Splatoon 3 社区数据表交叉核对；武器基础耗墨来自已固定的 Leanny 12.0 数据快照。',
+  sourceNote: `效果曲线已与 Splatoon 3 社区数据表交叉核对；武器基础耗墨来自已固定的 Leanny ${DATA_VERSION} 数据快照。`,
   minimumEffectiveAp: 3,
   minimumEffectiveRule:
     '以游戏内可装备的 AP 组合为范围，取第一个能令计算结果发生变化的投入值。',
@@ -170,8 +171,7 @@ const subInkSaverCurve: AbilityCurveDefinition = {
   title: '副武器耗墨倍率（标准档）',
   outputLabel: '耗墨降低',
   formulaLabel: '按副武器第 0–4 档插值',
-  sourceNote:
-    '能力三点值与副武器档位已和 Leanny 12.0 固定快照及 Sendou.ink 构建分析器实现交叉核对；百科显示第 2 标准档，实验室按当前副武器实际档位计算。',
+  sourceNote: `能力三点值与副武器档位已和 Leanny ${DATA_VERSION} 固定快照及 Sendou.ink 构建分析器实现交叉核对；百科显示第 2 标准档，实验室按当前副武器实际档位计算。`,
   minimumEffectiveAp: 3,
   minimumEffectiveRule:
     '所有五个副武器档位在首个可装备投入 3AP 时都会改变耗墨倍率；实际完整使用次数临界点仍取决于副武器和墨水槽容量。',
@@ -193,8 +193,7 @@ const inkRecoveryCurve: AbilityCurveDefinition = {
   title: '潜墨状态回满时间',
   outputLabel: '回满时间缩短',
   formulaLabel: '潜墨 180→117 帧 · 非潜墨 600→220 帧',
-  sourceNote:
-    '百科曲线以潜墨状态为主轴；实验室同时展示潜墨与非潜墨两种回满时间。两组三点值来自 Leanny 12.0 固定快照，并与 Sendou.ink 公开分析器实现交叉核对。仅适用于普通对战，鲑鱼跑适用性继续待验证。',
+  sourceNote: `百科曲线以潜墨状态为主轴；实验室同时展示潜墨与非潜墨两种回满时间。两组三点值来自 Leanny ${DATA_VERSION} 固定快照，并与 Sendou.ink 公开分析器实现交叉核对。仅适用于普通对战，鲑鱼跑适用性继续待验证。`,
   minimumEffectiveAp: 3,
   minimumEffectiveRule:
     '首个可装备投入 3AP 会同时缩短潜墨与非潜墨回满时间；不代表所有配装都必须投入。',
@@ -216,8 +215,7 @@ const quickSuperJumpCurve: AbilityCurveDefinition = {
   title: '超级跳跃起跳准备时间',
   outputLabel: '准备时间缩短',
   formulaLabel: '准备 80→20 帧 · 飞行 138→96.6 帧',
-  sourceNote:
-    '百科曲线以起跳准备时间为主轴；实验室同时展示准备、飞行与合计时间。两组三点值来自 Leanny 12.0 固定快照，并与 Sendou.ink 公开分析器实现交叉核对。隐身跳跃会另加随距离变化、最多 60 帧的惩罚，不计入本曲线。',
+  sourceNote: `百科曲线以起跳准备时间为主轴；实验室同时展示准备、飞行与合计时间。两组三点值来自 Leanny ${DATA_VERSION} 固定快照，并与 Sendou.ink 公开分析器实现交叉核对。隐身跳跃会另加随距离变化、最多 60 帧的惩罚，不计入本曲线。`,
   minimumEffectiveAp: 3,
   minimumEffectiveRule:
     '首个可装备投入 3AP 会改变起跳准备与飞行公式；飞行阶段按完整帧显示时要到 9AP 才会由 138 帧降为 137 帧。这只是公式生效边界，不是强制配装建议。',
@@ -239,8 +237,7 @@ const swimSpeedCurve: AbilityCurveDefinition = {
   title: '鱿鱼冲刺速度（中量级基准）',
   outputLabel: '潜墨移动速度提升',
   formulaLabel: '中量级 1.92→2.40 单位/帧',
-  sourceNote:
-    '百科以中量级且未装备鱿鱼忍者为基准；实验室按当前武器的轻量／中量／重量级计算。三套能力值来自 Leanny 12.0 固定快照，并与 Sendou.ink 公开分析器实现交叉核对。鱿鱼忍者的 0.9 倍修正会在实验室单独显示。',
+  sourceNote: `百科以中量级且未装备鱿鱼忍者为基准；实验室按当前武器的轻量／中量／重量级计算。三套能力值来自 Leanny ${DATA_VERSION} 固定快照，并与 Sendou.ink 公开分析器实现交叉核对。鱿鱼忍者的 0.9 倍修正会在实验室单独显示。`,
   minimumEffectiveAp: 3,
   minimumEffectiveRule:
     '首个可装备投入 3AP 会提高三种重量级的原始游速；这是公式生效边界，不等于所有配装都必须投入。',
@@ -285,8 +282,7 @@ const actionIntensifyCurve: AbilityCurveDefinition = {
   title: '鱿鱼登顶蓄力时间',
   outputLabel: '蓄力时间缩短',
   formulaLabel: '鱿鱼登顶 45→5 帧',
-  sourceNote:
-    '百科以通用的鱿鱼登顶蓄力时间为主轴；实验室另按当前武器计算跳跃射击的额外扩散抑制。三点值、武器扩散和专用中点来自 Leanny 12.0 固定快照，并与 Sendou.ink 公开分析器实现交叉核对。鱿鱼滚行的操作窗口本轮不推算。',
+  sourceNote: `百科以通用的鱿鱼登顶蓄力时间为主轴；实验室另按当前武器计算跳跃射击的额外扩散抑制。三点值、武器扩散和专用中点来自 Leanny ${DATA_VERSION} 固定快照，并与 Sendou.ink 公开分析器实现交叉核对。鱿鱼滚行的操作窗口本轮不推算。`,
   minimumEffectiveAp: 3,
   minimumEffectiveRule:
     '首个可装备投入 3AP 会缩短鱿鱼登顶的原始蓄力时间，并在存在空中额外扩散的武器上改变扩散结果；不代表所有武器都必须投入。',
@@ -308,8 +304,7 @@ const enemyInkResistanceCurve: AbilityCurveDefinition = {
   title: '对手墨汁中的移动速度',
   outputLabel: '敌墨走速提升',
   formulaLabel: '走速 0.240→0.768 单位/帧',
-  sourceNote:
-    '百科以敌墨中的基础走速为主轴；实验室同时展示受伤前缓冲、持续伤害与累计伤害上限。四组三点值来自 Leanny 12.0 固定快照，并与 Sendou.ink 公开分析器实现交叉核对。',
+  sourceNote: `百科以敌墨中的基础走速为主轴；实验室同时展示受伤前缓冲、持续伤害与累计伤害上限。四组三点值来自 Leanny ${DATA_VERSION} 固定快照，并与 Sendou.ink 公开分析器实现交叉核对。`,
   minimumEffectiveAp: 3,
   minimumEffectiveRule:
     '首个可装备投入 3AP 会同时改变敌墨走速、受伤缓冲、持续伤害和累计伤害上限；这里只表示公式开始生效，不代表统一配装建议。',
@@ -331,8 +326,7 @@ const specialChargeCurve: AbilityCurveDefinition = {
   title: '特殊武器必要点数（200p 基准）',
   outputLabel: '必要点数降低',
   formulaLabel: '200p 基准 200→154p',
-  sourceNote:
-    '百科使用 200p 套装作为统一基准；实验室读取当前武器套装在 Ver. 12.0.0 的实际必要点数，并向上取整显示。倍率三点值与套装点数来自 Leanny 固定快照，并与 Sendou.ink 公开分析器实现交叉核对。',
+  sourceNote: `百科使用 200p 套装作为统一基准；实验室读取当前武器套装在 Ver. ${DATA_VERSION} 的实际必要点数，并向上取整显示。倍率三点值与套装点数来自 Leanny 固定快照，并与 Sendou.ink 公开分析器实现交叉核对。`,
   minimumEffectiveAp: 3,
   minimumEffectiveRule:
     '首个可装备投入 3AP 会提高倍率；由于实验室结果取整为完整点数，实际减少量仍按当前套装基础点数计算。',
@@ -357,8 +351,7 @@ const specialSaverCurve: AbilityCurveDefinition = {
   title: '被击倒时的特殊武器槽损失',
   outputLabel: '额外保留比例',
   formulaLabel: '标准损失 50%→0%',
-  sourceNote:
-    '百科以没有复活惩罚介入的标准被击倒为基准；实验室另列自身装备复活惩罚和被对手复活惩罚击倒的边界。三点值来自 Leanny 12.0 固定快照，并与 Sendou.ink 公开分析器实现交叉核对。',
+  sourceNote: `百科以没有复活惩罚介入的标准被击倒为基准；实验室另列自身装备复活惩罚和被对手复活惩罚击倒的边界。三点值来自 Leanny ${DATA_VERSION} 固定快照，并与 Sendou.ink 公开分析器实现交叉核对。`,
   minimumEffectiveAp: 3,
   minimumEffectiveRule:
     '首个可装备投入 3AP 会降低标准特殊武器槽损失；复活惩罚属于额外固定边界，不改变本站对 AP 曲线最小有效值的判定。',
@@ -380,8 +373,7 @@ const quickRespawnCurve: AbilityCurveDefinition = {
   title: '条件满足时的复活时间',
   outputLabel: '复活时间缩短',
   formulaLabel: '标准复活 450→210 帧',
-  sourceNote:
-    '只在上次复活后未击倒对手、随后被击倒时生效。百科展示没有复活惩罚与能量站介入的标准曲线；实验室另列自身或对手装备复活惩罚时的边界。三点值来自 Leanny 12.0 固定快照，并与 Sendou.ink 公开分析器实现交叉核对。',
+  sourceNote: `只在上次复活后未击倒对手、随后被击倒时生效。百科展示没有复活惩罚与能量站介入的标准曲线；实验室另列自身或对手装备复活惩罚时的边界。三点值来自 Leanny ${DATA_VERSION} 固定快照，并与 Sendou.ink 公开分析器实现交叉核对。`,
   minimumEffectiveAp: 3,
   minimumEffectiveRule:
     '首个可装备投入 3AP 会缩短满足触发条件时的复活公式；没有满足条件时不会因投入 AP 自动加速复活。',
@@ -403,8 +395,7 @@ const subResistanceCurve: AbilityCurveDefinition = {
   title: '次要武器非致命伤害倍率（重型组）',
   outputLabel: '非致命伤害降低',
   formulaLabel: '重型组 100%→50%',
-  sourceNote:
-    '百科以斯普拉炸弹、吸盘炸弹、冰壶炸弹、机器人炸弹、墨汁陷阱和鱼雷共用的重型伤害组为主轴；实验室同时展示轻型伤害、标记时间和毒雾减速等独立曲线。超过 100 的直接致命伤害不会被这条伤害倍率降低。三点值来自 Leanny 12.0 固定快照，并与 Sendou.ink 公开分析器实现交叉核对。',
+  sourceNote: `百科以斯普拉炸弹、吸盘炸弹、冰壶炸弹、机器人炸弹、墨汁陷阱和鱼雷共用的重型伤害组为主轴；实验室同时展示轻型伤害、标记时间和毒雾减速等独立曲线。超过 100 的直接致命伤害不会被这条伤害倍率降低。三点值来自 Leanny ${DATA_VERSION} 固定快照，并与 Sendou.ink 公开分析器实现交叉核对。`,
   minimumEffectiveAp: 3,
   minimumEffectiveRule:
     '首个可装备投入 3AP 会改变所有受支持的伤害、标记和毒雾影响倍率；实际少受多少伤害仍取决于命中的副武器和伤害段。',
@@ -476,8 +467,7 @@ export function getAbilityCurveDefinition(
       title: '特殊武器专属性能曲线',
       outputLabel: '请在实验室查看',
       formulaLabel: '19 种特殊武器分别计算',
-      sourceNote:
-        '特殊武器性能没有一条可代表全部大招的通用曲线。实验室已按 Ver. 12.0.0 具名字段为 19 种特殊武器开放 32 个指标，不用其中一种大招冒充统一百分比。',
+      sourceNote: `特殊武器性能没有一条可代表全部大招的通用曲线。实验室已按 Ver. ${DATA_VERSION} 具名字段为 19 种特殊武器开放 32 个指标，不用其中一种大招冒充统一百分比。`,
       minimumEffectiveAp: null,
       minimumEffectiveRule:
         '首个可装备投入为 3AP，但具体收益与单位必须在实验室结合当前特殊武器判断。',

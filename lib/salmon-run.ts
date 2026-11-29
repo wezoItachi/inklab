@@ -1,5 +1,6 @@
 import { weapons, type WeaponFamily } from './weapon-catalog.ts';
 import salmonWeaponNamesJson from '../database/salmon-weapon-names.v12.0.0.json' with { type: 'json' };
+import { DATA_VERSION } from './data-release.ts';
 
 export type SalmonRole = 'frontline' | 'flex' | 'ranged' | 'control';
 export type SalmonWeaponTag =
@@ -254,7 +255,7 @@ const regularSalmonBases = weapons.filter(
     !weapon.upstreamRowId.includes('Scope'),
 );
 
-/** Regular Salmon Run main-weapon chassis for Ver. 12.0.0. */
+/** Regular Salmon Run main-weapon chassis for the active dataset. */
 export const regularSalmonWeapons: readonly SalmonWeapon[] =
   regularSalmonBases.map((weapon) => {
     const curated = curatedSalmonWeapons.find(
@@ -265,7 +266,7 @@ export const regularSalmonWeapons: readonly SalmonWeapon[] =
       throw new Error(
         `Missing Salmon Run English name: ${weapon.upstreamRowId}`,
       );
-    const parameterSource = `Ver. 12.0.0 / ${weapon.upstreamRowId}`;
+    const parameterSource = `Ver. ${DATA_VERSION} / ${weapon.upstreamRowId}`;
     if (curated)
       return {
         ...curated,
@@ -287,7 +288,7 @@ export const regularSalmonWeapons: readonly SalmonWeapon[] =
   });
 
 /**
- * The eight Grizzco weapons present in Leanny's Ver. 12.0.0 catalog. Their
+ * The eight Grizzco weapons present in Leanny's active catalog. Their
  * `_Coop` parameter files exist upstream, but INKLAB has not normalized or
  * verified DPS yet, so exact performance values intentionally remain empty.
  */

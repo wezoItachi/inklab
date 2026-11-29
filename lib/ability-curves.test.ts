@@ -8,6 +8,27 @@ import {
   hasVerifiedAbilityCurve,
   representableAbilityPoints,
 } from './ability-curves.ts';
+import { DATA_VERSION } from './data-release.ts';
+
+void test('ability source notes use the active dataset identity', () => {
+  for (const abilityId of [
+    'ism',
+    'iss',
+    'iru',
+    'qsj',
+    'ssu',
+    'ia',
+    'inkres',
+    'scu',
+    'ss',
+    'qr',
+    'subr',
+  ]) {
+    const sourceNote = getAbilityCurveDefinition(abilityId).sourceNote;
+    assert.match(sourceNote, /Leanny/);
+    assert.match(sourceNote, new RegExp(DATA_VERSION.replaceAll('.', '\\.')));
+  }
+});
 
 void test('main ink saver is exposed through the shared verified curve protocol', () => {
   const definition = getAbilityCurveDefinition('ism');

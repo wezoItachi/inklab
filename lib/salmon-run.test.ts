@@ -13,6 +13,7 @@ import {
   selectActiveRotation,
 } from './salmon-run.ts';
 import { parseSalmonRotations } from './salmon-schedule.ts';
+import { DATA_VERSION } from './data-release.ts';
 
 void test('default Salmon Run composition remains valid after catalog updates', () => {
   const catalogIds = new Set(salmonWeapons.map(({ id }) => id));
@@ -62,6 +63,12 @@ void test('salmon weapon draft has unique ids and explicit tags', () => {
   );
   assert.equal(
     regularSalmonWeapons.every((item) => item.parameterSource !== null),
+    true,
+  );
+  assert.equal(
+    regularSalmonWeapons.every((item) =>
+      item.parameterSource?.startsWith(`Ver. ${DATA_VERSION} / `),
+    ),
     true,
   );
   assert.deepEqual(
