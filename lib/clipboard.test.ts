@@ -21,6 +21,32 @@ void test('clipboard writer succeeds without invoking the fallback', async () =>
   assert.equal(fallbackCalls, 0);
 });
 
+void test('browser clipboard is discovered when no writer is injected', async () => {
+  const navigatorDescriptor = Object.getOwnPropertyDescriptor(
+    globalThis,
+    'navigator',
+  );
+  let copied = '';
+  Object.defineProperty(globalThis, 'navigator', {
+    configurable: true,
+    value: {
+      clipboard: {
+        writeText: async (text: string) => {
+          copied = text;
+        },
+      },
+    },
+  });
+  try {
+    assert.equal(await copyTextToClipboard('auto-writer'), true);
+    assert.equal(copied, 'auto-writer');
+  } finally {
+    if (navigatorDescriptor)
+      Object.defineProperty(globalThis, 'navigator', navigatorDescriptor);
+    else Reflect.deleteProperty(globalThis, 'navigator');
+  }
+});
+
 void test('clipboard rejection falls back without losing the share text', async () => {
   let fallbackText = '';
   const result = await copyTextToClipboard('share-url', {
@@ -207,6 +233,60 @@ void test('legacy selection failures still remove the temporary input', async ()
     );
     assert.equal(textareaRemoved, true);
     assert.equal(focusRestored, true);
+  } finally {
+    if (documentDescriptor)
+      Object.defineProperty(globalThis, 'document', documentDescriptor);
+    else Reflect.deleteProperty(globalThis, 'document');
+    if (htmlElementDescriptor)
+      Object.defineProperty(globalThis, 'HTMLElement', htmlElementDescriptor);
+    else Reflect.deleteProperty(globalThis, 'HTMLElement');
+  }
+});
+
+void test('legacy cleanup failures do not replace a successful copy result', async () => {
+  const documentDescriptor = Object.getOwnPropertyDescriptor(
+    globalThis,
+    'document',
+  );
+  const htmlElementDescriptor = Object.getOwnPropertyDescriptor(
+    globalThis,
+    'HTMLElement',
+  );
+
+  class FakeHTMLElement {
+    focus() {
+      throw new Error('focus blocked');
+    }
+  }
+  const textarea = {
+    value: '',
+    readOnly: false,
+    tabIndex: 0,
+    style: { position: '', opacity: '' },
+    setAttribute() {},
+    select() {},
+    remove() {
+      throw new Error('remove blocked');
+    },
+  };
+  Object.defineProperty(globalThis, 'HTMLElement', {
+    configurable: true,
+    value: FakeHTMLElement,
+  });
+  Object.defineProperty(globalThis, 'document', {
+    configurable: true,
+    value: {
+      activeElement: new FakeHTMLElement(),
+      createElement: () => textarea,
+      body: { appendChild() {} },
+      execCommand: () => true,
+    },
+  });
+  try {
+    assert.equal(
+      await copyTextToClipboard('share-url', { clipboard: null }),
+      true,
+    );
   } finally {
     if (documentDescriptor)
       Object.defineProperty(globalThis, 'document', documentDescriptor);
