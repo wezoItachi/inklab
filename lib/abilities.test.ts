@@ -1,5 +1,6 @@
 import assert from 'node:assert/strict';
 import { existsSync } from 'node:fs';
+import { readdir } from 'node:fs/promises';
 import test from 'node:test';
 import {
   abilities,
@@ -35,6 +36,23 @@ void test('every ability has a local icon asset', () => {
       `missing icon for ${id}`,
     );
   });
+});
+
+void test('ability icon directory contains exactly the registered assets', async () => {
+  const registered = Object.values(abilityAssetCodes)
+    .map((code) => `${code}.avif`)
+    .sort();
+  const files = (
+    await readdir(new URL('../public/assets/abilities/', import.meta.url), {
+      withFileTypes: true,
+    })
+  )
+    .filter((entry) => entry.isFile())
+    .map((entry) => entry.name)
+    .sort();
+
+  assert.deepEqual(files, registered);
+  assert.equal(new Set(registered).size, abilities.length);
 });
 
 void test('ability lookup and asset URLs fail safely', () => {

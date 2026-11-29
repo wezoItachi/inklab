@@ -4,6 +4,7 @@ import test from 'node:test';
 import gapReport from '../database/battle-parameter-gap-report.v12.0.0.json' with { type: 'json' };
 import verificationQueue from '../database/battle-parameter-verification-queue.v12.0.0.json' with { type: 'json' };
 import { actionIntensifyData } from './action-intensify.ts';
+import { abilities } from './abilities.ts';
 import { analyzeMainWeaponRangeEvidence } from './main-weapon-range-evidence.ts';
 import { actionMovementData } from './movement-speed.ts';
 import { salmonTargets, salmonWeaponPerformance } from './salmon-pressure.ts';
@@ -235,6 +236,11 @@ void test('public verification summaries stay aligned with generated counts', as
     new RegExp(
       `${specialGaugeData.records.length} 套已固定实际特殊武器必要点数`,
     ),
+  );
+  assert.match(authorization, new RegExp(`${abilities.length} 个装备能力图标`));
+  assert.match(
+    dataGuide,
+    new RegExp(`文件范围：${abilities.length} 个装备能力图标`),
   );
   assert.match(
     transition,
