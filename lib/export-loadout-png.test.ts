@@ -2,6 +2,7 @@ import assert from 'node:assert/strict';
 import test from 'node:test';
 import {
   canvasToPngBlob,
+  formatExportDataVersionLabel,
   formatExportSlotAp,
   getExportLoadoutAp,
   sanitizePngFilename,
@@ -57,6 +58,10 @@ void test('PNG export reports actual equipped AP and labels empty slots honestly
   assert.equal(getExportLoadoutAp(slots), 13);
   assert.equal(formatExportSlotAp(10), '10AP');
   assert.equal(formatExportSlotAp(0), '未装备');
+  assert.equal(
+    formatExportDataVersionLabel('12.0.0'),
+    '非官方玩家工具 · 参数 Ver. 12.0.0',
+  );
 });
 
 void test('PNG encoding resolves, rejects null output, and times out safely', async () => {

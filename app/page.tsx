@@ -735,7 +735,7 @@ export default function Home() {
         note:
           normalizeCardText(cardNote, 70) ||
           `围绕 ${weapon.name} 的 ${currentPresetName} 方向继续微调。`,
-        version: DATA_VERSION,
+        dataVersion: DATA_VERSION,
         weapon: {
           name: weapon.name,
           badge: weapon.badge,

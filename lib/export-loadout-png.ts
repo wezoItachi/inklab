@@ -15,7 +15,7 @@ export type LoadoutCardData = {
   author: string;
   tags: string[];
   note: string;
-  version: string;
+  dataVersion: string;
   weapon: {
     name: string;
     badge: string;
@@ -36,6 +36,10 @@ export function getExportLoadoutAp(slots: readonly ExportSlot[]) {
 
 export function formatExportSlotAp(ap: number) {
   return ap > 0 ? `${ap}AP` : '未装备';
+}
+
+export function formatExportDataVersionLabel(dataVersion: string) {
+  return `非官方玩家工具 · 参数 Ver. ${dataVersion}`;
 }
 
 export function sanitizePngFilename(value: string) {
@@ -311,7 +315,7 @@ export async function exportLoadoutPng(data: LoadoutCardData) {
   context.font = `700 13px ${font}`;
   context.fillText('配装实验室', 190, 36);
   context.textAlign = 'right';
-  context.fillText(`非官方玩家工具 · Ver. ${data.version}`, 1152, 36);
+  context.fillText(formatExportDataVersionLabel(data.dataVersion), 1152, 36);
   context.textAlign = 'left';
 
   context.fillStyle = colors.purple;
