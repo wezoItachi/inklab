@@ -11,6 +11,10 @@ void test('health route exposes only stable public service metadata', async () =
     status: 'ok',
     service: 'inklab',
     schemaVersion: 1,
-    gameData: { version: '12.0.0', updatedAt: '2026-11-22' },
+    gameData: {
+      version: '12.0.0',
+      compatibleClientVersion: '12.0.1',
+      updatedAt: '2026-11-22',
+    },
   });
 });

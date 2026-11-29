@@ -2,6 +2,7 @@
   "schemaVersion": 1,
   "databaseId": "inklab-core",
   "gameVersion": "12.0.0",
+  "compatibleClientVersion": "12.0.1",
   "updatedAt": "2026-11-22",
   "scope": "full-weapon-catalog-partial-parameters",
   "records": {

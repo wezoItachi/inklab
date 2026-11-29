@@ -21,6 +21,7 @@ import {
   Zap,
 } from 'lucide-react';
 import {
+  COMPATIBLE_CLIENT_VERSION,
   DATA_VERSION,
   DATA_UPDATED_AT,
   getWeapon,
@@ -879,7 +880,8 @@ export default function Home() {
           {pageMeta.code} / {pageMeta.label}
         </b>
         <span>
-          DATASET / VER.{DATA_VERSION} · {DATA_UPDATED_AT}
+          CLIENT / VER.{COMPATIBLE_CLIENT_VERSION} · DATASET / VER.
+          {DATA_VERSION} · {DATA_UPDATED_AT}
         </span>
         <span>SESSION / LOCAL</span>
       </div>
@@ -1682,7 +1684,7 @@ export default function Home() {
                         <h2>{weapon.name} 的配装结果</h2>
                       </div>
                       <span>
-                        <i /> 游戏版本 {DATA_VERSION}
+                        <i /> 参数版本 {DATA_VERSION}
                       </span>
                     </div>
                     <div className="context-strip">
@@ -2002,7 +2004,9 @@ export default function Home() {
           >
             Data provided by Lean
           </a>
-          <em>Ver. {DATA_VERSION}</em>
+          <em aria-label={`参数数据版本 ${DATA_VERSION}`}>
+            Ver. {DATA_VERSION}
+          </em>
         </span>
       </footer>
     </main>

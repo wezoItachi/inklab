@@ -14,6 +14,7 @@ export async function GET() {
       schemaVersion: 1,
       gameData: {
         version: databaseManifest.gameVersion,
+        compatibleClientVersion: databaseManifest.compatibleClientVersion,
         updatedAt: databaseManifest.updatedAt,
       },
     },

@@ -12,12 +12,12 @@ export function ParameterStatusStrip({
   return (
     <section
       className="parameter-status"
-      aria-label={`Ver. ${snapshot.gameVersion} 参数验证状态`}
+      aria-label={`Ver. ${snapshot.dataVersion} 参数验证状态`}
     >
       <div className="parameter-status-head">
         <b>参数可信度</b>
         <span>
-          游戏 {snapshot.gameVersion} · 上游结构化快照暂至{' '}
+          参数数据集 {snapshot.dataVersion} · 上游结构化快照暂至{' '}
           {snapshot.upstreamSnapshotVersion}
         </span>
       </div>

@@ -1,6 +1,7 @@
 import assert from 'node:assert/strict';
 import test from 'node:test';
 import {
+  COMPATIBLE_CLIENT_VERSION,
   DATA_VERSION,
   DATA_UPDATED_AT,
   DATASET_STATUS,
@@ -12,6 +13,7 @@ import {
 
 void test('complete 12.0 weapon catalog covers all families', () => {
   assert.equal(DATA_VERSION, '12.0.0');
+  assert.equal(COMPATIBLE_CLIENT_VERSION, '12.0.1');
   assert.equal(DATA_UPDATED_AT, '2026-11-22');
   assert.equal(DATASET_STATUS, 'full-weapon-catalog-partial-parameters');
   assert.equal(weapons.length, 174);

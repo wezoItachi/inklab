@@ -6,6 +6,7 @@ import {
 } from '../database/schema.ts';
 import { weaponCatalogDatabases } from './weapon-catalog.ts';
 export {
+  COMPATIBLE_CLIENT_VERSION,
   DATA_VERSION,
   DATA_UPDATED_AT,
   DATASET_STATUS,

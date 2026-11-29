@@ -34,6 +34,7 @@ import {
 void test('database manifest keeps game data and authorization boundaries explicit', () => {
   assert.equal(manifest.databaseId, 'inklab-core');
   assert.equal(manifest.gameVersion, mainWeaponDocument.gameVersion);
+  assert.equal(manifest.compatibleClientVersion, '12.0.1');
   assert.equal(manifest.records.mainWeapons, 'main-weapons.v12.0.0.json');
   assert.equal(
     manifest.records.mainWeaponParameters,
@@ -105,6 +106,18 @@ void test('database manifest keeps game data and authorization boundaries explic
     manifest.authorization.sendouAbilityAssets,
     'permission-without-attribution',
   );
+  assert.match(manifest.gameVersion, /^\d+\.\d+\.\d+$/);
+  assert.match(manifest.compatibleClientVersion, /^\d+\.\d+\.\d+$/);
+  const numericVersion = (version: string) => {
+    const [major, minor, patch] = version
+      .split('.')
+      .map((part) => Number.parseInt(part, 10));
+    return major * 1_000_000 + minor * 1_000 + patch;
+  };
+  assert.ok(
+    numericVersion(manifest.compatibleClientVersion) >=
+      numericVersion(manifest.gameVersion),
+  );
 });
 
 void test('source index keeps unique HTTPS references and valid review metadata', () => {
@@ -134,6 +147,16 @@ void test('source index keeps unique HTTPS references and valid review metadata'
     if ('sourceCommit' in source && typeof source.sourceCommit === 'string')
       assert.match(source.sourceCommit, /^[a-f0-9]{40}$/);
   }
+});
+
+void test('compatible client version has an official release-note record', () => {
+  const source = sourcesDocument.sources.find(
+    ({ id }) => id === `nintendo-${manifest.compatibleClientVersion}-notes`,
+  );
+  assert.ok(source);
+  assert.equal(source.kind, 'official-release-notes');
+  assert.equal(source.authorization, 'public-reference');
+  assert.match(source.url ?? '', /^https:\/\/support\.nintendo\.com\//);
 });
 
 void test('battle parameter gap audit accounts for every normalized field', () => {

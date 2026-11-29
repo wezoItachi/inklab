@@ -50,7 +50,7 @@ export type ParameterField = {
 
 export type WeaponParameterSnapshot = {
   weaponId: string;
-  gameVersion: typeof DATA_VERSION;
+  dataVersion: typeof DATA_VERSION;
   upstreamSnapshotVersion: '12.0.0';
   fields: readonly ParameterField[];
 };
@@ -96,7 +96,7 @@ export function getWeaponParameterSnapshot(
   const verificationRoutes = getWeaponVerificationRouteSummary(weapon.id);
   return {
     weaponId: weapon.id,
-    gameVersion: DATA_VERSION,
+    dataVersion: DATA_VERSION,
     upstreamSnapshotVersion: '12.0.0',
     fields: [
       {

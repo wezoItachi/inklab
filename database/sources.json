@@ -1,6 +1,15 @@
 {
   "sources": [
     {
+      "id": "nintendo-12.0.1-notes",
+      "kind": "official-release-notes",
+      "label": "Nintendo Ver. 12.0.1 更新公告",
+      "url": "https://support.nintendo.com/jp/switch/software_support/av5ja/1201.html",
+      "checkedAt": "2026-11-29",
+      "authorization": "public-reference",
+      "scope": "客户端兼容版本；公告仅记载蛮颓比赛（挑战）的匹配修复，并说明可与 Ver. 12.0.0 共用对战回放"
+    },
+    {
       "id": "nintendo-12.0.0-notes",
       "kind": "official-release-notes",
       "label": "Nintendo Ver. 12.0.0 更新公告",

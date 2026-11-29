@@ -5,6 +5,9 @@ import { fileURLToPath } from 'node:url';
 import { dirname, extname, join, resolve } from 'node:path';
 
 const root = resolve(dirname(fileURLToPath(import.meta.url)), '..');
+const databaseManifest = JSON.parse(
+  readFileSync(join(root, 'database', 'manifest.json'), 'utf8'),
+);
 const port = await new Promise((resolvePort, rejectPort) => {
   const server = createServer();
   server.once('error', rejectPort);
@@ -205,8 +208,10 @@ try {
     healthBody.status !== 'ok' ||
     healthBody.service !== 'inklab' ||
     healthBody.schemaVersion !== 1 ||
-    typeof healthBody.gameData?.version !== 'string' ||
-    typeof healthBody.gameData?.updatedAt !== 'string'
+    healthBody.gameData?.version !== databaseManifest.gameVersion ||
+    healthBody.gameData?.compatibleClientVersion !==
+      databaseManifest.compatibleClientVersion ||
+    healthBody.gameData?.updatedAt !== databaseManifest.updatedAt
   ) {
     throw new Error(
       `健康检查响应无效：${health.status} ${JSON.stringify(healthBody)}`,

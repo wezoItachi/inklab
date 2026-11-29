@@ -44,6 +44,8 @@ const kitsByWeaponId = new Map(
 );
 
 export const DATA_VERSION = mainWeaponDatabase.gameVersion;
+export const COMPATIBLE_CLIENT_VERSION =
+  databaseManifest.compatibleClientVersion;
 export const DATA_UPDATED_AT = databaseManifest.updatedAt;
 export const DATASET_STATUS = mainWeaponDatabase.datasetStatus;
 export const WEAPON_FAMILIES: readonly WeaponFamily[] = [
