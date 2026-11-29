@@ -66,6 +66,7 @@ import { AbilityIcon } from '@/components/ability-icon';
 import { CommunitySamplePanel } from '@/components/community-sample-panel';
 import {
   buildLoadoutShareUrl,
+  encodeLoadoutBuildKey,
   encodeLoadoutQuery,
   hasLoadoutShareQuery,
   LOCAL_LOADOUT_KEY,
@@ -448,13 +449,12 @@ export default function Home() {
   const explainedRecommendation =
     recommendations[explainedRecommendationIndex] ?? null;
   const currentPresetName = recommendations[activePreset]?.name ?? '自定义配装';
-  const currentShareStateKey = encodeLoadoutQuery({
+  const currentBuildStateKey = encodeLoadoutBuildKey({
     weaponId,
     slots,
-    focusAbilityId: focus,
   });
   const activeImportedShare =
-    importedShare?.stateKey === currentShareStateKey ? importedShare : null;
+    importedShare?.stateKey === currentBuildStateKey ? importedShare : null;
   const importedDataVersion = activeImportedShare?.dataVersion ?? null;
   const importedDataSource = activeImportedShare?.source ?? null;
   useEffect(() => {
@@ -493,10 +493,9 @@ export default function Home() {
           setImportedShare({
             dataVersion: restoredDataVersion,
             source: restored.source,
-            stateKey: encodeLoadoutQuery({
+            stateKey: encodeLoadoutBuildKey({
               weaponId: restored.state.weaponId,
               slots: restored.state.slots,
-              focusAbilityId: restored.state.focus,
             }),
           });
       }

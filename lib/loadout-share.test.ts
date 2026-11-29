@@ -6,6 +6,7 @@ import { clearLoadout } from './loadouts.ts';
 import {
   buildLoadoutShareUrl,
   decodeLoadoutQuery,
+  encodeLoadoutBuildKey,
   encodeLoadoutQuery,
   getLoadoutShareDataVersion,
   hasLoadoutShareQuery,
@@ -54,6 +55,28 @@ void test('share query preserves the selected ability analysis', () => {
   assert.deepEqual(
     decodeLoadoutQuery(encodeLoadoutQuery(state), weaponIds, abilityIds),
     state,
+  );
+});
+
+void test('build identity ignores the currently viewed analysis only', () => {
+  const state = {
+    weaponId: weapons[2].id,
+    slots: clonePresetSlots(1),
+  };
+  const viewedState = { ...state, focusAbilityId: 'ism' };
+  assert.equal(
+    encodeLoadoutBuildKey(state),
+    encodeLoadoutBuildKey(viewedState),
+  );
+  assert.notEqual(
+    encodeLoadoutBuildKey(state),
+    encodeLoadoutBuildKey({ ...state, weaponId: weapons[3].id }),
+  );
+  const changedSlots = clonePresetSlots(1);
+  changedSlots[1] = ['qsj', 3];
+  assert.notEqual(
+    encodeLoadoutBuildKey(state),
+    encodeLoadoutBuildKey({ ...state, slots: changedSlots }),
   );
 });
 

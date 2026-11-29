@@ -37,6 +37,13 @@ export function encodeLoadoutQuery({
   return query.toString();
 }
 
+export function encodeLoadoutBuildKey({
+  weaponId,
+  slots,
+}: Pick<ShareableLoadout, 'weaponId' | 'slots'>) {
+  return encodeLoadoutQuery({ weaponId, slots });
+}
+
 export function buildLoadoutShareUrl(
   origin: string,
   pathname: string,
