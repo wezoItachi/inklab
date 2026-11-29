@@ -1,5 +1,6 @@
 import type { EditableLoadoutSlot } from './loadouts.ts';
 import { canPlaceAbilityInSlot } from './abilities.ts';
+import { DATA_VERSION } from './weapon-catalog.ts';
 
 export const LOCAL_LOADOUT_KEY = 'inklab:loadout:v1';
 const MAX_ENCODED_SLOTS_LENGTH = 512;
@@ -16,7 +17,7 @@ const legacyWeaponIdAliases: Readonly<Record<string, string>> = {
 };
 
 function hasDuplicateLoadoutFields(query: URLSearchParams) {
-  return ['v', 'w', 'g', 'a'].some((key) => query.getAll(key).length > 1);
+  return ['v', 'd', 'w', 'g', 'a'].some((key) => query.getAll(key).length > 1);
 }
 
 export function encodeLoadoutQuery({
@@ -26,6 +27,7 @@ export function encodeLoadoutQuery({
 }: ShareableLoadout) {
   const query = new URLSearchParams();
   query.set('v', '1');
+  query.set('d', DATA_VERSION);
   query.set('w', weaponId);
   query.set(
     'g',
@@ -50,6 +52,12 @@ export function hasLoadoutShareQuery(search: string) {
   return query.has('w') && query.has('g');
 }
 
+export function getLoadoutShareDataVersion(search: string) {
+  const query = new URLSearchParams(search);
+  const version = query.get('d');
+  return version && /^\d+\.\d+\.\d+$/.test(version) ? version : undefined;
+}
+
 export function decodeLoadoutQuery(
   search: string,
   weaponIds: ReadonlySet<string>,
@@ -60,6 +68,9 @@ export function decodeLoadoutQuery(
   if (hasDuplicateLoadoutFields(query)) return undefined;
   const version = query.get('v');
   if (version !== null && version !== '1') return undefined;
+  const dataVersion = query.get('d');
+  if (dataVersion !== null && !/^\d+\.\d+\.\d+$/.test(dataVersion))
+    return undefined;
   const encodedWeaponId = query.get('w');
   const weaponId = encodedWeaponId
     ? (legacyWeaponIdAliases[encodedWeaponId] ?? encodedWeaponId)

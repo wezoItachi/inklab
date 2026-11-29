@@ -7,6 +7,7 @@ import {
   buildLoadoutShareUrl,
   decodeLoadoutQuery,
   encodeLoadoutQuery,
+  getLoadoutShareDataVersion,
   hasLoadoutShareQuery,
 } from './loadout-share.ts';
 import { weapons } from './weapons.ts';
@@ -140,6 +141,8 @@ void test('share query marks the current schema and rejects unknown versions', (
     slots: clonePresetSlots(0),
   });
   assert.equal(new URLSearchParams(current).get('v'), '1');
+  assert.equal(new URLSearchParams(current).get('d'), '12.0.0');
+  assert.equal(getLoadoutShareDataVersion(current), '12.0.0');
   assert.equal(
     decodeLoadoutQuery(current.replace('v=1', 'v=2'), weaponIds, abilityIds),
     undefined,
@@ -148,6 +151,30 @@ void test('share query marks the current schema and rejects unknown versions', (
   assert.ok(
     decodeLoadoutQuery(current.replace('v=1&', ''), weaponIds, abilityIds),
   );
+  assert.ok(
+    decodeLoadoutQuery(
+      current.replace('v=1&d=12.0.0&', ''),
+      weaponIds,
+      abilityIds,
+    ),
+  );
+  assert.ok(
+    decodeLoadoutQuery(
+      current.replace('d=12.0.0', 'd=11.3.0'),
+      weaponIds,
+      abilityIds,
+    ),
+  );
+  assert.equal(
+    decodeLoadoutQuery(
+      current.replace('d=12.0.0', 'd=invalid'),
+      weaponIds,
+      abilityIds,
+    ),
+    undefined,
+  );
+  assert.equal(getLoadoutShareDataVersion('?d=invalid'), undefined);
+  assert.equal(getLoadoutShareDataVersion('?w=x&g=y'), undefined);
 });
 
 void test('share query rejects ambiguous duplicate loadout fields', () => {
@@ -158,6 +185,7 @@ void test('share query rejects ambiguous duplicate loadout fields', () => {
 
   for (const duplicate of [
     `${current}&v=1`,
+    `${current}&d=12.0.0`,
     `${current}&w=${weapons[1].id}`,
     `${current}&g=${encodeURIComponent('_.10')}`,
     `${current}&a=ism&a=iss`,
