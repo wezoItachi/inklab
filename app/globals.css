@@ -594,6 +594,11 @@ button {
   progress {
     forced-color-adjust: auto;
   }
+  .imported-version-warning {
+    border: 2px solid CanvasText !important;
+    background: Canvas !important;
+    color: CanvasText !important;
+  }
 }
 .presets > button.picked {
   border: 2px solid var(--purple);
