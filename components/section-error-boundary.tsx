@@ -38,7 +38,13 @@ export class SectionErrorBoundary extends Component<
         <div className="section-error-actions">
           <button
             type="button"
-            onClick={() => this.setState({ failed: false })}
+            onClick={() =>
+              this.setState({ failed: false }, () =>
+                window.requestAnimationFrame(() =>
+                  document.getElementById('workspace-start')?.focus(),
+                ),
+              )
+            }
           >
             <RefreshCw size={15} /> 重试当前分区
           </button>

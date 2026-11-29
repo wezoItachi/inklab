@@ -20,7 +20,15 @@ export default function RouteError({ reset }: { reset: () => void }) {
         <h1>当前实验区载入失败</h1>
         <p>错误详情不会自动上传；重试不会主动清除浏览器里保存的配装。</p>
         <div className="section-error-actions">
-          <button type="button" onClick={reset}>
+          <button
+            type="button"
+            onClick={() => {
+              reset();
+              window.requestAnimationFrame(() =>
+                document.getElementById('workspace-start')?.focus(),
+              );
+            }}
+          >
             <RefreshCw size={15} /> 重试载入
           </button>
           <button

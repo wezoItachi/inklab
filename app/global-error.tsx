@@ -19,7 +19,15 @@ export default function GlobalError({ reset }: { reset: () => void }) {
             <h1>实验室界面未能完整启动</h1>
             <p>本次错误不会自动上传；重试不会主动清除浏览器里保存的配装。</p>
             <div className="section-error-actions">
-              <button type="button" onClick={reset}>
+              <button
+                type="button"
+                onClick={() => {
+                  reset();
+                  window.requestAnimationFrame(() =>
+                    document.getElementById('workspace-start')?.focus(),
+                  );
+                }}
+              >
                 重试启动
               </button>
               <button
