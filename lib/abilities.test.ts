@@ -1,6 +1,6 @@
 import assert from 'node:assert/strict';
 import { existsSync } from 'node:fs';
-import { readdir } from 'node:fs/promises';
+import { readFile, readdir } from 'node:fs/promises';
 import test from 'node:test';
 import {
   abilities,
@@ -53,6 +53,16 @@ void test('ability icon directory contains exactly the registered assets', async
 
   assert.deepEqual(files, registered);
   assert.equal(new Set(registered).size, abilities.length);
+  for (const file of registered) {
+    const bytes = await readFile(
+      new URL(`../public/assets/abilities/${file}`, import.meta.url),
+    );
+    assert.equal(
+      bytes.subarray(4, 12).toString('ascii'),
+      'ftypavif',
+      `${file} must remain an AVIF file`,
+    );
+  }
 });
 
 void test('ability lookup and asset URLs fail safely', () => {
