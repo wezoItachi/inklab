@@ -1318,6 +1318,19 @@ export default function Home() {
                             </span>
                           </>
                         )}
+                        <p className="share-scope-note">
+                          分享链接包含当前武器、12 个槽位（当前 {equippedAp}
+                          AP）与正在查看的能力；不包含配装图作者、标签或备注。
+                        </p>
+                        {shareStatus === 'error' ? (
+                          <p className="share-copy-feedback">
+                            链接已写入浏览器地址栏，可直接从地址栏复制。
+                          </p>
+                        ) : shareStatus === 'unavailable' ? (
+                          <p className="share-copy-feedback error">
+                            浏览器阻止了剪贴板与地址更新，请检查权限后重试。
+                          </p>
+                        ) : null}
                       </div>
                       <div className="loadout-actions">
                         <button
@@ -1357,10 +1370,6 @@ export default function Home() {
                         </button>
                         <b>{equippedAp} / 57 AP</b>
                       </div>
-                      <p className="share-scope-note">
-                        分享链接包含当前武器、12 个槽位（当前 {equippedAp}
-                        AP）与正在查看的能力；不包含配装图作者、标签或备注。
-                      </p>
                     </div>
                     <div className="gear-stack compact-gears">
                       {['头部', '服装', '鞋子'].map((g, r) => (

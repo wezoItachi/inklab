@@ -1373,6 +1373,16 @@ button {
   font-size: 8px;
   line-height: 1.5;
 }
+.share-copy-feedback {
+  margin: 5px 0 0;
+  color: #6548d6;
+  font-size: 8px;
+  font-weight: 700;
+  line-height: 1.5;
+}
+.share-copy-feedback.error {
+  color: #a13737;
+}
 .analysis-summary h3 {
   font-size: 12px;
   margin: 0 0 9px;

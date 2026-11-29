@@ -397,6 +397,15 @@ export function SchemeLibrary({
                     <Zap size={14} /> 打开实验室微调
                   </button>
                 </div>
+                {copyStatus === `error:${scheme.id}` ? (
+                  <p className="share-copy-feedback">
+                    链接已写入浏览器地址栏，可直接从地址栏复制。
+                  </p>
+                ) : copyStatus === `unavailable:${scheme.id}` ? (
+                  <p className="share-copy-feedback error">
+                    浏览器阻止了剪贴板与地址更新，请检查权限后重试。
+                  </p>
+                ) : null}
               </article>
             );
           })}
