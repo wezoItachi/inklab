@@ -61,10 +61,12 @@ export function SchemeLibrary({
           : [...values, value],
       } as SchemeFilters;
     });
-  const clearFilters = () => {
+  const clearConditions = () => {
+    setQuery('');
     setFilters({ tags: [], modes: [], weaponIds: [] });
     window.requestAnimationFrame(() => searchRef.current?.focus());
   };
+  const hasActiveConditions = activeFilterCount > 0 || query.trim().length > 0;
   const visibleSchemes = exampleSchemes.filter(
     (scheme) =>
       schemeMatchesFilters(scheme, filters) &&
@@ -172,10 +174,12 @@ export function SchemeLibrary({
           </div>
           <button
             type="button"
-            onClick={clearFilters}
-            disabled={activeFilterCount === 0}
+            onClick={clearConditions}
+            disabled={!hasActiveConditions}
           >
-            清除筛选 {activeFilterCount > 0 ? `(${activeFilterCount})` : ''}
+            清除全部条件
+            {activeFilterCount > 0 ? ` (${activeFilterCount} 个标签)` : ''}
+            {query.trim() ? '（含搜索词）' : ''}
           </button>
         </header>
         <FilterRow label="方案标签">
@@ -400,13 +404,7 @@ export function SchemeLibrary({
               <Search size={20} />
               <b>没有匹配的示例</b>
               <span>换一个武器名称或玩法标签试试。</span>
-              <button
-                type="button"
-                onClick={() => {
-                  setQuery('');
-                  clearFilters();
-                }}
-              >
+              <button type="button" onClick={clearConditions}>
                 查看全部示例
               </button>
             </output>
