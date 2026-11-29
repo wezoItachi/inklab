@@ -1,6 +1,9 @@
 import { Check, TrendingUp } from 'lucide-react';
 import type { Ability } from '@/lib/abilities';
-import { analyzeActionIntensify } from '@/lib/action-intensify';
+import {
+  actionIntensifyData,
+  analyzeActionIntensify,
+} from '@/lib/action-intensify';
 import type { Weapon } from '@/lib/weapon-catalog';
 import { AbilityIcon } from './ability-icon';
 
@@ -117,8 +120,10 @@ export function ActionIntensifyPanel({
       </p>
       <p className="effect-source">
         <Check size={13} />
-        鱿鱼登顶蓄力、地面／跳跃扩散和 17 组武器专用中点来自 Leanny Ver. 12.0.0
-        固定快照，并经 Sendou.ink 公开分析器实现交叉核对。
+        鱿鱼登顶蓄力、地面／跳跃扩散和{' '}
+        {actionIntensifyData.counts.weaponOverrides} 组武器专用中点来自 Leanny
+        Ver. {actionIntensifyData.gameVersion} 固定快照，并经 Sendou.ink
+        公开分析器实现交叉核对。
       </p>
     </>
   );
