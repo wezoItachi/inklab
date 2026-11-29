@@ -182,6 +182,16 @@ for (const workflowFile of [
   }
 }
 
+const dependabotConfig = readFileSync('.github/dependabot.yml', 'utf8');
+if (
+  !/dependency-name:\s*['"]@types\/node['"]/.test(dependabotConfig) ||
+  !/version-update:semver-major/.test(dependabotConfig)
+) {
+  failures.push(
+    '当前配置: Dependabot 必须避免把 Node 22 类型基线自动跨到新的主版本',
+  );
+}
+
 const issueTemplateRequirements = [
   {
     file: '.github/ISSUE_TEMPLATE/bug-report.yml',
