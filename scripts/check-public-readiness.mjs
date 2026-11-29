@@ -159,6 +159,20 @@ if (
   failures.push('当前配置: Quality 工作流必须继续使用 Node 22 与 pnpm 11.19.0');
 }
 
+for (const workflowFile of [
+  '.github/workflows/quality.yml',
+  '.github/workflows/codeql.yml',
+]) {
+  const workflow = readFileSync(workflowFile, 'utf8');
+  for (const match of workflow.matchAll(/^\s*uses:\s*([^\s#]+)/gm)) {
+    if (!/@[0-9a-f]{40}$/.test(match[1])) {
+      failures.push(
+        `当前配置: ${workflowFile} 的第三方 Action 必须锁定到完整提交 SHA：${match[1]}`,
+      );
+    }
+  }
+}
+
 const issueTemplateRequirements = [
   {
     file: '.github/ISSUE_TEMPLATE/bug-report.yml',
