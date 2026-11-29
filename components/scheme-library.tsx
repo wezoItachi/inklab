@@ -1,6 +1,13 @@
 'use client';
 
-import { useEffect, useRef, useState, type ReactNode } from 'react';
+import {
+  useEffect,
+  useRef,
+  useState,
+  type Dispatch,
+  type ReactNode,
+  type SetStateAction,
+} from 'react';
 import { Copy, Plus, Search, Sparkles, Zap } from 'lucide-react';
 import { AbilityIcon } from '@/components/ability-icon';
 import { abilities } from '@/lib/abilities';
@@ -26,23 +33,25 @@ import {
 
 export function SchemeLibrary({
   onOpen,
+  query,
+  setQuery,
+  filters,
+  setFilters,
 }: {
   onOpen: (
     weaponId: string,
     slots: EditableLoadoutSlot[],
     focusAbilityId: string,
   ) => void;
+  query: string;
+  setQuery: Dispatch<SetStateAction<string>>;
+  filters: SchemeFilters;
+  setFilters: Dispatch<SetStateAction<SchemeFilters>>;
 }) {
-  const [query, setQuery] = useState(''),
-    [copyStatus, setCopyStatus] = useState<string | null>(null);
+  const [copyStatus, setCopyStatus] = useState<string | null>(null);
   const searchRef = useRef<HTMLInputElement>(null);
   const copyResetTimer = useRef<number | null>(null);
   const copyOperationId = useRef(0);
-  const [filters, setFilters] = useState<SchemeFilters>({
-    tags: [],
-    modes: [],
-    weaponIds: [],
-  });
   const allTags = [...new Set(exampleSchemes.flatMap((scheme) => scheme.tags))];
   const schemeWeapons = [
     ...new Set(exampleSchemes.map((scheme) => scheme.weaponId)),

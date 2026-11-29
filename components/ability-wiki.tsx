@@ -1,6 +1,6 @@
 'use client';
 
-import { useRef, useState } from 'react';
+import { useRef, type Dispatch, type SetStateAction } from 'react';
 import { Check, ChevronRight, Search, Zap } from 'lucide-react';
 import { AbilityIcon } from '@/components/ability-icon';
 import { AbilityCurvePanel } from '@/components/ability-curve-panel';
@@ -14,15 +14,21 @@ export function AbilityWiki({
   focus,
   setFocus,
   onOpenLab,
+  query,
+  setQuery,
+  filters,
+  setFilters,
 }: {
   focus: string;
   setFocus: (id: string) => void;
   onOpenLab: () => void;
+  query: string;
+  setQuery: Dispatch<SetStateAction<string>>;
+  filters: string[];
+  setFilters: Dispatch<SetStateAction<string[]>>;
 }) {
   const searchRef = useRef<HTMLInputElement>(null);
   const modelCoverage = getAbilityModelCoverage();
-  const [filters, setFilters] = useState<string[]>([]);
-  const [query, setQuery] = useState('');
   const tags = [
     { label: '全部' },
     { label: '头部限定' },

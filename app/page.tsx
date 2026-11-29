@@ -97,6 +97,7 @@ import {
   createDefaultUniversalPlannerViewState,
   type UniversalPlannerViewState,
 } from '@/lib/universal-planner';
+import type { SchemeFilters } from '@/lib/schemes';
 
 const SalmonRunLab = lazy(() =>
   import('@/components/salmon-run-lab').then(({ SalmonRunLab }) => ({
@@ -266,6 +267,14 @@ export default function Home() {
   const [plannerState, setPlannerState] = useState<UniversalPlannerViewState>(
     createDefaultUniversalPlannerViewState,
   );
+  const [wikiQuery, setWikiQuery] = useState('');
+  const [wikiFilters, setWikiFilters] = useState<string[]>([]);
+  const [libraryQuery, setLibraryQuery] = useState('');
+  const [libraryFilters, setLibraryFilters] = useState<SchemeFilters>({
+    tags: [],
+    modes: [],
+    weaponIds: [],
+  });
   const [weaponId, setWeaponId] = useState(weapons[0].id);
   const primaryNavRef = useRef<HTMLElement>(null);
   const [group, setGroup] = useState<AbilityFilterGroup>('全部'),
@@ -894,6 +903,10 @@ export default function Home() {
             <AbilityWiki
               focus={focus}
               setFocus={selectAnalysis}
+              query={wikiQuery}
+              setQuery={setWikiQuery}
+              filters={wikiFilters}
+              setFilters={setWikiFilters}
               onOpenLab={() => {
                 navigatePage('lab');
                 setLabMode('single');
@@ -914,7 +927,13 @@ export default function Home() {
               </section>
             }
           >
-            <SchemeLibrary onOpen={openScheme} />
+            <SchemeLibrary
+              onOpen={openScheme}
+              query={libraryQuery}
+              setQuery={setLibraryQuery}
+              filters={libraryFilters}
+              setFilters={setLibraryFilters}
+            />
           </Suspense>
         ) : page === 'motion' ? (
           <Suspense
