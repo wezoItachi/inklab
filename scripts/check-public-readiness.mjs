@@ -163,6 +163,21 @@ for (const requirement of issueTemplateRequirements) {
   }
 }
 
+const issueTemplateConfig = readFileSync(
+  '.github/ISSUE_TEMPLATE/config.yml',
+  'utf8',
+);
+if (
+  !issueTemplateConfig.includes('blank_issues_enabled: false') ||
+  !issueTemplateConfig.includes(
+    'https://github.com/wezoItachi/inklab/security/advisories/new',
+  )
+) {
+  failures.push(
+    '当前配置: Issue 入口必须关闭空白表单并保留 GitHub 私密漏洞报告链接',
+  );
+}
+
 const projectNpmrc = readFileSync('.npmrc', 'utf8');
 if (!/^store-dir=\.\.\/\.pnpm-store$/m.test(projectNpmrc)) {
   failures.push(
