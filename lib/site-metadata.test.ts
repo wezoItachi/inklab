@@ -11,6 +11,7 @@ void test('mobile web metadata keeps the browser-only product boundary explicit'
   assert.ok(purple);
   assert.ok(acid);
   assert.ok(ink);
+  assert.doesNotMatch(styles, /#6842ff/i);
   assert.match(layout, /applicationName: 'INKLAB'/);
   assert.match(layout, /manifest: '\/site\.webmanifest'/);
   assert.match(

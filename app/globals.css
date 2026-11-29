@@ -4697,7 +4697,7 @@ button {
   margin: 10px 0;
   padding: 12px 14px;
   border: 1px solid #cfc6ff;
-  border-left: 4px solid #6842ff;
+  border-left: 4px solid var(--purple);
   background: linear-gradient(105deg, #f7f4ff 0%, #fff 70%);
 }
 .special-version-note div,
@@ -4710,7 +4710,7 @@ button {
   gap: 3px;
 }
 .special-version-note small {
-  color: #6842ff;
+  color: var(--purple);
   font-family: var(--font-mono);
   font-size: 8px;
   letter-spacing: 0.06em;
