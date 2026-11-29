@@ -163,6 +163,8 @@ try {
     '不代表整把武器研究完成度',
     'github.com/Leanny/splat3/blob/b669d55e0eef1f1a7f18cb7468c636ed7746c189/data/parameter/1200/weapon/',
     'AGPL-3.0 · 不提供担保',
+    'INKLAB 贡献者（在新窗口打开）',
+    'github.com/wezoItachi/inklab/graphs/contributors',
     'docs/DATA_AND_ASSETS.md',
     'SECURITY.md',
   ]) {

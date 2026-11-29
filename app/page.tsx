@@ -1993,6 +1993,14 @@ export default function Home() {
           源代码
         </a>
         <a
+          href="https://github.com/wezoItachi/inklab/graphs/contributors"
+          target="_blank"
+          rel="noreferrer"
+          aria-label="INKLAB 贡献者（在新窗口打开）"
+        >
+          贡献者
+        </a>
+        <a
           href="https://github.com/wezoItachi/inklab/blob/main/LICENSE"
           target="_blank"
           rel="noreferrer"
