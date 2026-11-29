@@ -72,6 +72,19 @@ void test('main parameter summaries keep prototypes distinct from pending eviden
     summarizeMainParameterFields([{ ...base, status: 'pending' }]).status,
     'pending',
   );
+  assert.deepEqual(
+    summarizeMainParameterFields([
+      { ...base, status: 'verified', value: 1 },
+      { ...base, key: 'not-applicable', status: 'not-applicable' },
+    ]),
+    {
+      verified: 1,
+      notApplicable: 1,
+      pending: 0,
+      demo: 0,
+      status: 'verified',
+    },
+  );
 });
 
 void test('requires sources for verified fields and notes for every field', () => {
