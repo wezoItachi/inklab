@@ -3,13 +3,19 @@ import { readFile } from 'node:fs/promises';
 import test from 'node:test';
 import gapReport from '../database/battle-parameter-gap-report.v12.0.0.json' with { type: 'json' };
 import verificationQueue from '../database/battle-parameter-verification-queue.v12.0.0.json' with { type: 'json' };
+import { analyzeMainWeaponRangeEvidence } from './main-weapon-range-evidence.ts';
 import { salmonWeaponPerformance } from './salmon-pressure.ts';
 import {
   grizzcoWeapons,
   regularSalmonWeapons,
   salmonWeapons,
 } from './salmon-run.ts';
-import { COMPATIBLE_CLIENT_VERSION, DATA_VERSION, weapons } from './weapons.ts';
+import {
+  COMPATIBLE_CLIENT_VERSION,
+  DATA_VERSION,
+  getMainWeaponParameters,
+  weapons,
+} from './weapons.ts';
 
 void test('public README stays aligned with the current catalogs and versions', async () => {
   const document = await readFile(
@@ -53,6 +59,24 @@ void test('manual review queue stays aligned with generated verification counts'
   assert.match(
     document,
     new RegExp(`${gapReport.summary.notApplicableFields} 次“机制不适用”`),
+  );
+  const rangeEvidence = weapons.map((weapon) =>
+    analyzeMainWeaponRangeEvidence(
+      getMainWeaponParameters(weapon.id),
+      weapon.family,
+    ),
+  );
+  const sourceBacked = rangeEvidence.filter(
+    ({ status }) => status === 'source-backed-primitives',
+  ).length;
+  const definitionReady = rangeEvidence.length - sourceBacked;
+  assert.match(
+    document,
+    new RegExp(`${sourceBacked} 把武器具有至少一项来源基础字段`),
+  );
+  assert.match(
+    document,
+    new RegExp(`${definitionReady} 把仍没有可展示的射程数值`),
   );
 });
 
