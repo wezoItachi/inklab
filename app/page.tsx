@@ -1308,7 +1308,13 @@ export default function Home() {
                     <div className="loadout-title">
                       <div>
                         <h3>{currentPresetName}</h3>
-                        <small>
+                        <small
+                          className={
+                            importedDataVersion
+                              ? 'imported-version-warning'
+                              : undefined
+                          }
+                        >
                           {importedDataVersion
                             ? `由参数 ${importedDataVersion} 链接导入 · 当前按 ${DATA_VERSION} 重新计算`
                             : restoreNotice === 'url'

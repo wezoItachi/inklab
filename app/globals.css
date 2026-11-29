@@ -4879,6 +4879,13 @@ button {
   color: #85817a;
   font-size: 10px;
 }
+.loadout-title > div:first-child small.imported-version-warning {
+  align-self: flex-start;
+  border-left: 2px solid #d79c00;
+  background: #fff4cb;
+  color: #6d4a00;
+  padding: 3px 6px;
+}
 .loadout-actions {
   display: flex;
   align-items: center;
