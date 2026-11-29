@@ -4,13 +4,20 @@ import test from 'node:test';
 
 void test('mobile web metadata keeps the browser-only product boundary explicit', () => {
   const layout = readFileSync('app/layout.tsx', 'utf8');
+  const styles = readFileSync('app/globals.css', 'utf8');
+  const purple = styles.match(/--purple:\s*(#[\da-f]{6})/i)?.[1];
+  const acid = styles.match(/--acid:\s*(#[\da-f]{6})/i)?.[1];
+  const ink = styles.match(/--ink:\s*(#[\da-f]{6})/i)?.[1];
+  assert.ok(purple);
+  assert.ok(acid);
+  assert.ok(ink);
   assert.match(layout, /applicationName: 'INKLAB'/);
   assert.match(layout, /manifest: '\/site\.webmanifest'/);
   assert.match(
     layout,
     /formatDetection:\s*{\s*telephone: false,\s*address: false,\s*email: false,/,
   );
-  assert.match(layout, /themeColor: '#6842ff'/);
+  assert.match(layout, new RegExp(`themeColor: '${purple}'`, 'i'));
 
   const manifest = JSON.parse(
     readFileSync('public/site.webmanifest', 'utf8'),
@@ -21,6 +28,7 @@ void test('mobile web metadata keeps the browser-only product boundary explicit'
     scope: string;
     display: string;
     lang: string;
+    theme_color: string;
     icons: { src: string; type: string }[];
   };
   assert.equal(manifest.name, 'INKLAB · Splatoon 3 配装实验室');
@@ -29,13 +37,14 @@ void test('mobile web metadata keeps the browser-only product boundary explicit'
   assert.equal(manifest.scope, '/');
   assert.equal(manifest.display, 'browser');
   assert.equal(manifest.lang, 'zh-CN');
+  assert.equal(manifest.theme_color.toLowerCase(), purple.toLowerCase());
   assert.deepEqual(manifest.icons, [
     { src: '/favicon.svg', sizes: 'any', type: 'image/svg+xml' },
   ]);
 
   const favicon = readFileSync('public/favicon.svg', 'utf8');
   assert.match(favicon, /^<svg\b/);
-  assert.match(favicon, /#6842FF/);
-  assert.match(favicon, /#C9FF24/);
+  for (const color of [purple, acid, ink])
+    assert.match(favicon, new RegExp(color, 'i'));
   assert.doesNotMatch(favicon, /<(?:script|foreignObject)\b|\bon\w+\s*=/i);
 });

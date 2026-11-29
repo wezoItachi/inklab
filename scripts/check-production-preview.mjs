@@ -223,7 +223,7 @@ try {
     manifest.scope !== '/' ||
     manifest.display !== 'browser' ||
     manifest.lang !== 'zh-CN' ||
-    manifest.theme_color !== '#6842ff' ||
+    manifest.theme_color !== '#6d4aff' ||
     !Array.isArray(manifest.icons) ||
     !manifest.icons.some(
       (icon) => icon?.src === '/favicon.svg' && icon?.type === 'image/svg+xml',

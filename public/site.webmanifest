@@ -7,7 +7,7 @@
   "scope": "/",
   "display": "browser",
   "background_color": "#f5f3ee",
-  "theme_color": "#6842ff",
+  "theme_color": "#6d4aff",
   "icons": [
     {
       "src": "/favicon.svg",
