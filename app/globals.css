@@ -648,7 +648,7 @@ button {
   border: 1px solid #cbc5bb;
   background: #fff;
   color: #4f4a42;
-  font-size: 7px;
+  font-size: 8px;
   font-weight: 800;
   white-space: nowrap;
 }
@@ -669,7 +669,7 @@ button {
   padding: 3px 6px;
   background: #efede7;
   color: #5d5869;
-  font: 700 7px/1.4 monospace;
+  font: 700 8px/1.4 monospace;
 }
 .system-presets > button.picked .recommendation-match {
   background: #e5f6c6;
@@ -703,7 +703,7 @@ button {
   display: block;
   margin-top: 2px;
   color: #756f62;
-  font-size: 7px;
+  font-size: 8px;
   line-height: 1.45;
 }
 .custom-loadout-part-actions {
@@ -718,7 +718,7 @@ button {
   border: 1px solid #c9bdf5;
   background: #fff;
   color: #57439f;
-  font-size: 7px;
+  font-size: 8px;
   font-weight: 800;
 }
 .custom-loadout-part-actions button:hover,
@@ -755,7 +755,7 @@ button {
   border-radius: 999px;
   background: #fff;
   color: #4f3da0;
-  font: 700 7px/1.4 monospace;
+  font: 700 8px/1.4 monospace;
 }
 .recommendation-applied-status {
   color: #42691d;
@@ -869,7 +869,7 @@ button {
   padding: 9px;
   border: 1px dashed #cbc6ba;
   background: #fff;
-  color: #aaa;
+  color: #6f6b64;
 }
 .community-template-slots > div > b {
   font: 800 8px monospace;
@@ -883,7 +883,7 @@ button {
   font-size: 9px;
 }
 .community-template-slots small {
-  font-size: 7px;
+  font-size: 8px;
 }
 .community-thresholds {
   display: grid;
@@ -897,8 +897,8 @@ button {
   gap: 2px;
   padding: 7px;
   background: #eeeafc;
-  color: #777;
-  font-size: 7px;
+  color: #68645b;
+  font-size: 8px;
 }
 .community-thresholds b {
   color: var(--purple);
@@ -909,7 +909,7 @@ button {
   border-top: 1px solid #e1ddd3;
   padding-top: 8px;
   color: #887000;
-  font-size: 7px;
+  font-size: 8px;
   line-height: 1.5;
 }
 .ability-part-tabs {
@@ -1108,7 +1108,7 @@ button {
   white-space: nowrap;
 }
 .ap-preview-label small {
-  font-size: 7px;
+  font-size: 8px;
 }
 .ap-preview-label > button {
   flex: none;
@@ -1116,7 +1116,7 @@ button {
   background: #fff;
   color: var(--purple);
   padding: 5px 7px;
-  font-size: 7px;
+  font-size: 8px;
   font-weight: 800;
 }
 .judgement {
@@ -1410,7 +1410,7 @@ button {
   border: 1px solid #cfdafa;
   background: #f7f9ff;
   color: #45618f;
-  font: 700 7px/1.4 monospace;
+  font: 700 8px/1.4 monospace;
 }
 .analysis-model-summary span.pending {
   border-color: #e4cf86;
@@ -1444,8 +1444,8 @@ button {
   padding: 1px 4px;
   border-radius: 999px;
   background: #eee8ff;
-  color: var(--purple);
-  font: 700 7px/1.4 monospace;
+  color: #6548d6;
+  font: 700 8px/1.4 monospace;
   font-style: normal;
 }
 .accordions {
@@ -1755,7 +1755,7 @@ button {
 .planner-selected-weapon em {
   overflow: hidden;
   color: var(--purple);
-  font: 700 7px monospace;
+  font: 700 8px monospace;
   font-style: normal;
   text-overflow: ellipsis;
   white-space: nowrap;
@@ -1868,8 +1868,8 @@ button {
 }
 .planner-part-list span,
 .planner-part-list small {
-  font-size: 7px;
-  color: #777;
+  font-size: 8px;
+  color: #6f6b64;
 }
 .planner-auto-part {
   margin-top: 8px;

@@ -106,11 +106,42 @@ void test('laboratory functional microcopy keeps readable contrast', () => {
     ['.lab-telemetry', '#e9e6de'],
     ['.lab-telemetry > b', '#e9e6de'],
     ['.system-evidence > small', '#f2efff'],
+    ['.community-template-slots > div', '#ffffff'],
+    ['.community-thresholds span', '#eeeafc'],
+    ['.analysis-summary button.preview-analysis em', '#eee8ff'],
+    ['.planner-part-list span,\n.planner-part-list small', '#faf9f6'],
     [".context-analysis-link[aria-pressed='true']", '#eee8ff'],
   ] as const) {
     assert.ok(
       contrastRatio(getRuleColor(stylesheet, selector), background) >= 4.5,
       `${selector} must keep at least 4.5:1 contrast`,
+    );
+  }
+});
+
+void test('laboratory decision labels stay at least eight pixels', () => {
+  const stylesheet = readFileSync('app/globals.css', 'utf8');
+  for (const selector of [
+    '.system-presets .recommendation-action',
+    '.recommendation-match',
+    '.custom-loadout-adjustments',
+    '.custom-loadout-part-actions button',
+    '.recommendation-allocation span',
+    '.community-template-slots small',
+    '.community-thresholds span',
+    '.community-sample-panel > small',
+    '.ap-preview-label small',
+    '.ap-preview-label > button',
+    '.analysis-model-summary span',
+    '.analysis-summary button.preview-analysis em',
+    '.planner-selected-weapon em',
+    '.planner-part-list span,\n.planner-part-list small',
+  ]) {
+    const escaped = selector.replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
+    assert.match(
+      stylesheet,
+      new RegExp(`${escaped}\\s*\\{[^}]*font(?:-size)?:[^;}]*8px`, 's'),
+      `${selector} must not fall below 8px`,
     );
   }
 });
