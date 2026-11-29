@@ -108,6 +108,11 @@ const failures = scanNames(trackedFiles, '当前文件名');
 const packageMetadata = JSON.parse(readFileSync('package.json', 'utf8'));
 const packageMetadataRequirements = [
   ['name', packageMetadata.name, 'inklab'],
+  [
+    'description',
+    packageMetadata.description,
+    'Splatoon 3 配装研究与操作实验工具',
+  ],
   ['license', packageMetadata.license, 'AGPL-3.0-only'],
   [
     'repository.url',
