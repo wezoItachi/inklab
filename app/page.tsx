@@ -67,6 +67,7 @@ import { CommunitySamplePanel } from '@/components/community-sample-panel';
 import {
   buildLoadoutShareUrl,
   encodeLoadoutQuery,
+  getLoadoutShareDataVersion,
   hasLoadoutShareQuery,
   LOCAL_LOADOUT_KEY,
 } from '@/lib/loadout-share';
@@ -319,6 +320,10 @@ export default function Home() {
   const [restoreNotice, setRestoreNotice] = useState<
     'url' | 'local' | 'invalid' | null
   >(null);
+  const [importedShare, setImportedShare] = useState<{
+    dataVersion: string;
+    stateKey: string;
+  } | null>(null);
   const [storageStatus, setStorageStatus] = useState<
     'checking' | 'available' | 'unavailable'
   >('checking');
@@ -442,6 +447,15 @@ export default function Home() {
   const explainedRecommendation =
     recommendations[explainedRecommendationIndex] ?? null;
   const currentPresetName = recommendations[activePreset]?.name ?? '自定义配装';
+  const currentShareStateKey = encodeLoadoutQuery({
+    weaponId,
+    slots,
+    focusAbilityId: focus,
+  });
+  const importedDataVersion =
+    importedShare?.stateKey === currentShareStateKey
+      ? importedShare.dataVersion
+      : null;
   useEffect(() => {
     let noticeTimer: number | undefined;
     const timer = window.setTimeout(() => {
@@ -464,6 +478,9 @@ export default function Home() {
       const invalidShare =
         hasLoadoutShareQuery(window.location.search) &&
         restored.source !== 'url';
+      const sharedDataVersion = getLoadoutShareDataVersion(
+        window.location.search,
+      );
       if (restored.source !== 'default') {
         setWeaponId(restored.state.weaponId);
         setSlots(restored.state.slots);
@@ -475,6 +492,19 @@ export default function Home() {
         noticeTimer = window.setTimeout(() => setRestoreNotice(null), 5000);
       } else if (restored.source !== 'default') {
         setRestoreNotice(restored.source);
+        if (
+          restored.source === 'url' &&
+          sharedDataVersion &&
+          sharedDataVersion !== DATA_VERSION
+        )
+          setImportedShare({
+            dataVersion: sharedDataVersion,
+            stateKey: encodeLoadoutQuery({
+              weaponId: restored.state.weaponId,
+              slots: restored.state.slots,
+              focusAbilityId: restored.state.focus,
+            }),
+          });
         noticeTimer = window.setTimeout(() => setRestoreNotice(null), 5000);
       }
       if (restored.source === 'url') setSyncShareUrl(true);
@@ -794,7 +824,9 @@ export default function Home() {
               : shareStatus === 'unavailable'
                 ? '分享链接复制失败，浏览器也拒绝更新地址栏。'
                 : restoreNotice === 'url'
-                  ? '已从分享链接导入武器、完整槽位状态与当前分析能力。'
+                  ? importedDataVersion
+                    ? `已从参数数据 ${importedDataVersion} 的分享链接导入；当前页面按 ${DATA_VERSION} 数据重新计算。`
+                    : '已从分享链接导入武器、完整槽位状态与当前分析能力。'
                   : restoreNotice === 'local'
                     ? '已恢复此浏览器上次保存的配装与分析能力。'
                     : restoreNotice === 'invalid'
@@ -1277,17 +1309,19 @@ export default function Home() {
                       <div>
                         <h3>{currentPresetName}</h3>
                         <small>
-                          {restoreNotice === 'url'
-                            ? '已从分享链接导入 · 可继续修改'
-                            : restoreNotice === 'local'
-                              ? '已恢复上次配装与分析能力'
-                              : restoreNotice === 'invalid'
-                                ? '分享链接无效 · 已使用安全回退配装'
-                                : !localReady || storageStatus === 'checking'
-                                  ? '正在读取本机配装'
-                                  : storageStatus === 'available'
-                                    ? '已自动保存在此浏览器'
-                                    : '本地存储不可用 · 可复制链接保留配装'}
+                          {importedDataVersion
+                            ? `由参数 ${importedDataVersion} 链接导入 · 当前按 ${DATA_VERSION} 重新计算`
+                            : restoreNotice === 'url'
+                              ? '已从分享链接导入 · 可继续修改'
+                              : restoreNotice === 'local'
+                                ? '已恢复上次配装与分析能力'
+                                : restoreNotice === 'invalid'
+                                  ? '分享链接无效 · 已使用安全回退配装'
+                                  : !localReady || storageStatus === 'checking'
+                                    ? '正在读取本机配装'
+                                    : storageStatus === 'available'
+                                      ? '已自动保存在此浏览器'
+                                      : '本地存储不可用 · 可复制链接保留配装'}
                         </small>
                         {activePreset < 0 && (
                           <>
@@ -1369,7 +1403,8 @@ export default function Home() {
                           </>
                         )}
                         <p className="share-scope-note">
-                          分享链接包含当前武器、12 个槽位（当前 {equippedAp}
+                          分享链接包含参数 Ver. {DATA_VERSION}、当前武器、12
+                          个槽位（当前 {equippedAp}
                           AP）与正在查看的能力；不包含配装图作者、标签或备注。
                         </p>
                         {shareStatus === 'error' ? (
