@@ -184,7 +184,8 @@ export function buildUniversalGearPlan(
     recommendedCandidate;
   const part = partDefinitions.find(
     ({ partId }) => partId === candidate.partId,
-  )!;
+  );
+  if (!part) throw new Error(`未登记的装备部位：${candidate.partId}`);
   const weaponRequirements = recommendations.map(({ weapon, slots }) => ({
     weaponId: weapon.id,
     weaponName: weapon.name,

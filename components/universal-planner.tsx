@@ -251,6 +251,7 @@ export function UniversalPlanner({
           {plan.candidate ? (
             <PlannerResult
               plan={plan}
+              candidate={plan.candidate}
               goal={goal}
               isManualSelection={selectedPartId !== null}
               onOpenWeapon={onOpenWeapon}
@@ -314,16 +315,19 @@ function SelectedWeapon({
 
 function PlannerResult({
   plan,
+  candidate,
   goal,
   isManualSelection,
   onOpenWeapon,
 }: {
   plan: ReturnType<typeof buildUniversalGearPlan>;
+  candidate: NonNullable<
+    ReturnType<typeof buildUniversalGearPlan>['candidate']
+  >;
   goal: PlannerGoal;
   isManualSelection: boolean;
   onOpenWeapon: (weaponId: string) => void;
 }) {
-  const candidate = plan.candidate!;
   const commonMain = candidate.commonMainAbilityId
     ? abilityShort(candidate.commonMainAbilityId)
     : null;

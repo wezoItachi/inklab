@@ -64,9 +64,12 @@ export const WEAPON_FAMILIES: readonly WeaponFamily[] = [
 
 export const weapons: readonly WeaponRecord[] = mainWeaponDatabase.weapons.map(
   (weapon) => {
-    const kit = kitsByWeaponId.get(weapon.id)!;
-    const sub = subWeaponsById.get(kit.subId)!;
-    const special = specialWeaponsById.get(kit.specialId)!;
+    const kit = kitsByWeaponId.get(weapon.id);
+    if (!kit) throw new Error(`Missing weapon kit: ${weapon.id}`);
+    const sub = subWeaponsById.get(kit.subId);
+    if (!sub) throw new Error(`Missing sub weapon: ${kit.subId}`);
+    const special = specialWeaponsById.get(kit.specialId);
+    if (!special) throw new Error(`Missing special weapon: ${kit.specialId}`);
     return {
       ...weapon,
       sub: {
