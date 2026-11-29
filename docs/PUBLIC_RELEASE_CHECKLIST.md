@@ -13,6 +13,7 @@
 - [x] 正式页面保留主武器逐字段核验表、待验证边界、核对日期和固定上游文件入口；不会只给出无法复查的覆盖百分比。
 - [x] 鲑鱼跑持续 DPS 不再使用未经核验的固定回墨时间。
 - [x] GitHub Actions 已覆盖公开内容扫描、测试、类型检查、lint 与生产构建。
+- [x] Quality 与 CodeQL 使用的第三方 GitHub Actions 已锁定到完整提交 SHA，Dependabot 继续跟踪版本更新。
 - [x] Dependabot 已配置为检查 npm 与 GitHub Actions 更新。
 - [x] 生产依赖许可证已导出并完成首轮人工分类。
 
