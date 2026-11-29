@@ -162,6 +162,33 @@ void test('picker and parameter metadata stay at least eight pixels', () => {
   }
 });
 
+void test('sub-eight-pixel text stays limited to redundant instrument decoration', () => {
+  const stylesheet = readFileSync('app/globals.css', 'utf8');
+  const undersizedFontDeclarations = [
+    ...stylesheet.matchAll(
+      /font(?:-size)?\s*:[^;{}]*?(?<![\d.])([0-7](?:\.\d+)?)px\b[^;{}]*/g,
+    ),
+  ].map((match) => match[0].trim());
+  assert.deepEqual(undersizedFontDeclarations, [
+    'font: 700 7px monospace',
+    'font: 800 6px monospace',
+    'font: 700 6px monospace',
+    'font: 700 6px monospace',
+    'font: 800 6px monospace',
+    'font-size: 5px',
+  ]);
+  for (const pattern of [
+    /\.topbar nav :is\(a, button\):before\s*\{[^}]*font:\s*700 7px monospace/s,
+    /\.control-column:before,\s*\.analysis-column:before\s*\{[^}]*font:\s*800 6px monospace/s,
+    /\.weapon-image-placeholder:after\s*\{[^}]*font:\s*700 6px monospace/s,
+    /\.analysis-head:after\s*\{[^}]*font:\s*700 6px monospace/s,
+    /\.lab-instrument:before\s*\{[^}]*font:\s*800 6px monospace/s,
+    /\.control-column:before,\s*\.analysis-column:before\s*\{\s*font-size:\s*5px/s,
+  ]) {
+    assert.match(stylesheet, pattern);
+  }
+});
+
 void test('motion and Salmon Run result labels stay at least eight pixels', () => {
   const stylesheet = readFileSync('app/globals.css', 'utf8');
   for (const selector of [
