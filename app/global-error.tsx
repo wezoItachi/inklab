@@ -37,6 +37,15 @@ export default function GlobalError({ reset }: { reset: () => void }) {
               >
                 重新载入页面
               </button>
+              <a
+                className="secondary"
+                href="https://github.com/wezoItachi/inklab"
+                target="_blank"
+                rel="noreferrer"
+                aria-label="查看 INKLAB 源代码（在新窗口打开）"
+              >
+                查看源代码
+              </a>
             </div>
           </section>
         </main>

@@ -267,7 +267,9 @@ try {
   if (
     notFound.status !== 404 ||
     !notFoundBody.includes('这个实验区不存在') ||
-    !notFoundBody.includes('返回 INKLAB 首页')
+    !notFoundBody.includes('返回 INKLAB 首页') ||
+    !notFoundBody.includes('查看源代码') ||
+    !notFoundBody.includes('github.com/wezoItachi/inklab')
   ) {
     throw new Error(`404 页面无效：${notFound.status}`);
   }

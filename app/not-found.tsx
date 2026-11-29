@@ -18,6 +18,15 @@ export default function NotFound() {
         <p>地址可能已经更改；返回首页不会清除浏览器中保存的配装。</p>
         <div className="section-error-actions">
           <Link href="/">返回 INKLAB 首页</Link>
+          <a
+            className="secondary"
+            href="https://github.com/wezoItachi/inklab"
+            target="_blank"
+            rel="noreferrer"
+            aria-label="查看 INKLAB 源代码（在新窗口打开）"
+          >
+            查看源代码
+          </a>
         </div>
       </section>
     </main>

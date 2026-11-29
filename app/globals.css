@@ -5817,7 +5817,7 @@ button {
   text-decoration: none;
 }
 
-.section-error-actions button.secondary {
+.section-error-actions .secondary {
   background: transparent;
   color: var(--ink);
 }
