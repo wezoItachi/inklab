@@ -234,6 +234,17 @@ try {
     throw new Error(`站点清单响应无效：${JSON.stringify(manifest)}`);
   }
 
+  const robots = await waitForResponse('/robots.txt');
+  const robotsBody = await robots.text();
+  if (
+    !robots.ok ||
+    !robotsBody.includes('User-agent: *') ||
+    !robotsBody.includes('Allow: /') ||
+    !robotsBody.includes('Disallow: /api/')
+  ) {
+    throw new Error(`搜索引擎规则无效：${robots.status} ${robotsBody}`);
+  }
+
   const health = await waitForResponse('/api/health');
   assertSecurityHeaders(health, '健康接口');
   if (health.headers.get('cache-control') !== 'no-store') {
@@ -275,7 +286,7 @@ try {
   }
 
   console.log(
-    '生产预览检查通过：首页服务端内容、法律与来源入口、移动站点清单、元数据、标题层级、安全响应头、同源资源边界、字体隐私、健康接口与 404 页面均正常。',
+    '生产预览检查通过：首页服务端内容、法律与来源入口、移动站点清单、搜索引擎规则、元数据、标题层级、安全响应头、同源资源边界、字体隐私、健康接口与 404 页面均正常。',
   );
 } finally {
   if (preview.exitCode === null) preview.kill('SIGTERM');
