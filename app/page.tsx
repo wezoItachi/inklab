@@ -322,7 +322,7 @@ export default function Home() {
     'url' | 'local' | 'invalid' | null
   >(null);
   const [importedShare, setImportedShare] = useState<{
-    dataVersion: string;
+    dataVersion: string | null;
     source: 'url' | 'local';
     stateKey: string;
   } | null>(null);
@@ -489,9 +489,9 @@ export default function Home() {
         setSlots(restored.state.slots);
         setFocus(restored.state.focus);
         setSelectedSlot(restored.state.selectedSlot);
-        if (restoredDataVersion && restoredDataVersion !== DATA_VERSION)
+        if (!restoredDataVersion || restoredDataVersion !== DATA_VERSION)
           setImportedShare({
-            dataVersion: restoredDataVersion,
+            dataVersion: restoredDataVersion ?? null,
             source: restored.source,
             stateKey: encodeLoadoutBuildKey({
               weaponId: restored.state.weaponId,
@@ -823,10 +823,14 @@ export default function Home() {
               : shareStatus === 'unavailable'
                 ? '分享链接复制失败，浏览器也拒绝更新地址栏。'
                 : restoreNotice === 'url'
-                  ? importedDataVersion
-                    ? importedDataSource === 'local'
-                      ? `已恢复参数数据 ${importedDataVersion} 的本机配装；当前页面按 ${DATA_VERSION} 数据重新计算。`
-                      : `已从参数数据 ${importedDataVersion} 的分享链接导入；当前页面按 ${DATA_VERSION} 数据重新计算。`
+                  ? activeImportedShare
+                    ? importedDataVersion
+                      ? importedDataSource === 'local'
+                        ? `已恢复参数数据 ${importedDataVersion} 的本机配装；当前页面按 ${DATA_VERSION} 数据重新计算。`
+                        : `已从参数数据 ${importedDataVersion} 的分享链接导入；当前页面按 ${DATA_VERSION} 数据重新计算。`
+                      : importedDataSource === 'local'
+                        ? `已恢复未记录参数版本的本机旧配装；当前页面按 ${DATA_VERSION} 数据重新计算。`
+                        : `已从未记录参数版本的旧分享链接导入；当前页面按 ${DATA_VERSION} 数据重新计算。`
                     : '已从分享链接导入武器、完整槽位状态与当前分析能力。'
                   : restoreNotice === 'local'
                     ? '已恢复此浏览器上次保存的配装与分析能力。'
@@ -1311,15 +1315,19 @@ export default function Home() {
                         <h3>{currentPresetName}</h3>
                         <small
                           className={
-                            importedDataVersion
+                            activeImportedShare
                               ? 'imported-version-warning'
                               : undefined
                           }
                         >
-                          {importedDataVersion
-                            ? importedDataSource === 'local'
-                              ? `由参数 ${importedDataVersion} 的本机配装恢复 · 当前按 ${DATA_VERSION} 重新计算`
-                              : `由参数 ${importedDataVersion} 链接导入 · 当前按 ${DATA_VERSION} 重新计算`
+                          {activeImportedShare
+                            ? importedDataVersion
+                              ? importedDataSource === 'local'
+                                ? `由参数 ${importedDataVersion} 的本机配装恢复 · 当前按 ${DATA_VERSION} 重新计算`
+                                : `由参数 ${importedDataVersion} 链接导入 · 当前按 ${DATA_VERSION} 重新计算`
+                              : importedDataSource === 'local'
+                                ? `由未记录参数版本的本机旧配装恢复 · 当前按 ${DATA_VERSION} 重新计算`
+                                : `由未记录参数版本的旧链接导入 · 当前按 ${DATA_VERSION} 重新计算`
                             : restoreNotice === 'url'
                               ? '已从分享链接导入 · 可继续修改'
                               : restoreNotice === 'local'
