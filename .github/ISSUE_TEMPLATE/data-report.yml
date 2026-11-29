@@ -12,6 +12,8 @@ body:
           required: true
         - label: 我没有复制其他网站的文章、数据库、代码或图片文件。
           required: true
+        - label: 我没有在此 Issue 中附上密码、令牌、个人数据或未修复漏洞的完整利用步骤。
+          required: true
   - type: input
     attributes:
       label: 实测游戏客户端版本

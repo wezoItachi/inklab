@@ -12,7 +12,7 @@ body:
           required: true
         - label: 我会描述需求和使用场景，不复制其他网站的代码、文案或完整页面设计。
           required: true
-        - label: 我没有附上密码、令牌、个人数据或未公开素材。
+        - label: 我没有附上密码、令牌、个人数据、未公开素材或未修复漏洞的完整利用步骤。
           required: true
   - type: dropdown
     attributes:

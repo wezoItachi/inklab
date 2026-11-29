@@ -151,6 +151,14 @@ const issueTemplateRequirements = [
       'label: 实测游戏客户端版本',
       'label: INKLAB 参数数据集版本',
       '不要用本站参数版本代替',
+      '密码、令牌、个人数据或未修复漏洞的完整利用步骤',
+    ],
+  },
+  {
+    file: '.github/ISSUE_TEMPLATE/feature-request.yml',
+    requiredText: [
+      '配装分析、能力资料、鲑鱼跑实验或操作练习',
+      '密码、令牌、个人数据、未公开素材或未修复漏洞的完整利用步骤',
     ],
   },
 ];
