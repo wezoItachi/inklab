@@ -186,6 +186,17 @@ if (
   );
 }
 
+const contributionGuide = readFileSync('CONTRIBUTING.md', 'utf8');
+if (
+  !contributionGuide.includes('GAME CLIENT／DATASET') ||
+  !contributionGuide.includes('docs/DEVELOPMENT_HANDOFF.md') ||
+  /显示的 CLIENT／DATASET/.test(contributionGuide)
+) {
+  failures.push(
+    '当前文档: CONTRIBUTING.md 必须区分游戏客户端与数据集版本，并链接开发交接入口',
+  );
+}
+
 const projectNpmrc = readFileSync('.npmrc', 'utf8');
 if (!/^store-dir=\.\.\/\.pnpm-store$/m.test(projectNpmrc)) {
   failures.push(
