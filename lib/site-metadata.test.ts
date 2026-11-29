@@ -1,0 +1,35 @@
+import assert from 'node:assert/strict';
+import { readFileSync } from 'node:fs';
+import test from 'node:test';
+
+void test('mobile web metadata keeps the browser-only product boundary explicit', () => {
+  const layout = readFileSync('app/layout.tsx', 'utf8');
+  assert.match(layout, /applicationName: 'INKLAB'/);
+  assert.match(layout, /manifest: '\/site\.webmanifest'/);
+  assert.match(
+    layout,
+    /formatDetection:\s*{\s*telephone: false,\s*address: false,\s*email: false,/,
+  );
+  assert.match(layout, /themeColor: '#6842ff'/);
+
+  const manifest = JSON.parse(
+    readFileSync('public/site.webmanifest', 'utf8'),
+  ) as {
+    name: string;
+    short_name: string;
+    start_url: string;
+    scope: string;
+    display: string;
+    lang: string;
+    icons: { src: string; type: string }[];
+  };
+  assert.equal(manifest.name, 'INKLAB · Splatoon 3 配装实验室');
+  assert.equal(manifest.short_name, 'INKLAB');
+  assert.equal(manifest.start_url, '/');
+  assert.equal(manifest.scope, '/');
+  assert.equal(manifest.display, 'browser');
+  assert.equal(manifest.lang, 'zh-CN');
+  assert.deepEqual(manifest.icons, [
+    { src: '/favicon.svg', sizes: 'any', type: 'image/svg+xml' },
+  ]);
+});

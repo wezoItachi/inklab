@@ -3,6 +3,7 @@ import './globals.css';
 
 export const metadata: Metadata = {
   applicationName: 'INKLAB',
+  manifest: '/site.webmanifest',
   title: 'INKLAB · Splatoon 3 配装实验室',
   description:
     '面向 Splatoon 3 玩家的非官方配装研究工具：比较装备能力收益、关键 AP 档位与武器参数。',
@@ -20,6 +21,11 @@ export const metadata: Metadata = {
     title: 'INKLAB · Splatoon 3 配装实验室',
     description:
       '比较 Splatoon 3 装备能力收益、关键 AP 档位与来源可追溯的武器参数。',
+  },
+  formatDetection: {
+    telephone: false,
+    address: false,
+    email: false,
   },
 };
 
