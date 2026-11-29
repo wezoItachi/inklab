@@ -144,6 +144,10 @@ void test('public verification summaries stay aligned with generated counts', as
     ),
     'utf8',
   );
+  const releaseChecklist = await readFile(
+    new URL('../docs/PUBLIC_RELEASE_CHECKLIST.md', import.meta.url),
+    'utf8',
+  );
   assert.match(
     dataGuide,
     new RegExp(`${verificationQueue.summary.pendingFieldOccurrences} 次待验证`),
@@ -178,6 +182,14 @@ void test('public verification summaries stay aligned with generated counts', as
     new RegExp(
       `启用 ${salmonWeaponPerformance.length} 把动作边界已经解释清楚的武器`,
     ),
+  );
+  assert.match(
+    releaseChecklist,
+    new RegExp(`${salmonWeapons.length} 把鲑鱼跑武器的部分参数`),
+  );
+  assert.match(
+    releaseChecklist,
+    new RegExp(`当前 ${salmonWeaponPerformance.length} 把动作模型`),
   );
   assert.match(
     transition,
