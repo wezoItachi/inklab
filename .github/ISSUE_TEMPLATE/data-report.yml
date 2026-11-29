@@ -14,8 +14,16 @@ body:
           required: true
   - type: input
     attributes:
-      label: 游戏版本
-      placeholder: 例如 Ver. 11.3.0
+      label: 实测游戏客户端版本
+      description: 填写进行实测、截图或观察时实际运行的游戏版本，不要用本站参数版本代替。
+      placeholder: 例如 Ver. 12.0.1
+    validations:
+      required: true
+  - type: input
+    attributes:
+      label: INKLAB 参数数据集版本
+      description: 请抄写页面顶部的 DATASET 版本；若只报告尚未收录的新版本，可以填写“不适用”。
+      placeholder: 例如 Ver. 12.0.0
     validations:
       required: true
   - type: input
@@ -31,7 +39,7 @@ body:
   - type: textarea
     attributes:
       label: 可追溯来源或复现实测方法
-      description: 请附公开链接、上游文件路径、字段名，或足以重复的实机测试步骤。
+      description: 请附公开链接、上游文件路径、字段名，或包含模式、目标条件与重复次数的实机测试步骤。
     validations:
       required: true
   - type: textarea
