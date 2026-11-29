@@ -44,6 +44,16 @@ void test('every referenced CSS custom property is declared', () => {
   assert.deepEqual(missing, []);
 });
 
+void test('loaded weapon artwork hides its fallback badge', () => {
+  const stylesheet = readFileSync('app/globals.css', 'utf8');
+  for (const pattern of [
+    /\.weapon-image-placeholder img:not\(\[hidden\]\) \+ strong\s*\{[^}]*display:\s*none/,
+    /\.build-weapon-visual \.build-main-image:not\(\[hidden\]\) \+ span\s*\{[^}]*display:\s*none/,
+  ]) {
+    assert.match(stylesheet, pattern);
+  }
+});
+
 void test('laboratory motion respects the browser reduction preference', () => {
   const stylesheet = readFileSync('app/globals.css', 'utf8');
   assert.match(stylesheet, /@media \(prefers-reduced-motion: reduce\)/);
