@@ -509,6 +509,63 @@ void test('normalized game tables have valid cross references and registered sou
     assert.ok(sourceIds.has(record.sourceId), record.sourceId);
 });
 
+void test('database provenance rejects impossible calendar dates', () => {
+  const invalidWeapons = structuredClone(
+    mainWeaponDocument,
+  ) as MainWeaponDatabase;
+  invalidWeapons.weapons[0].checkedAt = '2026-02-30';
+  assert.throws(
+    () =>
+      validateGameDatabase(
+        invalidWeapons,
+        subWeaponDocument as SubWeaponDatabase,
+        specialWeaponDocument as SpecialWeaponDatabase,
+        weaponKitDocument as WeaponKitDatabase,
+      ),
+    /Missing provenance/,
+  );
+
+  const invalidParameters = structuredClone(
+    mainWeaponParameterDocument,
+  ) as MainWeaponParameterDatabase;
+  const verified = invalidParameters.records
+    .flatMap(({ parameters }) => parameters)
+    .find(({ status }) => status === 'verified');
+  assert.ok(verified);
+  verified.checkedAt = '2026-13-01';
+  assert.throws(
+    () =>
+      validateGameDatabase(
+        mainWeaponDocument as MainWeaponDatabase,
+        subWeaponDocument as SubWeaponDatabase,
+        specialWeaponDocument as SpecialWeaponDatabase,
+        weaponKitDocument as WeaponKitDatabase,
+        invalidParameters,
+      ),
+    /Invalid parameter check date/,
+  );
+
+  const invalidApplicability = structuredClone(
+    mainWeaponParameterDocument,
+  ) as MainWeaponParameterDatabase;
+  const notApplicable = invalidApplicability.records
+    .flatMap(({ parameters }) => parameters)
+    .find(({ status }) => status === 'not-applicable');
+  assert.ok(notApplicable);
+  notApplicable.checkedAt = '2026-04-31';
+  assert.throws(
+    () =>
+      validateGameDatabase(
+        mainWeaponDocument as MainWeaponDatabase,
+        subWeaponDocument as SubWeaponDatabase,
+        specialWeaponDocument as SpecialWeaponDatabase,
+        weaponKitDocument as WeaponKitDatabase,
+        invalidApplicability,
+      ),
+    /Not-applicable parameter is missing provenance/,
+  );
+});
+
 void test('battle weapon names are unique normalized Simplified Chinese source strings', () => {
   const names = mainWeaponDocument.weapons.map(({ name }) => name);
   assert.equal(new Set(names).size, 174);

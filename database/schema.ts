@@ -138,8 +138,17 @@ function validateVersionedDocument(document: {
   if (!document.defaultSourceId) throw new Error('Missing default source');
 }
 
+function isIsoCalendarDate(value: string): boolean {
+  if (!/^\d{4}-\d{2}-\d{2}$/.test(value)) return false;
+  const parsed = new Date(`${value}T00:00:00Z`);
+  return (
+    !Number.isNaN(parsed.valueOf()) &&
+    parsed.toISOString().slice(0, 10) === value
+  );
+}
+
 function validateProvenance(record: Provenance, label: string): void {
-  if (!record.sourceId || !/^\d{4}-\d{2}-\d{2}$/.test(record.checkedAt))
+  if (!record.sourceId || !isIsoCalendarDate(record.checkedAt))
     throw new Error(`Missing provenance: ${label}`);
 }
 
@@ -267,7 +276,8 @@ export function validateGameDatabase(
           (parameter.value !== null ||
             !parameter.sourceId ||
             !parameter.upstreamPath ||
-            !parameter.checkedAt)
+            !parameter.checkedAt ||
+            !isIsoCalendarDate(parameter.checkedAt))
         )
           throw new Error(
             `Not-applicable parameter is missing provenance: ${record.weaponId}.${parameter.key}`,
@@ -282,7 +292,7 @@ export function validateGameDatabase(
             throw new Error(
               `Verified parameter is missing provenance: ${record.weaponId}.${parameter.key}`,
             );
-          if (!/^\d{4}-\d{2}-\d{2}$/.test(parameter.checkedAt))
+          if (!isIsoCalendarDate(parameter.checkedAt))
             throw new Error(
               `Invalid parameter check date: ${record.weaponId}.${parameter.key}`,
             );
