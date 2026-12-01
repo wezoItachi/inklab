@@ -1,6 +1,6 @@
 import assert from 'node:assert/strict';
 import { createHash } from 'node:crypto';
-import { readFile } from 'node:fs/promises';
+import { readFile, readdir } from 'node:fs/promises';
 import test from 'node:test';
 import { weaponCatalogDatabases } from './weapon-catalog.ts';
 import {
@@ -89,6 +89,27 @@ void test('every weapon image matches its recorded path, size, and sha256', asyn
       createHash('sha256').update(bytes).digest('hex'),
       asset.sha256,
       asset.relativePath,
+    );
+  }
+});
+
+void test('public weapon folders contain only registered assets', async () => {
+  for (const kind of ['main', 'sub', 'special'] as const) {
+    const registered = manifest.assets
+      .filter((asset) => asset.kind === kind)
+      .map((asset) => asset.relativePath.split('/').at(-1))
+      .sort();
+    const published = (
+      await readdir(
+        new URL(`../public/assets/weapons/${kind}/`, import.meta.url),
+      )
+    )
+      .filter((name) => !name.startsWith('.'))
+      .sort();
+    assert.deepEqual(
+      published,
+      registered,
+      `${kind} weapon assets must be registered before publication`,
     );
   }
 });
