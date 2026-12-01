@@ -1673,6 +1673,10 @@ button {
   color: var(--acid);
   border-color: var(--ink);
 }
+.lab-switch[disabled] button {
+  cursor: wait;
+  opacity: 0.62;
+}
 .version-pill {
   font: 700 9px monospace;
   background: #e9f0ff;

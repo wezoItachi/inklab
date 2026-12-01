@@ -114,6 +114,16 @@ void test('planner persistence does not claim success unconditionally', () => {
   assert.match(source, /本地存储不可用，刷新后会恢复示例组合/);
 });
 
+void test('laboratory mode switch waits for local state restoration', () => {
+  const page = readFileSync('app/page.tsx', 'utf8');
+  const stylesheet = readFileSync('app/globals.css', 'utf8');
+  assert.match(
+    page,
+    /<fieldset[\s\S]*?className="lab-switch"[\s\S]*?disabled=\{!localReady\}[\s\S]*?aria-busy=\{!localReady\}/,
+  );
+  assert.match(stylesheet, /\.lab-switch\[disabled\] button\s*\{/);
+});
+
 void test('native controls and images preserve baseline markup contracts', () => {
   const problems: string[] = [];
   for (const file of roots.flatMap(collectTsxFiles)) {

@@ -1058,7 +1058,11 @@ export default function Home() {
           </Suspense>
         ) : (
           <>
-            <fieldset className="lab-switch">
+            <fieldset
+              className="lab-switch"
+              disabled={!localReady}
+              aria-busy={!localReady}
+            >
               <legend className="visually-hidden">配装实验模式</legend>
               <button
                 type="button"
