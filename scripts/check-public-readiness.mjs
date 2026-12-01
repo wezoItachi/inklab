@@ -111,6 +111,57 @@ function scanSvgSafety(file, content) {
     : [];
 }
 
+const calendarDateFields = new Set([
+  'checkedAt',
+  'generatedAt',
+  'importedAt',
+  'resolvedAt',
+  'updatedAt',
+]);
+
+function isIsoCalendarDate(value) {
+  const match = /^(\d{4})-(\d{2})-(\d{2})$/.exec(value);
+  if (!match) return false;
+  const [, year, month, day] = match.map(Number);
+  const date = new Date(Date.UTC(year, month - 1, day));
+  return (
+    date.getUTCFullYear() === year &&
+    date.getUTCMonth() === month - 1 &&
+    date.getUTCDate() === day
+  );
+}
+
+function scanJsonCalendarDates(file, content) {
+  if (!file.startsWith('database/') || !file.endsWith('.json')) return [];
+  let document;
+  try {
+    document = JSON.parse(content);
+  } catch {
+    return [`当前数据库: ${file}（JSON 无法解析）`];
+  }
+  const failures = [];
+  const inspect = (value, path) => {
+    if (Array.isArray(value)) {
+      value.forEach((item, index) => inspect(item, `${path}[${index}]`));
+      return;
+    }
+    if (!value || typeof value !== 'object') return;
+    for (const [key, child] of Object.entries(value)) {
+      const childPath = path ? `${path}.${key}` : key;
+      if (
+        calendarDateFields.has(key) &&
+        (typeof child !== 'string' || !isIsoCalendarDate(child))
+      )
+        failures.push(
+          `当前数据库: ${file}（${childPath} 不是有效的 YYYY-MM-DD 日期）`,
+        );
+      inspect(child, childPath);
+    }
+  };
+  inspect(document, '');
+  return failures;
+}
+
 const trackedFiles = git('ls-files', '-z').split('\0').filter(Boolean);
 const failures = scanNames(trackedFiles, '当前文件名');
 
@@ -462,6 +513,7 @@ for (const file of trackedFiles) {
     failures.push(...scanContent(file, content, '当前内容'));
     failures.push(...scanLocalMarkdownLinks(file, content));
     failures.push(...scanSvgSafety(file, content));
+    failures.push(...scanJsonCalendarDates(file, content));
   } catch {
     // A missing worktree file will already be reported by Git elsewhere.
   }
