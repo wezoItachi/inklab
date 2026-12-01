@@ -33,6 +33,25 @@ function assertFiniteNumbers(value: unknown, path: string) {
     assertFiniteNumbers(child, `${path}.${key}`);
 }
 
+function assertNonNegativeNumbers(value: unknown, path: string) {
+  if (typeof value === 'number') {
+    // gainPercent is intentionally signed when a fixed penalty such as Ninja
+    // Squid is included; the underlying speed and multiplier remain physical.
+    if (path.endsWith('.gainPercent')) return;
+    assert.ok(value >= 0, `${path} must not become negative`);
+    return;
+  }
+  if (Array.isArray(value)) {
+    value.forEach((item, index) =>
+      assertNonNegativeNumbers(item, `${path}[${index}]`),
+    );
+    return;
+  }
+  if (!value || typeof value !== 'object') return;
+  for (const [key, child] of Object.entries(value))
+    assertNonNegativeNumbers(child, `${path}.${key}`);
+}
+
 const abilityPoints = Array.from({ length: 58 }, (_, ap) => ap);
 
 function assertNonDecreasing(values: readonly number[], label: string) {
@@ -68,6 +87,7 @@ void test('every formal shared AP curve remains finite across 0–57AP', () => {
       subResistance: analyzeSubResistance(ap),
     };
     assertFiniteNumbers(analyses, `shared.${ap}AP`);
+    assertNonNegativeNumbers(analyses, `shared.${ap}AP`);
   }
 });
 
@@ -110,6 +130,7 @@ void test('every battle kit remains finite across every AP point', () => {
         }),
       };
       assertFiniteNumbers(analyses, `${weapon.id}.${ap}AP`);
+      assertNonNegativeNumbers(analyses, `${weapon.id}.${ap}AP`);
     }
   }
 });
