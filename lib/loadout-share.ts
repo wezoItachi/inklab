@@ -103,12 +103,13 @@ export function decodeLoadoutQuery(
       const separator = encoded.lastIndexOf('.');
       if (separator < 1) return undefined;
       const abilityId = encoded.slice(0, separator);
-      const ap = Number(encoded.slice(separator + 1));
+      const encodedAp = encoded.slice(separator + 1);
       if (
         (abilityId !== '_' && !abilityIds.has(abilityId)) ||
-        (ap !== 3 && ap !== 10)
+        (encodedAp !== '3' && encodedAp !== '10')
       )
         return undefined;
+      const ap = encodedAp === '10' ? 10 : 3;
       return [abilityId === '_' ? null : abilityId, ap];
     },
   );

@@ -162,6 +162,23 @@ void test('share query rejects unknown required ids and malformed AP totals', ()
   );
 });
 
+void test('share query accepts only canonical decimal AP encoding', () => {
+  const state = {
+    weaponId: weapons[0].id,
+    slots: clonePresetSlots(0),
+  };
+  const encoded = encodeLoadoutQuery(state);
+  assert.equal(
+    decodeLoadoutQuery(encoded.replace('.10', '.1e1'), weaponIds, abilityIds),
+    undefined,
+  );
+  assert.equal(
+    decodeLoadoutQuery(encoded.replace('.10', '.0xa'), weaponIds, abilityIds),
+    undefined,
+  );
+  assert.deepEqual(decodeLoadoutQuery(encoded, weaponIds, abilityIds), state);
+});
+
 void test('share query rejects an oversized address before parsing fields', () => {
   const oversized = `?w=${weapons[0].id}&g=${'x'.repeat(2_048)}`;
   assert.equal(hasLoadoutShareQuery(oversized), true);
