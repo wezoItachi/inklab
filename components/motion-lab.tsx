@@ -15,6 +15,8 @@ import {
   isRollJumpTiming,
   isRollReverse,
   MOTION_SAMPLE_INTERVAL_MS,
+  ROLL_JUMP_WINDOW_MS,
+  ROLL_REVERSE_MIN_DEGREES,
 } from '@/lib/analysis';
 import { getFirstAvailableGamepad } from '@/lib/gamepad';
 import {
@@ -89,7 +91,7 @@ export function MotionLab() {
     setStatus(
       success
         ? '滚行时机命中！继续尝试稳定复现'
-        : '未命中：先快速反向，再于 350ms 内跳跃',
+        : `本站练习判定未命中：先快速反向，再于 ${ROLL_JUMP_WINDOW_MS}ms 内跳跃`,
     );
     reverseAtRef.current = 0;
   }, []);
@@ -401,12 +403,12 @@ export function MotionLab() {
             <div>
               <span>本次反向角</span>
               <b>{Math.round(stats.reverse)}°</b>
-              <small>目标 ≥ 120°</small>
+              <small>本站练习目标 ≥ {ROLL_REVERSE_MIN_DEGREES}°</small>
             </div>
             <div>
               <span>反向 → 跳跃</span>
               <b>{stats.delay ? stats.delay + 'ms' : '—'}</b>
-              <small>练习窗 ≤ 350ms</small>
+              <small>本站练习窗 ≤ {ROLL_JUMP_WINDOW_MS}ms</small>
             </div>
             <div>
               <span>命中次数</span>
@@ -421,8 +423,10 @@ export function MotionLab() {
             <p>
               <b>原型边界</b>　摇杆输入来自浏览器 Gamepad
               API；右侧角色路径是二维估算，不读取 Nintendo
-              Switch、游戏画面或游戏物理。后续可接入武器重量、游速 AP
-              与动作阶段模型。
+              Switch、游戏画面或游戏物理。{ROLL_REVERSE_MIN_DEGREES}
+              °／{ROLL_JUMP_WINDOW_MS}ms 是 INKLAB
+              输入练习阈值，不代表已核验的游戏触发窗口；后续可接入武器重量、游速
+              AP 与动作阶段模型。
             </p>
           </div>
         </aside>

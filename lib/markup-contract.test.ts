@@ -123,6 +123,15 @@ void test('global persistence warning stays accurate for partial failures', () =
   );
 });
 
+void test('motion practice thresholds remain separate from verified game mechanics', () => {
+  const source = readFileSync('components/motion-lab.tsx', 'utf8');
+  assert.match(source, /ROLL_REVERSE_MIN_DEGREES/);
+  assert.match(source, /ROLL_JUMP_WINDOW_MS/);
+  assert.match(source, /本站练习目标/);
+  assert.match(source, /不代表已核验的游戏触发窗口/);
+  assert.doesNotMatch(source, /练习窗 ≤ 350ms/);
+});
+
 void test('laboratory mode switch waits for local state restoration', () => {
   const page = readFileSync('app/page.tsx', 'utf8');
   const stylesheet = readFileSync('app/globals.css', 'utf8');
