@@ -10,19 +10,19 @@
 
 - 当前已有 11 个武器族各自的命中定义、测量边界和统一采集协议。
 - 78 把武器具有至少一项来源基础字段，96 把仍没有可展示的射程数值。
-- 需要按[射程测量协议](verification/Range-measurement-protocol-v11.3.0.md)采集画面、站位、目标条件、帧率与重复次数；不能把弹丸初速、衰减帧或其他武器距离直接换算成有效射程。
+- 需要按[射程测量协议](verification/Range-measurement-protocol-v12.0.0.md)采集画面、站位、目标条件、帧率与重复次数；不能把弹丸初速、衰减帧或其他武器距离直接换算成有效射程。
 
 ### 2. 复杂动作完整周期
 
 - 滚筒横挥／竖挥和伞连续射击共有 39 个待关闭周期字段；现有内部阶段不能冒充完整重复间隔。
 - 画笔、泼桶、加特林、双枪、弓和刮水刀仍有部分动作需要逐帧复测或运行时缺省值确认。
-- 采集入口见[动作周期协议](verification/Action-cycle-capture-protocol-v11.3.0.md)及各武器族记录。
+- 采集入口见[动作周期协议](verification/Action-cycle-capture-protocol-v12.0.0.md)及各武器族记录。
 
 ### 3. 上游省略的能力开关
 
 - 9 个加特林续蓄和 6 个伞面发射开关在上游叶对象中省略；省略不能直接判定为 `false`。
 - 2026-12-02 已完成[上游省略字段语义审计](verification/Omitted-field-semantics-audit-v12.0.0.md)：Leanny 1200 与公开参考实现均未提供可复用的统一缺省规则，因此仍需运行时或实机证据，而不是继续搜索相邻武器数值。
-- 需要依照[能力观察协议](verification/Capability-observation-protocol-v11.3.0.md)记录正／负结果、复测次数、版本和排除条件。
+- 需要依照[能力观察协议](verification/Capability-observation-protocol-v12.0.0.md)记录正／负结果、复测次数、版本和排除条件。
 
 ### 4. 鲑鱼跑持续输出模型
 

@@ -104,7 +104,7 @@ function classify(record, field) {
     return {
       category: 'action-cycle-controlled-capture-required',
       nextEvidence:
-        'Apply docs/verification/Action-cycle-capture-protocol-v11.3.0.md as the existing capture method, then validate the Ver. 12.0.0 release-to-release boundary with a frame-by-frame capture.',
+        'Apply docs/verification/Action-cycle-capture-protocol-v12.0.0.md and validate the stated release-to-release boundary with a frame-by-frame capture.',
     };
   }
   return {

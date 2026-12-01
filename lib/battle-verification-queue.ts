@@ -58,15 +58,15 @@ const datasetVersionQuery = `&dataset_version=${encodeURIComponent(`Ver. ${DATA_
 
 const categoryProtocols: Record<string, { path: string; label: string }> = {
   'action-cycle-controlled-capture-required': {
-    path: 'verification/Action-cycle-capture-protocol-v11.3.0.md',
+    path: 'verification/Action-cycle-capture-protocol-v12.0.0.md',
     label: '动作周期采集协议',
   },
   'capability-or-inheritance-semantics-required': {
-    path: 'verification/Capability-observation-protocol-v11.3.0.md',
+    path: 'verification/Capability-observation-protocol-v12.0.0.md',
     label: '能力开关观察协议',
   },
   'explicit-source-or-controlled-capture-required': {
-    path: 'verification/Action-cycle-capture-protocol-v11.3.0.md',
+    path: 'verification/Action-cycle-capture-protocol-v12.0.0.md',
     label: '受控逐帧采集协议',
   },
   'external-semantic-source-required': {
@@ -74,19 +74,19 @@ const categoryProtocols: Record<string, { path: string; label: string }> = {
     label: '人工证据提交要求',
   },
   'range-model-or-controlled-measurement-required': {
-    path: 'verification/Range-measurement-protocol-v11.3.0.md',
+    path: 'verification/Range-measurement-protocol-v12.0.0.md',
     label: '射程测量协议',
   },
   'runtime-default-or-capability-observation-required': {
-    path: 'verification/Capability-observation-protocol-v11.3.0.md',
+    path: 'verification/Capability-observation-protocol-v12.0.0.md',
     label: '能力开关观察协议',
   },
   'runtime-default-or-calibrated-measurement-required': {
-    path: 'verification/Range-measurement-protocol-v11.3.0.md',
+    path: 'verification/Range-measurement-protocol-v12.0.0.md',
     label: '标定测量协议',
   },
   'runtime-default-or-frame-capture-required': {
-    path: 'verification/Action-cycle-capture-protocol-v11.3.0.md',
+    path: 'verification/Action-cycle-capture-protocol-v12.0.0.md',
     label: '逐帧采集协议',
   },
 };

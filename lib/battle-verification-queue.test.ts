@@ -59,6 +59,8 @@ void test('verification routes open the matching public protocol', () => {
     ({ category }) => category === 'runtime-default-or-frame-capture-required',
   );
   assert.match(frameRoute?.protocolHref ?? '', /Action-cycle-capture-protocol/);
+  assert.match(frameRoute?.protocolHref ?? '', /v12[.]0[.]0/);
+  assert.doesNotMatch(frameRoute?.protocolHref ?? '', /v11[.]3[.]0/);
 
   const standardSpinner =
     getWeaponVerificationRouteSummary('spinner-standardt');
@@ -70,6 +72,7 @@ void test('verification routes open the matching public protocol', () => {
     capabilityRoute?.protocolHref ?? '',
     /Capability-observation-protocol/,
   );
+  assert.match(capabilityRoute?.protocolHref ?? '', /v12[.]0[.]0/);
   assert.match(
     capabilityRoute?.boundaryHref ?? '',
     /Omitted-field-semantics-audit-v12[.]0[.]0/,
@@ -80,6 +83,7 @@ void test('verification routes open the matching public protocol', () => {
       category === 'range-model-or-controlled-measurement-required',
   );
   assert.equal(rangeRoute?.boundaryHref, undefined);
+  assert.match(rangeRoute?.protocolHref ?? '', /v12[.]0[.]0/);
 });
 
 void test('every queued field resolves its own public evidence route', () => {

@@ -36,7 +36,7 @@
             "main-1041",
             "main-1042"
           ],
-          "nextEvidence": "Apply docs/verification/Action-cycle-capture-protocol-v11.3.0.md as the existing capture method, then validate the Ver. 12.0.0 release-to-release boundary with a frame-by-frame capture."
+          "nextEvidence": "Apply docs/verification/Action-cycle-capture-protocol-v12.0.0.md and validate the stated release-to-release boundary with a frame-by-frame capture."
         },
         {
           "family": "滚筒",
@@ -59,7 +59,7 @@
             "main-1041",
             "main-1042"
           ],
-          "nextEvidence": "Apply docs/verification/Action-cycle-capture-protocol-v11.3.0.md as the existing capture method, then validate the Ver. 12.0.0 release-to-release boundary with a frame-by-frame capture."
+          "nextEvidence": "Apply docs/verification/Action-cycle-capture-protocol-v12.0.0.md and validate the stated release-to-release boundary with a frame-by-frame capture."
         },
         {
           "family": "伞",
@@ -79,7 +79,7 @@
             "main-6030",
             "main-6031"
           ],
-          "nextEvidence": "Apply docs/verification/Action-cycle-capture-protocol-v11.3.0.md as the existing capture method, then validate the Ver. 12.0.0 release-to-release boundary with a frame-by-frame capture."
+          "nextEvidence": "Apply docs/verification/Action-cycle-capture-protocol-v12.0.0.md and validate the stated release-to-release boundary with a frame-by-frame capture."
         }
       ]
     },

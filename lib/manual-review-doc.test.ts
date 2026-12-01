@@ -349,3 +349,26 @@ void test('historical source audit points readers to the current dataset', async
   assert.match(document, /14 把动作边界已经解释清楚/);
   assert.match(document, /2026-10-19 固定证据快照/);
 });
+
+void test('current evidence routes do not ask contributors to record 11.3.0', async () => {
+  const files = [
+    'Range-measurement-protocol-v12.0.0.md',
+    'Action-cycle-capture-protocol-v12.0.0.md',
+    'Capability-observation-protocol-v12.0.0.md',
+  ];
+  for (const file of files) {
+    const document = await readFile(
+      new URL(`../docs/verification/${file}`, import.meta.url),
+      'utf8',
+    );
+    assert.match(document, /参数数据集固定为 Ver[.] 12[.]0[.]0/);
+    assert.match(document, /实际运行的游戏客户端版本/);
+    assert.match(document, /不得|不能/);
+  }
+
+  const manualQueue = await readFile(
+    new URL('../docs/MANUAL_REVIEW_QUEUE.md', import.meta.url),
+    'utf8',
+  );
+  assert.doesNotMatch(manualQueue, /protocol-v11[.]3[.]0/);
+});

@@ -1,5 +1,7 @@
 # 对战武器能力开关观察协议（Ver. 11.3.0）
 
+> 历史协议：本文件保留 11.3.0 时的采集边界。当前提交请使用 [`Capability-observation-protocol-v12.0.0.md`](Capability-observation-protocol-v12.0.0.md)，并分别记录实际游戏客户端版本与 INKLAB 参数数据集版本。
+
 ## 目的
 
 当前固定上游快照有 15 个布尔字段在武器叶对象中省略：9 个加特林 `canRecharge` 与 6 个伞 `canLaunchCanopy`。对象省略不等于 `false`，因此在取得运行时／schema 默认值前，允许用可复核的实机能力观察关闭字段。

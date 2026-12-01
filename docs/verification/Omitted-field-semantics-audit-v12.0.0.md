@@ -35,7 +35,7 @@
 ## 对 INKLAB 的约束
 
 1. 只要上游叶对象未显式提供值，就继续显示待验证，除非另有可追溯的官方说明、运行时 schema 或实机观察。
-2. 布尔能力可按[能力开关观察协议](Capability-observation-protocol-v11.3.0.md)关闭；动作帧按[动作逐帧采集协议](Action-cycle-capture-protocol-v11.3.0.md)采集。
+2. 布尔能力可按[能力开关观察协议](Capability-observation-protocol-v12.0.0.md)关闭；动作帧按[动作逐帧采集协议](Action-cycle-capture-protocol-v12.0.0.md)采集。
 3. 实机只能关闭被观察的字段，不顺带推导同武器的耗墨、周期、伤害或射程。
 4. 未来若取得运行时默认值，必须记录来源提交／版本、字段路径、适用参数类和反例，再重新生成验证队列。
 
