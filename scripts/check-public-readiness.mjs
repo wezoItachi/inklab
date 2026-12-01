@@ -300,6 +300,33 @@ for (const requirement of issueTemplateRequirements) {
   }
 }
 
+const salmonEvidenceRoute = readFileSync('lib/salmon-evidence.ts', 'utf8');
+const salmonEvidenceView = readFileSync(
+  'components/salmon-run-lab.tsx',
+  'utf8',
+);
+for (const marker of [
+  'Salmon-pressure-v12.0.0.md',
+  'template=evidence-report.yml',
+  'dataset_version=',
+  'evidence_type=',
+  '鲑鱼跑回墨、墨锁或持续输出',
+]) {
+  if (!salmonEvidenceRoute.includes(marker)) {
+    failures.push(`当前配置: 鲑鱼跑证据路由缺少 ${marker}`);
+  }
+}
+for (const marker of [
+  'salmonPressureProtocolUrl',
+  'salmonPressureEvidenceSubmissionUrl',
+  '查看验证边界',
+  '提交实机证据',
+]) {
+  if (!salmonEvidenceView.includes(marker)) {
+    failures.push(`当前页面: 鲑鱼跑压力实验缺少 ${marker}`);
+  }
+}
+
 const issueTemplateConfig = readFileSync(
   '.github/ISSUE_TEMPLATE/config.yml',
   'utf8',
