@@ -169,6 +169,15 @@ export function MotionLab() {
     };
     const down = (e: KeyboardEvent) => {
       if (
+        e.defaultPrevented ||
+        e.isComposing ||
+        e.altKey ||
+        e.ctrlKey ||
+        e.metaKey ||
+        e.shiftKey
+      )
+        return;
+      if (
         e.target instanceof Element &&
         e.target.closest(
           'button, a, input, textarea, select, [contenteditable="true"]',
@@ -272,6 +281,15 @@ export function MotionLab() {
             className="stick-zone"
             aria-label="模拟摇杆触控区；也可以使用 WASD、方向键和空格"
             onKeyDown={(event) => {
+              if (
+                event.defaultPrevented ||
+                event.nativeEvent.isComposing ||
+                event.altKey ||
+                event.ctrlKey ||
+                event.metaKey ||
+                event.shiftKey
+              )
+                return;
               const direction = getMotionDirectionForKey(event.key);
               if (direction) {
                 event.preventDefault();
@@ -290,7 +308,15 @@ export function MotionLab() {
             }}
             onKeyUp={(event) => {
               if (!getMotionDirectionForKey(event.key)) return;
-              event.preventDefault();
+              if (
+                !event.defaultPrevented &&
+                !event.nativeEvent.isComposing &&
+                !event.altKey &&
+                !event.ctrlKey &&
+                !event.metaKey &&
+                !event.shiftKey
+              )
+                event.preventDefault();
               if (
                 setMotionKeyPressed(focusedKeysRef.current, event.key, false)
               ) {

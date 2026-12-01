@@ -171,6 +171,18 @@ void test('skip link preserves the active laboratory section', () => {
   );
 });
 
+void test('motion practice leaves modified shortcuts to the browser', () => {
+  const source = readFileSync('components/motion-lab.tsx', 'utf8');
+  assert.match(source, /e\.defaultPrevented/);
+  assert.match(source, /e\.isComposing/);
+  assert.match(source, /event\.defaultPrevented/);
+  assert.match(source, /event\.nativeEvent\.isComposing/);
+  for (const modifier of ['altKey', 'ctrlKey', 'metaKey', 'shiftKey'])
+    assert.match(source, new RegExp(`e\\.${modifier}`));
+  for (const modifier of ['altKey', 'ctrlKey', 'metaKey', 'shiftKey'])
+    assert.match(source, new RegExp(`event\\.${modifier}`));
+});
+
 void test('motion practice thresholds remain separate from verified game mechanics', () => {
   const source = readFileSync('components/motion-lab.tsx', 'utf8');
   assert.match(source, /ROLL_REVERSE_MIN_DEGREES/);
