@@ -217,8 +217,14 @@ void test('native controls and images preserve baseline markup contracts', () =>
           !hasPotentialAccessibleContent(node.parent)
         )
           problems.push(`${label}:${line} link 缺少可访问名称`);
-        if (tag === 'img' && !getAttribute(node, 'alt'))
-          problems.push(`${label}:${line} img 缺少 alt`);
+        if (tag === 'img') {
+          if (!getAttribute(node, 'alt'))
+            problems.push(`${label}:${line} img 缺少 alt`);
+          if (getAttribute(node, 'onError') && !getAttribute(node, 'onLoad'))
+            problems.push(
+              `${label}:${line} 可回退图片缺少成功载入后的恢复处理`,
+            );
+        }
         if (
           tag === 'input' &&
           getLiteralAttributeValue(getAttribute(node, 'placeholder'))?.includes(

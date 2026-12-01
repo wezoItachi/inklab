@@ -1203,6 +1203,9 @@ export default function Home() {
                               alt=""
                               decoding="async"
                               fetchPriority="high"
+                              onLoad={(event) => {
+                                event.currentTarget.hidden = false;
+                              }}
                               onError={(event) => {
                                 event.currentTarget.hidden = true;
                               }}
@@ -1225,6 +1228,9 @@ export default function Home() {
                               alt=""
                               loading="lazy"
                               decoding="async"
+                              onLoad={(event) => {
+                                event.currentTarget.hidden = false;
+                              }}
                               onError={(event) => {
                                 event.currentTarget.hidden = true;
                               }}
@@ -1241,6 +1247,9 @@ export default function Home() {
                               alt=""
                               loading="lazy"
                               decoding="async"
+                              onLoad={(event) => {
+                                event.currentTarget.hidden = false;
+                              }}
                               onError={(event) => {
                                 event.currentTarget.hidden = true;
                               }}

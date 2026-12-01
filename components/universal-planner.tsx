@@ -299,6 +299,9 @@ function SelectedWeapon({
           alt=""
           loading="lazy"
           decoding="async"
+          onLoad={(event) => {
+            event.currentTarget.hidden = false;
+          }}
           onError={(event) => {
             event.currentTarget.hidden = true;
           }}
