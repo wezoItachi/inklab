@@ -31,4 +31,8 @@ void test('wiki search ignores surrounding whitespace and latin case', () => {
     filterAbilitiesForWiki('ISS', []).map(({ id }) => id),
     ['iss'],
   );
+  assert.deepEqual(
+    filterAbilitiesForWiki('机动 游速', []).map(({ id }) => id),
+    ['ssu'],
+  );
 });

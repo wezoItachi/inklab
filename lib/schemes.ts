@@ -1,4 +1,5 @@
 import type { LoadoutSlot } from './loadouts.ts';
+import { matchesSearchTokens } from './search-normalization.ts';
 
 export const gameModes = [
   { id: 'turf', label: '涂地模式' },
@@ -108,15 +109,13 @@ export function schemeMatchesQuery(
   weaponName: string,
   query: string,
 ): boolean {
-  const normalized = query.trim().toLocaleLowerCase();
-  if (!normalized) return true;
   const modeLabels = scheme.modes.map(
     (mode) => gameModes.find(({ id }) => id === mode)?.label ?? '',
   );
-  return [scheme.title, weaponName, ...modeLabels, scheme.note, ...scheme.tags]
-    .join(' ')
-    .toLocaleLowerCase()
-    .includes(normalized);
+  return matchesSearchTokens(
+    [scheme.title, weaponName, ...modeLabels, scheme.note, ...scheme.tags],
+    query,
+  );
 }
 
 export function schemeMatchesMode(

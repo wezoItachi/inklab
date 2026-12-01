@@ -102,6 +102,7 @@ void test('scheme search covers weapon names, titles, tags, and notes', () => {
   assert.equal(schemeMatchesQuery(scheme, '桶装旋转枪', '大招循环'), true);
   assert.equal(schemeMatchesQuery(scheme, '桶装旋转枪', '真格塔楼'), true);
   assert.equal(schemeMatchesQuery(scheme, '桶装旋转枪', '40 发'), true);
+  assert.equal(schemeMatchesQuery(scheme, '桶装旋转枪', '真格塔楼 ４０'), true);
   assert.equal(schemeMatchesQuery(scheme, '桶装旋转枪', '蓄力狙击枪'), false);
 });
 

@@ -1,3 +1,5 @@
+import { matchesSearchTokens } from './search-normalization.ts';
+
 export type WeaponPickerItem = {
   id: string;
   name: string;
@@ -24,13 +26,6 @@ export function restoreWeaponPickerFocus(
   return target !== null;
 }
 
-const normalizeWeaponSearchText = (value: string) =>
-  value
-    .normalize('NFKC')
-    .trim()
-    .toLocaleLowerCase('zh-CN')
-    .replace(/\s+/g, ' ');
-
 export function getWeaponPickerFamilies(items: readonly WeaponPickerItem[]) {
   return [...new Set(items.map(({ family }) => family))];
 }
@@ -40,19 +35,11 @@ export function filterWeaponPickerItems(
   family: string,
   query: string,
 ) {
-  const normalizedQuery = normalizeWeaponSearchText(query);
-  const queryTokens = normalizedQuery.split(' ').filter(Boolean);
   return items.filter((item) => {
     if (family !== '全部' && item.family !== family) return false;
-    if (!normalizedQuery) return true;
-    const searchableText = [
-      item.name,
-      item.family,
-      item.meta ?? '',
-      ...(item.tags ?? []),
-    ]
-      .map(normalizeWeaponSearchText)
-      .join('\n');
-    return queryTokens.every((token) => searchableText.includes(token));
+    return matchesSearchTokens(
+      [item.name, item.family, item.meta ?? '', ...(item.tags ?? [])],
+      query,
+    );
   });
 }

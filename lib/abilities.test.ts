@@ -75,6 +75,7 @@ void test('ability lookup and asset URLs fail safely', () => {
 void test('ability search shares one normalized vocabulary across views', () => {
   const subSaver = getAbility('iss')!;
   assert.equal(abilityMatchesQuery(subSaver, ' ISS '), true);
+  assert.equal(abilityMatchesQuery(subSaver, 'ＩＳＳ 续航'), true);
   assert.equal(abilityMatchesQuery(subSaver, '副省'), true);
   assert.equal(abilityMatchesQuery(subSaver, '不存在'), false);
   assert.deepEqual(

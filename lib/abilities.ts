@@ -1,3 +1,5 @@
+import { matchesSearchTokens } from './search-normalization.ts';
+
 export type Ability = {
   id: string;
   name: string;
@@ -117,15 +119,17 @@ export function getAbilityAssetUrl(abilityId: string) {
 }
 
 export function abilityMatchesQuery(ability: Ability, query: string) {
-  const normalizedQuery = query.trim().toLocaleLowerCase('zh-CN');
-  if (!normalizedQuery) return true;
-  return [
-    ability.id,
-    abilityAssetCodes[ability.id] ?? '',
-    ability.name,
-    ability.short,
-    abilityAliases[ability.id] ?? '',
-  ].some((value) => value.toLocaleLowerCase('zh-CN').includes(normalizedQuery));
+  return matchesSearchTokens(
+    [
+      ability.id,
+      abilityAssetCodes[ability.id] ?? '',
+      ability.name,
+      ability.short,
+      ability.group,
+      abilityAliases[ability.id] ?? '',
+    ],
+    query,
+  );
 }
 
 export function getAbilityPartForSlot(slotIndex: number) {
