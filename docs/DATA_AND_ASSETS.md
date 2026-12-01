@@ -59,7 +59,7 @@ Ver. 12.0.0 的 174 把对战武器名称直接取自固定上游快照的 `Comm
 - `database/sub-weapons.v12.0.0.json`、`special-weapons.v12.0.0.json`、`weapon-kits.v12.0.0.json`：副武器、特殊武器与版本化套装关系。
 - `database/*-import-report.v12.0.0.json`：各武器族和鲑鱼跑参数的固定上游提交、输入文件哈希、导入日期与计数。
 - `database/salmon-weapon-parameters.v12.0.0.json`、`salmon-ink-cycle-evidence.v12.0.0.json`、`salmon-targets.v12.0.0.json`：71 把打工武器的来源参数、回墨／墨锁证据和 14 个自由目标。
-- `database/battle-parameter-*.v12.0.0.json`：全 174 把对战武器的字段缺口、来源、省略机制、不适用项与 329 次待验证字段的证据队列。
+- `database/battle-parameter-*.v12.0.0.json`：全 174 把对战武器的字段缺口、来源、省略机制、不适用项与 329 次待验证字段的证据队列；紧凑摘要另保存逐字段协议索引，使实验室可直接显示匹配采集路线而不加载完整维护队列。
 - `database/*.v11.3.0.json`：上一个游戏版本的历史快照，不参与当前界面运行。
 - `database/schema.ts`：字段类型与自动校验规则。
 
