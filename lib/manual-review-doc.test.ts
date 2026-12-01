@@ -372,3 +372,13 @@ void test('current evidence routes do not ask contributors to record 11.3.0', as
   );
   assert.doesNotMatch(manualQueue, /protocol-v11[.]3[.]0/);
 });
+
+void test('privacy notice discloses universal planner local storage', async () => {
+  const document = await readFile(
+    new URL('../docs/PRIVACY.md', import.meta.url),
+    'utf8',
+  );
+  assert.match(document, /通用装备规划另会保存/);
+  assert.match(document, /所选 2–5 把武器/);
+  assert.match(document, /旧数据集状态则会安全回退/);
+});
