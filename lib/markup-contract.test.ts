@@ -6,6 +6,15 @@ import ts from 'typescript';
 
 const roots = ['app', 'components'];
 
+void test('weapon picker backdrop closes after a complete click', () => {
+  const source = readFileSync('components/weapon-picker.tsx', 'utf8');
+  assert.match(source, /className="weapon-picker-backdrop"[\s\S]*?onClick=/);
+  assert.doesNotMatch(
+    source,
+    /className="weapon-picker-backdrop"[\s\S]*?onMouseDown=/,
+  );
+});
+
 function collectTsxFiles(directory: string): string[] {
   return readdirSync(directory, { withFileTypes: true }).flatMap((entry) => {
     const path = join(directory, entry.name);

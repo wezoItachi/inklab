@@ -175,7 +175,7 @@ export function WeaponPicker({
           <div
             className="weapon-picker-backdrop"
             role="presentation"
-            onMouseDown={(event) => {
+            onClick={(event) => {
               if (event.target === event.currentTarget) close();
             }}
           >
