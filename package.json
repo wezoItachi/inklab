@@ -18,7 +18,7 @@
     "node": ">=22.13.0"
   },
   "scripts": {
-    "dev": "vinext dev",
+    "dev": "node scripts/start-development.mjs",
     "build": "vite build",
     "start": "node scripts/start-production.mjs",
     "test": "node --experimental-strip-types --test lib/*.test.ts",

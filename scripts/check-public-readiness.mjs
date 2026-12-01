@@ -303,6 +303,10 @@ if (!/^store-dir=\.\.\/\.pnpm-store$/m.test(projectNpmrc)) {
 }
 
 const viteConfig = readFileSync('vite.config.ts', 'utf8');
+const developmentStarter = readFileSync(
+  'scripts/start-development.mjs',
+  'utf8',
+);
 const productionStarter = readFileSync('scripts/start-production.mjs', 'utf8');
 const localToolStateRequirements = [
   {
@@ -311,6 +315,16 @@ const localToolStateRequirements = [
     patterns: [
       /WRANGLER_LOG_PATH'\] \?\?= '\.wrangler\/logs'/,
       /MINIFLARE_REGISTRY_PATH'\] \?\?= '\.wrangler\/registry'/,
+    ],
+  },
+  {
+    file: 'scripts/start-development.mjs',
+    content: developmentStarter,
+    patterns: [
+      /MINIFLARE_REGISTRY_PATH: resolve\(root, '\.wrangler\/registry'\)/,
+      /WRANGLER_LOG_PATH: resolve\(root, '\.wrangler\/logs'\)/,
+      /XDG_CONFIG_HOME: resolve\(root, '\.wrangler\/config'\)/,
+      /resolve\(root, 'node_modules\/vite\/bin\/vite\.js'\)/,
     ],
   },
   {
@@ -323,6 +337,12 @@ const localToolStateRequirements = [
     ],
   },
 ];
+
+if (packageMetadata.scripts?.dev !== 'node scripts/start-development.mjs') {
+  failures.push(
+    '当前配置: pnpm dev 必须经过项目内开发启动器，避免工具状态写入工作区外',
+  );
+}
 
 for (const requirement of localToolStateRequirements) {
   if (

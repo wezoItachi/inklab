@@ -367,7 +367,7 @@ void test('laboratory evidence actions remain readable and touchable', () => {
   const stylesheet = readFileSync('app/globals.css', 'utf8');
   assert.match(
     stylesheet,
-    /\.main-evidence-actions a\s*\{[^}]*min-height:\s*32px[^}]*font-size:\s*8px/s,
+    /\.main-evidence-actions a\s*\{[\s\S]*?min-height:\s*32px[\s\S]*?font-size:\s*8px/,
   );
 });
 

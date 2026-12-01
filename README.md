@@ -58,6 +58,8 @@ pnpm audit
 
 启动后访问 `http://localhost:3000/`。
 
+`pnpm dev` 与本地生产预览都会把 Wrangler／Miniflare 的注册表、日志和配置状态限制在项目自身的 `.wrangler/`（已忽略）中，不应在磁盘根目录或用户配置目录创建 INKLAB 状态文件。
+
 ## 浏览器兼容状态
 
 - Chrome、Edge：已完成当前 Public Alpha 关键流程、窄屏、键盘与触控交互检查。
