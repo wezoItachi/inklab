@@ -1747,6 +1747,12 @@ button {
   height: 46px;
   object-fit: contain;
 }
+.planner-weapon-image img:not([hidden]) + b {
+  display: none;
+}
+.planner-weapon-image > b {
+  font: inherit;
+}
 .planner-selected-weapon > div {
   display: flex;
   min-width: 0;

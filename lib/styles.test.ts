@@ -49,6 +49,7 @@ void test('loaded weapon artwork hides its fallback badge', () => {
   for (const pattern of [
     /\.weapon-image-placeholder img:not\(\[hidden\]\) \+ strong\s*\{[^}]*display:\s*none/,
     /\.build-weapon-visual \.build-main-image:not\(\[hidden\]\) \+ span\s*\{[^}]*display:\s*none/,
+    /\.planner-weapon-image img:not\(\[hidden\]\) \+ b\s*\{[^}]*display:\s*none/,
   ]) {
     assert.match(stylesheet, pattern);
   }
