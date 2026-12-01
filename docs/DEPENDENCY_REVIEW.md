@@ -1,5 +1,7 @@
 # 依赖检查记录
 
+2026-12-02 跨平台补充：Windows 本地把 Sharp 原生运行时报告为一个 `Apache-2.0 AND LGPL-3.0-or-later` 组合包，Linux CI 则把同一运行时拆成一个 Apache 包和一个 LGPL 包，导致旧版按许可证族直接计数的门禁在 Linux 上误报。检查现会先确认原生包恰好符合已复核的单包或双包结构，再归并为一个 Sharp 平台运行时；其余许可证族仍精确比较。修复后的 GitHub Quality 与 CodeQL 均通过，未通过放宽数量范围绕过新增许可。
+
 2026-12-02 再次追加：npm 新公告 GHSA-6jpm-p5cq-9q44 将 `terser >=5.0.0 <5.51.3` 标为中危 source map 源码内容泄漏风险。当前 React Server DOM／webpack、Vite 与 vinext 的 14 条路径共同解析到 5.51.2；已通过 `pnpm-workspace.yaml` 统一覆盖到修复版 5.51.3，并由公开门禁阻止静默回退。客户端成品原本就不发布 `.map` 文件，包体门禁现也会拒绝浏览器目录中的 source map 文件或引用；生产构建链仍按公告修复，不以现有输出恰好未暴露来代替依赖升级。
 
 2026-12-02 追加安全复核：npm 新公告 GHSA-37g9-w4hg-h9qr 将 `ws >=8.0.0 <8.23.0` 标为高危内存耗尽风险。当前 Cloudflare Vite 插件与两条 Miniflare 链分别解析到 8.21.0／8.22.0；在上游尚未发布新的直接版本时，已通过 `pnpm-workspace.yaml` 把传递依赖统一覆盖到 8.23.0。`pnpm why ws` 只剩一个 8.23.0 实例，完整 `pnpm audit` 恢复为 `No known vulnerabilities found`。该依赖只用于开发／构建工具链，不进入浏览器包，但仍按高危公告处理。
@@ -21,7 +23,7 @@
 - Cloudflare Vite 插件、Workers 类型与 Wrangler 升级到同一轮可用版本，退出旧版 Miniflare／Undici 安全公告依赖链；本地生产预览仍按项目内 `.wrangler` 状态目录运行。
 - Cloudflare／Miniflare 间接使用的 `ws` 统一锁定到 8.23.0，退出 GHSA-37g9-w4hg-h9qr 高危内存耗尽范围；公开门禁会阻止覆盖规则静默回退。
 - React Server DOM／webpack、Vite 与 vinext 构建链间接使用的 `terser` 统一锁定到 5.51.3，退出 GHSA-6jpm-p5cq-9q44 中危 source map 源码内容泄漏范围；公开门禁会阻止覆盖规则静默回退。
-- 移除未引用的 UI 脚手架运行时、样式合并工具与动画样式包；生产许可证组合和精确安装数量以当前锁文件及 `pnpm licenses list --prod` 为准，重新审计仍未发现已知漏洞。
+- 移除未引用的 UI 脚手架运行时、样式合并工具与动画样式包；生产许可证组合和精确安装数量以当前锁文件及 `pnpm licenses list --prod` 为准，Sharp 的平台原生包按已复核结构归并后比较，重新审计仍未发现已知漏洞。
 - React、React DOM 与 React Server DOM 升级到 19.3.1。
 - vinext 升级到 1.4.7，Vite 更新到 8.3.5，并采用已完成同条件构建对照的 `@vitejs/plugin-rsc` 0.5.40；生产预览已验证 `next.config.ts` 响应头会真实下发。
 - 对已有兼容补丁的 `fast-uri`、`fflate`、`source-map-js` 和 PostCSS 统一锁定安全版本。
