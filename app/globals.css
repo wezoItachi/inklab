@@ -5235,9 +5235,14 @@ button {
   font-size: 9px;
   line-height: 1.55;
 }
-.parameter-audit-open-pending {
-  min-height: 34px;
+.parameter-audit-shortcuts {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
   margin: 0 11px 10px;
+}
+.parameter-audit-shortcuts button {
+  min-height: 34px;
   border: 1px solid var(--purple);
   padding: 6px 9px;
   background: #fff;
@@ -5245,8 +5250,8 @@ button {
   font-size: 8px;
   font-weight: 800;
 }
-.parameter-audit-open-pending:hover,
-.parameter-audit-open-pending:focus-visible {
+.parameter-audit-shortcuts button:hover,
+.parameter-audit-shortcuts button:focus-visible {
   background: var(--purple);
   color: #fff;
 }

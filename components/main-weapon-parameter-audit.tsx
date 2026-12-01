@@ -62,6 +62,22 @@ export function MainWeaponParameterAudit({ weaponId }: { weaponId: string }) {
     filter,
     query,
   );
+  const openAuditFilter = (nextFilter: ParameterAuditFilter) => {
+    setFilter(nextFilter);
+    setQuery('');
+    setAuditOpen(true);
+    window.requestAnimationFrame(() => {
+      auditRef.current?.scrollIntoView({
+        behavior: window.matchMedia('(prefers-reduced-motion: reduce)').matches
+          ? 'auto'
+          : 'smooth',
+        block: 'start',
+      });
+      auditRef.current
+        ?.querySelector<HTMLElement>('summary')
+        ?.focus({ preventScroll: true });
+    });
+  };
   const coveragePanel = (
     <section className="parameter-public-audit" aria-label="主武器参数核验进度">
       <header>
@@ -98,31 +114,27 @@ export function MainWeaponParameterAudit({ weaponId }: { weaponId: string }) {
           。这只代表现有字段覆盖，不代表整把武器研究完成度或所有机制均已建模。
         </p>
       )}
-      {summary.pending > 0 ? (
-        <button
-          type="button"
-          className="parameter-audit-open-pending"
-          aria-controls="main-parameter-audit"
-          onClick={() => {
-            setFilter('pending');
-            setQuery('');
-            setAuditOpen(true);
-            window.requestAnimationFrame(() => {
-              auditRef.current?.scrollIntoView({
-                behavior: window.matchMedia('(prefers-reduced-motion: reduce)')
-                  .matches
-                  ? 'auto'
-                  : 'smooth',
-                block: 'start',
-              });
-              auditRef.current
-                ?.querySelector<HTMLElement>('summary')
-                ?.focus({ preventScroll: true });
-            });
-          }}
-        >
-          查看 {summary.pending} 项待验证字段
-        </button>
+      {summary.pending > 0 || summary['not-applicable'] > 0 ? (
+        <div className="parameter-audit-shortcuts">
+          {summary.pending > 0 ? (
+            <button
+              type="button"
+              aria-controls="main-parameter-audit"
+              onClick={() => openAuditFilter('pending')}
+            >
+              查看 {summary.pending} 项待验证字段
+            </button>
+          ) : null}
+          {summary['not-applicable'] > 0 ? (
+            <button
+              type="button"
+              aria-controls="main-parameter-audit"
+              onClick={() => openAuditFilter('not-applicable')}
+            >
+              查看 {summary['not-applicable']} 项不适用字段
+            </button>
+          ) : null}
+        </div>
       ) : null}
       {verificationRoutes.breakdown.length > 0 ? (
         <details>

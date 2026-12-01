@@ -367,6 +367,10 @@ void test('laboratory evidence actions remain readable and touchable', () => {
   const stylesheet = readFileSync('app/globals.css', 'utf8');
   assert.match(
     stylesheet,
+    /\.parameter-audit-shortcuts button\s*\{[\s\S]*?min-height:\s*34px[\s\S]*?font-size:\s*8px/,
+  );
+  assert.match(
+    stylesheet,
     /\.main-evidence-actions a\s*\{[\s\S]*?min-height:\s*36px[\s\S]*?font-size:\s*9px/,
   );
   assert.match(
