@@ -1,4 +1,5 @@
 import summaryDocument from '../database/battle-parameter-verification-summary.v12.0.0.json' with { type: 'json' };
+import { DATA_VERSION } from './data-release.ts';
 
 export type VerificationRouteSummary = {
   total: number;
@@ -53,6 +54,7 @@ const evidenceIssueUrl =
   'https://github.com/wezoItachi/inklab/issues/new?template=evidence-report.yml';
 const dataCorrectionIssueUrl =
   'https://github.com/wezoItachi/inklab/issues/new?template=data-report.yml';
+const datasetVersionQuery = `&dataset_version=${encodeURIComponent(`Ver. ${DATA_VERSION}`)}`;
 
 const categoryProtocols: Record<string, { path: string; label: string }> = {
   'action-cycle-controlled-capture-required': {
@@ -99,6 +101,17 @@ const omittedSemanticsCategories = new Set([
 const omittedSemanticsAudit = {
   path: 'verification/Omitted-field-semantics-audit-v12.0.0.md',
   label: '缺省语义审计',
+};
+
+const evidenceIssueTypeByCategory: Readonly<Record<string, string>> = {
+  'action-cycle-controlled-capture-required': '完整动作周期',
+  'capability-or-inheritance-semantics-required': '省略能力开关',
+  'explicit-source-or-controlled-capture-required': '完整动作周期',
+  'external-semantic-source-required': '其他参数语义',
+  'range-model-or-controlled-measurement-required': '射程与命中边界',
+  'runtime-default-or-capability-observation-required': '省略能力开关',
+  'runtime-default-or-calibrated-measurement-required': '其他参数语义',
+  'runtime-default-or-frame-capture-required': '完整动作周期',
 };
 
 const routeCountsByWeapon = new Map(
@@ -162,9 +175,13 @@ export function getFieldEvidenceSubmissionHref(
   weaponName: string,
   fieldLabel: string,
   fieldKey: string,
+  routeCategory?: string,
 ) {
   const target = `${weaponName} / ${fieldLabel} (${fieldKey})`;
-  return `${evidenceIssueUrl}&title=${encodeURIComponent(`[Evidence] ${target}`)}&target=${encodeURIComponent(target)}`;
+  const issueType = routeCategory
+    ? evidenceIssueTypeByCategory[routeCategory]
+    : null;
+  return `${evidenceIssueUrl}&title=${encodeURIComponent(`[Evidence] ${target}`)}&target=${encodeURIComponent(target)}${datasetVersionQuery}${issueType ? `&evidence_type=${encodeURIComponent(issueType)}` : ''}`;
 }
 
 export function getDataCorrectionSubmissionHref(
@@ -173,7 +190,7 @@ export function getDataCorrectionSubmissionHref(
   fieldKey: string,
 ) {
   const target = `${weaponName} / ${fieldLabel} (${fieldKey})`;
-  return `${dataCorrectionIssueUrl}&title=${encodeURIComponent(`[Data] ${target}`)}&target=${encodeURIComponent(target)}`;
+  return `${dataCorrectionIssueUrl}&title=${encodeURIComponent(`[Data] ${target}`)}&target=${encodeURIComponent(target)}${datasetVersionQuery}`;
 }
 
 export function getWeaponVerificationRouteSummary(

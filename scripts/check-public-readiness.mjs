@@ -261,6 +261,7 @@ const issueTemplateRequirements = [
     requiredText: [
       'label: 实测游戏客户端版本',
       'label: INKLAB 参数数据集版本',
+      'id: dataset_version',
       'id: target',
       '不要用本站参数版本代替',
       '密码、令牌、个人数据或未修复漏洞的完整利用步骤',
@@ -278,7 +279,9 @@ const issueTemplateRequirements = [
     requiredText: [
       'label: 实测游戏客户端版本',
       'label: INKLAB 参数数据集版本',
+      'id: dataset_version',
       'label: 证据类型',
+      'id: evidence_type',
       'id: target',
       'label: 操作与计时方法',
       'label: 原始录像、截图或逐帧记录',

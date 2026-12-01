@@ -83,6 +83,12 @@ void test('verification routes open the matching public protocol', () => {
 });
 
 void test('every queued field resolves its own public evidence route', () => {
+  const evidenceTypes = new Set([
+    '射程与命中边界',
+    '完整动作周期',
+    '省略能力开关',
+    '其他参数语义',
+  ]);
   for (const category of queueDocument.categories) {
     for (const group of category.groups) {
       for (const weaponId of group.weaponIds) {
@@ -90,6 +96,21 @@ void test('every queued field resolves its own public evidence route', () => {
         assert.equal(route?.category, category.category);
         assert.equal(route?.count, 1);
         assert.match(route?.protocolHref ?? '', /^https:\/\/github\.com\//);
+        const submissionUrl = new URL(
+          getFieldEvidenceSubmissionHref(
+            weaponId,
+            group.label,
+            group.key,
+            route?.category,
+          ),
+        );
+        assert.equal(
+          evidenceTypes.has(
+            submissionUrl.searchParams.get('evidence_type') ?? '',
+          ),
+          true,
+          category.category,
+        );
       }
     }
   }
@@ -101,7 +122,12 @@ void test('every queued field resolves its own public evidence route', () => {
 
 void test('pending fields open the structured evidence form with context', () => {
   const url = new URL(
-    getFieldEvidenceSubmissionHref('桶装旋转枪', '射击中续蓄', 'canRecharge'),
+    getFieldEvidenceSubmissionHref(
+      '桶装旋转枪',
+      '射击中续蓄',
+      'canRecharge',
+      'runtime-default-or-capability-observation-required',
+    ),
   );
   assert.equal(url.origin, 'https://github.com');
   assert.equal(url.pathname, '/wezoItachi/inklab/issues/new');
@@ -114,6 +140,28 @@ void test('pending fields open the structured evidence form with context', () =>
     url.searchParams.get('target'),
     '桶装旋转枪 / 射击中续蓄 (canRecharge)',
   );
+  assert.equal(url.searchParams.get('dataset_version'), 'Ver. 12.0.0');
+  assert.equal(url.searchParams.get('evidence_type'), '省略能力开关');
+});
+
+void test('evidence form categories stay aligned with their verification route', () => {
+  const expectations = new Map([
+    ['range-model-or-controlled-measurement-required', '射程与命中边界'],
+    ['action-cycle-controlled-capture-required', '完整动作周期'],
+    ['runtime-default-or-capability-observation-required', '省略能力开关'],
+    ['external-semantic-source-required', '其他参数语义'],
+  ]);
+  for (const [category, issueType] of expectations) {
+    const url = new URL(
+      getFieldEvidenceSubmissionHref(
+        '样本武器',
+        '样本字段',
+        'sample',
+        category,
+      ),
+    );
+    assert.equal(url.searchParams.get('evidence_type'), issueType);
+  }
 });
 
 void test('verified fields open the data correction form with context', () => {
@@ -131,4 +179,5 @@ void test('verified fields open the data correction form with context', () => {
     url.searchParams.get('target'),
     'N-ZAP89 / 单发伤害 (damagePerShot)',
   );
+  assert.equal(url.searchParams.get('dataset_version'), 'Ver. 12.0.0');
 });

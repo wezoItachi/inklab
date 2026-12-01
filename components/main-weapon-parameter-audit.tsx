@@ -345,6 +345,7 @@ export function MainWeaponParameterAudit({ weaponId }: { weaponId: string }) {
                           weapon.name,
                           parameter.label,
                           parameter.key,
+                          pendingRoute.category,
                         )}
                         target="_blank"
                         rel="noreferrer"

@@ -22,6 +22,7 @@ body:
     validations:
       required: true
   - type: input
+    id: dataset_version
     attributes:
       label: INKLAB 参数数据集版本
       description: 请抄写页面顶部的 DATASET 版本。
@@ -29,6 +30,7 @@ body:
     validations:
       required: true
   - type: dropdown
+    id: evidence_type
     attributes:
       label: 证据类型
       options:
