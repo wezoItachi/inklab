@@ -202,6 +202,22 @@ if (
   failures.push('当前配置: Quality 工作流必须继续使用 Node 22 与 pnpm 11.19.0');
 }
 
+const dependabotConfig = readFileSync('.github/dependabot.yml', 'utf8');
+for (const group of [
+  ['production-minor-and-patch', 'production'],
+  ['development-minor-and-patch', 'development'],
+]) {
+  const [name, dependencyType] = group;
+  const rule = new RegExp(
+    `${name}:[\\s\\S]*?dependency-type: ${dependencyType}[\\s\\S]*?update-types:[\\s\\S]*?- minor[\\s\\S]*?- patch`,
+  );
+  if (!rule.test(dependabotConfig)) {
+    failures.push(
+      `当前配置: Dependabot 必须保留 ${dependencyType} 次版本／补丁分组，避免低风险更新占满 PR 队列`,
+    );
+  }
+}
+
 for (const workflowFile of [
   '.github/workflows/quality.yml',
   '.github/workflows/codeql.yml',
