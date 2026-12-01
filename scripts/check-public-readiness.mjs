@@ -210,6 +210,20 @@ if (
 ) {
   failures.push('当前配置: 完整发布门禁必须保留生产依赖许可证清单核对');
 }
+const maintainedFormatCommand =
+  'oxfmt --check app components lib scripts database/schema.ts .github package.json tsconfig.json .oxfmtrc.json .oxlintrc.json pnpm-workspace.yaml next.config.ts vite.config.ts';
+const maintainedFormatWriteCommand = maintainedFormatCommand.replace(
+  ' --check',
+  '',
+);
+if (packageMetadata.scripts?.['format'] !== maintainedFormatWriteCommand) {
+  failures.push('当前配置: 自动格式化不得默认重排生成数据库或历史文档');
+}
+if (packageMetadata.scripts?.['check:format'] !== maintainedFormatCommand) {
+  failures.push(
+    '当前配置: 格式门禁必须覆盖手写源码、数据库结构、仓库自动化与项目配置',
+  );
+}
 if (
   !packageMetadata.scripts?.['check']?.includes('pnpm check:format') ||
   !packageMetadata.scripts?.['check:release']?.includes('pnpm check:format')
