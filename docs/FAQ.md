@@ -50,4 +50,4 @@ Chrome 与 Edge 已完成当前关键流程、窄屏、键盘和触控检查。F
 
 ## 如何反馈问题或帮助改进？
 
-普通问题、翻译建议、复现步骤和功能讨论可提交到 [GitHub Issues](https://github.com/wezoItachi/inklab/issues)。提交代码前请阅读[参与指南](../CONTRIBUTING.md)；安全问题请使用 GitHub 私密漏洞报告，不要在公开 Issue 中粘贴凭据或个人信息。
+普通问题、翻译建议、复现步骤和功能讨论可提交到 [GitHub Issues](https://github.com/wezoItachi/inklab/issues)。如果要提交射程、动作周期、省略能力开关或鲑鱼跑机制录像，请使用[实机参数证据表单](https://github.com/wezoItachi/inklab/issues/new?template=evidence-report.yml)，按项填写游戏／数据集版本、测试条件、帧率、原始记录、重复结果和仍未排除变量。提交代码前请阅读[参与指南](../CONTRIBUTING.md)；安全问题请使用 GitHub 私密漏洞报告，不要在公开 Issue 中粘贴凭据或个人信息。

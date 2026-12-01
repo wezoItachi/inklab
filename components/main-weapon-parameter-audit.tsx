@@ -3,9 +3,11 @@
 import { useRef, useState } from 'react';
 import {
   getMainWeaponParameters,
+  getWeapon,
   summarizeMainWeaponParameters,
 } from '@/lib/weapons';
 import {
+  getFieldEvidenceSubmissionHref,
   getWeaponFieldVerificationRoute,
   getWeaponVerificationRouteSummary,
 } from '@/lib/battle-verification-queue';
@@ -39,6 +41,7 @@ export function MainWeaponParameterAudit({ weaponId }: { weaponId: string }) {
   const [auditOpen, setAuditOpen] = useState(false);
   const auditRef = useRef<HTMLDetailsElement>(null);
   const record = getMainWeaponParameters(weaponId);
+  const weapon = getWeapon(weaponId);
   const summary = summarizeMainWeaponParameters(weaponId);
   const { applicableTotal, isComplete, verifiedPercent } =
     getParameterCoverageStats(summary);
@@ -305,6 +308,19 @@ export function MainWeaponParameterAudit({ weaponId }: { weaponId: string }) {
                           </a>
                         </>
                       ) : null}
+                      {' · '}
+                      <a
+                        href={getFieldEvidenceSubmissionHref(
+                          weapon.name,
+                          parameter.label,
+                          parameter.key,
+                        )}
+                        target="_blank"
+                        rel="noreferrer"
+                        aria-label={`提交${parameter.label}的实机参数证据（在新窗口打开）`}
+                      >
+                        提交证据记录
+                      </a>
                       {' · '}
                       {pendingRoute.label}
                     </span>

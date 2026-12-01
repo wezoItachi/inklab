@@ -49,6 +49,8 @@ const categoryNotes: Record<string, string> = {
 
 const repositoryDocumentUrl =
   'https://github.com/wezoItachi/inklab/blob/main/docs';
+const evidenceIssueUrl =
+  'https://github.com/wezoItachi/inklab/issues/new?template=evidence-report.yml';
 
 const categoryProtocols: Record<string, { path: string; label: string }> = {
   'action-cycle-controlled-capture-required': {
@@ -152,6 +154,15 @@ export function getWeaponFieldVerificationRoute(
 ): VerificationRoute | null {
   const category = routeCategoryByWeaponField.get(weaponId)?.get(fieldKey);
   return category ? getVerificationRoute(category, 1) : null;
+}
+
+export function getFieldEvidenceSubmissionHref(
+  weaponName: string,
+  fieldLabel: string,
+  fieldKey: string,
+) {
+  const title = `[Evidence] ${weaponName} / ${fieldLabel} (${fieldKey})`;
+  return `${evidenceIssueUrl}&title=${encodeURIComponent(title)}`;
 }
 
 export function getWeaponVerificationRouteSummary(

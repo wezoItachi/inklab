@@ -2,6 +2,7 @@ import assert from 'node:assert/strict';
 import test from 'node:test';
 import queueDocument from '../database/battle-parameter-verification-queue.v12.0.0.json' with { type: 'json' };
 import {
+  getFieldEvidenceSubmissionHref,
   getWeaponFieldVerificationRoute,
   getWeaponVerificationRouteSummary,
 } from './battle-verification-queue.ts';
@@ -94,5 +95,18 @@ void test('every queued field resolves its own public evidence route', () => {
   assert.equal(
     getWeaponFieldVerificationRoute('main-72', 'damagePerShot'),
     null,
+  );
+});
+
+void test('pending fields open the structured evidence form with context', () => {
+  const url = new URL(
+    getFieldEvidenceSubmissionHref('桶装旋转枪', '射击中续蓄', 'canRecharge'),
+  );
+  assert.equal(url.origin, 'https://github.com');
+  assert.equal(url.pathname, '/wezoItachi/inklab/issues/new');
+  assert.equal(url.searchParams.get('template'), 'evidence-report.yml');
+  assert.equal(
+    url.searchParams.get('title'),
+    '[Evidence] 桶装旋转枪 / 射击中续蓄 (canRecharge)',
   );
 });

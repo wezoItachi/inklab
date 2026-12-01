@@ -237,12 +237,25 @@ const issueTemplateRequirements = [
       '密码、令牌、个人数据、未公开素材或未修复漏洞的完整利用步骤',
     ],
   },
+  {
+    file: '.github/ISSUE_TEMPLATE/evidence-report.yml',
+    requiredText: [
+      'label: 实测游戏客户端版本',
+      'label: INKLAB 参数数据集版本',
+      'label: 证据类型',
+      'label: 操作与计时方法',
+      'label: 原始录像、截图或逐帧记录',
+      'label: 重复次数与逐次结果',
+      '仍未排除的变量',
+      '密码、令牌、个人数据或未修复漏洞的完整利用步骤',
+    ],
+  },
 ];
 for (const requirement of issueTemplateRequirements) {
   const content = readFileSync(requirement.file, 'utf8');
   if (requirement.requiredText.some((text) => !content.includes(text))) {
     failures.push(
-      `当前配置: ${requirement.file} 必须继续区分游戏客户端版本与 INKLAB 参数数据集版本`,
+      `当前配置: ${requirement.file} 必须继续保留其版本、安全与证据边界`,
     );
   }
 }

@@ -1,0 +1,78 @@
+name: 实机参数证据
+description: 提交射程、动作周期、能力开关或鲑鱼跑机制的可复核录像与观察记录
+title: '[Evidence] '
+labels:
+  - data
+body:
+  - type: checkboxes
+    attributes:
+      label: 提交前确认
+      options:
+        - label: 我已阅读对应验证协议，并会把观察结果与推测分开描述。
+          required: true
+        - label: 我提供的是自己有权公开的录像、截图或记录，不包含他人的未授权素材。
+          required: true
+        - label: 我没有在此 Issue 中附上密码、令牌、个人数据或未修复漏洞的完整利用步骤。
+          required: true
+  - type: input
+    attributes:
+      label: 实测游戏客户端版本
+      description: 填写录制或观察时实际运行的游戏版本，不要用本站参数版本代替。
+      placeholder: 例如 Ver. 12.0.1
+    validations:
+      required: true
+  - type: input
+    attributes:
+      label: INKLAB 参数数据集版本
+      description: 请抄写页面顶部的 DATASET 版本。
+      placeholder: 例如 Ver. 12.0.0
+    validations:
+      required: true
+  - type: dropdown
+    attributes:
+      label: 证据类型
+      options:
+        - 射程与命中边界
+        - 完整动作周期
+        - 省略能力开关
+        - 鲑鱼跑回墨、墨锁或持续输出
+        - 其他参数语义
+    validations:
+      required: true
+  - type: input
+    attributes:
+      label: 武器与字段
+      description: 请填写游戏内武器名称；若页面已显示内部字段名，也请一并抄写。
+      placeholder: 例如 桶装旋转枪 / canRecharge
+    validations:
+      required: true
+  - type: textarea
+    attributes:
+      label: 模式、场地、目标与装备条件
+      description: 说明对战或鲑鱼跑模式、地图／训练场目标、潮位、装备 AP、墨水状态及其他会影响结果的条件。
+    validations:
+      required: true
+  - type: textarea
+    attributes:
+      label: 操作与计时方法
+      description: 说明输入顺序、开始／结束帧定义、录像帧率、测量工具和每次复测步骤。射程或动作周期请遵循仓库 docs/verification 中的对应协议。
+    validations:
+      required: true
+  - type: textarea
+    attributes:
+      label: 原始录像、截图或逐帧记录
+      description: 提供可访问的原始证据链接，并标明需要查看的时间点或帧号；不要只提交结论截图。
+    validations:
+      required: true
+  - type: textarea
+    attributes:
+      label: 重复次数与逐次结果
+      description: 列出每次结果。能力开关的负结论至少需要 5 次一致复测，并排除资源不足、碰撞和操作失败。
+    validations:
+      required: true
+  - type: textarea
+    attributes:
+      label: 结论、适用范围与仍未排除的变量
+      description: 说明本证据能够关闭哪个字段、不能顺带证明哪些字段，以及仍可能影响结果的条件。
+    validations:
+      required: true
