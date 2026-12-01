@@ -124,8 +124,9 @@ void test('laboratory mode switch waits for local state restoration', () => {
   assert.match(stylesheet, /\.lab-switch\[disabled\] button\s*\{/);
   assert.match(
     page,
-    /!localReady\s*\?\s*\([\s\S]*?LOCAL STATE \/ RESTORING[\s\S]*?正在恢复实验条件/,
+    /className="workspace analyzer-workspace"[\s\S]*?inert=\{!localReady\}[\s\S]*?aria-busy=\{!localReady\}/,
   );
+  assert.match(stylesheet, /\.analyzer-workspace\[inert\]\s*\{/);
   assert.match(page, /已恢复此浏览器上次保存的通用规划条件/);
 });
 
