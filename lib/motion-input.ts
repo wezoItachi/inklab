@@ -27,3 +27,15 @@ export function getMotionDirectionForKey(key: string) {
       return null;
   }
 }
+
+export function getMotionVectorForKeys(keys: ReadonlySet<string>) {
+  const normalized = new Set([...keys].map((key) => key.toLowerCase()));
+  return {
+    x:
+      (normalized.has('d') || normalized.has('arrowright') ? 1 : 0) -
+      (normalized.has('a') || normalized.has('arrowleft') ? 1 : 0),
+    y:
+      (normalized.has('s') || normalized.has('arrowdown') ? 1 : 0) -
+      (normalized.has('w') || normalized.has('arrowup') ? 1 : 0),
+  };
+}

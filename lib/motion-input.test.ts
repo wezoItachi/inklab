@@ -2,6 +2,7 @@ import assert from 'node:assert/strict';
 import test from 'node:test';
 import {
   getMotionDirectionForKey,
+  getMotionVectorForKeys,
   MOTION_DIRECTION_KEYS,
 } from './motion-input.ts';
 
@@ -14,4 +15,14 @@ void test('motion direction keys cover WASD and arrow equivalents', () => {
   assert.equal(MOTION_DIRECTION_KEYS.size, 8);
   for (const key of MOTION_DIRECTION_KEYS)
     assert.notEqual(getMotionDirectionForKey(key), null);
+});
+
+void test('held motion keys preserve diagonal and remaining directions', () => {
+  const keys = new Set(['w', 'd']);
+  assert.deepEqual(getMotionVectorForKeys(keys), { x: 1, y: -1 });
+  keys.delete('d');
+  assert.deepEqual(getMotionVectorForKeys(keys), { x: 0, y: -1 });
+  keys.add('ArrowDown');
+  assert.deepEqual(getMotionVectorForKeys(keys), { x: 0, y: 0 });
+  assert.deepEqual(getMotionVectorForKeys(new Set()), { x: 0, y: 0 });
 });

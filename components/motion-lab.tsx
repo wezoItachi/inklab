@@ -19,6 +19,7 @@ import {
 import { getFirstAvailableGamepad } from '@/lib/gamepad';
 import {
   getMotionDirectionForKey,
+  getMotionVectorForKeys,
   MOTION_DIRECTION_KEYS,
 } from '@/lib/motion-input';
 
@@ -44,7 +45,8 @@ export function MotionLab() {
   const previousRef = useRef({ x: 0, y: -1, time: 0 }),
     reverseAtRef = useRef(0),
     sourceRef = useRef('键鼠'),
-    controllerRef = useRef<string | null>(null);
+    controllerRef = useRef<string | null>(null),
+    focusedKeysRef = useRef(new Set<string>());
   const setInput = useCallback(
     (rawX: number, rawY: number, source = '键鼠') => {
       const length = Math.hypot(rawX, rawY),
@@ -144,14 +146,10 @@ export function MotionLab() {
   }, [jump, setInput]);
   useEffect(() => {
     const keys = new Set<string>();
-    const update = () =>
-      setInput(
-        (keys.has('d') || keys.has('arrowright') ? 1 : 0) -
-          (keys.has('a') || keys.has('arrowleft') ? 1 : 0),
-        (keys.has('s') || keys.has('arrowdown') ? 1 : 0) -
-          (keys.has('w') || keys.has('arrowup') ? 1 : 0),
-        '键盘',
-      );
+    const update = () => {
+      const vector = getMotionVectorForKeys(keys);
+      setInput(vector.x, vector.y, '键盘');
+    };
     const down = (e: KeyboardEvent) => {
       if (
         e.target instanceof Element &&
@@ -261,7 +259,9 @@ export function MotionLab() {
               const direction = getMotionDirectionForKey(event.key);
               if (direction) {
                 event.preventDefault();
-                setInput(direction.x, direction.y, '键盘');
+                focusedKeysRef.current.add(event.key.toLowerCase());
+                const vector = getMotionVectorForKeys(focusedKeysRef.current);
+                setInput(vector.x, vector.y, '键盘');
                 return;
               }
               if (event.key === ' ' || event.key === 'Enter') {
@@ -272,9 +272,12 @@ export function MotionLab() {
             onKeyUp={(event) => {
               if (!getMotionDirectionForKey(event.key)) return;
               event.preventDefault();
-              setInput(0, 0, '键盘');
+              focusedKeysRef.current.delete(event.key.toLowerCase());
+              const vector = getMotionVectorForKeys(focusedKeysRef.current);
+              setInput(vector.x, vector.y, '键盘');
             }}
             onBlur={() => {
+              focusedKeysRef.current.clear();
               if (sourceRef.current === '键盘') setInput(0, 0, '键盘');
             }}
             onPointerDown={(e) => {
