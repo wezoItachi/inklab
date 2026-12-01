@@ -1,6 +1,6 @@
 'use client';
 
-import { useState } from 'react';
+import { useRef, useState } from 'react';
 import {
   getMainWeaponParameters,
   summarizeMainWeaponParameters,
@@ -33,6 +33,8 @@ const parameterAuditFilterLabels: Readonly<
 export function MainWeaponParameterAudit({ weaponId }: { weaponId: string }) {
   const [filter, setFilter] = useState<ParameterAuditFilter>('all');
   const [query, setQuery] = useState('');
+  const [auditOpen, setAuditOpen] = useState(false);
+  const auditRef = useRef<HTMLDetailsElement>(null);
   const record = getMainWeaponParameters(weaponId);
   const summary = summarizeMainWeaponParameters(weaponId);
   const { applicableTotal, isComplete, verifiedPercent } =
@@ -89,6 +91,32 @@ export function MainWeaponParameterAudit({ weaponId }: { weaponId: string }) {
           。这只代表现有字段覆盖，不代表整把武器研究完成度或所有机制均已建模。
         </p>
       )}
+      {summary.pending > 0 ? (
+        <button
+          type="button"
+          className="parameter-audit-open-pending"
+          aria-controls="main-parameter-audit"
+          onClick={() => {
+            setFilter('pending');
+            setQuery('');
+            setAuditOpen(true);
+            window.requestAnimationFrame(() => {
+              auditRef.current?.scrollIntoView({
+                behavior: window.matchMedia('(prefers-reduced-motion: reduce)')
+                  .matches
+                  ? 'auto'
+                  : 'smooth',
+                block: 'start',
+              });
+              auditRef.current
+                ?.querySelector<HTMLElement>('summary')
+                ?.focus({ preventScroll: true });
+            });
+          }}
+        >
+          查看 {summary.pending} 项待验证字段
+        </button>
+      ) : null}
       {verificationRoutes.breakdown.length > 0 ? (
         <details>
           <summary>
@@ -122,8 +150,14 @@ export function MainWeaponParameterAudit({ weaponId }: { weaponId: string }) {
   return (
     <>
       {coveragePanel}
-      <details className="parameter-audit">
-        <summary>
+      <details
+        id="main-parameter-audit"
+        ref={auditRef}
+        className="parameter-audit"
+        open={auditOpen}
+        onToggle={(event) => setAuditOpen(event.currentTarget.open)}
+      >
+        <summary tabIndex={0}>
           <span>
             <b>主武器参数核验表</b>
             <small>逐字段数值、来源与证据边界</small>

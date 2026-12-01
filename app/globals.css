@@ -5220,6 +5220,21 @@ button {
   font-size: 9px;
   line-height: 1.55;
 }
+.parameter-audit-open-pending {
+  min-height: 34px;
+  margin: 0 11px 10px;
+  border: 1px solid var(--purple);
+  padding: 6px 9px;
+  background: #fff;
+  color: var(--purple);
+  font-size: 8px;
+  font-weight: 800;
+}
+.parameter-audit-open-pending:hover,
+.parameter-audit-open-pending:focus-visible {
+  background: var(--purple);
+  color: #fff;
+}
 .parameter-public-audit > details {
   border-top: 1px solid #e6e1d8;
 }
