@@ -94,6 +94,12 @@ export function WeaponPicker({
     currentIndex: number,
   ) => {
     if (
+      event.defaultPrevented ||
+      event.nativeEvent.isComposing ||
+      event.altKey ||
+      event.ctrlKey ||
+      event.metaKey ||
+      event.shiftKey ||
       ![
         'ArrowDown',
         'ArrowLeft',
@@ -222,7 +228,12 @@ export function WeaponPicker({
                     onChange={(event) => setQuery(event.target.value)}
                     onKeyDown={(event) => {
                       if (
+                        !event.defaultPrevented &&
                         !event.nativeEvent.isComposing &&
+                        !event.altKey &&
+                        !event.ctrlKey &&
+                        !event.metaKey &&
+                        !event.shiftKey &&
                         event.key === 'ArrowDown' &&
                         shown.length > 0
                       ) {

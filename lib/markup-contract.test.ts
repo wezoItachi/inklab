@@ -24,6 +24,18 @@ void test('weapon picker preserves input method composition', () => {
   assert.match(source, /!event\.nativeEvent\.isComposing/);
 });
 
+void test('weapon picker leaves modified navigation keys to the browser', () => {
+  const source = readFileSync('components/weapon-picker.tsx', 'utf8');
+  for (const modifier of ['altKey', 'ctrlKey', 'metaKey', 'shiftKey']) {
+    assert.match(
+      source,
+      new RegExp(`event\\.${modifier}`),
+      `missing ${modifier} guard`,
+    );
+  }
+  assert.match(source, /event\.defaultPrevented/);
+});
+
 function collectTsxFiles(directory: string): string[] {
   return readdirSync(directory, { withFileTypes: true }).flatMap((entry) => {
     const path = join(directory, entry.name);
