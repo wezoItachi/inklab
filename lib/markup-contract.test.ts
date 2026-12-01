@@ -122,6 +122,11 @@ void test('laboratory mode switch waits for local state restoration', () => {
     /<fieldset[\s\S]*?className="lab-switch"[\s\S]*?disabled=\{!localReady\}[\s\S]*?aria-busy=\{!localReady\}/,
   );
   assert.match(stylesheet, /\.lab-switch\[disabled\] button\s*\{/);
+  assert.match(
+    page,
+    /className="workspace analyzer-workspace"[\s\S]*?inert=\{!localReady\}[\s\S]*?aria-busy=\{!localReady\}/,
+  );
+  assert.match(stylesheet, /\.analyzer-workspace\[inert\]\s*\{/);
 });
 
 void test('native controls and images preserve baseline markup contracts', () => {

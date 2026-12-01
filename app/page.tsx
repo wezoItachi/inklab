@@ -1102,7 +1102,11 @@ export default function Home() {
                 />
               </Suspense>
             ) : (
-              <section className="workspace analyzer-workspace">
+              <section
+                className="workspace analyzer-workspace"
+                inert={!localReady}
+                aria-busy={!localReady}
+              >
                 <div className="intro">
                   <div>
                     <em>WEAPON LAB / EXP-001</em>

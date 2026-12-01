@@ -1677,6 +1677,10 @@ button {
   cursor: wait;
   opacity: 0.62;
 }
+.analyzer-workspace[inert] {
+  cursor: wait;
+  opacity: 0.78;
+}
 .version-pill {
   font: 700 9px monospace;
   background: #e9f0ff;
