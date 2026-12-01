@@ -50,6 +50,7 @@
     "check:public": "node scripts/check-public-readiness.mjs",
     "check:preview": "node scripts/check-production-preview.mjs",
     "check:licenses": "node scripts/check-production-licenses.mjs",
+    "check:schedule-live": "node --experimental-strip-types scripts/check-live-salmon-schedule.ts",
     "check:bundle": "node scripts/check-client-bundle-size.mjs"
   },
   "dependencies": {
