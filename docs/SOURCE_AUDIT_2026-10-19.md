@@ -1,6 +1,12 @@
 # 外部来源与授权追溯复核（2026-10-19）
 
-本记录覆盖 INKLAB 当前实际使用的第三方来源，并补记 2026-10-26 收到的追加许可。尚未实际导入的图片和鲑鱼跑参数即使已获许可，也必须在接入时补齐具体文件、版本、哈希与字段状态；社区样本不属于该许可。
+本记录保存 2026-10-19 完成的第三方来源审计快照，并补记 2026-10-26 收到的追加许可；其中 `1130`、Ver. 11.3.0 和“首批 4 把”等数字只描述当时状态，不应被理解为当前运行数据。尚未实际导入的图片和鲑鱼跑参数即使已获许可，也必须在接入时补齐具体文件、版本、哈希与字段状态；社区样本不属于该许可。
+
+## 当前版本入口（2026-12-02）
+
+- 当前参数数据集为 Ver. 12.0.0，固定到 `Leanny/splat3` 提交 `b669d55e0eef1f1a7f18cb7468c636ed7746c189`；客户端兼容边界和上游迁移记录见 [`verification/Version-transition-v12.0.0.md`](verification/Version-transition-v12.0.0.md)。
+- 当前目录包含 174 把对战武器、71 把鲑鱼跑武器的来源可追溯部分参数，以及 14 把动作边界已经解释清楚的鲑鱼跑武器模型；未核验字段仍不会因获得许可而自动升级为可计算数据。
+- 现行记录入口为 `database/manifest.json`、`database/sources.json`、`database/*-import-report.v12.0.0.json`、`database/salmon-parameter-source-report.v12.0.0.json` 和 [`DATA_AND_ASSETS.md`](DATA_AND_ASSETS.md)。逐文件路径、版本和 SHA-256 以这些现行记录为准。
 
 ## 复核结论
 
@@ -12,7 +18,7 @@
 - Nintendo 更新说明、Nintendo 武器说明、Nintendo 装备能力说明、Leanny 参数浏览器、splatoon3.ink 日程端点／详情页及其 GitHub 仓库均在本次复核时可访问。
 - Inkipedia 的主武器省墨页面会拒绝普通自动 HTTP 客户端，但搜索索引仍可解析到目标页面；项目继续只把它作为有明确链接的社区交叉核对来源，不复制页面正文或图片。
 
-## 当前固定证据
+## 2026-10-19 固定证据快照
 
 - 对战目录与套装：`database/import-report.v11.3.0.json`
 - 射击枪参数：`database/parameter-import-report.v11.3.0.json`

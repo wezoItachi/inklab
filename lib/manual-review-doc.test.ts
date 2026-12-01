@@ -336,3 +336,16 @@ void test('omitted-field audit preserves the evidence boundary', async () => {
     /Omitted-field-semantics-audit-v12[.]0[.]0[.]md/,
   );
 });
+
+void test('historical source audit points readers to the current dataset', async () => {
+  const document = await readFile(
+    new URL('../docs/SOURCE_AUDIT_2026-10-19.md', import.meta.url),
+    'utf8',
+  );
+  assert.match(document, /第三方来源审计快照/);
+  assert.match(document, /只描述当时状态/);
+  assert.match(document, /当前参数数据集为 Ver[.] 12[.]0[.]0/);
+  assert.match(document, /b669d55e0eef1f1a7f18cb7468c636ed7746c189/);
+  assert.match(document, /14 把动作边界已经解释清楚/);
+  assert.match(document, /2026-10-19 固定证据快照/);
+});
