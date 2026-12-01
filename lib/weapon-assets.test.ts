@@ -98,14 +98,14 @@ void test('public weapon folders contain only registered assets', async () => {
     const registered = manifest.assets
       .filter((asset) => asset.kind === kind)
       .map((asset) => asset.relativePath.split('/').at(-1))
-      .sort();
+      .sort((left, right) => (left ?? '').localeCompare(right ?? ''));
     const published = (
       await readdir(
         new URL(`../public/assets/weapons/${kind}/`, import.meta.url),
       )
     )
       .filter((name) => !name.startsWith('.'))
-      .sort();
+      .sort((left, right) => left.localeCompare(right));
     assert.deepEqual(
       published,
       registered,
