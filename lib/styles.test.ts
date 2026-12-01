@@ -55,6 +55,14 @@ void test('loaded weapon artwork hides its fallback badge', () => {
   }
 });
 
+void test('planner add control does not squeeze its section heading', () => {
+  const stylesheet = readFileSync('app/globals.css', 'utf8');
+  assert.match(
+    stylesheet,
+    /\.weapon-picker-trigger\.planner-add-weapon\s*\{[^}]*flex:\s*none[^}]*width:\s*auto/,
+  );
+});
+
 void test('laboratory motion respects the browser reduction preference', () => {
   const stylesheet = readFileSync('app/globals.css', 'utf8');
   assert.match(stylesheet, /@media \(prefers-reduced-motion: reduce\)/);

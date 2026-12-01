@@ -1710,10 +1710,12 @@ button {
   flex-direction: column;
   gap: 7px;
 }
-.planner-add-weapon {
+.weapon-picker-trigger.planner-add-weapon {
+  flex: none;
   display: inline-flex;
   align-items: center;
   gap: 5px;
+  width: auto;
   border: 1px solid var(--line);
   background: #fff;
   padding: 7px 9px;
