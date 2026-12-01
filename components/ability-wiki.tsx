@@ -92,7 +92,7 @@ export function AbilityWiki({
             maxLength={80}
             value={query}
             onChange={(event) => setQuery(event.target.value)}
-            placeholder="搜索能力名称"
+            placeholder="搜索能力、分类或说明（空格组合）"
           />
         </label>
       </div>

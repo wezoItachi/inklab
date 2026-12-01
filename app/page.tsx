@@ -1700,7 +1700,7 @@ export default function Home() {
                           maxLength={80}
                           value={query}
                           onChange={(e) => setQuery(e.target.value)}
-                          placeholder="搜索碎片"
+                          placeholder="搜索能力名称（空格组合）"
                         />
                       </label>
                     </div>

@@ -172,7 +172,7 @@ export function SchemeLibrary({
             maxLength={80}
             value={query}
             onChange={(event) => setQuery(event.target.value)}
-            placeholder="搜索武器、标签或说明"
+            placeholder="搜索武器、标签或说明（空格组合）"
           />
         </label>
       </div>
@@ -188,7 +188,7 @@ export function SchemeLibrary({
             disabled={!hasActiveConditions}
           >
             清除全部条件
-            {activeFilterCount > 0 ? ` (${activeFilterCount} 个标签)` : ''}
+            {activeFilterCount > 0 ? ` (${activeFilterCount} 个筛选)` : ''}
             {query.trim() ? '（含搜索词）' : ''}
           </button>
         </header>
