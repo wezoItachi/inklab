@@ -1,7 +1,4 @@
-import {
-  clampAbilityPoints,
-  getSuperJumpFrames,
-} from './ability-curves.ts';
+import { clampAbilityPoints, getSuperJumpFrames } from './ability-curves.ts';
 
 export type QuickSuperJumpAnalysis = {
   ap: number;

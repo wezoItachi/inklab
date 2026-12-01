@@ -26,11 +26,10 @@ const stopDevelopment = (signal) => {
   stopping = true;
 
   if (process.platform === 'win32' && child.pid) {
-    const killer = spawn(
-      'taskkill',
-      ['/pid', String(child.pid), '/T', '/F'],
-      { stdio: 'ignore', windowsHide: true },
-    );
+    const killer = spawn('taskkill', ['/pid', String(child.pid), '/T', '/F'], {
+      stdio: 'ignore',
+      windowsHide: true,
+    });
     killer.on('error', () => child.kill());
     killer.on('exit', () => process.exit(0));
     return;

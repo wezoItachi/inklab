@@ -89,7 +89,10 @@ void test('planner persistence rejects malformed or stale selections', () => {
   );
   assert.equal(restore({ ...base, goal: 'fastest' }), null);
   assert.equal(restore({ ...base, selectedPartId: 'weapon' }), null);
-  assert.equal(restoreUniversalPlannerState('{broken', weaponIds, '12.0.0'), null);
+  assert.equal(
+    restoreUniversalPlannerState('{broken', weaponIds, '12.0.0'),
+    null,
+  );
   assert.equal(
     restoreUniversalPlannerState('x'.repeat(4097), weaponIds, '12.0.0'),
     null,

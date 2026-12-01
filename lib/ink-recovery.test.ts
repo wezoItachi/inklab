@@ -19,8 +19,14 @@ void test('standard battle ink recovery reports both player forms', () => {
   assert.equal(analysis.tankCapacity, 100);
   assert.ok(analysis.humanoid.adjustedFrames < 600);
   assert.ok(analysis.squid.adjustedFrames < 180);
-  assert.equal(analysis.humanoid.adjustedSeconds, analysis.humanoid.adjustedFrames / 60);
-  assert.equal(analysis.squid.adjustedSeconds, analysis.squid.adjustedFrames / 60);
+  assert.equal(
+    analysis.humanoid.adjustedSeconds,
+    analysis.humanoid.adjustedFrames / 60,
+  );
+  assert.equal(
+    analysis.squid.adjustedSeconds,
+    analysis.squid.adjustedFrames / 60,
+  );
 });
 
 void test('Splat Junior recovery time includes its 110 percent tank', () => {

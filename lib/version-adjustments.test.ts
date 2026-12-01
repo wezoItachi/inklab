@@ -12,7 +12,10 @@ void test('Ver. 12.0.0 fixed-rule and special-point notes remain explicitly scop
     subWeaponRules: 1,
     specialPointKits: 4,
   });
-  assert.match(getSubVersionAdjustment('splash-wall')?.modelNote ?? '', /不随 AP 变化/);
+  assert.match(
+    getSubVersionAdjustment('splash-wall')?.modelNote ?? '',
+    /不随 AP 变化/,
+  );
   assert.equal(getSubVersionAdjustment('splat-bomb'), null);
 });
 
@@ -21,6 +24,9 @@ void test('all official special-point changes match the current laboratory base 
     const note = getSpecialPointAdjustment(weaponId);
     assert.ok(note);
     assert.notEqual(note.previousPoints, note.currentPoints);
-    assert.equal(analyzeSpecialCharge(weaponId, 0).basePoints, note.currentPoints);
+    assert.equal(
+      analyzeSpecialCharge(weaponId, 0).basePoints,
+      note.currentPoints,
+    );
   }
 });

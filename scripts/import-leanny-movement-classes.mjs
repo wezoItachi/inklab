@@ -39,7 +39,9 @@ function parameterFileName(weapon) {
   const [, className] = weapon.upstreamRowId.split('_');
   const prefix = familyPrefixes[weapon.family];
   if (!className || !prefix) {
-    throw new Error(`Cannot resolve parameter file for ${weapon.upstreamRowId}`);
+    throw new Error(
+      `Cannot resolve parameter file for ${weapon.upstreamRowId}`,
+    );
   }
   return `Weapon${prefix}${className}.game__GameParameterTable.json`;
 }
@@ -56,9 +58,10 @@ function readSource(fileName) {
 
 const records = mainWeapons.weapons.map((weapon) => {
   const fileName = parameterFileName(weapon);
-  const explicit = readSource(fileName).GameParameters?.MainWeaponSetting
-    ?.WeaponSpeedType;
-  const speedClass = explicit === 'Fast' || explicit === 'Slow' ? explicit : 'Mid';
+  const explicit =
+    readSource(fileName).GameParameters?.MainWeaponSetting?.WeaponSpeedType;
+  const speedClass =
+    explicit === 'Fast' || explicit === 'Slow' ? explicit : 'Mid';
   return {
     weaponId: weapon.id,
     upstreamRowId: weapon.upstreamRowId,

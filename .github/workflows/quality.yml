@@ -61,6 +61,9 @@ jobs:
             git diff-tree --root --no-commit-id --check "$HEAD_SHA"
           fi
 
+      - name: Check maintained source formatting
+        run: pnpm check:format
+
       - name: Run tests with coverage floor
         run: pnpm test:coverage
 

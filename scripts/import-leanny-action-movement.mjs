@@ -42,7 +42,8 @@ const familyPrefixes = {
 function parameterFileName(weapon) {
   const [, className] = weapon.upstreamRowId.split('_');
   const prefix = familyPrefixes[weapon.family];
-  if (!className || !prefix) throw new Error(`Invalid weapon ${weapon.upstreamRowId}`);
+  if (!className || !prefix)
+    throw new Error(`Invalid weapon ${weapon.upstreamRowId}`);
   return `Weapon${prefix}${className}.game__GameParameterTable.json`;
 }
 
@@ -82,19 +83,14 @@ function multiplierFor(source) {
       'Overwrite_MoveVelRt_Shot_High',
       DEFAULT_MULTIPLIER.high,
     ),
-    mid: valueOrDefault(
-      'Overwrite_MoveVelRt_Shot_Mid',
-      DEFAULT_MULTIPLIER.mid,
-    ),
-    low: valueOrDefault(
-      'Overwrite_MoveVelRt_Shot_Low',
-      DEFAULT_MULTIPLIER.low,
-    ),
-    sourceMode:
-      ['High', 'Mid', 'Low'].some((suffix) => {
-        const value = settings[`Overwrite_MoveVelRt_Shot_${suffix}`];
-        return typeof value === 'number' && value >= 0;
-      }) ? 'weapon-override' : 'shared-default',
+    mid: valueOrDefault('Overwrite_MoveVelRt_Shot_Mid', DEFAULT_MULTIPLIER.mid),
+    low: valueOrDefault('Overwrite_MoveVelRt_Shot_Low', DEFAULT_MULTIPLIER.low),
+    sourceMode: ['High', 'Mid', 'Low'].some((suffix) => {
+      const value = settings[`Overwrite_MoveVelRt_Shot_${suffix}`];
+      return typeof value === 'number' && value >= 0;
+    })
+      ? 'weapon-override'
+      : 'shared-default',
   };
 }
 
@@ -159,11 +155,20 @@ const records = mainWeapons.weapons.map((weapon) => {
 });
 
 const counts = {
-  weaponsWithStates: records.filter((record) => record.states.length > 0).length,
-  firing: records.filter((record) => record.states.some(({ id }) => id === 'firing')).length,
-  charging: records.filter((record) => record.states.some(({ id }) => id === 'charging')).length,
-  fullCharge: records.filter((record) => record.states.some(({ id }) => id === 'full-charge')).length,
-  secondary: records.filter((record) => record.states.some(({ id }) => id === 'secondary')).length,
+  weaponsWithStates: records.filter((record) => record.states.length > 0)
+    .length,
+  firing: records.filter((record) =>
+    record.states.some(({ id }) => id === 'firing'),
+  ).length,
+  charging: records.filter((record) =>
+    record.states.some(({ id }) => id === 'charging'),
+  ).length,
+  fullCharge: records.filter((record) =>
+    record.states.some(({ id }) => id === 'full-charge'),
+  ).length,
+  secondary: records.filter((record) =>
+    record.states.some(({ id }) => id === 'secondary'),
+  ).length,
   weaponOverrides: records.filter(
     (record) => record.multiplierSourceMode === 'weapon-override',
   ).length,

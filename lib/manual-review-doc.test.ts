@@ -339,10 +339,7 @@ void test('omitted-field audit preserves the evidence boundary', async () => {
     new URL('../docs/MANUAL_REVIEW_QUEUE.md', import.meta.url),
     'utf8',
   );
-  assert.match(
-    manualQueue,
-    /Omitted-field-semantics-audit-v12[.]0[.]0[.]md/,
-  );
+  assert.match(manualQueue, /Omitted-field-semantics-audit-v12[.]0[.]0[.]md/);
 });
 
 void test('historical source audit points readers to the current dataset', async () => {

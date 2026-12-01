@@ -131,7 +131,8 @@ export function assessSalmonEvents(
     (tag('涂地') > 0 ? 1 : -1) +
     (profile.control > 0 ? 1 : 0);
   const tornadoScore =
-    2 + (tag('高机动') >= 2 ? 2 : tag('高机动') === 1 ? 1 : 0) +
+    2 +
+    (tag('高机动') >= 2 ? 2 : tag('高机动') === 1 ? 1 : 0) +
     (tag('涂地') > 0 ? 1 : -1);
 
   return [
@@ -141,7 +142,8 @@ export function assessSalmonEvents(
       alias: '光蝇',
       ...getTone(rushScore),
       influence: '武器影响高',
-      summary: '看清杂、站位维持与近身持续处理；最终结论仍由独立 DPS 实验给出。',
+      summary:
+        '看清杂、站位维持与近身持续处理；最终结论仍由独立 DPS 实验给出。',
     },
     {
       id: 'griller',
@@ -170,7 +172,8 @@ export function assessSalmonEvents(
       name: '大胖鱼大量出现',
       ...getTone(cohockScore),
       influence: '炮台分工主导',
-      summary: '编成主要影响炮台外运蛋、开路和救援；炮台输出不按主武器强度计算。',
+      summary:
+        '编成主要影响炮台外运蛋、开路和救援；炮台输出不按主武器强度计算。',
     },
     {
       id: 'fog',
@@ -184,7 +187,8 @@ export function assessSalmonEvents(
       name: '泥鲑鱼喷发',
       ...getTone(mudmouthScore),
       influence: '副武与墨量主导',
-      summary: '当前只评估转点与杂鱼处理；三角雷耗墨和回墨节奏接入后再提高置信度。',
+      summary:
+        '当前只评估转点与杂鱼处理；三角雷耗墨和回墨节奏接入后再提高置信度。',
     },
     {
       id: 'tornado',

@@ -13,7 +13,10 @@ void test('quick super jump preserves both source-backed endpoint curves', () =>
 void test('quick super jump keeps charge and movement phases separate', () => {
   const analysis = getQuickSuperJumpAnalysis(3);
   assert.equal(analysis.baseTotalFrames, 218);
-  assert.equal(analysis.totalFrames, analysis.chargeFrames + analysis.moveFrames);
+  assert.equal(
+    analysis.totalFrames,
+    analysis.chargeFrames + analysis.moveFrames,
+  );
   assert.ok(analysis.savedFrames > 0);
   assert.equal(analysis.hasStealthJump, false);
 });

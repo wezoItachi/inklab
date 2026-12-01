@@ -7,7 +7,8 @@ export type VersionAdjustment = {
 const splashWallAdjustment: VersionAdjustment = {
   gameVersion: '12.0.0',
   summary: '设置后至展开所需的时间增加 5 帧。',
-  modelNote: '当前副武器性能只计算防护墙耐久；展开延迟属于固定动作规则，不随 AP 变化。',
+  modelNote:
+    '当前副武器性能只计算防护墙耐久；展开延迟属于固定动作规则，不随 AP 变化。',
 };
 
 const specialPointAdjustments = new Map<

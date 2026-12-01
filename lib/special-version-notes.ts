@@ -17,9 +17,11 @@ const notes: SpecialVersionNote[] = [
   {
     specialId: 'tenta-missiles',
     gameVersion: '12.0.0',
-    summary: '导弹发射与落下间隔缩短约 25%，未装备特殊武器性能时的锁定准星半径扩大约 29%。',
+    summary:
+      '导弹发射与落下间隔缩短约 25%，未装备特殊武器性能时的锁定准星半径扩大约 29%。',
     modelStatus: 'parameter-linked',
-    modelNote: '当前锁定准星半径曲线读取 Ver. 12.0.0 快照；发射与落下节奏暂不换算为输出结论。',
+    modelNote:
+      '当前锁定准星半径曲线读取 Ver. 12.0.0 快照；发射与落下节奏暂不换算为输出结论。',
   },
   {
     specialId: 'zipcaster',
@@ -53,7 +55,10 @@ export function getSpecialVersionNote(specialId: string) {
 export function summarizeSpecialVersionNotes() {
   return {
     total: notes.length,
-    parameterLinked: notes.filter(({ modelStatus }) => modelStatus === 'parameter-linked').length,
-    ruleOnly: notes.filter(({ modelStatus }) => modelStatus === 'rule-only').length,
+    parameterLinked: notes.filter(
+      ({ modelStatus }) => modelStatus === 'parameter-linked',
+    ).length,
+    ruleOnly: notes.filter(({ modelStatus }) => modelStatus === 'rule-only')
+      .length,
   };
 }

@@ -117,7 +117,9 @@ export function FixedAbilityPanel({
         <p className="judgement">
           <TrendingUp size={14} />
           <b>当前结论：</b>
-          {isEquipped ? '当前配装' : '假设装备后'}的快跳投入下，标准完整跳跃为{' '}
+          {isEquipped
+            ? '当前配装'
+            : '假设装备后'}的快跳投入下，标准完整跳跃为{' '}
           {result.totalFrames} 帧；隐跳距离惩罚加入后最多为{' '}
           {result.displayedMaxTotalFrames} 帧。
         </p>

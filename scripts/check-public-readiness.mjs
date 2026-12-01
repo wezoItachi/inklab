@@ -159,6 +159,12 @@ if (
 ) {
   failures.push('当前配置: 完整发布门禁必须保留生产依赖许可证清单核对');
 }
+if (
+  !packageMetadata.scripts?.['check']?.includes('pnpm check:format') ||
+  !packageMetadata.scripts?.['check:release']?.includes('pnpm check:format')
+) {
+  failures.push('当前配置: 日常与完整发布门禁必须保留手写源码格式核对');
+}
 
 for (const [group, dependencies] of Object.entries({
   dependencies: packageMetadata.dependencies,
@@ -220,6 +226,9 @@ if (
 }
 if (!/run:\s*pnpm check:licenses\b/.test(qualityWorkflow)) {
   failures.push('当前配置: Quality 工作流必须核对生产依赖许可证清单');
+}
+if (!/run:\s*pnpm check:format\b/.test(qualityWorkflow)) {
+  failures.push('当前配置: Quality 工作流必须核对手写源码格式');
 }
 if (
   !/git diff --check "origin\/\$BASE_REF\.\.\.\$HEAD_SHA"/.test(

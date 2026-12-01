@@ -20,7 +20,10 @@ const sourceDir = resolve(process.argv[sourceFlagIndex + 1]);
 const readDatabase = (name) =>
   JSON.parse(readFileSync(resolve(databaseDir, name), 'utf8'));
 const writeDatabase = (name, value) =>
-  writeFileSync(resolve(databaseDir, name), `${JSON.stringify(value, null, 2)}\n`);
+  writeFileSync(
+    resolve(databaseDir, name),
+    `${JSON.stringify(value, null, 2)}\n`,
+  );
 const sha256 = (value) => createHash('sha256').update(value).digest('hex');
 const normalizeDecimal = (value) => Math.round(value * 1_000_000) / 1_000_000;
 
@@ -35,13 +38,16 @@ const shooterWeapons = mainWeapons.weapons.filter(
 );
 
 if (shooterWeapons.length !== 40) {
-  throw new Error(`Expected 40 shooter weapons, received ${shooterWeapons.length}`);
+  throw new Error(
+    `Expected 40 shooter weapons, received ${shooterWeapons.length}`,
+  );
 }
 
 const sourceFiles = new Map();
 const parameterFileFor = (weapon) => {
   const [, className] = weapon.upstreamRowId.split('_');
-  if (!className) throw new Error(`Invalid shooter row id: ${weapon.upstreamRowId}`);
+  if (!className)
+    throw new Error(`Invalid shooter row id: ${weapon.upstreamRowId}`);
   return `WeaponShooter${className}.game__GameParameterTable.json`;
 };
 const verifiedField = ({ key, label, value, unit, fileName, path, note }) => ({
@@ -215,8 +221,8 @@ const shooterParameters = new Map(
   }),
 );
 
-const records = parameterDatabase.records.map((record) =>
-  shooterParameters.get(record.weaponId) ?? record,
+const records = parameterDatabase.records.map(
+  (record) => shooterParameters.get(record.weaponId) ?? record,
 );
 for (const weapon of shooterWeapons) {
   if (!shooterParameters.has(weapon.id) || !weaponsById.has(weapon.id))
@@ -243,7 +249,8 @@ writeDatabase('parameter-import-report.v12.0.0.json', {
   sourceId: SOURCE_ID,
   sourceCommit: 'b669d55e0eef1f1a7f18cb7468c636ed7746c189',
   attribution: 'Data provided by Lean',
-  scope: 'Shooter family explicit damage, cadence, ink, spread, movement, and range-evidence fields only',
+  scope:
+    'Shooter family explicit damage, cadence, ink, spread, movement, and range-evidence fields only',
   inputs: [...sourceFiles.entries()]
     .sort(([left], [right]) => left.localeCompare(right))
     .map(([fileName, sourceText]) => ({

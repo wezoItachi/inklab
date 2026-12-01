@@ -1,7 +1,4 @@
-import {
-  clampAbilityPoints,
-  getInkRecoveryFrames,
-} from './ability-curves.ts';
+import { clampAbilityPoints, getInkRecoveryFrames } from './ability-curves.ts';
 import type { Weapon } from './weapon-catalog.ts';
 
 export type InkRecoveryFormAnalysis = {

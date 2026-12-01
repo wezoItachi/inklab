@@ -6,19 +6,58 @@ export const presets = [
     name: '前线缠斗',
     desc: '强调机动与快速返场',
     ids: ['ssu', 'qsj', 'inkres'],
-    slots: [['ssu', 10], ['ssu', 3], ['qsj', 3], ['inkres', 3], ['ism', 10], ['ism', 3], ['iru', 3], ['ssu', 3], ['qsj', 10], ['qsj', 3], ['subr', 3], ['ss', 3]],
+    slots: [
+      ['ssu', 10],
+      ['ssu', 3],
+      ['qsj', 3],
+      ['inkres', 3],
+      ['ism', 10],
+      ['ism', 3],
+      ['iru', 3],
+      ['ssu', 3],
+      ['qsj', 10],
+      ['qsj', 3],
+      ['subr', 3],
+      ['ss', 3],
+    ],
   },
   {
     name: '副武器压制',
     desc: '围绕当前副武器改善续航',
     ids: ['iss', 'iru', 'subr'],
-    slots: [['iss', 10], ['iss', 3], ['iss', 3], ['iss', 3], ['iru', 10], ['iss', 3], ['iru', 3], ['subr', 3], ['qsj', 10], ['qsj', 3], ['inkres', 3], ['ss', 3]],
+    slots: [
+      ['iss', 10],
+      ['iss', 3],
+      ['iss', 3],
+      ['iss', 3],
+      ['iru', 10],
+      ['iss', 3],
+      ['iru', 3],
+      ['subr', 3],
+      ['qsj', 10],
+      ['qsj', 3],
+      ['inkres', 3],
+      ['ss', 3],
+    ],
   },
   {
     name: '大招循环',
     desc: '稳定积攒并保护大招槽',
     ids: ['scu', 'ss', 'spu'],
-    slots: [['scu', 10], ['scu', 3], ['ss', 3], ['qsj', 3], ['spu', 10], ['spu', 3], ['scu', 3], ['inkres', 3], ['qsj', 10], ['ss', 3], ['subr', 3], ['ssu', 3]],
+    slots: [
+      ['scu', 10],
+      ['scu', 3],
+      ['ss', 3],
+      ['qsj', 3],
+      ['spu', 10],
+      ['spu', 3],
+      ['scu', 3],
+      ['inkres', 3],
+      ['qsj', 10],
+      ['ss', 3],
+      ['subr', 3],
+      ['ssu', 3],
+    ],
   },
 ] as const;
 
@@ -33,10 +72,16 @@ export function replaceLoadoutSlot(
   slotIndex: number,
   abilityId: string,
 ): EditableLoadoutSlot[] {
-  if (!Number.isInteger(slotIndex) || slotIndex < 0 || slotIndex >= slots.length) {
+  if (
+    !Number.isInteger(slotIndex) ||
+    slotIndex < 0 ||
+    slotIndex >= slots.length
+  ) {
     throw new RangeError(`Slot index ${slotIndex} is outside the loadout`);
   }
-  return slots.map(([id, ap], index) => index === slotIndex ? [abilityId, ap] : [id, ap]);
+  return slots.map(([id, ap], index) =>
+    index === slotIndex ? [abilityId, ap] : [id, ap],
+  );
 }
 
 /** Empty one editable gear slot while preserving its main/sub AP capacity. */
@@ -44,13 +89,21 @@ export function clearLoadoutSlot(
   slots: readonly EditableLoadoutSlot[],
   slotIndex: number,
 ): EditableLoadoutSlot[] {
-  if (!Number.isInteger(slotIndex) || slotIndex < 0 || slotIndex >= slots.length) {
+  if (
+    !Number.isInteger(slotIndex) ||
+    slotIndex < 0 ||
+    slotIndex >= slots.length
+  ) {
     throw new RangeError(`Slot index ${slotIndex} is outside the loadout`);
   }
-  return slots.map(([id, ap], index) => index === slotIndex ? [null, ap] : [id, ap]);
+  return slots.map(([id, ap], index) =>
+    index === slotIndex ? [null, ap] : [id, ap],
+  );
 }
 
-export function clearLoadout(slots: readonly EditableLoadoutSlot[]): EditableLoadoutSlot[] {
+export function clearLoadout(
+  slots: readonly EditableLoadoutSlot[],
+): EditableLoadoutSlot[] {
   return slots.map(([, ap]) => [null, ap]);
 }
 
@@ -66,7 +119,9 @@ export function calculateAbilityTotals(slots: readonly EditableLoadoutSlot[]) {
   for (const [id, ap] of slots) {
     if (id !== null) totals.set(id, (totals.get(id) ?? 0) + ap);
   }
-  return [...totals].map(([id, ap]) => ({ id, ap })).sort((a, b) => b.ap - a.ap);
+  return [...totals]
+    .map(([id, ap]) => ({ id, ap }))
+    .sort((a, b) => b.ap - a.ap);
 }
 
 function getApParts(targetAp: number) {
@@ -76,7 +131,9 @@ function getApParts(targetAp: number) {
       return { mains, subs: remaining / 3 };
     }
   }
-  throw new RangeError(`AP value ${targetAp} cannot be represented by available gear slots`);
+  throw new RangeError(
+    `AP value ${targetAp} cannot be represented by available gear slots`,
+  );
 }
 
 /** Set an ability to an exact, representable AP total while keeping the loadout at 57 AP. */
@@ -86,14 +143,25 @@ export function setAbilityAp(
   targetAp: number,
   fallbackAbilityId = 'qsj',
 ): LoadoutSlot[] {
-  if (abilityId === fallbackAbilityId) throw new Error('Ability and fallback must differ');
+  if (abilityId === fallbackAbilityId)
+    throw new Error('Ability and fallback must differ');
   const { mains, subs } = getApParts(targetAp);
-  const next = slots.map(([id, ap]) => [id === abilityId ? fallbackAbilityId : id, ap] as LoadoutSlot);
-  const mainIndexes = next.flatMap(([, ap], index) => ap === 10 ? [index] : []);
-  const subIndexes = next.flatMap(([, ap], index) => ap === 3 ? [index] : []);
-  if (mains > mainIndexes.length || subs > subIndexes.length) throw new RangeError('Not enough slots');
-  mainIndexes.slice(0, mains).forEach((index) => { next[index] = [abilityId, 10]; });
-  subIndexes.slice(0, subs).forEach((index) => { next[index] = [abilityId, 3]; });
+  const next = slots.map(
+    ([id, ap]) =>
+      [id === abilityId ? fallbackAbilityId : id, ap] as LoadoutSlot,
+  );
+  const mainIndexes = next.flatMap(([, ap], index) =>
+    ap === 10 ? [index] : [],
+  );
+  const subIndexes = next.flatMap(([, ap], index) => (ap === 3 ? [index] : []));
+  if (mains > mainIndexes.length || subs > subIndexes.length)
+    throw new RangeError('Not enough slots');
+  mainIndexes.slice(0, mains).forEach((index) => {
+    next[index] = [abilityId, 10];
+  });
+  subIndexes.slice(0, subs).forEach((index) => {
+    next[index] = [abilityId, 3];
+  });
   return next;
 }
 

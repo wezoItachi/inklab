@@ -6,7 +6,11 @@ export const COMMUNITY_SAMPLE_THRESHOLDS = {
   stable: 100,
 } as const;
 
-export type CommunitySampleLevel = 'insufficient' | 'preview' | 'common' | 'stable';
+export type CommunitySampleLevel =
+  | 'insufficient'
+  | 'preview'
+  | 'common'
+  | 'stable';
 
 export type CommunityTemplate = {
   id: string;
@@ -24,10 +28,13 @@ export type CommunitySampleSummary = {
   templates: readonly CommunityTemplate[];
 };
 
-export function classifyCommunitySampleLevel(uniquePlayerCount: number): CommunitySampleLevel {
+export function classifyCommunitySampleLevel(
+  uniquePlayerCount: number,
+): CommunitySampleLevel {
   if (uniquePlayerCount >= COMMUNITY_SAMPLE_THRESHOLDS.stable) return 'stable';
   if (uniquePlayerCount >= COMMUNITY_SAMPLE_THRESHOLDS.common) return 'common';
-  if (uniquePlayerCount >= COMMUNITY_SAMPLE_THRESHOLDS.preview) return 'preview';
+  if (uniquePlayerCount >= COMMUNITY_SAMPLE_THRESHOLDS.preview)
+    return 'preview';
   return 'insufficient';
 }
 
@@ -37,12 +44,16 @@ export function classifyCommunitySampleLevel(uniquePlayerCount: number): Communi
  */
 const communitySampleCatalog: readonly CommunitySampleSummary[] = [];
 
-export function getCommunitySampleSummary(weaponId: string): CommunitySampleSummary {
-  return communitySampleCatalog.find((entry) => entry.weaponId === weaponId) ?? {
-    weaponId,
-    uniquePlayerCount: 0,
-    sampleCount: 0,
-    level: 'insufficient',
-    templates: [],
-  };
+export function getCommunitySampleSummary(
+  weaponId: string,
+): CommunitySampleSummary {
+  return (
+    communitySampleCatalog.find((entry) => entry.weaponId === weaponId) ?? {
+      weaponId,
+      uniquePlayerCount: 0,
+      sampleCount: 0,
+      level: 'insufficient',
+      templates: [],
+    }
+  );
 }

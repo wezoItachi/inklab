@@ -14,8 +14,7 @@ export type UniversalPlannerViewState = {
   selectedPartId: UniversalGearCandidate['partId'] | null;
 };
 
-export const LOCAL_UNIVERSAL_PLANNER_KEY =
-  'inklab:universal-planner-state:v1';
+export const LOCAL_UNIVERSAL_PLANNER_KEY = 'inklab:universal-planner-state:v1';
 
 const plannerGoals: readonly PlannerGoal[] = [
   'shared-slots',

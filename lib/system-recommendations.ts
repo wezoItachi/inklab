@@ -55,7 +55,9 @@ export function compareRecommendationToSlots(
   ).length;
   const changedSlotIndices = recommendation.slots.flatMap(
     ([abilityId, ap], index) =>
-      slots[index]?.[0] === abilityId && slots[index]?.[1] === ap ? [] : [index],
+      slots[index]?.[0] === abilityId && slots[index]?.[1] === ap
+        ? []
+        : [index],
   );
   const changedParts = recommendationGearParts.filter((_, partIndex) => {
     const firstSlotIndex = partIndex * 4;
@@ -78,7 +80,10 @@ export function compareRecommendationToSlots(
     0,
   );
   const missingAbilityAp = recommendationTotals
-    .map(({ id, ap }) => ({ id, ap: Math.max(0, ap - (currentTotals.get(id) ?? 0)) }))
+    .map(({ id, ap }) => ({
+      id,
+      ap: Math.max(0, ap - (currentTotals.get(id) ?? 0)),
+    }))
     .filter(({ ap }) => ap > 0)
     .sort((left, right) => right.ap - left.ap);
   const extraAbilityAp = [...currentTotals.entries()]
@@ -114,7 +119,9 @@ export function findClosestRecommendationIndex(
   return comparisons.reduce((bestIndex, comparison, index) => {
     const best = comparisons[bestIndex];
     if (comparison.sharedAbilityAp !== best.sharedAbilityAp)
-      return comparison.sharedAbilityAp > best.sharedAbilityAp ? index : bestIndex;
+      return comparison.sharedAbilityAp > best.sharedAbilityAp
+        ? index
+        : bestIndex;
     return comparison.matchingSlots > best.matchingSlots ? index : bestIndex;
   }, 0);
 }
@@ -125,7 +132,8 @@ export function replaceGearPartFromRecommendation(
   part: RecommendationGearPart,
 ) {
   const partIndex = recommendationGearParts.indexOf(part);
-  if (partIndex < 0) return slots.map((slot) => [...slot] as EditableLoadoutSlot);
+  if (partIndex < 0)
+    return slots.map((slot) => [...slot] as EditableLoadoutSlot);
   const firstSlotIndex = partIndex * 4;
   return slots.map((slot, index) => {
     const recommendationSlot = recommendation.slots[index];

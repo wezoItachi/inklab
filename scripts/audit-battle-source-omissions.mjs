@@ -38,8 +38,16 @@ const fieldPaths = {
   fireIntervalFrames: ['GameParameters', 'WeaponParam', 'RepeatFrame'],
   chargeHold: ['GameParameters', 'WeaponKeepChargeParam'],
   fullChargeFrames: ['GameParameters', 'WeaponParam', 'ChargeFrameFullCharge'],
-  canStoreCharge: ['GameParameters', 'WeaponKeepChargeParam', 'EnableKeepChargeAnytime'],
-  chargeHoldFrames: ['GameParameters', 'WeaponKeepChargeParam', 'KeepChargeFullFrame'],
+  canStoreCharge: [
+    'GameParameters',
+    'WeaponKeepChargeParam',
+    'EnableKeepChargeAnytime',
+  ],
+  chargeHoldFrames: [
+    'GameParameters',
+    'WeaponKeepChargeParam',
+    'KeepChargeFullFrame',
+  ],
   fullChargeOverrideFireIntervalFrames: [
     'GameParameters',
     'WeaponFullChargeParam',
@@ -77,7 +85,11 @@ const fieldPaths = {
     'WeaponRollParam',
     'InkRecoverStop',
   ],
-  rollingPaintStartFrames: ['GameParameters', 'WeaponRollParam', 'ToPaintFrame'],
+  rollingPaintStartFrames: [
+    'GameParameters',
+    'WeaponRollParam',
+    'ToPaintFrame',
+  ],
   rollingSpeed: ['GameParameters', 'WeaponRollParam', 'SpeedNormal'],
   swingRepeatFrames: ['GameParameters', 'WeaponRollParam', 'SwingRepeatFrame'],
   blastDamage: [
@@ -98,11 +110,7 @@ const fieldPaths = {
   ],
   movementLimitFrames: ['GameParameters', 'WeaponParam', 'MoveLmtFrame'],
   postDelayFrames: ['GameParameters', 'WeaponParam', 'PostDelayFrame'],
-  postDodgeDamagePerShot: [
-    'GameParameters',
-    'DamageLapOverParam',
-    'ValueMax',
-  ],
+  postDodgeDamagePerShot: ['GameParameters', 'DamageLapOverParam', 'ValueMax'],
   dodgeMoveFrames: ['GameParameters', 'SideStepParam', 'MoveFrame'],
   canopyShotInkRecoveryLockFrames: [
     'GameParameters',
@@ -157,7 +165,8 @@ const sourceFiles = new Map();
 
 function parameterFileName(weapon, family) {
   const [, className] = weapon.upstreamRowId.split('_');
-  if (!className) throw new Error(`Invalid upstream row id: ${weapon.upstreamRowId}`);
+  if (!className)
+    throw new Error(`Invalid upstream row id: ${weapon.upstreamRowId}`);
   return `Weapon${familyPrefixes[family]}${className}.game__GameParameterTable.json`;
 }
 
@@ -178,12 +187,15 @@ function inspectPath(document, path) {
   let cursor = document;
   for (let index = 0; index < path.length; index += 1) {
     const segment = path[index];
-    if (cursor === null || cursor === undefined || !(segment in Object(cursor))) {
+    if (
+      cursor === null ||
+      cursor === undefined ||
+      !(segment in Object(cursor))
+    ) {
       return {
         found: false,
         missingAt: path.slice(0, index + 1).join('.'),
-        mechanismRootPresent:
-          document.GameParameters?.[path[1]] !== undefined,
+        mechanismRootPresent: document.GameParameters?.[path[1]] !== undefined,
       };
     }
     cursor = cursor[segment];
@@ -265,7 +277,8 @@ const dispositionCounts = Object.fromEntries(
     .sort((left, right) => left.localeCompare(right))
     .map((disposition) => [
       disposition,
-      allOccurrences.filter((entry) => entry.disposition === disposition).length,
+      allOccurrences.filter((entry) => entry.disposition === disposition)
+        .length,
     ]),
 );
 
@@ -275,10 +288,13 @@ const report = {
   sourceId: 'leanny-splat3',
   sourceCommit: SOURCE_COMMIT,
   attribution: 'Data provided by Lean',
-  scope: 'All inheritance/default-related pending battle-weapon parameter groups',
+  scope:
+    'All inheritance/default-related pending battle-weapon parameter groups',
   interpretation: {
-    'explicit-local': 'The requested leaf is explicit in the weapon parameter file.',
-    'explicit-parent': 'The requested leaf is explicit in a declared $parent chain.',
+    'explicit-local':
+      'The requested leaf is explicit in the weapon parameter file.',
+    'explicit-parent':
+      'The requested leaf is explicit in a declared $parent chain.',
     'leaf-omitted-schema-default-unresolved':
       'The mechanism object exists, but the leaf is omitted and its schema/runtime default is not present in this snapshot.',
     'optional-mechanism-object-absent':

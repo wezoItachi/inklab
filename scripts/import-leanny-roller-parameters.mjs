@@ -20,7 +20,10 @@ const sourceDir = resolve(process.argv[sourceFlagIndex + 1]);
 const readDatabase = (name) =>
   JSON.parse(readFileSync(resolve(databaseDir, name), 'utf8'));
 const writeDatabase = (name, value) =>
-  writeFileSync(resolve(databaseDir, name), `${JSON.stringify(value, null, 2)}\n`);
+  writeFileSync(
+    resolve(databaseDir, name),
+    `${JSON.stringify(value, null, 2)}\n`,
+  );
 const sha256 = (value) => createHash('sha256').update(value).digest('hex');
 const normalizeDecimal = (value) => Math.round(value * 1_000_000) / 1_000_000;
 
@@ -31,13 +34,16 @@ const rollerWeapons = mainWeapons.weapons.filter(
   (weapon) => weapon.family === '滚筒',
 );
 if (rollerWeapons.length !== 14) {
-  throw new Error(`Expected 14 roller weapons, received ${rollerWeapons.length}`);
+  throw new Error(
+    `Expected 14 roller weapons, received ${rollerWeapons.length}`,
+  );
 }
 
 const sourceFiles = new Map();
 const parameterFileFor = (weapon) => {
   const [, className] = weapon.upstreamRowId.split('_');
-  if (!className) throw new Error(`Invalid roller row id: ${weapon.upstreamRowId}`);
+  if (!className)
+    throw new Error(`Invalid roller row id: ${weapon.upstreamRowId}`);
   return `WeaponRoller${className}.game__GameParameterTable.json`;
 };
 const verifiedField = ({ key, label, value, unit, fileName, path, note }) => ({
@@ -229,8 +235,8 @@ const rollerParameters = new Map(
   }),
 );
 
-const records = parameterDatabase.records.map((record) =>
-  rollerParameters.get(record.weaponId) ?? record,
+const records = parameterDatabase.records.map(
+  (record) => rollerParameters.get(record.weaponId) ?? record,
 );
 const recordsWithVerifiedFields = records.filter((record) =>
   record.parameters.some((parameter) => parameter.status === 'verified'),

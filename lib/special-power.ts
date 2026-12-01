@@ -56,8 +56,9 @@ export function analyzeSpecialPower(specialId: string, ap: number) {
 export function summarizeSpecialPowerData() {
   return {
     total: records.size,
-    verified: [...records.values()].filter(({ status }) => status === 'verified')
-      .length,
+    verified: [...records.values()].filter(
+      ({ status }) => status === 'verified',
+    ).length,
     pending: [...records.values()].filter(({ status }) => status === 'pending')
       .length,
     metricCount: [...records.values()].reduce(

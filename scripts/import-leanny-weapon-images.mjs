@@ -3,14 +3,19 @@ import { mkdir, readFile, writeFile } from 'node:fs/promises';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
 
-const projectRoot = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..');
+const projectRoot = path.resolve(
+  path.dirname(fileURLToPath(import.meta.url)),
+  '..',
+);
 const gameVersion = '12.0.0';
 const catalogCommit = 'b669d55e0eef1f1a7f18cb7468c636ed7746c189';
 const checkedAt = '2026-11-20';
 const sourceBaseUrl = 'https://leanny.github.io/splat3';
 
 async function readJson(relativePath) {
-  return JSON.parse(await readFile(path.join(projectRoot, relativePath), 'utf8'));
+  return JSON.parse(
+    await readFile(path.join(projectRoot, relativePath), 'utf8'),
+  );
 }
 
 function sha256(bytes) {
@@ -69,7 +74,11 @@ async function importAsset(request) {
 const imported = [];
 const concurrency = 12;
 for (let offset = 0; offset < requests.length; offset += concurrency) {
-  imported.push(...(await Promise.all(requests.slice(offset, offset + concurrency).map(importAsset))));
+  imported.push(
+    ...(await Promise.all(
+      requests.slice(offset, offset + concurrency).map(importAsset),
+    )),
+  );
   process.stdout.write(`\r已导入 ${imported.length}/${requests.length}`);
 }
 process.stdout.write('\n');
@@ -82,7 +91,7 @@ const manifest = {
   attribution: 'Data provided by Lean',
   authorizationUrl:
     'https://github.com/Leanny/splat3/issues/7#issuecomment-6402785216',
-  note: 'Nintendo retains the underlying rights to the game images. These files are not relicensed under INKLAB\'s AGPL-3.0-only license.',
+  note: "Nintendo retains the underlying rights to the game images. These files are not relicensed under INKLAB's AGPL-3.0-only license.",
   counts: {
     main: imported.filter(({ kind }) => kind === 'main').length,
     sub: imported.filter(({ kind }) => kind === 'sub').length,
