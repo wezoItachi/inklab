@@ -408,6 +408,7 @@ function PlannerResult({
               <b>{requirement.weaponName}</b> · {candidate.partLabel}主能力{' '}
               {requirement.mainAbilityName}
               <small className="trade-allocation">
+                整套 57AP：
                 {requirement.allocation
                   .map(({ abilityName, ap }) => `${abilityName} ${ap}AP`)
                   .join(' · ')}

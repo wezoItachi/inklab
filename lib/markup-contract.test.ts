@@ -130,6 +130,7 @@ void test('planner persistence does not claim success unconditionally', () => {
   assert.match(source, /persistenceStatus === 'checking'/);
   assert.match(source, /persistenceStatus === 'available'/);
   assert.match(source, /本地存储不可用，刷新后会恢复示例组合/);
+  assert.match(source, /整套 57AP：/);
 });
 
 void test('Salmon schedule restores usable cache before live refresh', () => {
