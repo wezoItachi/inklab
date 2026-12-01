@@ -63,6 +63,14 @@ void test('public README stays aligned with the current catalogs and versions', 
       `${specialGaugeData.records.length} 套武器使用各自的实际特殊武器必要点数`,
     ),
   );
+  assert.match(document, /http:\/\/localhost:5173\//);
+  assert.doesNotMatch(document, /http:\/\/localhost:3000\//);
+  const viteConfig = await readFile(
+    new URL('../vite.config.ts', import.meta.url),
+    'utf8',
+  );
+  assert.match(viteConfig, /port:\s*5173/);
+  assert.match(viteConfig, /strictPort:\s*true/);
 });
 
 void test('dependency review headline stays aligned with current build patches', async () => {
