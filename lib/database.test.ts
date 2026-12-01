@@ -282,6 +282,13 @@ void test('compact battle verification summary matches the full queue', () => {
     battleParameterVerificationSummary.categoryKeys.length,
     battleParameterVerificationQueue.summary.categories,
   );
+  assert.equal(
+    Object.values(battleParameterVerificationSummary.fieldsByWeapon).reduce(
+      (total, indexedFields) => total + indexedFields.length,
+      0,
+    ),
+    battleParameterVerificationQueue.summary.pendingFieldOccurrences,
+  );
 });
 
 void test('battle source audit covers every inheritance candidate occurrence', () => {
