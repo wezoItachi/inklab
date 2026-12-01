@@ -283,7 +283,8 @@ export function MainWeaponParameterAudit({ weaponId }: { weaponId: string }) {
                       {evidence.upstreamPath ? (
                         <code>{evidence.upstreamPath}</code>
                       ) : null}
-                      {parameter.status === 'verified' ? (
+                      {parameter.status === 'verified' ||
+                      parameter.status === 'not-applicable' ? (
                         <a
                           className="parameter-evidence-report"
                           href={getDataCorrectionSubmissionHref(
@@ -293,9 +294,11 @@ export function MainWeaponParameterAudit({ weaponId }: { weaponId: string }) {
                           )}
                           target="_blank"
                           rel="noreferrer"
-                          aria-label={`报告${parameter.label}的数据问题（在新窗口打开）`}
+                          aria-label={`报告${parameter.label}的${parameter.status === 'verified' ? '数据问题' : '分类问题'}（在新窗口打开）`}
                         >
-                          报告数据问题
+                          {parameter.status === 'verified'
+                            ? '报告数据问题'
+                            : '报告分类问题'}
                         </a>
                       ) : null}
                     </>
