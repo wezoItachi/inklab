@@ -55,6 +55,12 @@ export async function fetchSalmonSchedule(fetcher: ScheduleFetcher = fetch) {
   const declaredSize = Number(response.headers.get('content-length'));
   if (Number.isFinite(declaredSize) && declaredSize > MAX_UPSTREAM_BYTES)
     throw new Error('upstream payload too large');
+  const contentType = response.headers.get('content-type');
+  if (
+    contentType &&
+    !/^application\/(?:[\w.+-]+\+)?json(?:\s*;|$)/i.test(contentType)
+  )
+    throw new Error('unexpected upstream content type');
   const body = await readBoundedResponseText(response);
   const rotations = parseSalmonRotations(JSON.parse(body));
   if (!rotations.length) throw new Error('invalid upstream schedule');
