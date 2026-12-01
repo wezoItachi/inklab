@@ -912,7 +912,14 @@ export default function Home() {
                             : '';
   return (
     <main className={`lab-surface zone-${pageMeta.zone}`}>
-      <a className="skip-link" href="#workspace-start">
+      <a
+        className="skip-link"
+        href="#workspace-start"
+        onClick={(event) => {
+          event.preventDefault();
+          focusWorkspaceStart();
+        }}
+      >
         跳到当前实验区
       </a>
       <output className="visually-hidden" aria-live="polite" aria-atomic="true">

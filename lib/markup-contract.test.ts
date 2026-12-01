@@ -151,6 +151,14 @@ void test('global persistence warning stays accurate for partial failures', () =
   );
 });
 
+void test('skip link preserves the active laboratory section', () => {
+  const page = readFileSync('app/page.tsx', 'utf8');
+  assert.match(
+    page,
+    /className="skip-link"[\s\S]{0,180}event\.preventDefault\(\);[\s\S]{0,100}focusWorkspaceStart\(\);/,
+  );
+});
+
 void test('motion practice thresholds remain separate from verified game mechanics', () => {
   const source = readFileSync('components/motion-lab.tsx', 'utf8');
   assert.match(source, /ROLL_REVERSE_MIN_DEGREES/);
