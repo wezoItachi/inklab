@@ -116,6 +116,11 @@ import {
   type UniversalPlannerViewState,
 } from '@/lib/universal-planner';
 import type { SchemeFilters } from '@/lib/schemes';
+import {
+  recordStorageRead,
+  recordStorageWrite,
+  type StorageArea,
+} from '@/lib/storage-availability';
 
 const SalmonRunLab = lazy(() =>
   import('@/components/salmon-run-lab').then(({ SalmonRunLab }) => ({
@@ -340,6 +345,7 @@ export default function Home() {
   const exportResetTimer = useRef<number | null>(null);
   const shareOperationId = useRef(0);
   const exportOperationId = useRef(0);
+  const storageFailures = useRef(new Set<StorageArea>());
   const abilitySearchRef = useRef<HTMLInputElement>(null);
   const clearLoadoutButtonRef = useRef<HTMLButtonElement>(null);
   const undoClearButtonRef = useRef<HTMLButtonElement>(null);
@@ -477,9 +483,9 @@ export default function Home() {
         saved = localStorage.getItem(LOCAL_LOADOUT_KEY);
         savedPlanner = localStorage.getItem(LOCAL_UNIVERSAL_PLANNER_KEY);
         savedLabMode = localStorage.getItem(LOCAL_LAB_MODE_KEY);
-        setStorageStatus('available');
+        setStorageStatus(recordStorageRead(storageFailures.current, true));
       } catch {
-        setStorageStatus('unavailable');
+        setStorageStatus(recordStorageRead(storageFailures.current, false));
       }
       const restored = resolveInitialEditorState({
         urlSearch: window.location.search,
@@ -524,7 +530,9 @@ export default function Home() {
         setRestoreNotice(restored.source);
         noticeTimer = window.setTimeout(() => setRestoreNotice(null), 5000);
       }
-      setLabMode(resolveInitialLabMode(savedLabMode, restored.source === 'url'));
+      setLabMode(
+        resolveInitialLabMode(savedLabMode, restored.source === 'url'),
+      );
       if (restored.source === 'url') setSyncShareUrl(true);
       setLocalReady(true);
     }, 0);
@@ -535,16 +543,16 @@ export default function Home() {
   }, []);
   useEffect(() => {
     if (localReady) {
-      let nextStorageStatus: 'available' | 'unavailable';
+      let storageWriteSucceeded: boolean;
       let shareUrlUpdateFailed = false;
       try {
         localStorage.setItem(
           LOCAL_LOADOUT_KEY,
           encodeLoadoutQuery({ weaponId, slots, focusAbilityId: focus }),
         );
-        nextStorageStatus = 'available';
+        storageWriteSucceeded = true;
       } catch {
-        nextStorageStatus = 'unavailable';
+        storageWriteSucceeded = false;
       }
       if (syncShareUrl) {
         const updated = tryReplaceHistoryUrl(
@@ -559,7 +567,13 @@ export default function Home() {
         shareUrlUpdateFailed = !updated;
       }
       const timer = window.setTimeout(() => {
-        setStorageStatus(nextStorageStatus);
+        setStorageStatus(
+          recordStorageWrite(
+            storageFailures.current,
+            'loadout',
+            storageWriteSucceeded,
+          ),
+        );
         if (shareUrlUpdateFailed) setSyncShareUrl(false);
       }, 0);
       return () => window.clearTimeout(timer);
@@ -568,35 +582,51 @@ export default function Home() {
   }, [focus, localReady, slots, syncShareUrl, weaponId]);
   useEffect(() => {
     if (!localReady) return undefined;
-    let nextStorageStatus: 'available' | 'unavailable';
+    let storageWriteSucceeded: boolean;
     try {
       localStorage.setItem(
         LOCAL_UNIVERSAL_PLANNER_KEY,
         encodeUniversalPlannerState(plannerState, DATA_VERSION),
       );
-      nextStorageStatus = 'available';
+      storageWriteSucceeded = true;
     } catch {
-      nextStorageStatus = 'unavailable';
+      storageWriteSucceeded = false;
     }
     const timer = window.setTimeout(
-      () => setStorageStatus(nextStorageStatus),
+      () =>
+        setStorageStatus(
+          recordStorageWrite(
+            storageFailures.current,
+            'planner',
+            storageWriteSucceeded,
+          ),
+        ),
       0,
     );
     return () => window.clearTimeout(timer);
   }, [localReady, plannerState]);
   useEffect(() => {
     if (!localReady) return undefined;
-    let statusTimer: number | undefined;
+    let storageWriteSucceeded: boolean;
     try {
       localStorage.setItem(LOCAL_LAB_MODE_KEY, labMode);
+      storageWriteSucceeded = true;
     } catch {
-      statusTimer = window.setTimeout(
-        () => setStorageStatus('unavailable'),
-        0,
-      );
+      storageWriteSucceeded = false;
     }
+    const statusTimer = window.setTimeout(
+      () =>
+        setStorageStatus(
+          recordStorageWrite(
+            storageFailures.current,
+            'lab-mode',
+            storageWriteSucceeded,
+          ),
+        ),
+      0,
+    );
     return () => {
-      if (statusTimer !== undefined) window.clearTimeout(statusTimer);
+      window.clearTimeout(statusTimer);
     };
   }, [labMode, localReady]);
   useEffect(() => {
@@ -882,15 +912,15 @@ export default function Home() {
                       ? '已恢复此浏览器上次保存的通用规划条件。'
                       : (importedBuildWarning?.announcement ??
                         '已恢复此浏览器上次保存的配装与分析能力。')
-                  : restoreNotice === 'invalid'
-                    ? '分享链接无效，已使用安全回退配装；原地址保持不变。'
-                    : clearNotice === 'cleared'
-                      ? '配装已清空，五秒内可以撤销。'
-                      : clearNotice === 'restored'
-                        ? '已撤销清空并恢复原配装。'
-                        : storageStatus === 'unavailable'
-                          ? '浏览器本地存储不可用，本次编辑不会自动保存在此浏览器。'
-                          : '';
+                    : restoreNotice === 'invalid'
+                      ? '分享链接无效，已使用安全回退配装；原地址保持不变。'
+                      : clearNotice === 'cleared'
+                        ? '配装已清空，五秒内可以撤销。'
+                        : clearNotice === 'restored'
+                          ? '已撤销清空并恢复原配装。'
+                          : storageStatus === 'unavailable'
+                            ? '浏览器本地存储不可用，本次编辑不会自动保存在此浏览器。'
+                            : '';
   return (
     <main className={`lab-surface zone-${pageMeta.zone}`}>
       <a className="skip-link" href="#workspace-start">
