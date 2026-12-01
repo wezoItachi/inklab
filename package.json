@@ -46,9 +46,10 @@
     "lint": "oxlint",
     "format": "oxfmt",
     "check": "pnpm lint && pnpm typecheck && pnpm test",
-    "check:release": "pnpm lint && pnpm typecheck && pnpm test:coverage && pnpm build && pnpm check:bundle && pnpm check:preview && pnpm check:public -- --history && git diff --check",
+    "check:release": "pnpm lint && pnpm typecheck && pnpm test:coverage && pnpm build && pnpm check:bundle && pnpm check:preview && pnpm check:licenses && pnpm check:public -- --history && git diff --check",
     "check:public": "node scripts/check-public-readiness.mjs",
     "check:preview": "node scripts/check-production-preview.mjs",
+    "check:licenses": "node scripts/check-production-licenses.mjs",
     "check:bundle": "node scripts/check-client-bundle-size.mjs"
   },
   "dependencies": {

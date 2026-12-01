@@ -154,6 +154,11 @@ if (packageMetadata.private !== true) {
     '当前配置: package.json 必须保留 private=true，避免误发布为 npm 包',
   );
 }
+if (
+  !packageMetadata.scripts?.['check:release']?.includes('pnpm check:licenses')
+) {
+  failures.push('当前配置: 完整发布门禁必须保留生产依赖许可证清单核对');
+}
 
 for (const [group, dependencies] of Object.entries({
   dependencies: packageMetadata.dependencies,

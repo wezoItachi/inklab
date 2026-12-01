@@ -1,7 +1,7 @@
 # 生产依赖许可证检查
 
 - 检查日期：2026-12-02
-- 检查命令：`pnpm licenses list --prod --json`
+- 检查命令：`pnpm check:licenses`（内部生成 `pnpm licenses list --prod --json` 并与本表比较）
 - 锁文件：`pnpm-lock.yaml`
 - 结论：未发现许可证字段缺失或明显禁止公开源码、浏览器构建与分发的生产依赖。
 
