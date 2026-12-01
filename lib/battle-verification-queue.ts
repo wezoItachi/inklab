@@ -98,7 +98,7 @@ const routeCountsByWeapon = new Map(
 );
 
 const routeCategoryByWeaponField = new Map(
-  Object.entries(summaryDocument.fieldsByWeapon).map(
+  Object.entries(summaryDocument.fieldsByWeapon ?? {}).map(
     ([weaponId, indexedFields]) => [
       weaponId,
       new Map(
