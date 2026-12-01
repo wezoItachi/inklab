@@ -1,5 +1,7 @@
 # 依赖检查记录
 
+2026-12-02 再次追加：npm 新公告 GHSA-6jpm-p5cq-9q44 将 `terser >=5.0.0 <5.51.3` 标为中危 source map 源码内容泄漏风险。当前 React Server DOM／webpack、Vite 与 vinext 的 14 条路径共同解析到 5.51.2；已通过 `pnpm-workspace.yaml` 统一覆盖到修复版 5.51.3，并由公开门禁阻止静默回退。客户端成品原本就不发布 `.map` 文件，但生产构建链仍按公告修复，不以现有输出恰好未暴露来代替依赖升级。
+
 2026-12-02 追加安全复核：npm 新公告 GHSA-37g9-w4hg-h9qr 将 `ws >=8.0.0 <8.23.0` 标为高危内存耗尽风险。当前 Cloudflare Vite 插件与两条 Miniflare 链分别解析到 8.21.0／8.22.0；在上游尚未发布新的直接版本时，已通过 `pnpm-workspace.yaml` 把传递依赖统一覆盖到 8.23.0。`pnpm why ws` 只剩一个 8.23.0 实例，完整 `pnpm audit` 恢复为 `No known vulnerabilities found`。该依赖只用于开发／构建工具链，不进入浏览器包，但仍按高危公告处理。
 
 2026-12-02 补充：再次核对 npm 注册表，只合并 `@cloudflare/workers-types` 5.20261129.1、`@vitejs/plugin-rsc` 0.5.40、`oxfmt` 0.81.0 与 `wrangler` 4.169.1 四项兼容补丁。完整发布门禁、生产预览、包体边界和 Git 历史公开检查均通过，`pnpm audit --prod --audit-level moderate` 仍未发现已知漏洞。Tailwind、Vite、TypeScript、Node 类型及 React 插件的跨版本更新继续留给独立兼容性批次；`lucide-react` 继续保留已验证的 1.31.0。
@@ -18,6 +20,7 @@
 - `oxfmt` 已继续升级到 0.81.0，退出含已知远程代码执行公告的旧版 `tinypool` 依赖链。
 - Cloudflare Vite 插件、Workers 类型与 Wrangler 升级到同一轮可用版本，退出旧版 Miniflare／Undici 安全公告依赖链；本地生产预览仍按项目内 `.wrangler` 状态目录运行。
 - Cloudflare／Miniflare 间接使用的 `ws` 统一锁定到 8.23.0，退出 GHSA-37g9-w4hg-h9qr 高危内存耗尽范围；公开门禁会阻止覆盖规则静默回退。
+- React Server DOM／webpack、Vite 与 vinext 构建链间接使用的 `terser` 统一锁定到 5.51.3，退出 GHSA-6jpm-p5cq-9q44 中危 source map 源码内容泄漏范围；公开门禁会阻止覆盖规则静默回退。
 - 移除未引用的 UI 脚手架运行时、样式合并工具与动画样式包；生产许可证组合和精确安装数量以当前锁文件及 `pnpm licenses list --prod` 为准，重新审计仍未发现已知漏洞。
 - React、React DOM 与 React Server DOM 升级到 19.3.1。
 - vinext 升级到 1.4.7，Vite 更新到 8.3.5，并采用已完成同条件构建对照的 `@vitejs/plugin-rsc` 0.5.40；生产预览已验证 `next.config.ts` 响应头会真实下发。

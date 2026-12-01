@@ -195,6 +195,11 @@ if (!/^\s{2}ws:\s+8\.23\.0\s*$/m.test(pnpmWorkspaceConfig)) {
     '当前配置: Cloudflare／Miniflare 的 ws 传递依赖必须继续锁定到已修复的 8.23.0 或经审计的新版本',
   );
 }
+if (!/^\s{2}terser:\s+5\.51\.3\s*$/m.test(pnpmWorkspaceConfig)) {
+  failures.push(
+    '当前配置: 生产构建链的 terser 传递依赖必须继续锁定到已修复的 5.51.3 或经审计的新版本',
+  );
+}
 
 const robotsPolicy = readFileSync('public/robots.txt', 'utf8');
 if (
