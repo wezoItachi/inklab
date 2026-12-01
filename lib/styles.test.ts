@@ -363,6 +363,14 @@ void test('field audit statuses do not share one misleading badge color', () => 
   }
 });
 
+void test('laboratory evidence actions remain readable and touchable', () => {
+  const stylesheet = readFileSync('app/globals.css', 'utf8');
+  assert.match(
+    stylesheet,
+    /\.main-evidence-actions a\s*\{[^}]*min-height:\s*32px[^}]*font-size:\s*8px/s,
+  );
+});
+
 void test('collapsed parameter evidence keeps an explicit disclosure cue', () => {
   const stylesheet = readFileSync('app/globals.css', 'utf8');
   assert.match(

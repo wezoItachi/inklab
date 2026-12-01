@@ -21,15 +21,69 @@ import {
   type ActionCycleEvidence,
 } from '@/lib/main-weapon-action-cycle-evidence';
 import {
+  getFieldEvidenceSubmissionHref,
+  getWeaponFieldVerificationRoute,
+} from '@/lib/battle-verification-queue';
+import {
   getMainWeaponCapabilityEvidence,
   type CapabilityEvidence,
 } from '@/lib/main-weapon-capability-evidence';
 import { getMainWeaponParameters, getWeapon } from '@/lib/weapons';
 
+function EvidenceActions({
+  weaponId,
+  weaponName,
+  fieldKey,
+  fieldLabel,
+}: {
+  weaponId: string;
+  weaponName: string;
+  fieldKey: string;
+  fieldLabel: string;
+}) {
+  const route = getWeaponFieldVerificationRoute(weaponId, fieldKey);
+  if (!route) return null;
+
+  return (
+    <div className="main-evidence-actions">
+      <a
+        href={route.protocolHref}
+        target="_blank"
+        rel="noreferrer"
+        aria-label={`${fieldLabel}的${route.protocolLabel}（在新窗口打开）`}
+      >
+        打开{route.protocolLabel}
+      </a>
+      {route.boundaryHref && route.boundaryLabel ? (
+        <a
+          href={route.boundaryHref}
+          target="_blank"
+          rel="noreferrer"
+          aria-label={`${fieldLabel}的${route.boundaryLabel}（在新窗口打开）`}
+        >
+          查看{route.boundaryLabel}
+        </a>
+      ) : null}
+      <a
+        href={getFieldEvidenceSubmissionHref(weaponName, fieldLabel, fieldKey)}
+        target="_blank"
+        rel="noreferrer"
+        aria-label={`提交${fieldLabel}的实机参数证据（在新窗口打开）`}
+      >
+        提交证据记录
+      </a>
+    </div>
+  );
+}
+
 function RangeEvidenceContent({
   evidence,
+  weaponId,
+  weaponName,
 }: {
   evidence: MainWeaponRangeEvidence;
+  weaponId: string;
+  weaponName: string;
 }) {
   return (
     <section
@@ -71,14 +125,24 @@ function RangeEvidenceContent({
         </div>
       </dl>
       <p>{evidence.limitation}</p>
+      <EvidenceActions
+        weaponId={weaponId}
+        weaponName={weaponName}
+        fieldKey="effectiveRange"
+        fieldLabel="有效射程"
+      />
     </section>
   );
 }
 
 function ActionCycleEvidenceContent({
   entries,
+  weaponId,
+  weaponName,
 }: {
   entries: readonly ActionCycleEvidence[];
+  weaponId: string;
+  weaponName: string;
 }) {
   if (entries.length === 0) return null;
   return (
@@ -111,6 +175,12 @@ function ActionCycleEvidenceContent({
                 {entry.sourcePrimitive.unit}；它不是完整连续周期。
               </p>
             ) : null}
+            <EvidenceActions
+              weaponId={weaponId}
+              weaponName={weaponName}
+              fieldKey={entry.key}
+              fieldLabel={entry.label}
+            />
           </article>
         ))}
       </div>
@@ -120,8 +190,12 @@ function ActionCycleEvidenceContent({
 
 function CapabilityEvidenceContent({
   entries,
+  weaponId,
+  weaponName,
 }: {
   entries: readonly CapabilityEvidence[];
+  weaponId: string;
+  weaponName: string;
 }) {
   if (entries.length === 0) return null;
   return (
@@ -148,6 +222,12 @@ function CapabilityEvidenceContent({
               <dd>{entry.negativeResult}</dd>
             </div>
           </dl>
+          <EvidenceActions
+            weaponId={weaponId}
+            weaponName={weaponName}
+            fieldKey={entry.key}
+            fieldLabel={entry.label}
+          />
         </article>
       ))}
     </section>
@@ -952,7 +1032,8 @@ function SlosherContent({ analysis }: { analysis: SlosherEfficiency }) {
 
 export function MainWeaponEfficiencyPanel({ weaponId }: { weaponId: string }) {
   const record = getMainWeaponParameters(weaponId);
-  const family = getWeapon(weaponId).family;
+  const weapon = getWeapon(weaponId);
+  const family = weapon.family;
   const rangeEvidence = analyzeMainWeaponRangeEvidence(record, family);
   const actionCycleEvidence = getMainWeaponActionCycleEvidence(record, family);
   const capabilityEvidence = getMainWeaponCapabilityEvidence(record, family);
@@ -973,9 +1054,21 @@ export function MainWeaponEfficiencyPanel({ weaponId }: { weaponId: string }) {
           此处只统计当前结果模型实际读取的输入；整把武器的全部已建字段与剩余证据路线以上方“主武参数覆盖”为准。
         </p>
       ) : null}
-      <RangeEvidenceContent evidence={rangeEvidence} />
-      <ActionCycleEvidenceContent entries={actionCycleEvidence} />
-      <CapabilityEvidenceContent entries={capabilityEvidence} />
+      <RangeEvidenceContent
+        evidence={rangeEvidence}
+        weaponId={weaponId}
+        weaponName={weapon.name}
+      />
+      <ActionCycleEvidenceContent
+        entries={actionCycleEvidence}
+        weaponId={weaponId}
+        weaponName={weapon.name}
+      />
+      <CapabilityEvidenceContent
+        entries={capabilityEvidence}
+        weaponId={weaponId}
+        weaponName={weapon.name}
+      />
       {labModel?.kind === 'spinner' ? (
         <SpinnerContent analysis={labModel.analysis} />
       ) : labModel?.kind === 'shooter' ? (

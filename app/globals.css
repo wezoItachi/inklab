@@ -5428,6 +5428,34 @@ button {
   font-size: 9px;
   line-height: 1.55;
 }
+.main-evidence-actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px 8px;
+  padding: 0 12px 10px;
+}
+.main-evidence-actions a {
+  display: inline-flex;
+  align-items: center;
+  min-height: 32px;
+  border: 1px solid #7254d5;
+  padding: 5px 8px;
+  background: rgb(255 255 255 / 68%);
+  color: #4e329f;
+  font-size: 8px;
+  font-weight: 800;
+  text-underline-offset: 2px;
+}
+.main-evidence-actions a:hover,
+.main-evidence-actions a:focus-visible {
+  border-color: #241b4b;
+  background: #fff;
+  color: #241b4b;
+}
+.main-action-cycle-evidence-list .main-evidence-actions,
+.main-capability-evidence .main-evidence-actions {
+  padding: 8px 0 0;
+}
 @media (max-width: 760px) {
   .main-range-evidence-policy {
     grid-template-columns: 1fr;
