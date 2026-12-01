@@ -54,7 +54,10 @@ export function sanitizePngFilename(value: string) {
     .replace(/\s+/g, '-')
     .replace(/-+/g, '-')
     .replace(/[. ]+$/g, '');
-  const truncated = Array.from(safe).slice(0, 64).join('');
+  const truncated = Array.from(safe)
+    .slice(0, 64)
+    .join('')
+    .replace(/[. ]+$/g, '');
   const stem = truncated || 'inklab-loadout';
   const windowsSafeStem =
     /^(?:con|prn|aux|nul|com[1-9]|lpt[1-9])(?:\.|$)/i.test(stem)

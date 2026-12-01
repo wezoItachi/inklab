@@ -13,7 +13,7 @@ export function normalizeTags(value: string) {
     .split(/[\s,，、]+/)
     .map((item) => normalizeCardText(item, 20))
     .filter(Boolean)) {
-    const key = tag.toLocaleLowerCase('zh-CN');
+    const key = tag.normalize('NFKC').toLocaleLowerCase('zh-CN');
     if (seen.has(key)) continue;
     seen.add(key);
     tags.push(tag);

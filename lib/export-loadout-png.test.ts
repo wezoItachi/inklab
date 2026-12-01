@@ -12,7 +12,7 @@ import {
 import { normalizeCardText, normalizeTags } from './export-loadout-metadata.ts';
 
 void test('tag input accepts Chinese and western separators and removes duplicates', () => {
-  assert.deepEqual(normalizeTags('前线, 机动，57AP、前线 57ap 续航'), [
+  assert.deepEqual(normalizeTags('前线, 机动，57AP、前线 57ap ５７ＡＰ 续航'), [
     '前线',
     '机动',
     '57AP',
@@ -55,6 +55,10 @@ void test('PNG filenames remove filesystem-reserved characters', () => {
   assert.equal(
     sanitizePngFilename(`${'配'.repeat(63)}🎨额外文字`),
     `${'配'.repeat(63)}🎨.png`,
+  );
+  assert.equal(
+    sanitizePngFilename(`${'a'.repeat(63)}.truncated`),
+    `${'a'.repeat(63)}.png`,
   );
 });
 
