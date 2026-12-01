@@ -47,16 +47,14 @@ const sharpRuntimeSignature = [
 ]
   .sort((left, right) => left.localeCompare(right))
   .join(' + ');
-const reviewedSharpRuntimeSignatures = new Set([
-  'Apache-2.0 + LGPL-3.0-or-later',
-  'Apache-2.0 AND LGPL-3.0-or-later',
-]);
-if (
-  !sharpRuntimePackages.length ||
-  !reviewedSharpRuntimeSignatures.has(sharpRuntimeSignature)
-) {
+const sharpRuntimeIsReviewed =
+  (sharpRuntimeSignature === 'Apache-2.0 AND LGPL-3.0-or-later' &&
+    sharpRuntimePackages.length === 1) ||
+  (sharpRuntimeSignature === 'Apache-2.0 + LGPL-3.0-or-later' &&
+    sharpRuntimePackages.length === 2);
+if (!sharpRuntimeIsReviewed) {
   throw new Error(
-    `Sharp 平台运行时许可证组合尚未复核：${sharpRuntimeSignature || '未检出'}。`,
+    `Sharp 平台运行时许可证组合尚未复核：${sharpRuntimeSignature || '未检出'}（${sharpRuntimePackages.length} 个包）。`,
   );
 }
 actual.set(SHARP_RUNTIME_FAMILY, 1);
