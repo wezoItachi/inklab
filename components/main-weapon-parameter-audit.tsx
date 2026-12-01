@@ -176,9 +176,18 @@ export function MainWeaponParameterAudit({ weaponId }: { weaponId: string }) {
           className="parameter-audit-table"
         >
           {visibleParameters.length === 0 ? (
-            <p className="parameter-audit-empty">
-              没有符合当前状态与搜索条件的参数字段。
-            </p>
+            <div className="parameter-audit-empty">
+              <p>没有符合当前状态与搜索条件的参数字段。</p>
+              <button
+                type="button"
+                onClick={() => {
+                  setFilter('all');
+                  setQuery('');
+                }}
+              >
+                清除筛选并查看全部
+              </button>
+            </div>
           ) : null}
           {visibleParameters.map((parameter) => {
             const evidence = getParameterEvidenceReference(parameter);

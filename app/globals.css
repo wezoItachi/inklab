@@ -5057,11 +5057,27 @@ button {
   outline-offset: 2px;
 }
 .parameter-audit-empty {
-  margin: 0;
   padding: 18px 12px;
   color: #6f6b64;
   font-size: 9px;
   text-align: center;
+}
+.parameter-audit-empty p {
+  margin: 0 0 8px;
+}
+.parameter-audit-empty button {
+  min-height: 34px;
+  border: 1px solid var(--purple);
+  padding: 6px 10px;
+  background: #fff;
+  color: var(--purple);
+  font-size: 8px;
+  font-weight: 800;
+}
+.parameter-audit-empty button:hover,
+.parameter-audit-empty button:focus-visible {
+  background: var(--purple);
+  color: #fff;
 }
 .parameter-audit-row {
   display: grid;
