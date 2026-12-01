@@ -3,8 +3,11 @@ import test from 'node:test';
 import {
   getPageHash,
   getPageTitle,
+  LOCAL_LAB_MODE_KEY,
   pageIds,
+  parseSavedLabMode,
   parsePageHash,
+  resolveInitialLabMode,
 } from './page-navigation.ts';
 
 void test('page hashes resolve every public Web section', () => {
@@ -35,4 +38,19 @@ void test('every public section receives a distinct browser title', () => {
 void test('shared gear planning has its own browser title', () => {
   assert.equal(getPageTitle('lab', 'planner'), '通用装备规划 · INKLAB');
   assert.notEqual(getPageTitle('lab', 'planner'), getPageTitle('lab'));
+});
+
+void test('saved laboratory mode accepts only known local values', () => {
+  assert.equal(LOCAL_LAB_MODE_KEY, 'inklab:lab-mode:v1');
+  assert.equal(parseSavedLabMode('planner'), 'planner');
+  assert.equal(parseSavedLabMode('single'), 'single');
+  assert.equal(parseSavedLabMode('wiki'), null);
+  assert.equal(parseSavedLabMode(null), null);
+});
+
+void test('a valid shared loadout always takes priority over the saved laboratory mode', () => {
+  assert.equal(resolveInitialLabMode('planner', true), 'single');
+  assert.equal(resolveInitialLabMode('planner', false), 'planner');
+  assert.equal(resolveInitialLabMode('wiki', false), 'single');
+  assert.equal(resolveInitialLabMode(null, false), 'single');
 });

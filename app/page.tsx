@@ -87,7 +87,9 @@ import type { WeaponPickerItem } from '@/lib/weapon-picker';
 import {
   getPageHash,
   getPageTitle,
+  LOCAL_LAB_MODE_KEY,
   parsePageHash,
+  resolveInitialLabMode,
   type LabMode,
   type PageId,
 } from '@/lib/page-navigation';
@@ -470,9 +472,11 @@ export default function Home() {
         abilityIds = new Set(abilities.map(({ id }) => id));
       let saved: string | null = null;
       let savedPlanner: string | null = null;
+      let savedLabMode: string | null = null;
       try {
         saved = localStorage.getItem(LOCAL_LOADOUT_KEY);
         savedPlanner = localStorage.getItem(LOCAL_UNIVERSAL_PLANNER_KEY);
+        savedLabMode = localStorage.getItem(LOCAL_LAB_MODE_KEY);
         setStorageStatus('available');
       } catch {
         setStorageStatus('unavailable');
@@ -520,6 +524,7 @@ export default function Home() {
         setRestoreNotice(restored.source);
         noticeTimer = window.setTimeout(() => setRestoreNotice(null), 5000);
       }
+      setLabMode(resolveInitialLabMode(savedLabMode, restored.source === 'url'));
       if (restored.source === 'url') setSyncShareUrl(true);
       setLocalReady(true);
     }, 0);
@@ -579,6 +584,21 @@ export default function Home() {
     );
     return () => window.clearTimeout(timer);
   }, [localReady, plannerState]);
+  useEffect(() => {
+    if (!localReady) return undefined;
+    let statusTimer: number | undefined;
+    try {
+      localStorage.setItem(LOCAL_LAB_MODE_KEY, labMode);
+    } catch {
+      statusTimer = window.setTimeout(
+        () => setStorageStatus('unavailable'),
+        0,
+      );
+    }
+    return () => {
+      if (statusTimer !== undefined) window.clearTimeout(statusTimer);
+    };
+  }, [labMode, localReady]);
   useEffect(() => {
     if (clearNotice === 'idle') return undefined;
     const timer = window.setTimeout(() => {

@@ -3,6 +3,20 @@ export const pageIds = ['lab', 'salmon', 'wiki', 'library', 'motion'] as const;
 export type PageId = (typeof pageIds)[number];
 export type LabMode = 'planner' | 'single';
 
+export const LOCAL_LAB_MODE_KEY = 'inklab:lab-mode:v1';
+
+export function parseSavedLabMode(value: string | null): LabMode | null {
+  return value === 'planner' || value === 'single' ? value : null;
+}
+
+export function resolveInitialLabMode(
+  savedValue: string | null,
+  hasSharedLoadout: boolean,
+): LabMode {
+  if (hasSharedLoadout) return 'single';
+  return parseSavedLabMode(savedValue) ?? 'single';
+}
+
 const pageIdSet = new Set<string>(pageIds);
 const pageTitles: Readonly<Record<PageId, string>> = {
   lab: 'INKLAB · Splatoon 3 配装实验室',
