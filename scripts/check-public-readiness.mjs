@@ -212,6 +212,9 @@ if (
 ) {
   failures.push('当前配置: Quality 工作流必须继续使用 Node 22 与 pnpm 11.19.0');
 }
+if (!/run:\s*pnpm check:licenses\b/.test(qualityWorkflow)) {
+  failures.push('当前配置: Quality 工作流必须核对生产依赖许可证清单');
+}
 
 const dependabotConfig = readFileSync('.github/dependabot.yml', 'utf8');
 for (const group of [

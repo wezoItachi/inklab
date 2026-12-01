@@ -40,6 +40,9 @@ jobs:
       - name: Audit production and development dependencies
         run: pnpm audit
 
+      - name: Check reviewed production licenses
+        run: pnpm check:licenses
+
       - name: Check public repository contents
         run: pnpm check:public -- --history
 
