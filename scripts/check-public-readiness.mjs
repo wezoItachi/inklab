@@ -459,60 +459,39 @@ if (includeHistory) {
     .filter(Boolean);
   failures.push(...scanNames(historicalEntries, '历史文件名'));
 
-  const historicalPatterns = [
+  const historicalPattern = [
+    '([A-Z]:[\\\\/](Users|CodexWorkspace|inklab|temp)([\\\\/]|$)|/(Users|home)/[^/[:space:]]+/)',
+    '-----BEGIN (RSA |EC |OPENSSH )?PRIVATE KEY-----',
+    '(github_pat_[A-Za-z0-9_]{20,}|gh[pousr]_[A-Za-z0-9]{20,}|npm_[A-Za-z0-9]{30,}|glpat-[A-Za-z0-9_-]{20,}|xox[baprs]-[A-Za-z0-9-]{20,}|AKIA[0-9A-Z]{16}|AIza[0-9A-Za-z_-]{35}|sk-[A-Za-z0-9_-]{20,})',
+    '(postgres(ql)?|mysql|mongodb(\\+srv)?):\\/\\/[^:/[:space:]]+:[^@/[:space:]]+@',
+    '(^|[[:space:]])(_authToken|//[^[:space:]=]+:_authToken)[[:space:]]*=[[:space:]]*[^$<{[:space:]#][^[:space:]#]{7,}',
+    '(^|[[:space:]])aws_secret_access_key[[:space:]]*=[[:space:]]*[A-Za-z0-9/+=]{30,}',
+    'Authorization[[:space:]]*:[[:space:]]*Bearer[[:space:]]+[A-Za-z0-9._~+/=-]{20,}',
+  ].join('|');
+  const result = spawnSync(
+    'git',
+    ['grep', '-I', '-l', '-E', '-e', historicalPattern, ...revisions, '--'],
     {
-      label: '本机绝对路径',
-      pattern:
-        '([A-Z]:[\\\\/](Users|CodexWorkspace|inklab|temp)([\\\\/]|$)|/(Users|home)/[^/[:space:]]+/)',
+      encoding: 'utf8',
+      maxBuffer: 64 * 1024 * 1024,
+      windowsHide: true,
     },
-    {
-      label: '私钥内容',
-      pattern: '-----BEGIN (RSA |EC |OPENSSH )?PRIVATE KEY-----',
-    },
-    {
-      label: '常见访问令牌',
-      pattern:
-        '(github_pat_[A-Za-z0-9_]{20,}|gh[pousr]_[A-Za-z0-9]{20,}|npm_[A-Za-z0-9]{30,}|glpat-[A-Za-z0-9_-]{20,}|xox[baprs]-[A-Za-z0-9-]{20,}|AKIA[0-9A-Z]{16}|AIza[0-9A-Za-z_-]{35}|sk-[A-Za-z0-9_-]{20,})',
-    },
-    {
-      label: '含凭据的数据库地址',
-      pattern:
-        '(postgres(ql)?|mysql|mongodb(\\+srv)?):\\/\\/[^:/[:space:]]+:[^@/[:space:]]+@',
-    },
-    {
-      label: '包管理器认证配置',
-      pattern:
-        '(^|[[:space:]])(_authToken|//[^[:space:]=]+:_authToken)[[:space:]]*=[[:space:]]*[^$<{[:space:]#][^[:space:]#]{7,}',
-    },
-    {
-      label: '云服务密钥配置',
-      pattern:
-        '(^|[[:space:]])aws_secret_access_key[[:space:]]*=[[:space:]]*[A-Za-z0-9/+=]{30,}',
-    },
-    {
-      label: 'Bearer 认证头',
-      pattern:
-        'Authorization[[:space:]]*:[[:space:]]*Bearer[[:space:]]+[A-Za-z0-9._~+/=-]{20,}',
-    },
-  ];
-
-  for (const { label, pattern } of historicalPatterns) {
-    const result = spawnSync(
-      'git',
-      ['grep', '-I', '-l', '-E', '-e', pattern, ...revisions, '--'],
-      {
-        encoding: 'utf8',
-        maxBuffer: 64 * 1024 * 1024,
-        windowsHide: true,
-      },
-    );
-    if (result.status === 0) {
-      for (const match of result.stdout.split(/\r?\n/).filter(Boolean)) {
-        failures.push(`历史内容: ${match}（${label}）`);
-      }
-    } else if (result.status !== 1) {
-      throw new Error(result.stderr || `git grep failed with ${result.status}`);
+  );
+  if (result.status === 0) {
+    for (const match of new Set(result.stdout.split(/\r?\n/).filter(Boolean))) {
+      const separator = match.indexOf(':');
+      const revision = match.slice(0, separator);
+      const file = match.slice(separator + 1);
+      const details =
+        separator > 0
+          ? scanContent(file, git('show', `${revision}:${file}`), '历史内容')
+          : [];
+      failures.push(
+        ...(details.length ? details : [`历史内容: ${match}（敏感模式）`]),
+      );
     }
+  } else if (result.status !== 1) {
+    throw new Error(result.stderr || `git grep failed with ${result.status}`);
   }
 }
 
