@@ -80,6 +80,10 @@ void test('schedule proxy rejects invalid and oversized upstream payloads', asyn
     /unexpected upstream content type/,
   );
   await assert.rejects(
+    fetchSalmonSchedule(async () => new Response(JSON.stringify(validPayload))),
+    /unexpected upstream content type/,
+  );
+  await assert.rejects(
     fetchSalmonSchedule(
       async () =>
         new Response('x'.repeat(2 * 1024 * 1024 + 1), {
@@ -100,6 +104,7 @@ void test('schedule proxy rejects invalid and oversized upstream payloads', asyn
               malformedStreamCanceled = true;
             },
           }),
+          { headers: { 'content-type': 'application/json' } },
         ),
     ),
     /encoded data was not valid|encoding/i,
@@ -118,6 +123,7 @@ void test('schedule proxy rejects invalid and oversized upstream payloads', asyn
               throw new Error('cancel failed');
             },
           }),
+          { headers: { 'content-type': 'application/json' } },
         ),
     ),
     /encoded data was not valid|encoding/i,

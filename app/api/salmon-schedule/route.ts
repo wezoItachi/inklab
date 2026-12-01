@@ -57,7 +57,7 @@ export async function fetchSalmonSchedule(fetcher: ScheduleFetcher = fetch) {
     throw new Error('upstream payload too large');
   const contentType = response.headers.get('content-type');
   if (
-    contentType &&
+    !contentType ||
     !/^application\/(?:[\w.+-]+\+)?json(?:\s*;|$)/i.test(contentType)
   )
     throw new Error('unexpected upstream content type');
