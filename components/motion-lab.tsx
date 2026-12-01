@@ -17,6 +17,10 @@ import {
   MOTION_SAMPLE_INTERVAL_MS,
 } from '@/lib/analysis';
 import { getFirstAvailableGamepad } from '@/lib/gamepad';
+import {
+  getMotionDirectionForKey,
+  MOTION_DIRECTION_KEYS,
+} from '@/lib/motion-input';
 
 type MotionPoint = { x: number; y: number };
 export function MotionLab() {
@@ -162,6 +166,8 @@ export function MotionLab() {
         jump();
         return;
       }
+      if (!MOTION_DIRECTION_KEYS.has(key)) return;
+      if (key.startsWith('arrow')) e.preventDefault();
       keys.add(key);
       update();
     };
@@ -252,10 +258,24 @@ export function MotionLab() {
             className="stick-zone"
             aria-label="模拟摇杆触控区；也可以使用 WASD、方向键和空格"
             onKeyDown={(event) => {
+              const direction = getMotionDirectionForKey(event.key);
+              if (direction) {
+                event.preventDefault();
+                setInput(direction.x, direction.y, '键盘');
+                return;
+              }
               if (event.key === ' ' || event.key === 'Enter') {
                 event.preventDefault();
                 jump();
               }
+            }}
+            onKeyUp={(event) => {
+              if (!getMotionDirectionForKey(event.key)) return;
+              event.preventDefault();
+              setInput(0, 0, '键盘');
+            }}
+            onBlur={() => {
+              if (sourceRef.current === '键盘') setInput(0, 0, '键盘');
             }}
             onPointerDown={(e) => {
               try {
