@@ -103,9 +103,7 @@ void test('public weapon folders contain only registered assets', async () => {
       await readdir(
         new URL(`../public/assets/weapons/${kind}/`, import.meta.url),
       )
-    )
-      .filter((name) => !name.startsWith('.'))
-      .sort((left, right) => left.localeCompare(right));
+    ).sort((left, right) => left.localeCompare(right));
     assert.deepEqual(
       published,
       registered,
