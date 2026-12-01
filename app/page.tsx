@@ -874,11 +874,14 @@ export default function Home() {
               ? '分享链接复制失败，链接已写入浏览器地址栏。'
               : shareStatus === 'unavailable'
                 ? '分享链接复制失败，浏览器也拒绝更新地址栏。'
-                : restoreNotice === 'url' || restoreNotice === 'local'
+                : restoreNotice === 'url'
                   ? (importedBuildWarning?.announcement ??
-                    (restoreNotice === 'url'
-                      ? '已从分享链接导入武器、完整槽位状态与当前分析能力。'
-                      : '已恢复此浏览器上次保存的配装与分析能力。'))
+                    '已从分享链接导入武器、完整槽位状态与当前分析能力。')
+                  : restoreNotice === 'local'
+                    ? labMode === 'planner'
+                      ? '已恢复此浏览器上次保存的通用规划条件。'
+                      : (importedBuildWarning?.announcement ??
+                        '已恢复此浏览器上次保存的配装与分析能力。')
                   : restoreNotice === 'invalid'
                     ? '分享链接无效，已使用安全回退配装；原地址保持不变。'
                     : clearNotice === 'cleared'

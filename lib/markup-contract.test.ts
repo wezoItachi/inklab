@@ -126,6 +126,7 @@ void test('laboratory mode switch waits for local state restoration', () => {
     page,
     /!localReady\s*\?\s*\([\s\S]*?LOCAL STATE \/ RESTORING[\s\S]*?正在恢复实验条件/,
   );
+  assert.match(page, /已恢复此浏览器上次保存的通用规划条件/);
 });
 
 void test('native controls and images preserve baseline markup contracts', () => {
