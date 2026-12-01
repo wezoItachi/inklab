@@ -163,8 +163,8 @@ export function getFieldEvidenceSubmissionHref(
   fieldLabel: string,
   fieldKey: string,
 ) {
-  const title = `[Evidence] ${weaponName} / ${fieldLabel} (${fieldKey})`;
-  return `${evidenceIssueUrl}&title=${encodeURIComponent(title)}`;
+  const target = `${weaponName} / ${fieldLabel} (${fieldKey})`;
+  return `${evidenceIssueUrl}&title=${encodeURIComponent(`[Evidence] ${target}`)}&target=${encodeURIComponent(target)}`;
 }
 
 export function getDataCorrectionSubmissionHref(
@@ -172,8 +172,8 @@ export function getDataCorrectionSubmissionHref(
   fieldLabel: string,
   fieldKey: string,
 ) {
-  const title = `[Data] ${weaponName} / ${fieldLabel} (${fieldKey})`;
-  return `${dataCorrectionIssueUrl}&title=${encodeURIComponent(title)}`;
+  const target = `${weaponName} / ${fieldLabel} (${fieldKey})`;
+  return `${dataCorrectionIssueUrl}&title=${encodeURIComponent(`[Data] ${target}`)}&target=${encodeURIComponent(target)}`;
 }
 
 export function getWeaponVerificationRouteSummary(

@@ -110,6 +110,10 @@ void test('pending fields open the structured evidence form with context', () =>
     url.searchParams.get('title'),
     '[Evidence] 桶装旋转枪 / 射击中续蓄 (canRecharge)',
   );
+  assert.equal(
+    url.searchParams.get('target'),
+    '桶装旋转枪 / 射击中续蓄 (canRecharge)',
+  );
 });
 
 void test('verified fields open the data correction form with context', () => {
@@ -122,5 +126,9 @@ void test('verified fields open the data correction form with context', () => {
   assert.equal(
     url.searchParams.get('title'),
     '[Data] N-ZAP89 / 单发伤害 (damagePerShot)',
+  );
+  assert.equal(
+    url.searchParams.get('target'),
+    'N-ZAP89 / 单发伤害 (damagePerShot)',
   );
 });
