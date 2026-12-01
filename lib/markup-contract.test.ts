@@ -124,9 +124,8 @@ void test('laboratory mode switch waits for local state restoration', () => {
   assert.match(stylesheet, /\.lab-switch\[disabled\] button\s*\{/);
   assert.match(
     page,
-    /className="workspace analyzer-workspace"[\s\S]*?inert=\{!localReady\}[\s\S]*?aria-busy=\{!localReady\}/,
+    /!localReady\s*\?\s*\([\s\S]*?LOCAL STATE \/ RESTORING[\s\S]*?正在恢复实验条件/,
   );
-  assert.match(stylesheet, /\.analyzer-workspace\[inert\]\s*\{/);
 });
 
 void test('native controls and images preserve baseline markup contracts', () => {

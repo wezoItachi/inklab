@@ -1081,7 +1081,17 @@ export default function Home() {
                 <Layers size={15} /> 通用装备规划
               </button>
             </fieldset>
-            {labMode === 'planner' ? (
+            {!localReady ? (
+              <section
+                className="workspace page-loading-state"
+                aria-live="polite"
+                aria-busy="true"
+              >
+                <small>LOCAL STATE / RESTORING</small>
+                <h1>正在恢复实验条件…</h1>
+                <p>正在读取此浏览器保存的配装、分析能力与通用规划。</p>
+              </section>
+            ) : labMode === 'planner' ? (
               <Suspense
                 fallback={
                   <section
@@ -1102,11 +1112,7 @@ export default function Home() {
                 />
               </Suspense>
             ) : (
-              <section
-                className="workspace analyzer-workspace"
-                inert={!localReady}
-                aria-busy={!localReady}
-              >
+              <section className="workspace analyzer-workspace">
                 <div className="intro">
                   <div>
                     <em>WEAPON LAB / EXP-001</em>
