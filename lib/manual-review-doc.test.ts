@@ -310,4 +310,29 @@ void test('development handoff stays aligned with the active release', async () 
   assert.match(document, new RegExp(`${abilities.length} 项能力均有明确路由`));
   assert.match(document, /pnpm check:release/);
   assert.match(document, /pnpm check:public -- --history/);
+  assert.match(document, /Omitted-field-semantics-audit-v12[.]0[.]0[.]md/);
+});
+
+void test('omitted-field audit preserves the evidence boundary', async () => {
+  const document = await readFile(
+    new URL(
+      '../docs/verification/Omitted-field-semantics-audit-v12.0.0.md',
+      import.meta.url,
+    ),
+    'utf8',
+  );
+  assert.match(document, /b669d55e0eef1f1a7f18cb7468c636ed7746c189/);
+  assert.match(document, /5724392238bc47cc05ac849128a697e8c1b62a62/);
+  assert.match(document, /9 个加特林 `canRecharge`/);
+  assert.match(document, /6 个伞 `canLaunchCanopy`/);
+  assert.match(document, /不会把缺失值升级成已核对值/);
+
+  const manualQueue = await readFile(
+    new URL('../docs/MANUAL_REVIEW_QUEUE.md', import.meta.url),
+    'utf8',
+  );
+  assert.match(
+    manualQueue,
+    /Omitted-field-semantics-audit-v12[.]0[.]0[.]md/,
+  );
 });
