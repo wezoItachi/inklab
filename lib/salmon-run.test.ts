@@ -110,7 +110,7 @@ void test('all regular Salmon Run chassis match their reviewed English names', (
   );
 });
 
-void test('current live English rotation names match local weapon chassis', () => {
+void test('representative upstream English names match local weapon chassis', () => {
   assert.equal(matchSalmonWeapon("N-ZAP '85")?.name, 'N-ZAP85');
   assert.equal(matchSalmonWeapon('Splat Dualies')?.name, '斯普拉机动枪');
   assert.equal(matchSalmonWeapon('Mini Splatling')?.name, '斯普拉旋转枪');
