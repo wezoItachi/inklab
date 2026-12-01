@@ -375,6 +375,10 @@ void test('laboratory evidence actions remain readable and touchable', () => {
   );
   assert.match(
     stylesheet,
+    /\.salmon-evidence-actions a\s*\{[\s\S]*?min-height:\s*36px[\s\S]*?font-size:\s*9px/,
+  );
+  assert.match(
+    stylesheet,
     /\.parameter-route-actions a\s*\{[\s\S]*?min-height:\s*32px[\s\S]*?font-size:\s*9px/,
   );
   assert.match(

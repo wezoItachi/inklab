@@ -1,5 +1,6 @@
 import assert from 'node:assert/strict';
 import test from 'node:test';
+import {salmonPressureEvidenceSubmissionUrl,salmonPressureEvidenceTarget,salmonPressureProtocolUrl} from './salmon-evidence.ts';
 import {salmonRecoveryModelGate,salmonSplatBombCycle} from './salmon-ink-cycle.ts';
 import {analyzeSalmonPressure,analyzeTargetActions,compareSalmonPressure,getSalmonWeaponPerformance,getWeaponActionWindow,parseSalmonTargetHealth,salmonPressurePresets,salmonTargets,salmonWeaponPerformance} from './salmon-pressure.ts';
 import {getSalmonParametersByName} from './salmon-weapon-parameters.ts';
@@ -94,6 +95,15 @@ void test('source-backed ink-cycle evidence keeps sustained output gated',()=>{
   assert.equal(salmonRecoveryModelGate.ready,false);
   assert.equal(salmonSplatBombCycle.inkConsumptionPercent,70);
   assert.equal(salmonSplatBombCycle.inkRecoveryLockFrames,60);
+});
+
+void test('Salmon pressure evidence links preserve the model boundary and structured context',()=>{
+  assert.match(salmonPressureProtocolUrl,/Salmon-pressure-v12\.0\.0\.md$/);
+  const submission=new URL(salmonPressureEvidenceSubmissionUrl);
+  assert.equal(submission.searchParams.get('template'),'evidence-report.yml');
+  assert.equal(submission.searchParams.get('target'),salmonPressureEvidenceTarget);
+  assert.equal(submission.searchParams.get('dataset_version'),'Ver. 12.0.0');
+  assert.equal(submission.searchParams.get('evidence_type'),'鲑鱼跑回墨、墨锁或持续输出');
 });
 
 void test('target solver reports fractional equivalents and real action count',()=>{

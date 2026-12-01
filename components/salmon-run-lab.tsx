@@ -50,6 +50,10 @@ import {
   assessSalmonComposition,
   assessSalmonEvents,
 } from '@/lib/salmon-assessment';
+import {
+  salmonPressureEvidenceSubmissionUrl,
+  salmonPressureProtocolUrl,
+} from '@/lib/salmon-evidence';
 
 const salmonWeaponPickerItems: readonly WeaponPickerItem[] = salmonWeapons.map(
   (weapon) => ({
@@ -852,6 +856,27 @@ export function SalmonRunLab() {
             {rushTargets[0].health} / {rushTargets[1].health} HP 建立参考目标。
           </span>
         </p>
+        <nav
+          className="salmon-evidence-actions"
+          aria-label="鲑鱼跑压力模型证据入口"
+        >
+          <a
+            href={salmonPressureProtocolUrl}
+            target="_blank"
+            rel="noreferrer"
+            aria-label="查看当前鲑鱼跑验证边界（在新窗口打开）"
+          >
+            查看验证边界 <ExternalLink size={12} aria-hidden="true" />
+          </a>
+          <a
+            href={salmonPressureEvidenceSubmissionUrl}
+            target="_blank"
+            rel="noreferrer"
+            aria-label="提交鲑鱼跑实机证据（在新窗口打开）"
+          >
+            提交实机证据 <ExternalLink size={12} aria-hidden="true" />
+          </a>
+        </nav>
       </section>
     </section>
   );
