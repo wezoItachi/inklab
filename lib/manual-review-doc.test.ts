@@ -4,6 +4,7 @@ import test from 'node:test';
 import gapReport from '../database/battle-parameter-gap-report.v12.0.0.json' with { type: 'json' };
 import verificationQueue from '../database/battle-parameter-verification-queue.v12.0.0.json' with { type: 'json' };
 import weaponAssetManifest from '../database/weapon-image-assets.v12.0.0.json' with { type: 'json' };
+import packageMetadata from '../package.json' with { type: 'json' };
 import { actionIntensifyData } from './action-intensify.ts';
 import { abilities } from './abilities.ts';
 import { analyzeMainWeaponRangeEvidence } from './main-weapon-range-evidence.ts';
@@ -62,6 +63,28 @@ void test('public README stays aligned with the current catalogs and versions', 
       `${specialGaugeData.records.length} 套武器使用各自的实际特殊武器必要点数`,
     ),
   );
+});
+
+void test('dependency review headline stays aligned with current build patches', async () => {
+  const document = await readFile(
+    new URL('../docs/DEPENDENCY_REVIEW.md', import.meta.url),
+    'utf8',
+  );
+  const currentReview = document.split('## 已处理', 1)[0];
+  for (const name of [
+    '@cloudflare/workers-types',
+    '@vitejs/plugin-rsc',
+    'oxfmt',
+    'wrangler',
+  ] as const) {
+    const version = packageMetadata.devDependencies[name];
+    assert.match(
+      currentReview,
+      new RegExp(
+        `${name.replace(/[.*+?^${}()|[\]\\]/g, '\\$&')}[^\\n]*${version.replace(/\./g, '\\.')}\\b`,
+      ),
+    );
+  }
 });
 
 void test('manual review queue stays aligned with generated verification counts', async () => {
