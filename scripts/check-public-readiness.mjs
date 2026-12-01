@@ -221,6 +221,16 @@ if (
 if (!/run:\s*pnpm check:licenses\b/.test(qualityWorkflow)) {
   failures.push('当前配置: Quality 工作流必须核对生产依赖许可证清单');
 }
+if (
+  !/git diff --check "origin\/\$BASE_REF\.\.\.\$HEAD_SHA"/.test(
+    qualityWorkflow,
+  ) ||
+  !/git diff --check "\$BEFORE_SHA\.\.\$HEAD_SHA"/.test(qualityWorkflow)
+) {
+  failures.push(
+    '当前配置: Quality 空白错误检查必须覆盖 PR 或 push 的实际提交范围，不能只检查干净工作树',
+  );
+}
 
 const dependabotConfig = readFileSync('.github/dependabot.yml', 'utf8');
 for (const group of [
