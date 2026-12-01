@@ -101,6 +101,19 @@ for (const [prefix, label] of lazySections) {
   console.log(`按需模块检查通过：${chunkEntry[1].file}（${prefix}）。`);
 }
 
+const verificationChunkEntry = manifestEntryByName('main-weapon-verification');
+const verificationSource = readManifestFile(verificationChunkEntry[1]);
+const verificationRawBytes = verificationSource.byteLength;
+const verificationGzipBytes = gzipSync(verificationSource).byteLength;
+console.log(
+  `主武证据索引：${(verificationRawBytes / 1000).toFixed(1)} kB，gzip ${(verificationGzipBytes / 1000).toFixed(1)} kB。`,
+);
+if (verificationRawBytes > 70_000 || verificationGzipBytes > 18_000) {
+  throw new Error(
+    '主武证据索引超过 70 kB／gzip 18 kB 预算，请保留紧凑字段映射，不要把完整维护队列载入页面。',
+  );
+}
+
 function collectImportedNames(entryKey, visited = new Set()) {
   if (visited.has(entryKey)) return visited;
   visited.add(entryKey);
