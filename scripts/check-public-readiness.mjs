@@ -325,6 +325,8 @@ const localToolStateRequirements = [
       /WRANGLER_LOG_PATH: resolve\(root, '\.wrangler\/logs'\)/,
       /XDG_CONFIG_HOME: resolve\(root, '\.wrangler\/config'\)/,
       /resolve\(root, 'node_modules\/vite\/bin\/vite\.js'\)/,
+      /'taskkill',[\s\S]*?'\/T',[\s\S]*?'\/F'/,
+      /chunk\.includes\(3\)/,
     ],
   },
   {

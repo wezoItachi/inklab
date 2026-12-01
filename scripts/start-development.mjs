@@ -16,19 +16,47 @@ const child = spawn(process.execPath, [vite, 'dev', ...forwardedArgs], {
     WRANGLER_WRITE_LOGS: 'false',
     XDG_CONFIG_HOME: resolve(root, '.wrangler/config'),
   },
-  stdio: 'inherit',
+  stdio: ['pipe', 'inherit', 'inherit'],
   windowsHide: true,
 });
 
+let stopping = false;
+const stopDevelopment = (signal) => {
+  if (stopping) return;
+  stopping = true;
+
+  if (process.platform === 'win32' && child.pid) {
+    const killer = spawn(
+      'taskkill',
+      ['/pid', String(child.pid), '/T', '/F'],
+      { stdio: 'ignore', windowsHide: true },
+    );
+    killer.on('error', () => child.kill());
+    killer.on('exit', () => process.exit(0));
+    return;
+  }
+
+  child.kill(signal);
+};
+
 for (const signal of ['SIGINT', 'SIGTERM']) {
-  process.on(signal, () => child.kill(signal));
+  process.once(signal, () => stopDevelopment(signal));
 }
+
+process.stdin.on('data', (chunk) => {
+  if (chunk.includes(3)) {
+    stopDevelopment('SIGINT');
+    return;
+  }
+  child.stdin.write(chunk);
+});
 
 child.on('error', (error) => {
   console.error(`无法启动本地开发服务器：${error.message}`);
   process.exitCode = 1;
 });
 
-child.on('exit', (code) => {
-  process.exitCode = code ?? 1;
+child.on('exit', (code, signal) => {
+  process.exitCode =
+    signal === 'SIGINT' || signal === 'SIGTERM' ? 0 : (code ?? 1);
 });
