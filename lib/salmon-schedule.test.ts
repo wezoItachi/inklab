@@ -1,5 +1,6 @@
 import assert from 'node:assert/strict';
 import test from 'node:test';
+import { auditSalmonScheduleCompatibility } from './salmon-schedule-compatibility.ts';
 import {
   getSalmonScheduleBoundaryTime,
   createSalmonScheduleEnvelope,
@@ -210,6 +211,40 @@ void test('schedule stages use the reviewed Simplified Chinese language table', 
     '生筋子系统交流道遗址',
   );
   assert.equal(localizeSalmonStageName('Future Stage'), 'Future Stage');
+});
+
+void test('schedule compatibility treats random slots as supported markers', () => {
+  const result = auditSalmonScheduleCompatibility([
+    {
+      ...rotations[0],
+      weapons: [
+        { id: 'random', name: 'Random' },
+        ...rotations[0].weapons.slice(1),
+      ],
+    },
+  ]);
+  assert.deepEqual(result, {
+    fixedWeaponCount: 3,
+    randomWeaponCount: 1,
+    stageCount: 1,
+    unmatchedWeapons: [],
+    unlocalizedStages: [],
+  });
+});
+
+void test('schedule compatibility reports only real catalog and locale gaps', () => {
+  const result = auditSalmonScheduleCompatibility([
+    {
+      ...rotations[0],
+      stage: 'Future Stage',
+      weapons: [
+        { id: 'unknown', name: 'Future Weapon' },
+        ...rotations[0].weapons.slice(1),
+      ],
+    },
+  ]);
+  assert.deepEqual(result.unmatchedWeapons, ['Future Weapon']);
+  assert.deepEqual(result.unlocalizedStages, ['Future Stage']);
 });
 
 void test('schedule refresh waits for the next rotation boundary', () => {

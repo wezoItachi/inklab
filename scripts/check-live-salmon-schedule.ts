@@ -1,19 +1,14 @@
-import { localizeSalmonStageName } from '../lib/salmon-schedule.ts';
-import { matchSalmonWeapon } from '../lib/salmon-run.ts';
+import { auditSalmonScheduleCompatibility } from '../lib/salmon-schedule-compatibility.ts';
 import { fetchSalmonSchedule } from '../app/api/salmon-schedule/route.ts';
 
 const { rotations } = await fetchSalmonSchedule();
-
-const weaponNames = [
-  ...new Set(
-    rotations.flatMap(({ weapons }) => weapons.map(({ name }) => name)),
-  ),
-];
-const unmatchedWeapons = weaponNames.filter((name) => !matchSalmonWeapon(name));
-const stageNames = [...new Set(rotations.map(({ stage }) => stage))];
-const unlocalizedStages = stageNames.filter(
-  (stage) => localizeSalmonStageName(stage) === stage,
-);
+const {
+  fixedWeaponCount,
+  randomWeaponCount,
+  stageCount,
+  unmatchedWeapons,
+  unlocalizedStages,
+} = auditSalmonScheduleCompatibility(rotations);
 
 const failures = [
   ...(unmatchedWeapons.length
@@ -26,5 +21,5 @@ const failures = [
 if (failures.length) throw new Error(failures.join('\n'));
 
 console.log(
-  `实时鲑鱼跑日程兼容：${rotations.length} 期轮换、${weaponNames.length} 个武器名称、${stageNames.length} 张地图全部可识别。`,
+  `实时鲑鱼跑日程兼容：${rotations.length} 期轮换、${fixedWeaponCount} 个固定武器名称、${randomWeaponCount} 个随机武器标记、${stageCount} 张地图全部可识别。`,
 );
