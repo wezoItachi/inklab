@@ -225,6 +225,8 @@ void test('custom target health rejects incomplete or out-of-range input without
   });
   assert.equal(parseSalmonTargetHealth('').value, null);
   assert.match(parseSalmonTargetHealth('1.5').message ?? '', /整数/);
+  assert.match(parseSalmonTargetHealth('1e3').message ?? '', /整数/);
+  assert.match(parseSalmonTargetHealth('0x100').message ?? '', /整数/);
   assert.match(parseSalmonTargetHealth('100001').message ?? '', /1–100000/);
 });
 

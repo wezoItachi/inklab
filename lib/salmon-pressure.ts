@@ -38,9 +38,12 @@ export const SALMON_TARGET_HEALTH_MAX = 100000;
 export const parseSalmonTargetHealth = (
   raw: string,
 ): { value: number | null; message: string | null } => {
-  if (raw.trim() === '') return { value: null, message: '请输入目标生命值。' };
-  const value = Number(raw);
-  if (!Number.isFinite(value) || !Number.isInteger(value))
+  const normalized = raw.trim();
+  if (normalized === '') return { value: null, message: '请输入目标生命值。' };
+  if (!/^\d+$/.test(normalized))
+    return { value: null, message: '目标生命值需要填写整数。' };
+  const value = Number(normalized);
+  if (!Number.isSafeInteger(value))
     return { value: null, message: '目标生命值需要填写整数。' };
   if (value < SALMON_TARGET_HEALTH_MIN || value > SALMON_TARGET_HEALTH_MAX)
     return {
