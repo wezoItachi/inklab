@@ -5,6 +5,7 @@ import {
   formatExportDataVersionLabel,
   formatExportSlotAp,
   getExportLoadoutAp,
+  getExportTagSummary,
   sanitizePngFilename,
   waitForDocumentFonts,
 } from './export-loadout-png.ts';
@@ -21,6 +22,14 @@ void test('tag input accepts Chinese and western separators and removes duplicat
 
 void test('tag export is capped to keep the image layout stable', () => {
   assert.equal(normalizeTags('一 二 三 四 五 六').length, 5);
+  assert.deepEqual(getExportTagSummary(['一', '二', '三', '四', '五']), {
+    visible: ['一', '二', '三', '四'],
+    hiddenCount: 1,
+  });
+  assert.deepEqual(getExportTagSummary(['一', '二']), {
+    visible: ['一', '二'],
+    hiddenCount: 0,
+  });
 });
 
 void test('card text collapses line breaks and removes control characters', () => {

@@ -42,6 +42,11 @@ export function formatExportDataVersionLabel(dataVersion: string) {
   return `非官方玩家工具 · 参数 Ver. ${dataVersion}`;
 }
 
+export function getExportTagSummary(tags: readonly string[]) {
+  const visible = tags.slice(0, 4);
+  return { visible, hiddenCount: Math.max(0, tags.length - visible.length) };
+}
+
 export function sanitizePngFilename(value: string) {
   const printable = value.trim().replace(/[\p{Cc}\p{Cf}]/gu, '');
   const safe = printable
@@ -326,8 +331,9 @@ export async function exportLoadoutPng(data: LoadoutCardData) {
   context.fillText(truncate(context, data.title, 720), 52, 151);
   let tagX = 52;
   context.font = `800 14px ${font}`;
-  for (const tag of data.tags) {
-    const visibleTag = truncate(context, tag, 150);
+  const tagSummary = getExportTagSummary(data.tags);
+  for (const tag of tagSummary.visible) {
+    const visibleTag = truncate(context, tag, 120);
     const width = context.measureText(visibleTag).width + 26;
     fillRoundedRect(
       context,
@@ -341,6 +347,13 @@ export async function exportLoadoutPng(data: LoadoutCardData) {
     context.fillStyle = '#ffffff';
     context.fillText(visibleTag, tagX + 13, 186);
     tagX += width + 8;
+  }
+  if (tagSummary.hiddenCount > 0) {
+    const overflowLabel = `+${tagSummary.hiddenCount}`;
+    const width = context.measureText(overflowLabel).width + 26;
+    fillRoundedRect(context, tagX, 166, width, 30, 15, colors.ink);
+    context.fillStyle = '#ffffff';
+    context.fillText(overflowLabel, tagX + 13, 186);
   }
 
   context.fillStyle = colors.ink;
