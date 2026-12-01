@@ -473,6 +473,10 @@ const developmentStarter = readFileSync(
   'utf8',
 );
 const productionStarter = readFileSync('scripts/start-production.mjs', 'utf8');
+const weaponImageImporter = readFileSync(
+  'scripts/import-leanny-weapon-images.mjs',
+  'utf8',
+);
 const localToolStateRequirements = [
   {
     file: 'vite.config.ts',
@@ -518,6 +522,22 @@ for (const requirement of localToolStateRequirements) {
     failures.push(
       `当前配置: ${requirement.file} 必须把 Wrangler、Miniflare 与 XDG 状态限制在项目 .wrangler 目录`,
     );
+  }
+}
+
+for (const pattern of [
+  /AbortSignal\.timeout\(assetTimeoutMs\)/,
+  /redirect: 'error'/,
+  /declaredSize > maxAssetBytes/,
+  /bytes\.byteLength > maxAssetBytes/,
+  /equals\(pngSignature\)/,
+  /\^\[a-z0-9-\]\+\$/,
+]) {
+  if (!pattern.test(weaponImageImporter)) {
+    failures.push(
+      '当前脚本: 武器图片导入器必须保留超时、重定向、体积、PNG 签名与安全文件名边界',
+    );
+    break;
   }
 }
 

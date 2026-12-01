@@ -11,6 +11,9 @@ const gameVersion = '12.0.0';
 const catalogCommit = 'b669d55e0eef1f1a7f18cb7468c636ed7746c189';
 const checkedAt = '2026-11-20';
 const sourceBaseUrl = 'https://leanny.github.io/splat3';
+const assetTimeoutMs = 15_000;
+const maxAssetBytes = 5 * 1024 * 1024;
+const pngSignature = Buffer.from([137, 80, 78, 71, 13, 10, 26, 10]);
 
 async function readJson(relativePath) {
   return JSON.parse(
@@ -50,14 +53,29 @@ const requests = [
 ];
 
 async function importAsset(request) {
+  if (!/^[a-z0-9-]+$/.test(request.id))
+    throw new Error(`Unsafe local asset id: ${request.id}`);
   const sourceUrl = `${sourceBaseUrl}${request.sourcePath}`;
-  const response = await fetch(sourceUrl);
+  const response = await fetch(sourceUrl, {
+    redirect: 'error',
+    signal: AbortSignal.timeout(assetTimeoutMs),
+  });
   if (!response.ok) throw new Error(`${response.status} ${sourceUrl}`);
   const contentType = response.headers.get('content-type') ?? '';
   if (!contentType.startsWith('image/png')) {
     throw new Error(`Unexpected content type ${contentType}: ${sourceUrl}`);
   }
+  const declaredSize = Number(response.headers.get('content-length'));
+  if (Number.isFinite(declaredSize) && declaredSize > maxAssetBytes)
+    throw new Error(`Asset exceeds ${maxAssetBytes} bytes: ${sourceUrl}`);
   const bytes = Buffer.from(await response.arrayBuffer());
+  if (bytes.byteLength > maxAssetBytes)
+    throw new Error(`Asset exceeds ${maxAssetBytes} bytes: ${sourceUrl}`);
+  if (
+    bytes.byteLength < pngSignature.byteLength ||
+    !bytes.subarray(0, pngSignature.byteLength).equals(pngSignature)
+  )
+    throw new Error(`Invalid PNG signature: ${sourceUrl}`);
   const relativePath = `assets/weapons/${request.kind}/${request.id}.png`;
   const destination = path.join(projectRoot, 'public', relativePath);
   await mkdir(path.dirname(destination), { recursive: true });
