@@ -170,6 +170,7 @@ for (const [group, dependencies] of Object.entries({
 
 const projectNodeVersion = readFileSync('.node-version', 'utf8').trim();
 const npmConfig = readFileSync('.npmrc', 'utf8');
+const pnpmWorkspaceConfig = readFileSync('pnpm-workspace.yaml', 'utf8');
 if (
   projectNodeVersion !== '22.13.0' ||
   packageMetadata.engines?.node !== '>=22.13.0' ||
@@ -182,6 +183,11 @@ if (
 if (!/^store-dir=\.\.\/\.pnpm-store$/m.test(npmConfig)) {
   failures.push(
     '当前配置: pnpm store 必须继续固定在工作区 .pnpm-store，不得回退到磁盘根目录',
+  );
+}
+if (!/^\s{2}ws:\s+8\.23\.0\s*$/m.test(pnpmWorkspaceConfig)) {
+  failures.push(
+    '当前配置: Cloudflare／Miniflare 的 ws 传递依赖必须继续锁定到已修复的 8.23.0 或经审计的新版本',
   );
 }
 
