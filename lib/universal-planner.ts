@@ -14,6 +14,73 @@ export type UniversalPlannerViewState = {
   selectedPartId: UniversalGearCandidate['partId'] | null;
 };
 
+export const LOCAL_UNIVERSAL_PLANNER_KEY =
+  'inklab:universal-planner-state:v1';
+
+const plannerGoals: readonly PlannerGoal[] = [
+  'shared-slots',
+  'main-conflict',
+  'verified-first',
+];
+const plannerPartIds: readonly NonNullable<
+  UniversalPlannerViewState['selectedPartId']
+>[] = ['head', 'clothes', 'shoes'];
+
+export function encodeUniversalPlannerState(
+  state: UniversalPlannerViewState,
+  dataVersion: string,
+) {
+  return JSON.stringify({ schema: 1, dataVersion, ...state });
+}
+
+export function restoreUniversalPlannerState(
+  raw: string | null,
+  validWeaponIds: ReadonlySet<string>,
+  dataVersion: string,
+): UniversalPlannerViewState | null {
+  if (!raw || raw.length > 4096) return null;
+  let value: unknown;
+  try {
+    value = JSON.parse(raw);
+  } catch {
+    return null;
+  }
+  if (!value || typeof value !== 'object' || Array.isArray(value)) return null;
+  const candidate = value as Record<string, unknown>;
+  if (candidate['schema'] !== 1 || candidate['dataVersion'] !== dataVersion)
+    return null;
+  if (
+    !Array.isArray(candidate['selectedIds']) ||
+    candidate['selectedIds'].length < 2 ||
+    candidate['selectedIds'].length > 5 ||
+    candidate['selectedIds'].some(
+      (id): boolean => typeof id !== 'string' || !validWeaponIds.has(id),
+    ) ||
+    new Set(candidate['selectedIds']).size !== candidate['selectedIds'].length
+  )
+    return null;
+  if (
+    typeof candidate['goal'] !== 'string' ||
+    !plannerGoals.includes(candidate['goal'] as PlannerGoal)
+  )
+    return null;
+  if (
+    candidate['selectedPartId'] !== null &&
+    (typeof candidate['selectedPartId'] !== 'string' ||
+      !plannerPartIds.includes(
+        candidate['selectedPartId'] as (typeof plannerPartIds)[number],
+      ))
+  )
+    return null;
+  return {
+    selectedIds: [...candidate['selectedIds']] as string[],
+    goal: candidate['goal'] as PlannerGoal,
+    selectedPartId: candidate['selectedPartId'] as
+      | (typeof plannerPartIds)[number]
+      | null,
+  };
+}
+
 export const DEFAULT_UNIVERSAL_PLANNER_WEAPON_IDS = [
   'shooter-quickmiddle-cstm01',
   'shooter-normalt',

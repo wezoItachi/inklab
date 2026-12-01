@@ -4,7 +4,9 @@ import {
   buildUniversalGearPlan,
   createDefaultUniversalPlannerViewState,
   DEFAULT_UNIVERSAL_PLANNER_WEAPON_IDS,
+  encodeUniversalPlannerState,
   isDefaultUniversalPlannerViewState,
+  restoreUniversalPlannerState,
 } from './universal-planner.ts';
 import { getWeapon, weapons } from './weapon-catalog.ts';
 
@@ -41,6 +43,56 @@ void test('planner view state starts from a fresh editable copy', () => {
       goal: 'verified-first',
     }),
     false,
+  );
+});
+
+void test('planner view state persists only for the active dataset', () => {
+  const weaponIds = new Set(weapons.map(({ id }) => id));
+  const state = {
+    selectedIds: [...DEFAULT_UNIVERSAL_PLANNER_WEAPON_IDS].reverse(),
+    goal: 'verified-first' as const,
+    selectedPartId: 'shoes' as const,
+  };
+  const encoded = encodeUniversalPlannerState(state, '12.0.0');
+  assert.deepEqual(
+    restoreUniversalPlannerState(encoded, weaponIds, '12.0.0'),
+    state,
+  );
+  assert.equal(
+    restoreUniversalPlannerState(encoded, weaponIds, '12.1.0'),
+    null,
+  );
+});
+
+void test('planner persistence rejects malformed or stale selections', () => {
+  const weaponIds = new Set(weapons.map(({ id }) => id));
+  const base = {
+    schema: 1,
+    dataVersion: '12.0.0',
+    selectedIds: [...DEFAULT_UNIVERSAL_PLANNER_WEAPON_IDS],
+    goal: 'shared-slots',
+    selectedPartId: null,
+  };
+  const restore = (value: unknown) =>
+    restoreUniversalPlannerState(JSON.stringify(value), weaponIds, '12.0.0');
+  assert.equal(restore({ ...base, selectedIds: ['shooter-normalt'] }), null);
+  assert.equal(
+    restore({ ...base, selectedIds: ['shooter-normalt', 'missing'] }),
+    null,
+  );
+  assert.equal(
+    restore({
+      ...base,
+      selectedIds: ['shooter-normalt', 'shooter-normalt'],
+    }),
+    null,
+  );
+  assert.equal(restore({ ...base, goal: 'fastest' }), null);
+  assert.equal(restore({ ...base, selectedPartId: 'weapon' }), null);
+  assert.equal(restoreUniversalPlannerState('{broken', weaponIds, '12.0.0'), null);
+  assert.equal(
+    restoreUniversalPlannerState('x'.repeat(4097), weaponIds, '12.0.0'),
+    null,
   );
 });
 

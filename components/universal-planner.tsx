@@ -153,7 +153,7 @@ export function UniversalPlanner({
           </div>
           <p className="planner-limit">
             至少保留 2 把，最多 5
-            把。比较依据是每把武器当前的“主武基础型”系统建议。
+            把。比较依据是每把武器当前的“主武基础型”系统建议；武器、排序目标与手动检查部位会保存在此浏览器。
           </p>
           {!isDefaultUniversalPlannerViewState(state) ? (
             <button

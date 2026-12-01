@@ -108,6 +108,9 @@ import {
 } from '@/lib/weapon-assets';
 import {
   createDefaultUniversalPlannerViewState,
+  encodeUniversalPlannerState,
+  LOCAL_UNIVERSAL_PLANNER_KEY,
+  restoreUniversalPlannerState,
   type UniversalPlannerViewState,
 } from '@/lib/universal-planner';
 import type { SchemeFilters } from '@/lib/schemes';
@@ -466,8 +469,10 @@ export default function Home() {
       const weaponIds = new Set(weapons.map(({ id }) => id)),
         abilityIds = new Set(abilities.map(({ id }) => id));
       let saved: string | null = null;
+      let savedPlanner: string | null = null;
       try {
         saved = localStorage.getItem(LOCAL_LOADOUT_KEY);
+        savedPlanner = localStorage.getItem(LOCAL_UNIVERSAL_PLANNER_KEY);
         setStorageStatus('available');
       } catch {
         setStorageStatus('unavailable');
@@ -479,6 +484,12 @@ export default function Home() {
         weaponIds,
         abilityIds,
       });
+      const restoredPlanner = restoreUniversalPlannerState(
+        savedPlanner,
+        weaponIds,
+        DATA_VERSION,
+      );
+      if (restoredPlanner) setPlannerState(restoredPlanner);
       const invalidShare =
         hasLoadoutShareQuery(window.location.search) &&
         restored.source !== 'url';
@@ -550,6 +561,24 @@ export default function Home() {
     }
     return undefined;
   }, [focus, localReady, slots, syncShareUrl, weaponId]);
+  useEffect(() => {
+    if (!localReady) return undefined;
+    let nextStorageStatus: 'available' | 'unavailable';
+    try {
+      localStorage.setItem(
+        LOCAL_UNIVERSAL_PLANNER_KEY,
+        encodeUniversalPlannerState(plannerState, DATA_VERSION),
+      );
+      nextStorageStatus = 'available';
+    } catch {
+      nextStorageStatus = 'unavailable';
+    }
+    const timer = window.setTimeout(
+      () => setStorageStatus(nextStorageStatus),
+      0,
+    );
+    return () => window.clearTimeout(timer);
+  }, [localReady, plannerState]);
   useEffect(() => {
     if (clearNotice === 'idle') return undefined;
     const timer = window.setTimeout(() => {
