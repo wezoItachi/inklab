@@ -63,6 +63,7 @@ void test('public README stays aligned with the current catalogs and versions', 
       `${specialGaugeData.records.length} 套武器使用各自的实际特殊武器必要点数`,
     ),
   );
+  assert.match(document, /减轻对手墨汁影响、减轻次要武器影响/);
   assert.match(document, /http:\/\/localhost:5173\//);
   assert.doesNotMatch(document, /http:\/\/localhost:3000\//);
   const viteConfig = await readFile(
