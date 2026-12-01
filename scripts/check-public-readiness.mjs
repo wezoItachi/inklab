@@ -233,17 +233,21 @@ if (
 }
 
 const dependabotConfig = readFileSync('.github/dependabot.yml', 'utf8');
+const dependabotGroupsBlock = dependabotConfig.match(
+  /^    groups:\r?\n([\s\S]*?)(?=^    \S|(?![\s\S]))/m,
+)?.[1];
 for (const group of [
   ['production-minor-and-patch', 'production'],
   ['development-minor-and-patch', 'development'],
 ]) {
   const [name, dependencyType] = group;
   const rule = new RegExp(
-    `${name}:[\\s\\S]*?dependency-type: ${dependencyType}[\\s\\S]*?update-types:[\\s\\S]*?- minor[\\s\\S]*?- patch`,
+    `^      ${name}:\\r?\\n        dependency-type: ${dependencyType}\\r?\\n        update-types:\\r?\\n          - minor\\r?\\n          - patch$`,
+    'm',
   );
-  if (!rule.test(dependabotConfig)) {
+  if (!dependabotGroupsBlock || !rule.test(dependabotGroupsBlock)) {
     failures.push(
-      `当前配置: Dependabot 必须保留 ${dependencyType} 次版本／补丁分组，避免低风险更新占满 PR 队列`,
+      `当前配置: Dependabot 必须在 groups 下保留 ${dependencyType} 次版本／补丁分组，避免低风险更新占满 PR 队列`,
     );
   }
 }
