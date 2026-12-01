@@ -908,7 +908,7 @@ export default function Home() {
                         : clearNotice === 'restored'
                           ? '已撤销清空并恢复原配装。'
                           : storageStatus === 'unavailable'
-                            ? '浏览器本地存储不可用，本次编辑不会自动保存在此浏览器。'
+                            ? '部分本地保存不可用，请查看当前配装或通用规划中的具体提示。'
                             : '';
   return (
     <main className={`lab-surface zone-${pageMeta.zone}`}>

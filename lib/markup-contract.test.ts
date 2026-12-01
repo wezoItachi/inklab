@@ -114,6 +114,15 @@ void test('planner persistence does not claim success unconditionally', () => {
   assert.match(source, /本地存储不可用，刷新后会恢复示例组合/);
 });
 
+void test('global persistence warning stays accurate for partial failures', () => {
+  const page = readFileSync('app/page.tsx', 'utf8');
+  assert.match(page, /部分本地保存不可用/);
+  assert.doesNotMatch(
+    page,
+    /storageStatus === 'unavailable'[\s\S]{0,160}本次编辑不会自动保存/,
+  );
+});
+
 void test('laboratory mode switch waits for local state restoration', () => {
   const page = readFileSync('app/page.tsx', 'utf8');
   const stylesheet = readFileSync('app/globals.css', 'utf8');
