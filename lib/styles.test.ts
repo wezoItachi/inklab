@@ -193,6 +193,22 @@ void test('laboratory functional microcopy keeps readable contrast', () => {
   }
 });
 
+void test('Salmon schedule states remain distinguishable and readable', () => {
+  const stylesheet = readFileSync('app/globals.css', 'utf8');
+  const colors = [
+    '.salmon-fetch-state.error',
+    '.salmon-fetch-state.live',
+    '.salmon-fetch-state.cached',
+    '.salmon-fetch-state.refreshing',
+  ].map((selector) => getRuleColor(stylesheet, selector));
+  assert.equal(new Set(colors).size, colors.length);
+  for (const color of colors)
+    assert.ok(
+      contrastRatio(color, '#ffffff') >= 4.5,
+      `${color} must keep at least 4.5:1 contrast`,
+    );
+});
+
 void test('mobile primary navigation remains readable and horizontally scrollable', () => {
   const stylesheet = readFileSync('app/globals.css', 'utf8');
   assert.match(
