@@ -2,6 +2,7 @@ import assert from 'node:assert/strict';
 import test from 'node:test';
 import queueDocument from '../database/battle-parameter-verification-queue.v12.0.0.json' with { type: 'json' };
 import {
+  getDataCorrectionSubmissionHref,
   getFieldEvidenceSubmissionHref,
   getWeaponFieldVerificationRoute,
   getWeaponVerificationRouteSummary,
@@ -108,5 +109,18 @@ void test('pending fields open the structured evidence form with context', () =>
   assert.equal(
     url.searchParams.get('title'),
     '[Evidence] 桶装旋转枪 / 射击中续蓄 (canRecharge)',
+  );
+});
+
+void test('verified fields open the data correction form with context', () => {
+  const url = new URL(
+    getDataCorrectionSubmissionHref('N-ZAP89', '单发伤害', 'damagePerShot'),
+  );
+  assert.equal(url.origin, 'https://github.com');
+  assert.equal(url.pathname, '/wezoItachi/inklab/issues/new');
+  assert.equal(url.searchParams.get('template'), 'data-report.yml');
+  assert.equal(
+    url.searchParams.get('title'),
+    '[Data] N-ZAP89 / 单发伤害 (damagePerShot)',
   );
 });

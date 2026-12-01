@@ -7,6 +7,7 @@ import {
   summarizeMainWeaponParameters,
 } from '@/lib/weapons';
 import {
+  getDataCorrectionSubmissionHref,
   getFieldEvidenceSubmissionHref,
   getWeaponFieldVerificationRoute,
   getWeaponVerificationRouteSummary,
@@ -281,6 +282,20 @@ export function MainWeaponParameterAudit({ weaponId }: { weaponId: string }) {
                       </span>
                       {evidence.upstreamPath ? (
                         <code>{evidence.upstreamPath}</code>
+                      ) : null}
+                      {parameter.status === 'verified' ? (
+                        <a
+                          href={getDataCorrectionSubmissionHref(
+                            weapon.name,
+                            parameter.label,
+                            parameter.key,
+                          )}
+                          target="_blank"
+                          rel="noreferrer"
+                          aria-label={`报告${parameter.label}的数据问题（在新窗口打开）`}
+                        >
+                          报告数据问题
+                        </a>
                       ) : null}
                     </>
                   ) : pendingRoute ? (

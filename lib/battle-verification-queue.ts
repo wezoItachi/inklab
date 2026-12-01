@@ -51,6 +51,8 @@ const repositoryDocumentUrl =
   'https://github.com/wezoItachi/inklab/blob/main/docs';
 const evidenceIssueUrl =
   'https://github.com/wezoItachi/inklab/issues/new?template=evidence-report.yml';
+const dataCorrectionIssueUrl =
+  'https://github.com/wezoItachi/inklab/issues/new?template=data-report.yml';
 
 const categoryProtocols: Record<string, { path: string; label: string }> = {
   'action-cycle-controlled-capture-required': {
@@ -163,6 +165,15 @@ export function getFieldEvidenceSubmissionHref(
 ) {
   const title = `[Evidence] ${weaponName} / ${fieldLabel} (${fieldKey})`;
   return `${evidenceIssueUrl}&title=${encodeURIComponent(title)}`;
+}
+
+export function getDataCorrectionSubmissionHref(
+  weaponName: string,
+  fieldLabel: string,
+  fieldKey: string,
+) {
+  const title = `[Data] ${weaponName} / ${fieldLabel} (${fieldKey})`;
+  return `${dataCorrectionIssueUrl}&title=${encodeURIComponent(title)}`;
 }
 
 export function getWeaponVerificationRouteSummary(
