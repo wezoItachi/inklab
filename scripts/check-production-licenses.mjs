@@ -23,12 +23,43 @@ if (result.status !== 0) {
 }
 
 const licenses = JSON.parse(result.stdout);
-const actual = new Map(
-  Object.entries(licenses).map(([license, packages]) => [
-    license,
-    Array.isArray(packages) ? packages.length : 0,
-  ]),
-);
+const SHARP_RUNTIME_FAMILY =
+  'Sharp native runtime (Apache-2.0 + LGPL-3.0-or-later)';
+const sharpRuntimePackages = [];
+const actual = new Map();
+
+for (const [license, packages] of Object.entries(licenses)) {
+  const reviewedPackages = Array.isArray(packages) ? packages : [];
+  const remainingPackages = reviewedPackages.filter((item) => {
+    const isSharpRuntime =
+      item &&
+      typeof item === 'object' &&
+      typeof item.name === 'string' &&
+      item.name.startsWith('@img/sharp-');
+    if (isSharpRuntime) sharpRuntimePackages.push({ license, name: item.name });
+    return !isSharpRuntime;
+  });
+  if (remainingPackages.length) actual.set(license, remainingPackages.length);
+}
+
+const sharpRuntimeSignature = [
+  ...new Set(sharpRuntimePackages.map(({ license }) => license)),
+]
+  .sort((left, right) => left.localeCompare(right))
+  .join(' + ');
+const reviewedSharpRuntimeSignatures = new Set([
+  'Apache-2.0 + LGPL-3.0-or-later',
+  'Apache-2.0 AND LGPL-3.0-or-later',
+]);
+if (
+  !sharpRuntimePackages.length ||
+  !reviewedSharpRuntimeSignatures.has(sharpRuntimeSignature)
+) {
+  throw new Error(
+    `Sharp 平台运行时许可证组合尚未复核：${sharpRuntimeSignature || '未检出'}。`,
+  );
+}
+actual.set(SHARP_RUNTIME_FAMILY, 1);
 const review = readFileSync('docs/THIRD_PARTY_LICENSES.md', 'utf8');
 const documented = new Map(
   [...review.matchAll(/^\|\s*([^|]+?)\s*\|\s*(\d+)\s*\|/gm)].map(
