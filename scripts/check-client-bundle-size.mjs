@@ -6,6 +6,32 @@ const clientDirectory = join('dist', 'client');
 const manifestPath = join('dist', 'client', '.vite', 'manifest.json');
 const manifest = JSON.parse(readFileSync(manifestPath, 'utf8'));
 
+function collectFiles(directory) {
+  return readdirSync(directory, { withFileTypes: true }).flatMap((entry) => {
+    const path = join(directory, entry.name);
+    return entry.isDirectory() ? collectFiles(path) : [path];
+  });
+}
+
+const clientFiles = collectFiles(clientDirectory);
+const publicSourceMaps = clientFiles.filter((file) => file.endsWith('.map'));
+if (publicSourceMaps.length) {
+  throw new Error(
+    `浏览器产物不应发布 source map：${publicSourceMaps.slice(0, 3).join('、')}`,
+  );
+}
+const sourceMapReferences = clientFiles.filter(
+  (file) =>
+    /\.(?:css|js)$/.test(file) &&
+    /sourceMappingURL\s*=/.test(readFileSync(file, 'utf8')),
+);
+if (sourceMapReferences.length) {
+  throw new Error(
+    `浏览器产物不应包含 source map 引用：${sourceMapReferences.slice(0, 3).join('、')}`,
+  );
+}
+console.log('浏览器产物未发布 source map 文件或引用。');
+
 const cssDirectory = join(clientDirectory, '_next', 'static', 'css');
 const cssFiles = readdirSync(cssDirectory).filter((file) =>
   file.endsWith('.css'),

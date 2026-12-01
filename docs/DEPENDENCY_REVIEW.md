@@ -1,6 +1,6 @@
 # 依赖检查记录
 
-2026-12-02 再次追加：npm 新公告 GHSA-6jpm-p5cq-9q44 将 `terser >=5.0.0 <5.51.3` 标为中危 source map 源码内容泄漏风险。当前 React Server DOM／webpack、Vite 与 vinext 的 14 条路径共同解析到 5.51.2；已通过 `pnpm-workspace.yaml` 统一覆盖到修复版 5.51.3，并由公开门禁阻止静默回退。客户端成品原本就不发布 `.map` 文件，但生产构建链仍按公告修复，不以现有输出恰好未暴露来代替依赖升级。
+2026-12-02 再次追加：npm 新公告 GHSA-6jpm-p5cq-9q44 将 `terser >=5.0.0 <5.51.3` 标为中危 source map 源码内容泄漏风险。当前 React Server DOM／webpack、Vite 与 vinext 的 14 条路径共同解析到 5.51.2；已通过 `pnpm-workspace.yaml` 统一覆盖到修复版 5.51.3，并由公开门禁阻止静默回退。客户端成品原本就不发布 `.map` 文件，包体门禁现也会拒绝浏览器目录中的 source map 文件或引用；生产构建链仍按公告修复，不以现有输出恰好未暴露来代替依赖升级。
 
 2026-12-02 追加安全复核：npm 新公告 GHSA-37g9-w4hg-h9qr 将 `ws >=8.0.0 <8.23.0` 标为高危内存耗尽风险。当前 Cloudflare Vite 插件与两条 Miniflare 链分别解析到 8.21.0／8.22.0；在上游尚未发布新的直接版本时，已通过 `pnpm-workspace.yaml` 把传递依赖统一覆盖到 8.23.0。`pnpm why ws` 只剩一个 8.23.0 实例，完整 `pnpm audit` 恢复为 `No known vulnerabilities found`。该依赖只用于开发／构建工具链，不进入浏览器包，但仍按高危公告处理。
 
