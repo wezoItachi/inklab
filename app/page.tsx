@@ -1074,6 +1074,7 @@ export default function Home() {
                   onOpenWeapon={openPlannerWeapon}
                   state={plannerState}
                   onStateChange={setPlannerState}
+                  persistenceStatus={storageStatus}
                 />
               </Suspense>
             ) : (

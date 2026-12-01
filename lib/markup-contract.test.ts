@@ -107,6 +107,13 @@ void test('user-facing source labels derive the current dataset version', () => 
   assert.deepEqual(problems, []);
 });
 
+void test('planner persistence does not claim success unconditionally', () => {
+  const source = readFileSync('components/universal-planner.tsx', 'utf8');
+  assert.match(source, /persistenceStatus === 'checking'/);
+  assert.match(source, /persistenceStatus === 'available'/);
+  assert.match(source, /本地存储不可用，刷新后会恢复示例组合/);
+});
+
 void test('native controls and images preserve baseline markup contracts', () => {
   const problems: string[] = [];
   for (const file of roots.flatMap(collectTsxFiles)) {

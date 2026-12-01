@@ -54,10 +54,12 @@ export function UniversalPlanner({
   onOpenWeapon,
   state,
   onStateChange,
+  persistenceStatus,
 }: {
   onOpenWeapon: (weaponId: string) => void;
   state: UniversalPlannerViewState;
   onStateChange: (state: UniversalPlannerViewState) => void;
+  persistenceStatus: 'checking' | 'available' | 'unavailable';
 }) {
   const { selectedIds, goal, selectedPartId } = state;
   const selectedWeapons = useMemo(
@@ -151,9 +153,18 @@ export function UniversalPlanner({
               />
             ))}
           </div>
-          <p className="planner-limit">
+          <p
+            className={`planner-limit planner-persistence-${persistenceStatus}`}
+            aria-live="polite"
+            aria-atomic="true"
+          >
             至少保留 2 把，最多 5
-            把。比较依据是每把武器当前的“主武基础型”系统建议；武器、排序目标与手动检查部位会保存在此浏览器。
+            把。比较依据是每把武器当前的“主武基础型”系统建议；
+            {persistenceStatus === 'checking'
+              ? '正在读取此浏览器中的规划条件。'
+              : persistenceStatus === 'available'
+                ? '武器、排序目标与手动检查部位已保存在此浏览器。'
+                : '本地存储不可用，刷新后会恢复示例组合。'}
           </p>
           {!isDefaultUniversalPlannerViewState(state) ? (
             <button
