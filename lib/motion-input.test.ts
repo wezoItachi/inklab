@@ -4,6 +4,7 @@ import {
   getMotionDirectionForKey,
   getMotionVectorForKeys,
   MOTION_DIRECTION_KEYS,
+  setMotionKeyPressed,
 } from './motion-input.ts';
 
 void test('motion direction keys cover WASD and arrow equivalents', () => {
@@ -25,4 +26,14 @@ void test('held motion keys preserve diagonal and remaining directions', () => {
   keys.add('ArrowDown');
   assert.deepEqual(getMotionVectorForKeys(keys), { x: 0, y: 0 });
   assert.deepEqual(getMotionVectorForKeys(new Set()), { x: 0, y: 0 });
+});
+
+void test('motion key sets ignore releases they did not capture', () => {
+  const keys = new Set<string>();
+  assert.equal(setMotionKeyPressed(keys, 'W', true), true);
+  assert.equal(setMotionKeyPressed(keys, 'w', true), false);
+  assert.equal(setMotionKeyPressed(keys, 'ArrowLeft', false), false);
+  assert.deepEqual(getMotionVectorForKeys(keys), { x: 0, y: -1 });
+  assert.equal(setMotionKeyPressed(keys, 'w', false), true);
+  assert.equal(setMotionKeyPressed(keys, 'Enter', true), false);
 });

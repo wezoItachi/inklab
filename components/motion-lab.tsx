@@ -21,6 +21,7 @@ import {
   getMotionDirectionForKey,
   getMotionVectorForKeys,
   MOTION_DIRECTION_KEYS,
+  setMotionKeyPressed,
 } from '@/lib/motion-input';
 
 type MotionPoint = { x: number; y: number };
@@ -166,12 +167,10 @@ export function MotionLab() {
       }
       if (!MOTION_DIRECTION_KEYS.has(key)) return;
       if (key.startsWith('arrow')) e.preventDefault();
-      keys.add(key);
-      update();
+      if (setMotionKeyPressed(keys, key, true)) update();
     };
     const up = (e: KeyboardEvent) => {
-      keys.delete(e.key.toLowerCase());
-      update();
+      if (setMotionKeyPressed(keys, e.key, false)) update();
     };
     const releaseKeyboardInput = () => {
       keys.clear();
@@ -259,9 +258,12 @@ export function MotionLab() {
               const direction = getMotionDirectionForKey(event.key);
               if (direction) {
                 event.preventDefault();
-                focusedKeysRef.current.add(event.key.toLowerCase());
-                const vector = getMotionVectorForKeys(focusedKeysRef.current);
-                setInput(vector.x, vector.y, '键盘');
+                if (
+                  setMotionKeyPressed(focusedKeysRef.current, event.key, true)
+                ) {
+                  const vector = getMotionVectorForKeys(focusedKeysRef.current);
+                  setInput(vector.x, vector.y, '键盘');
+                }
                 return;
               }
               if (event.key === ' ' || event.key === 'Enter') {
@@ -272,9 +274,12 @@ export function MotionLab() {
             onKeyUp={(event) => {
               if (!getMotionDirectionForKey(event.key)) return;
               event.preventDefault();
-              focusedKeysRef.current.delete(event.key.toLowerCase());
-              const vector = getMotionVectorForKeys(focusedKeysRef.current);
-              setInput(vector.x, vector.y, '键盘');
+              if (
+                setMotionKeyPressed(focusedKeysRef.current, event.key, false)
+              ) {
+                const vector = getMotionVectorForKeys(focusedKeysRef.current);
+                setInput(vector.x, vector.y, '键盘');
+              }
             }}
             onBlur={() => {
               focusedKeysRef.current.clear();

@@ -8,6 +8,22 @@ export type WeaponPickerItem = {
   tags?: readonly string[];
 };
 
+type PickerFocusTarget = { disabled?: boolean; focus: () => void };
+
+export function restoreWeaponPickerFocus(
+  trigger: PickerFocusTarget | null,
+  fallback: PickerFocusTarget | null,
+) {
+  const target =
+    trigger && !trigger.disabled
+      ? trigger
+      : fallback && !fallback.disabled
+        ? fallback
+        : null;
+  target?.focus();
+  return target !== null;
+}
+
 const normalizeWeaponSearchText = (value: string) =>
   value
     .normalize('NFKC')

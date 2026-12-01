@@ -3,6 +3,7 @@ import test from 'node:test';
 import {
   filterWeaponPickerItems,
   getWeaponPickerFamilies,
+  restoreWeaponPickerFocus,
   type WeaponPickerItem,
 } from './weapon-picker.ts';
 
@@ -46,4 +47,17 @@ void test('weapon picker normalizes full-width text and combines query tokens', 
     ),
     ['a'],
   );
+});
+
+void test('weapon picker restores focus to an enabled trigger or fallback', () => {
+  const focused: string[] = [];
+  const trigger = { disabled: false, focus: () => focused.push('trigger') };
+  const fallback = { disabled: false, focus: () => focused.push('fallback') };
+  assert.equal(restoreWeaponPickerFocus(trigger, fallback), true);
+  trigger.disabled = true;
+  assert.equal(restoreWeaponPickerFocus(trigger, fallback), true);
+  fallback.disabled = true;
+  assert.equal(restoreWeaponPickerFocus(trigger, fallback), false);
+  assert.equal(restoreWeaponPickerFocus(trigger, null), false);
+  assert.deepEqual(focused, ['trigger', 'fallback']);
 });

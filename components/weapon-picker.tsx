@@ -16,6 +16,7 @@ import { getLinearNavigationIndex } from '@/lib/keyboard-navigation';
 import {
   filterWeaponPickerItems,
   getWeaponPickerFamilies,
+  restoreWeaponPickerFocus,
   type WeaponPickerItem,
 } from '@/lib/weapon-picker';
 
@@ -30,6 +31,7 @@ type WeaponPickerProps = {
   triggerLabel: string;
   disabled?: boolean;
   triggerTitle?: string;
+  closeFocusFallbackSelector?: string;
 };
 
 const focusableSelector =
@@ -46,6 +48,7 @@ export function WeaponPicker({
   triggerLabel,
   disabled = false,
   triggerTitle,
+  closeFocusFallbackSelector,
 }: WeaponPickerProps) {
   const [open, setOpen] = useState(false);
   const [family, setFamily] = useState('全部');
@@ -69,8 +72,13 @@ export function WeaponPicker({
     setOpen(false);
     setFamily('全部');
     setQuery('');
-    requestAnimationFrame(() => triggerRef.current?.focus());
-  }, []);
+    requestAnimationFrame(() => {
+      const fallback = closeFocusFallbackSelector
+        ? document.querySelector<HTMLElement>(closeFocusFallbackSelector)
+        : null;
+      restoreWeaponPickerFocus(triggerRef.current, fallback);
+    });
+  }, [closeFocusFallbackSelector]);
 
   const choose = (id: string) => {
     onChange(id);

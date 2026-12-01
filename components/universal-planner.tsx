@@ -135,6 +135,7 @@ export function UniversalPlanner({
               triggerTitle={
                 selectedIds.length >= 5 ? '最多同时比较五把武器' : undefined
               }
+              closeFocusFallbackSelector=".planner-selected-weapon:last-child > button:not(:disabled)"
               disabled={selectedIds.length >= 5}
               trigger={
                 <>

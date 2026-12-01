@@ -39,3 +39,18 @@ export function getMotionVectorForKeys(keys: ReadonlySet<string>) {
       (normalized.has('w') || normalized.has('arrowup') ? 1 : 0),
   };
 }
+
+export function setMotionKeyPressed(
+  keys: Set<string>,
+  key: string,
+  pressed: boolean,
+) {
+  const normalized = key.toLowerCase();
+  if (!MOTION_DIRECTION_KEYS.has(normalized)) return false;
+  if (pressed) {
+    const size = keys.size;
+    keys.add(normalized);
+    return keys.size !== size;
+  }
+  return keys.delete(normalized);
+}
