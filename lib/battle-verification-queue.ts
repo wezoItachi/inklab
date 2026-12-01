@@ -13,6 +13,8 @@ export type VerificationRouteSummary = {
   shortLabel: string;
 };
 
+export type VerificationRoute = VerificationRouteSummary['breakdown'][number];
+
 const categoryLabels: Record<string, string> = {
   'action-cycle-controlled-capture-required': '动作周期/逐帧',
   'capability-or-inheritance-semantics-required': '能力/继承',
@@ -95,25 +97,49 @@ const routeCountsByWeapon = new Map(
   ),
 );
 
+const routeCategoryByWeaponField = new Map(
+  Object.entries(summaryDocument.fieldsByWeapon).map(
+    ([weaponId, indexedFields]) => [
+      weaponId,
+      new Map(
+        indexedFields.map(([fieldKey, categoryIndex]) => [
+          fieldKey,
+          summaryDocument.categoryKeys[Number(categoryIndex)],
+        ]),
+      ),
+    ],
+  ),
+);
+
+function getVerificationRoute(category: string, count: number) {
+  const protocol = categoryProtocols[category] ?? {
+    path: 'MANUAL_REVIEW_QUEUE.md',
+    label: '人工复核队列',
+  };
+  return {
+    category,
+    label: categoryLabels[category] ?? category,
+    note: categoryNotes[category] ?? '需要补充可复核证据。',
+    count,
+    protocolHref: `${repositoryDocumentUrl}/${protocol.path}`,
+    protocolLabel: protocol.label,
+  };
+}
+
+export function getWeaponFieldVerificationRoute(
+  weaponId: string,
+  fieldKey: string,
+): VerificationRoute | null {
+  const category = routeCategoryByWeaponField.get(weaponId)?.get(fieldKey);
+  return category ? getVerificationRoute(category, 1) : null;
+}
+
 export function getWeaponVerificationRouteSummary(
   weaponId: string,
 ): VerificationRouteSummary {
   const counts = routeCountsByWeapon.get(weaponId) ?? new Map<string, number>();
   const breakdown = [...counts.entries()]
-    .map(([category, count]) => {
-      const protocol = categoryProtocols[category] ?? {
-        path: 'MANUAL_REVIEW_QUEUE.md',
-        label: '人工复核队列',
-      };
-      return {
-        category,
-        label: categoryLabels[category] ?? category,
-        note: categoryNotes[category] ?? '需要补充可复核证据。',
-        count,
-        protocolHref: `${repositoryDocumentUrl}/${protocol.path}`,
-        protocolLabel: protocol.label,
-      };
-    })
+    .map(([category, count]) => getVerificationRoute(category, count))
     .sort(
       (left, right) =>
         right.count - left.count || left.label.localeCompare(right.label),

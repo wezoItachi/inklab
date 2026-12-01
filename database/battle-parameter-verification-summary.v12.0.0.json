@@ -1,8 +1,8 @@
 {
   "gameVersion": "12.0.0",
-  "generatedAt": "2026-11-19",
+  "generatedAt": "2026-12-02",
   "sourceQueue": "database/battle-parameter-verification-queue.v12.0.0.json",
-  "policy": "Client-facing per-weapon counts only. Detailed evidence instructions remain in the full verification queue.",
+  "policy": "Client-facing per-weapon counts and field-to-route indexes only. Detailed evidence instructions remain in the full verification queue.",
   "summary": {
     "weaponsWithPendingFields": 174,
     "pendingFieldOccurrences": 329
@@ -1519,6 +1519,1672 @@
       [
         5,
         1
+      ]
+    ]
+  },
+  "fieldsByWeapon": {
+    "charger-normalt": [
+      [
+        "effectiveRange",
+        3
+      ],
+      [
+        "fullChargeFrames",
+        6
+      ]
+    ],
+    "main-0": [
+      [
+        "effectiveRange",
+        3
+      ]
+    ],
+    "main-1": [
+      [
+        "effectiveRange",
+        3
+      ]
+    ],
+    "main-10": [
+      [
+        "effectiveRange",
+        3
+      ]
+    ],
+    "main-100": [
+      [
+        "effectiveRange",
+        3
+      ]
+    ],
+    "main-1000": [
+      [
+        "horizontalSwingFrames",
+        0
+      ],
+      [
+        "verticalSwingFrames",
+        0
+      ]
+    ],
+    "main-1001": [
+      [
+        "horizontalSwingFrames",
+        0
+      ],
+      [
+        "verticalSwingFrames",
+        0
+      ]
+    ],
+    "main-1002": [
+      [
+        "horizontalSwingFrames",
+        0
+      ],
+      [
+        "verticalSwingFrames",
+        0
+      ]
+    ],
+    "main-101": [
+      [
+        "effectiveRange",
+        3
+      ]
+    ],
+    "main-1011": [
+      [
+        "horizontalSwingFrames",
+        0
+      ],
+      [
+        "verticalSwingFrames",
+        0
+      ]
+    ],
+    "main-1015": [
+      [
+        "horizontalSwingFrames",
+        0
+      ],
+      [
+        "verticalSwingFrames",
+        0
+      ]
+    ],
+    "main-1020": [
+      [
+        "horizontalSwingFrames",
+        0
+      ],
+      [
+        "verticalSwingFrames",
+        0
+      ]
+    ],
+    "main-1021": [
+      [
+        "horizontalSwingFrames",
+        0
+      ],
+      [
+        "verticalSwingFrames",
+        0
+      ]
+    ],
+    "main-1022": [
+      [
+        "horizontalSwingFrames",
+        0
+      ],
+      [
+        "verticalSwingFrames",
+        0
+      ]
+    ],
+    "main-1030": [
+      [
+        "horizontalSwingFrames",
+        0
+      ],
+      [
+        "verticalSwingFrames",
+        0
+      ]
+    ],
+    "main-1031": [
+      [
+        "horizontalSwingFrames",
+        0
+      ],
+      [
+        "verticalSwingFrames",
+        0
+      ]
+    ],
+    "main-1040": [
+      [
+        "horizontalSwingFrames",
+        0
+      ],
+      [
+        "verticalSwingFrames",
+        0
+      ]
+    ],
+    "main-1041": [
+      [
+        "horizontalSwingFrames",
+        0
+      ],
+      [
+        "verticalSwingFrames",
+        0
+      ]
+    ],
+    "main-1042": [
+      [
+        "horizontalSwingFrames",
+        0
+      ],
+      [
+        "verticalSwingFrames",
+        0
+      ]
+    ],
+    "main-11": [
+      [
+        "effectiveRange",
+        3
+      ]
+    ],
+    "main-1100": [
+      [
+        "effectiveRange",
+        3
+      ],
+      [
+        "rollingInkRecoveryLockFrames",
+        6
+      ]
+    ],
+    "main-1101": [
+      [
+        "effectiveRange",
+        3
+      ],
+      [
+        "rollingInkRecoveryLockFrames",
+        6
+      ]
+    ],
+    "main-1110": [
+      [
+        "effectiveRange",
+        3
+      ],
+      [
+        "rollingInkRecoveryLockFrames",
+        6
+      ],
+      [
+        "rollingPaintStartFrames",
+        6
+      ],
+      [
+        "rollingSpeed",
+        4
+      ],
+      [
+        "swingRepeatFrames",
+        6
+      ]
+    ],
+    "main-1111": [
+      [
+        "effectiveRange",
+        3
+      ],
+      [
+        "rollingInkRecoveryLockFrames",
+        6
+      ],
+      [
+        "rollingPaintStartFrames",
+        6
+      ],
+      [
+        "rollingSpeed",
+        4
+      ],
+      [
+        "swingRepeatFrames",
+        6
+      ]
+    ],
+    "main-1112": [
+      [
+        "effectiveRange",
+        3
+      ],
+      [
+        "rollingInkRecoveryLockFrames",
+        6
+      ],
+      [
+        "rollingPaintStartFrames",
+        6
+      ],
+      [
+        "rollingSpeed",
+        4
+      ],
+      [
+        "swingRepeatFrames",
+        6
+      ]
+    ],
+    "main-1115": [
+      [
+        "effectiveRange",
+        3
+      ],
+      [
+        "rollingInkRecoveryLockFrames",
+        6
+      ],
+      [
+        "rollingPaintStartFrames",
+        6
+      ],
+      [
+        "rollingSpeed",
+        4
+      ],
+      [
+        "swingRepeatFrames",
+        6
+      ]
+    ],
+    "main-1120": [
+      [
+        "effectiveRange",
+        3
+      ]
+    ],
+    "main-1121": [
+      [
+        "effectiveRange",
+        3
+      ]
+    ],
+    "main-1122": [
+      [
+        "effectiveRange",
+        3
+      ]
+    ],
+    "main-200": [
+      [
+        "effectiveRange",
+        3
+      ]
+    ],
+    "main-2000": [
+      [
+        "effectiveRange",
+        3
+      ]
+    ],
+    "main-2001": [
+      [
+        "effectiveRange",
+        3
+      ]
+    ],
+    "main-201": [
+      [
+        "effectiveRange",
+        3
+      ]
+    ],
+    "main-2011": [
+      [
+        "effectiveRange",
+        3
+      ],
+      [
+        "fullChargeFrames",
+        6
+      ]
+    ],
+    "main-2012": [
+      [
+        "effectiveRange",
+        3
+      ],
+      [
+        "fullChargeFrames",
+        6
+      ]
+    ],
+    "main-2015": [
+      [
+        "effectiveRange",
+        3
+      ],
+      [
+        "fullChargeFrames",
+        6
+      ]
+    ],
+    "main-2020": [
+      [
+        "chargeHold",
+        1
+      ],
+      [
+        "chargeHoldFrames",
+        2
+      ],
+      [
+        "effectiveRange",
+        3
+      ],
+      [
+        "fullChargeFrames",
+        6
+      ]
+    ],
+    "main-2021": [
+      [
+        "chargeHold",
+        1
+      ],
+      [
+        "chargeHoldFrames",
+        2
+      ],
+      [
+        "effectiveRange",
+        3
+      ],
+      [
+        "fullChargeFrames",
+        6
+      ]
+    ],
+    "main-2022": [
+      [
+        "chargeHold",
+        1
+      ],
+      [
+        "chargeHoldFrames",
+        2
+      ],
+      [
+        "effectiveRange",
+        3
+      ],
+      [
+        "fullChargeFrames",
+        6
+      ]
+    ],
+    "main-2030": [
+      [
+        "effectiveRange",
+        3
+      ]
+    ],
+    "main-2031": [
+      [
+        "effectiveRange",
+        3
+      ]
+    ],
+    "main-2040": [
+      [
+        "chargeHold",
+        1
+      ],
+      [
+        "chargeHoldFrames",
+        2
+      ],
+      [
+        "effectiveRange",
+        3
+      ]
+    ],
+    "main-2041": [
+      [
+        "chargeHold",
+        1
+      ],
+      [
+        "chargeHoldFrames",
+        2
+      ],
+      [
+        "effectiveRange",
+        3
+      ]
+    ],
+    "main-205": [
+      [
+        "effectiveRange",
+        3
+      ]
+    ],
+    "main-2050": [
+      [
+        "chargeHold",
+        1
+      ],
+      [
+        "chargeHoldFrames",
+        2
+      ],
+      [
+        "effectiveRange",
+        3
+      ]
+    ],
+    "main-2051": [
+      [
+        "chargeHold",
+        1
+      ],
+      [
+        "chargeHoldFrames",
+        2
+      ],
+      [
+        "effectiveRange",
+        3
+      ]
+    ],
+    "main-2060": [
+      [
+        "effectiveRange",
+        3
+      ]
+    ],
+    "main-2061": [
+      [
+        "effectiveRange",
+        3
+      ]
+    ],
+    "main-2070": [
+      [
+        "chargeHold",
+        1
+      ],
+      [
+        "chargeHoldFrames",
+        2
+      ],
+      [
+        "effectiveRange",
+        3
+      ]
+    ],
+    "main-2071": [
+      [
+        "chargeHold",
+        1
+      ],
+      [
+        "chargeHoldFrames",
+        2
+      ],
+      [
+        "effectiveRange",
+        3
+      ]
+    ],
+    "main-21": [
+      [
+        "effectiveRange",
+        3
+      ]
+    ],
+    "main-210": [
+      [
+        "burstFrame",
+        6
+      ],
+      [
+        "effectiveRange",
+        3
+      ]
+    ],
+    "main-211": [
+      [
+        "burstFrame",
+        6
+      ],
+      [
+        "effectiveRange",
+        3
+      ]
+    ],
+    "main-212": [
+      [
+        "burstFrame",
+        6
+      ],
+      [
+        "effectiveRange",
+        3
+      ]
+    ],
+    "main-22": [
+      [
+        "effectiveRange",
+        3
+      ]
+    ],
+    "main-220": [
+      [
+        "effectiveRange",
+        3
+      ]
+    ],
+    "main-221": [
+      [
+        "effectiveRange",
+        3
+      ]
+    ],
+    "main-230": [
+      [
+        "effectiveRange",
+        3
+      ]
+    ],
+    "main-231": [
+      [
+        "effectiveRange",
+        3
+      ]
+    ],
+    "main-240": [
+      [
+        "effectiveRange",
+        3
+      ]
+    ],
+    "main-241": [
+      [
+        "effectiveRange",
+        3
+      ]
+    ],
+    "main-250": [
+      [
+        "effectiveRange",
+        3
+      ]
+    ],
+    "main-251": [
+      [
+        "effectiveRange",
+        3
+      ]
+    ],
+    "main-252": [
+      [
+        "effectiveRange",
+        3
+      ]
+    ],
+    "main-260": [
+      [
+        "effectiveRange",
+        3
+      ]
+    ],
+    "main-261": [
+      [
+        "effectiveRange",
+        3
+      ]
+    ],
+    "main-30": [
+      [
+        "effectiveRange",
+        3
+      ]
+    ],
+    "main-300": [
+      [
+        "effectiveRange",
+        3
+      ]
+    ],
+    "main-3000": [
+      [
+        "effectiveRange",
+        3
+      ],
+      [
+        "movementLimitFrames",
+        6
+      ],
+      [
+        "postDelayFrames",
+        6
+      ]
+    ],
+    "main-3001": [
+      [
+        "effectiveRange",
+        3
+      ],
+      [
+        "movementLimitFrames",
+        6
+      ],
+      [
+        "postDelayFrames",
+        6
+      ]
+    ],
+    "main-3005": [
+      [
+        "effectiveRange",
+        3
+      ],
+      [
+        "movementLimitFrames",
+        6
+      ],
+      [
+        "postDelayFrames",
+        6
+      ]
+    ],
+    "main-301": [
+      [
+        "effectiveRange",
+        3
+      ]
+    ],
+    "main-3010": [
+      [
+        "effectiveRange",
+        3
+      ]
+    ],
+    "main-3011": [
+      [
+        "effectiveRange",
+        3
+      ]
+    ],
+    "main-3012": [
+      [
+        "effectiveRange",
+        3
+      ]
+    ],
+    "main-302": [
+      [
+        "effectiveRange",
+        3
+      ]
+    ],
+    "main-3020": [
+      [
+        "effectiveRange",
+        3
+      ]
+    ],
+    "main-3021": [
+      [
+        "effectiveRange",
+        3
+      ]
+    ],
+    "main-3030": [
+      [
+        "effectiveRange",
+        3
+      ]
+    ],
+    "main-3031": [
+      [
+        "effectiveRange",
+        3
+      ]
+    ],
+    "main-3040": [
+      [
+        "effectiveRange",
+        3
+      ]
+    ],
+    "main-3041": [
+      [
+        "effectiveRange",
+        3
+      ]
+    ],
+    "main-3050": [
+      [
+        "effectiveRange",
+        3
+      ]
+    ],
+    "main-3051": [
+      [
+        "effectiveRange",
+        3
+      ]
+    ],
+    "main-3052": [
+      [
+        "effectiveRange",
+        3
+      ]
+    ],
+    "main-31": [
+      [
+        "effectiveRange",
+        3
+      ]
+    ],
+    "main-310": [
+      [
+        "effectiveRange",
+        3
+      ]
+    ],
+    "main-311": [
+      [
+        "effectiveRange",
+        3
+      ]
+    ],
+    "main-312": [
+      [
+        "effectiveRange",
+        3
+      ]
+    ],
+    "main-32": [
+      [
+        "effectiveRange",
+        3
+      ]
+    ],
+    "main-400": [
+      [
+        "effectiveRange",
+        3
+      ]
+    ],
+    "main-4000": [
+      [
+        "canRecharge",
+        5
+      ],
+      [
+        "canStoreCharge",
+        1
+      ],
+      [
+        "effectiveRange",
+        3
+      ]
+    ],
+    "main-4001": [
+      [
+        "canRecharge",
+        5
+      ],
+      [
+        "canStoreCharge",
+        1
+      ],
+      [
+        "effectiveRange",
+        3
+      ]
+    ],
+    "main-4002": [
+      [
+        "canRecharge",
+        5
+      ],
+      [
+        "canStoreCharge",
+        1
+      ],
+      [
+        "effectiveRange",
+        3
+      ]
+    ],
+    "main-401": [
+      [
+        "effectiveRange",
+        3
+      ]
+    ],
+    "main-4011": [
+      [
+        "canRecharge",
+        5
+      ],
+      [
+        "canStoreCharge",
+        1
+      ],
+      [
+        "effectiveRange",
+        3
+      ]
+    ],
+    "main-4015": [
+      [
+        "canRecharge",
+        5
+      ],
+      [
+        "canStoreCharge",
+        1
+      ],
+      [
+        "effectiveRange",
+        3
+      ]
+    ],
+    "main-4020": [
+      [
+        "canRecharge",
+        5
+      ],
+      [
+        "canStoreCharge",
+        1
+      ],
+      [
+        "effectiveRange",
+        3
+      ]
+    ],
+    "main-4021": [
+      [
+        "canRecharge",
+        5
+      ],
+      [
+        "canStoreCharge",
+        1
+      ],
+      [
+        "effectiveRange",
+        3
+      ]
+    ],
+    "main-4022": [
+      [
+        "canRecharge",
+        5
+      ],
+      [
+        "canStoreCharge",
+        1
+      ],
+      [
+        "effectiveRange",
+        3
+      ]
+    ],
+    "main-4030": [
+      [
+        "canStoreCharge",
+        1
+      ],
+      [
+        "effectiveRange",
+        3
+      ]
+    ],
+    "main-4031": [
+      [
+        "canStoreCharge",
+        1
+      ],
+      [
+        "effectiveRange",
+        3
+      ]
+    ],
+    "main-4040": [
+      [
+        "effectiveRange",
+        3
+      ]
+    ],
+    "main-4041": [
+      [
+        "effectiveRange",
+        3
+      ]
+    ],
+    "main-4050": [
+      [
+        "canStoreCharge",
+        1
+      ],
+      [
+        "effectiveRange",
+        3
+      ]
+    ],
+    "main-4051": [
+      [
+        "canStoreCharge",
+        1
+      ],
+      [
+        "effectiveRange",
+        3
+      ]
+    ],
+    "main-41": [
+      [
+        "effectiveRange",
+        3
+      ],
+      [
+        "fireIntervalFrames",
+        6
+      ]
+    ],
+    "main-42": [
+      [
+        "effectiveRange",
+        3
+      ],
+      [
+        "fireIntervalFrames",
+        6
+      ]
+    ],
+    "main-45": [
+      [
+        "effectiveRange",
+        3
+      ],
+      [
+        "fireIntervalFrames",
+        6
+      ]
+    ],
+    "main-46": [
+      [
+        "effectiveRange",
+        3
+      ],
+      [
+        "fireIntervalFrames",
+        6
+      ]
+    ],
+    "main-47": [
+      [
+        "effectiveRange",
+        3
+      ],
+      [
+        "fireIntervalFrames",
+        6
+      ]
+    ],
+    "main-48": [
+      [
+        "effectiveRange",
+        3
+      ],
+      [
+        "fireIntervalFrames",
+        6
+      ]
+    ],
+    "main-50": [
+      [
+        "effectiveRange",
+        3
+      ]
+    ],
+    "main-5000": [
+      [
+        "effectiveRange",
+        3
+      ],
+      [
+        "postDodgeDamagePerShot",
+        1
+      ]
+    ],
+    "main-5001": [
+      [
+        "effectiveRange",
+        3
+      ],
+      [
+        "postDodgeDamagePerShot",
+        1
+      ]
+    ],
+    "main-5002": [
+      [
+        "effectiveRange",
+        3
+      ],
+      [
+        "postDodgeDamagePerShot",
+        1
+      ]
+    ],
+    "main-5010": [
+      [
+        "effectiveRange",
+        3
+      ],
+      [
+        "postDodgeDamagePerShot",
+        1
+      ]
+    ],
+    "main-5011": [
+      [
+        "effectiveRange",
+        3
+      ],
+      [
+        "postDodgeDamagePerShot",
+        1
+      ]
+    ],
+    "main-5012": [
+      [
+        "effectiveRange",
+        3
+      ],
+      [
+        "postDodgeDamagePerShot",
+        1
+      ]
+    ],
+    "main-5015": [
+      [
+        "effectiveRange",
+        3
+      ],
+      [
+        "postDodgeDamagePerShot",
+        1
+      ]
+    ],
+    "main-5020": [
+      [
+        "dodgeMoveFrames",
+        6
+      ],
+      [
+        "effectiveRange",
+        3
+      ]
+    ],
+    "main-5021": [
+      [
+        "dodgeMoveFrames",
+        6
+      ],
+      [
+        "effectiveRange",
+        3
+      ]
+    ],
+    "main-5030": [
+      [
+        "effectiveRange",
+        3
+      ],
+      [
+        "postDodgeDamagePerShot",
+        1
+      ]
+    ],
+    "main-5031": [
+      [
+        "effectiveRange",
+        3
+      ],
+      [
+        "postDodgeDamagePerShot",
+        1
+      ]
+    ],
+    "main-5032": [
+      [
+        "effectiveRange",
+        3
+      ],
+      [
+        "postDodgeDamagePerShot",
+        1
+      ]
+    ],
+    "main-5040": [
+      [
+        "dodgeMoveFrames",
+        6
+      ],
+      [
+        "effectiveRange",
+        3
+      ],
+      [
+        "postDodgeDamagePerShot",
+        1
+      ]
+    ],
+    "main-5041": [
+      [
+        "dodgeMoveFrames",
+        6
+      ],
+      [
+        "effectiveRange",
+        3
+      ],
+      [
+        "postDodgeDamagePerShot",
+        1
+      ]
+    ],
+    "main-5050": [
+      [
+        "effectiveRange",
+        3
+      ]
+    ],
+    "main-5051": [
+      [
+        "effectiveRange",
+        3
+      ]
+    ],
+    "main-51": [
+      [
+        "effectiveRange",
+        3
+      ]
+    ],
+    "main-60": [
+      [
+        "effectiveRange",
+        3
+      ]
+    ],
+    "main-6000": [
+      [
+        "canLaunchCanopy",
+        5
+      ],
+      [
+        "canopyChargeFrames",
+        6
+      ],
+      [
+        "canopyDurability",
+        4
+      ],
+      [
+        "canopyLaunchFrames",
+        6
+      ],
+      [
+        "canopyOpenFrames",
+        6
+      ],
+      [
+        "canopyShotInkRecoveryLockFrames",
+        6
+      ],
+      [
+        "completeFireCycleFrames",
+        0
+      ],
+      [
+        "effectiveRange",
+        3
+      ],
+      [
+        "shotInkRecoveryLockFrames",
+        6
+      ]
+    ],
+    "main-6001": [
+      [
+        "canLaunchCanopy",
+        5
+      ],
+      [
+        "canopyChargeFrames",
+        6
+      ],
+      [
+        "canopyDurability",
+        4
+      ],
+      [
+        "canopyLaunchFrames",
+        6
+      ],
+      [
+        "canopyOpenFrames",
+        6
+      ],
+      [
+        "canopyShotInkRecoveryLockFrames",
+        6
+      ],
+      [
+        "completeFireCycleFrames",
+        0
+      ],
+      [
+        "effectiveRange",
+        3
+      ],
+      [
+        "shotInkRecoveryLockFrames",
+        6
+      ]
+    ],
+    "main-6005": [
+      [
+        "canLaunchCanopy",
+        5
+      ],
+      [
+        "canopyChargeFrames",
+        6
+      ],
+      [
+        "canopyDurability",
+        4
+      ],
+      [
+        "canopyLaunchFrames",
+        6
+      ],
+      [
+        "canopyOpenFrames",
+        6
+      ],
+      [
+        "canopyShotInkRecoveryLockFrames",
+        6
+      ],
+      [
+        "completeFireCycleFrames",
+        0
+      ],
+      [
+        "effectiveRange",
+        3
+      ],
+      [
+        "shotInkRecoveryLockFrames",
+        6
+      ]
+    ],
+    "main-6010": [
+      [
+        "canLaunchCanopy",
+        5
+      ],
+      [
+        "canopyShotInkRecoveryLockFrames",
+        6
+      ],
+      [
+        "completeFireCycleFrames",
+        0
+      ],
+      [
+        "effectiveRange",
+        3
+      ]
+    ],
+    "main-6011": [
+      [
+        "canLaunchCanopy",
+        5
+      ],
+      [
+        "canopyShotInkRecoveryLockFrames",
+        6
+      ],
+      [
+        "completeFireCycleFrames",
+        0
+      ],
+      [
+        "effectiveRange",
+        3
+      ]
+    ],
+    "main-6012": [
+      [
+        "canLaunchCanopy",
+        5
+      ],
+      [
+        "canopyShotInkRecoveryLockFrames",
+        6
+      ],
+      [
+        "completeFireCycleFrames",
+        0
+      ],
+      [
+        "effectiveRange",
+        3
+      ]
+    ],
+    "main-6020": [
+      [
+        "canopyLaunchFrames",
+        6
+      ],
+      [
+        "canopyShotInkRecoveryLockFrames",
+        6
+      ],
+      [
+        "completeFireCycleFrames",
+        0
+      ],
+      [
+        "effectiveRange",
+        3
+      ]
+    ],
+    "main-6021": [
+      [
+        "canopyLaunchFrames",
+        6
+      ],
+      [
+        "canopyShotInkRecoveryLockFrames",
+        6
+      ],
+      [
+        "completeFireCycleFrames",
+        0
+      ],
+      [
+        "effectiveRange",
+        3
+      ]
+    ],
+    "main-6022": [
+      [
+        "canopyLaunchFrames",
+        6
+      ],
+      [
+        "canopyShotInkRecoveryLockFrames",
+        6
+      ],
+      [
+        "completeFireCycleFrames",
+        0
+      ],
+      [
+        "effectiveRange",
+        3
+      ]
+    ],
+    "main-6030": [
+      [
+        "completeFireCycleFrames",
+        0
+      ],
+      [
+        "effectiveRange",
+        3
+      ]
+    ],
+    "main-6031": [
+      [
+        "completeFireCycleFrames",
+        0
+      ],
+      [
+        "effectiveRange",
+        3
+      ]
+    ],
+    "main-70": [
+      [
+        "effectiveRange",
+        3
+      ]
+    ],
+    "main-7010": [
+      [
+        "effectiveRange",
+        3
+      ]
+    ],
+    "main-7011": [
+      [
+        "effectiveRange",
+        3
+      ]
+    ],
+    "main-7012": [
+      [
+        "effectiveRange",
+        3
+      ]
+    ],
+    "main-7015": [
+      [
+        "effectiveRange",
+        3
+      ]
+    ],
+    "main-7020": [
+      [
+        "effectiveRange",
+        3
+      ]
+    ],
+    "main-7021": [
+      [
+        "effectiveRange",
+        3
+      ]
+    ],
+    "main-7022": [
+      [
+        "effectiveRange",
+        3
+      ]
+    ],
+    "main-7030": [
+      [
+        "effectiveRange",
+        3
+      ]
+    ],
+    "main-7031": [
+      [
+        "effectiveRange",
+        3
+      ]
+    ],
+    "main-71": [
+      [
+        "effectiveRange",
+        3
+      ]
+    ],
+    "main-72": [
+      [
+        "effectiveRange",
+        3
+      ]
+    ],
+    "main-80": [
+      [
+        "effectiveRange",
+        3
+      ]
+    ],
+    "main-8000": [
+      [
+        "effectiveRange",
+        3
+      ]
+    ],
+    "main-8001": [
+      [
+        "effectiveRange",
+        3
+      ]
+    ],
+    "main-8002": [
+      [
+        "effectiveRange",
+        3
+      ]
+    ],
+    "main-8005": [
+      [
+        "effectiveRange",
+        3
+      ]
+    ],
+    "main-8010": [
+      [
+        "effectiveRange",
+        3
+      ]
+    ],
+    "main-8011": [
+      [
+        "effectiveRange",
+        3
+      ]
+    ],
+    "main-8012": [
+      [
+        "effectiveRange",
+        3
+      ]
+    ],
+    "main-8020": [
+      [
+        "effectiveRange",
+        3
+      ]
+    ],
+    "main-8021": [
+      [
+        "effectiveRange",
+        3
+      ]
+    ],
+    "main-81": [
+      [
+        "effectiveRange",
+        3
+      ]
+    ],
+    "main-82": [
+      [
+        "effectiveRange",
+        3
+      ]
+    ],
+    "main-90": [
+      [
+        "effectiveRange",
+        3
+      ]
+    ],
+    "main-91": [
+      [
+        "effectiveRange",
+        3
+      ]
+    ],
+    "main-92": [
+      [
+        "effectiveRange",
+        3
+      ]
+    ],
+    "roller-normalt": [
+      [
+        "horizontalSwingFrames",
+        0
+      ],
+      [
+        "verticalSwingFrames",
+        0
+      ]
+    ],
+    "shooter-normalt": [
+      [
+        "effectiveRange",
+        3
+      ],
+      [
+        "fireIntervalFrames",
+        6
+      ]
+    ],
+    "shooter-precision": [
+      [
+        "effectiveRange",
+        3
+      ]
+    ],
+    "shooter-quickmiddle-cstm01": [
+      [
+        "effectiveRange",
+        3
+      ]
+    ],
+    "spinner-standardt": [
+      [
+        "canRecharge",
+        5
+      ],
+      [
+        "canStoreCharge",
+        1
+      ],
+      [
+        "effectiveRange",
+        3
       ]
     ]
   }

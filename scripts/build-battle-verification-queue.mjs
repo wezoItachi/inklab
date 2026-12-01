@@ -2,7 +2,7 @@ import { readFileSync, writeFileSync } from 'node:fs';
 import { resolve } from 'node:path';
 
 const GAME_VERSION = '12.0.0';
-const GENERATED_AT = '2026-11-19';
+const GENERATED_AT = '2026-12-02';
 const projectRoot = resolve(import.meta.dirname, '..');
 const databaseDir = resolve(projectRoot, 'database');
 const readDatabase = (name) =>
@@ -201,7 +201,7 @@ const compactSummary = {
   generatedAt: GENERATED_AT,
   sourceQueue: 'database/battle-parameter-verification-queue.v12.0.0.json',
   policy:
-    'Client-facing per-weapon counts only. Detailed evidence instructions remain in the full verification queue.',
+    'Client-facing per-weapon counts and field-to-route indexes only. Detailed evidence instructions remain in the full verification queue.',
   summary: {
     weaponsWithPendingFields: summaryByWeapon.size,
     pendingFieldOccurrences: items.length,
@@ -218,6 +218,17 @@ const compactSummary = {
             count,
           ])
           .sort(([left], [right]) => left - right),
+      ]),
+  ),
+  fieldsByWeapon: Object.fromEntries(
+    [...summaryByWeapon.keys()]
+      .sort((left, right) => left.localeCompare(right))
+      .map((weaponId) => [
+        weaponId,
+        items
+          .filter((item) => item.weaponId === weaponId)
+          .map((item) => [item.key, summaryCategoryKeys.indexOf(item.category)])
+          .sort(([left], [right]) => left.localeCompare(right)),
       ]),
   ),
 };

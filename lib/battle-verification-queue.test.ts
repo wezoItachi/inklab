@@ -1,7 +1,10 @@
 import assert from 'node:assert/strict';
 import test from 'node:test';
 import queueDocument from '../database/battle-parameter-verification-queue.v12.0.0.json' with { type: 'json' };
-import { getWeaponVerificationRouteSummary } from './battle-verification-queue.ts';
+import {
+  getWeaponFieldVerificationRoute,
+  getWeaponVerificationRouteSummary,
+} from './battle-verification-queue.ts';
 import { weapons } from './weapons.ts';
 
 void test('weapon verification routes account for every queued field occurrence', () => {
@@ -64,5 +67,22 @@ void test('verification routes open the matching public protocol', () => {
   assert.match(
     capabilityRoute?.protocolHref ?? '',
     /Capability-observation-protocol/,
+  );
+});
+
+void test('every queued field resolves its own public evidence route', () => {
+  for (const category of queueDocument.categories) {
+    for (const group of category.groups) {
+      for (const weaponId of group.weaponIds) {
+        const route = getWeaponFieldVerificationRoute(weaponId, group.key);
+        assert.equal(route?.category, category.category);
+        assert.equal(route?.count, 1);
+        assert.match(route?.protocolHref ?? '', /^https:\/\/github\.com\//);
+      }
+    }
+  }
+  assert.equal(
+    getWeaponFieldVerificationRoute('main-72', 'damagePerShot'),
+    null,
   );
 });

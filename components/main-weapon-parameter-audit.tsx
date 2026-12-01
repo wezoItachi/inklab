@@ -5,7 +5,10 @@ import {
   getMainWeaponParameters,
   summarizeMainWeaponParameters,
 } from '@/lib/weapons';
-import { getWeaponVerificationRouteSummary } from '@/lib/battle-verification-queue';
+import {
+  getWeaponFieldVerificationRoute,
+  getWeaponVerificationRouteSummary,
+} from '@/lib/battle-verification-queue';
 import { getParameterCoverageStats } from '@/lib/parameter-coverage';
 import {
   formatParameterUnit,
@@ -225,6 +228,10 @@ export function MainWeaponParameterAudit({ weaponId }: { weaponId: string }) {
           ) : null}
           {visibleParameters.map((parameter) => {
             const evidence = getParameterEvidenceReference(parameter);
+            const pendingRoute =
+              parameter.status === 'pending'
+                ? getWeaponFieldVerificationRoute(weaponId, parameter.key)
+                : null;
             return (
               <div
                 className={`parameter-audit-row ${parameter.status}`}
@@ -261,6 +268,20 @@ export function MainWeaponParameterAudit({ weaponId }: { weaponId: string }) {
                         <code>{evidence.upstreamPath}</code>
                       ) : null}
                     </>
+                  ) : pendingRoute ? (
+                    <span>
+                      下一证据：
+                      <a
+                        href={pendingRoute.protocolHref}
+                        target="_blank"
+                        rel="noreferrer"
+                        aria-label={`${parameter.label}的${pendingRoute.protocolLabel}（在新窗口打开）`}
+                      >
+                        {pendingRoute.protocolLabel}
+                      </a>
+                      {' · '}
+                      {pendingRoute.label}
+                    </span>
                   ) : (
                     <span>
                       证据状态：
