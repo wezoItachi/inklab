@@ -3430,6 +3430,9 @@ button {
 .salmon-fetch-state.cached {
   color: #8a5b12;
 }
+.salmon-fetch-state.refreshing {
+  color: #6652a8;
+}
 .salmon-source-note {
   display: flex;
   align-items: center;

@@ -65,6 +65,13 @@ export type SalmonScheduleEnvelope = {
   rotations: SalmonRotation[];
 };
 
+export type SalmonScheduleStatus =
+  | 'loading'
+  | 'refreshing'
+  | 'live'
+  | 'cached'
+  | 'error';
+
 type ScheduleStorage = Pick<Storage, 'getItem' | 'setItem'>;
 
 export function localizeSalmonStageName(name: string) {
@@ -100,11 +107,11 @@ export function getSalmonScheduleBoundaryTime(
 }
 
 export function shouldRefreshSalmonSchedule(
-  status: 'loading' | 'live' | 'cached' | 'error',
+  status: SalmonScheduleStatus,
   boundaryTime: string | null,
   now = Date.now(),
 ) {
-  if (status === 'loading') return false;
+  if (status === 'loading' || status === 'refreshing') return false;
   return (
     status !== 'live' ||
     !boundaryTime ||

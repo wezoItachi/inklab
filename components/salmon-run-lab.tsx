@@ -32,6 +32,7 @@ import {
   shouldRefreshSalmonSchedule,
   writeSalmonScheduleCache,
   type SalmonScheduleEnvelope,
+  type SalmonScheduleStatus,
 } from '@/lib/salmon-schedule';
 import { WeaponPicker } from '@/components/weapon-picker';
 import type { WeaponPickerItem } from '@/lib/weapon-picker';
@@ -78,9 +79,7 @@ export function SalmonRunLab() {
       ...DEFAULT_SALMON_COMPOSITION_IDS,
     ]),
     [rotation, setRotation] = useState<SalmonRotation | null>(null);
-  const [status, setStatus] = useState<'loading' | 'live' | 'cached' | 'error'>(
-      'loading',
-    ),
+  const [status, setStatus] = useState<SalmonScheduleStatus>('loading'),
     [scheduleFetchedAt, setScheduleFetchedAt] = useState<string | null>(null),
     [pressureStrategy, setPressureStrategy] =
       useState<SalmonPressureStrategy>('synchronized');
@@ -250,8 +249,13 @@ export function SalmonRunLab() {
     refreshSchedule.current = loadSchedule;
   });
   useEffect(() => {
+    const cacheRestoreTimer = window.setTimeout(() => {
+      if (scheduleRequest.current && acceptCachedSchedule())
+        setStatus('refreshing');
+    }, 0);
     requestSchedule();
     return () => {
+      window.clearTimeout(cacheRestoreTimer);
       scheduleRequest.current?.abort();
       scheduleRequest.current = null;
     };
@@ -362,11 +366,15 @@ export function SalmonRunLab() {
             <button
               type="button"
               onClick={loadSchedule}
-              disabled={status === 'loading'}
-              aria-busy={status === 'loading'}
+              disabled={status === 'loading' || status === 'refreshing'}
+              aria-busy={status === 'loading' || status === 'refreshing'}
             >
               <RefreshCw size={14} />
-              {status === 'loading' ? '读取中' : '刷新'}
+              {status === 'loading'
+                ? '读取中'
+                : status === 'refreshing'
+                  ? '刷新中'
+                  : '刷新'}
             </button>
             <a
               href="https://splatoon3.ink/salmonrun"
@@ -395,7 +403,7 @@ export function SalmonRunLab() {
         <output aria-live="polite" className={`salmon-fetch-state ${status}`}>
           {status === 'live' ? (
             <Check size={14} />
-          ) : status === 'loading' ? (
+          ) : status === 'loading' || status === 'refreshing' ? (
             <RefreshCw size={14} />
           ) : (
             <AlertTriangle size={14} />
@@ -403,11 +411,13 @@ export function SalmonRunLab() {
           <span>
             {status === 'live'
               ? `日程已校验 · ${scheduleFetchedAt ? new Date(scheduleFetchedAt).toLocaleString('zh-CN') : '刚刚更新'}`
-              : status === 'cached'
-                ? `上游暂时不可用，正在使用最近一次已校验数据 · ${scheduleFetchedAt ? new Date(scheduleFetchedAt).toLocaleString('zh-CN') : '更新时间未知'}`
-                : status === 'error'
-                  ? '实时数据与本地缓存均不可用，不影响下方手动分析。'
-                  : '正在通过 INKLAB 日程接口校验 splatoon3.ink 公开数据…'}
+              : status === 'refreshing'
+                ? `已恢复最近一次已校验数据，正在刷新实时日程 · ${scheduleFetchedAt ? new Date(scheduleFetchedAt).toLocaleString('zh-CN') : '更新时间未知'}`
+                : status === 'cached'
+                  ? `上游暂时不可用，正在使用最近一次已校验数据 · ${scheduleFetchedAt ? new Date(scheduleFetchedAt).toLocaleString('zh-CN') : '更新时间未知'}`
+                  : status === 'error'
+                    ? '实时数据与本地缓存均不可用，不影响下方手动分析。'
+                    : '正在通过 INKLAB 日程接口校验 splatoon3.ink 公开数据…'}
           </span>
         </output>
         <div className="salmon-source-note">

@@ -298,4 +298,5 @@ void test('schedule refresh waits for the next rotation boundary', () => {
   );
   assert.equal(shouldRefreshSalmonSchedule('error', null, now), true);
   assert.equal(shouldRefreshSalmonSchedule('loading', null, now), false);
+  assert.equal(shouldRefreshSalmonSchedule('refreshing', null, now), false);
 });

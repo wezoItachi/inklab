@@ -123,6 +123,15 @@ void test('planner persistence does not claim success unconditionally', () => {
   assert.match(source, /本地存储不可用，刷新后会恢复示例组合/);
 });
 
+void test('Salmon schedule restores usable cache before live refresh', () => {
+  const source = readFileSync('components/salmon-run-lab.tsx', 'utf8');
+  assert.match(
+    source,
+    /if \(scheduleRequest\.current && acceptCachedSchedule\(\)\)\s*setStatus\('refreshing'\)/,
+  );
+  assert.match(source, /window\.clearTimeout\(cacheRestoreTimer\);/);
+});
+
 void test('global persistence warning stays accurate for partial failures', () => {
   const page = readFileSync('app/page.tsx', 'utf8');
   assert.match(page, /部分本地保存不可用/);
