@@ -15,6 +15,15 @@ void test('weapon picker backdrop closes after a complete click', () => {
   );
 });
 
+void test('weapon picker preserves input method composition', () => {
+  const source = readFileSync('components/weapon-picker.tsx', 'utf8');
+  assert.match(
+    source,
+    /if \(event\.defaultPrevented \|\| event\.isComposing\) return;/,
+  );
+  assert.match(source, /!event\.nativeEvent\.isComposing/);
+});
+
 function collectTsxFiles(directory: string): string[] {
   return readdirSync(directory, { withFileTypes: true }).flatMap((entry) => {
     const path = join(directory, entry.name);

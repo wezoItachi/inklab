@@ -123,6 +123,7 @@ export function WeaponPicker({
     if (background) background.inert = true;
     const focusFrame = requestAnimationFrame(() => searchRef.current?.focus());
     const handleKey = (event: KeyboardEvent) => {
+      if (event.defaultPrevented || event.isComposing) return;
       if (event.key === 'Escape') {
         event.preventDefault();
         close();
@@ -220,7 +221,11 @@ export function WeaponPicker({
                     aria-describedby={countId}
                     onChange={(event) => setQuery(event.target.value)}
                     onKeyDown={(event) => {
-                      if (event.key === 'ArrowDown' && shown.length > 0) {
+                      if (
+                        !event.nativeEvent.isComposing &&
+                        event.key === 'ArrowDown' &&
+                        shown.length > 0
+                      ) {
                         event.preventDefault();
                         focusResult(0);
                       }
