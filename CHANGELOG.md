@@ -2,6 +2,7 @@
 
 ## Unreleased
 
+- 2026-12-02 复核 Nintendo Ver. 12.0.1 公告与 Leanny 版本索引，确认客户端仍为 12.0.1、参数快照仍止于 `1200`；同步更新 Workers 类型、RSC 插件、Oxfmt 与 Wrangler 的兼容补丁，并通过完整发布门禁与生产依赖安全审计。
 - 评估 `lucide-react` 1.82.0 后保留 1.31.0：新版会让当前 vinext 跳过图标导入优化并把构建转换量从约 300 个模块扩大到 2400 多个；现有版本无已知漏洞，待构建链兼容后再升级。
 - 同步更新 Cloudflare Workers 类型定义与 `oxlint-tsgolint` 补丁版本；继续保留 Node 22、TypeScript 5 和现有样式工具主版本边界。
 - 生产预览新增首页、站点清单、健康接口和 404 页的无应用 Cookie 门禁，持续保护当前 Public Alpha 的隐私声明。
