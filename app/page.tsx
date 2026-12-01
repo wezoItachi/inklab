@@ -117,9 +117,10 @@ import {
 } from '@/lib/universal-planner';
 import type { SchemeFilters } from '@/lib/schemes';
 import {
+  INITIAL_STORAGE_AVAILABILITY,
   recordStorageRead,
   recordStorageWrite,
-  type StorageArea,
+  summarizeStorageAvailability,
 } from '@/lib/storage-availability';
 
 const SalmonRunLab = lazy(() =>
@@ -338,14 +339,14 @@ export default function Home() {
       stateKey: string;
     }
   >();
-  const [storageStatus, setStorageStatus] = useState<
-    'checking' | 'available' | 'unavailable'
-  >('checking');
+  const [storageAreas, setStorageAreas] = useState(
+    INITIAL_STORAGE_AVAILABILITY,
+  );
+  const storageStatus = summarizeStorageAvailability(storageAreas);
   const shareResetTimer = useRef<number | null>(null);
   const exportResetTimer = useRef<number | null>(null);
   const shareOperationId = useRef(0);
   const exportOperationId = useRef(0);
-  const storageFailures = useRef(new Set<StorageArea>());
   const abilitySearchRef = useRef<HTMLInputElement>(null);
   const clearLoadoutButtonRef = useRef<HTMLButtonElement>(null);
   const undoClearButtonRef = useRef<HTMLButtonElement>(null);
@@ -483,9 +484,9 @@ export default function Home() {
         saved = localStorage.getItem(LOCAL_LOADOUT_KEY);
         savedPlanner = localStorage.getItem(LOCAL_UNIVERSAL_PLANNER_KEY);
         savedLabMode = localStorage.getItem(LOCAL_LAB_MODE_KEY);
-        setStorageStatus(recordStorageRead(storageFailures.current, true));
+        setStorageAreas(recordStorageRead(true));
       } catch {
-        setStorageStatus(recordStorageRead(storageFailures.current, false));
+        setStorageAreas(recordStorageRead(false));
       }
       const restored = resolveInitialEditorState({
         urlSearch: window.location.search,
@@ -567,12 +568,8 @@ export default function Home() {
         shareUrlUpdateFailed = !updated;
       }
       const timer = window.setTimeout(() => {
-        setStorageStatus(
-          recordStorageWrite(
-            storageFailures.current,
-            'loadout',
-            storageWriteSucceeded,
-          ),
+        setStorageAreas((current) =>
+          recordStorageWrite(current, 'loadout', storageWriteSucceeded),
         );
         if (shareUrlUpdateFailed) setSyncShareUrl(false);
       }, 0);
@@ -594,12 +591,8 @@ export default function Home() {
     }
     const timer = window.setTimeout(
       () =>
-        setStorageStatus(
-          recordStorageWrite(
-            storageFailures.current,
-            'planner',
-            storageWriteSucceeded,
-          ),
+        setStorageAreas((current) =>
+          recordStorageWrite(current, 'planner', storageWriteSucceeded),
         ),
       0,
     );
@@ -616,12 +609,8 @@ export default function Home() {
     }
     const statusTimer = window.setTimeout(
       () =>
-        setStorageStatus(
-          recordStorageWrite(
-            storageFailures.current,
-            'lab-mode',
-            storageWriteSucceeded,
-          ),
+        setStorageAreas((current) =>
+          recordStorageWrite(current, 'lab-mode', storageWriteSucceeded),
         ),
       0,
     );
@@ -1131,7 +1120,7 @@ export default function Home() {
                   onOpenWeapon={openPlannerWeapon}
                   state={plannerState}
                   onStateChange={setPlannerState}
-                  persistenceStatus={storageStatus}
+                  persistenceStatus={storageAreas.planner}
                 />
               </Suspense>
             ) : (
@@ -1415,9 +1404,10 @@ export default function Home() {
                                 ? '已恢复上次配装与分析能力'
                                 : restoreNotice === 'invalid'
                                   ? '分享链接无效 · 已使用安全回退配装'
-                                  : !localReady || storageStatus === 'checking'
+                                  : !localReady ||
+                                      storageAreas.loadout === 'checking'
                                     ? '正在读取本机配装'
-                                    : storageStatus === 'available'
+                                    : storageAreas.loadout === 'available'
                                       ? '已自动保存在此浏览器'
                                       : '本地存储不可用 · 可复制链接保留配装'}
                         </small>

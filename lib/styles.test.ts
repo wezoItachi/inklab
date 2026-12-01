@@ -184,6 +184,14 @@ void test('laboratory functional microcopy keeps readable contrast', () => {
   }
 });
 
+void test('mobile primary navigation remains readable and horizontally scrollable', () => {
+  const stylesheet = readFileSync('app/globals.css', 'utf8');
+  assert.match(
+    stylesheet,
+    /@media \(max-width: 680px\)[\s\S]*?\.topbar nav \{[\s\S]*?overflow-x: auto;[\s\S]*?\.topbar nav :is\(a, button\) \{[\s\S]*?font-size: 10px;/,
+  );
+});
+
 void test('picker and parameter metadata stay at least eight pixels', () => {
   const stylesheet = readFileSync('app/globals.css', 'utf8');
   for (const selector of [

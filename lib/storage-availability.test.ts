@@ -1,25 +1,39 @@
 import assert from 'node:assert/strict';
 import test from 'node:test';
 import {
+  INITIAL_STORAGE_AVAILABILITY,
   recordStorageRead,
   recordStorageWrite,
-  type StorageArea,
+  summarizeStorageAvailability,
 } from './storage-availability.ts';
 
 void test('one successful write cannot hide a different storage failure', () => {
-  const failures = new Set<StorageArea>();
-  assert.equal(recordStorageRead(failures, true), 'available');
-  assert.equal(recordStorageWrite(failures, 'planner', false), 'unavailable');
-  assert.equal(recordStorageWrite(failures, 'loadout', true), 'unavailable');
-  assert.deepEqual([...failures], ['planner']);
-  assert.equal(recordStorageWrite(failures, 'planner', true), 'available');
+  let status = recordStorageRead(true);
+  status = recordStorageWrite(status, 'planner', false);
+  status = recordStorageWrite(status, 'loadout', true);
+  assert.equal(status.loadout, 'available');
+  assert.equal(status.planner, 'unavailable');
+  assert.equal(summarizeStorageAvailability(status), 'unavailable');
+  status = recordStorageWrite(status, 'planner', true);
+  assert.equal(summarizeStorageAvailability(status), 'available');
 });
 
 void test('failed initial access recovers only after every area can write', () => {
-  const failures = new Set<StorageArea>();
-  assert.equal(recordStorageRead(failures, false), 'unavailable');
-  assert.equal(failures.size, 3);
-  assert.equal(recordStorageWrite(failures, 'loadout', true), 'unavailable');
-  assert.equal(recordStorageWrite(failures, 'planner', true), 'unavailable');
-  assert.equal(recordStorageWrite(failures, 'lab-mode', true), 'available');
+  let status = recordStorageRead(false);
+  assert.equal(summarizeStorageAvailability(status), 'unavailable');
+  status = recordStorageWrite(status, 'loadout', true);
+  status = recordStorageWrite(status, 'planner', true);
+  assert.equal(summarizeStorageAvailability(status), 'unavailable');
+  status = recordStorageWrite(status, 'lab-mode', true);
+  assert.equal(summarizeStorageAvailability(status), 'available');
+});
+
+void test('initial storage status remains checking until all areas resolve', () => {
+  const partlyReady = recordStorageWrite(
+    INITIAL_STORAGE_AVAILABILITY,
+    'loadout',
+    true,
+  );
+  assert.equal(partlyReady.loadout, 'available');
+  assert.equal(summarizeStorageAvailability(partlyReady), 'checking');
 });
