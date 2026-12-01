@@ -5158,6 +5158,21 @@ button {
   text-overflow: clip;
   white-space: normal;
 }
+.parameter-audit-evidence > .parameter-evidence-report {
+  display: inline-flex;
+  align-items: center;
+  justify-self: start;
+  min-height: 32px;
+  border: 1px solid #d6cff0;
+  padding: 5px 7px;
+  background: #fff;
+  font-size: 9px;
+}
+.parameter-audit-evidence > .parameter-evidence-report:hover,
+.parameter-audit-evidence > .parameter-evidence-report:focus-visible {
+  border-color: #241b4b;
+  color: #241b4b;
+}
 .parameter-public-note {
   margin: -7px 0 14px;
   padding: 9px 11px;

@@ -285,6 +285,7 @@ export function MainWeaponParameterAudit({ weaponId }: { weaponId: string }) {
                       ) : null}
                       {parameter.status === 'verified' ? (
                         <a
+                          className="parameter-evidence-report"
                           href={getDataCorrectionSubmissionHref(
                             weapon.name,
                             parameter.label,

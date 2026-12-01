@@ -373,6 +373,10 @@ void test('laboratory evidence actions remain readable and touchable', () => {
     stylesheet,
     /\.parameter-route-actions a\s*\{[\s\S]*?min-height:\s*32px[\s\S]*?font-size:\s*9px/,
   );
+  assert.match(
+    stylesheet,
+    /\.parameter-audit-evidence\s*>\s*\.parameter-evidence-report\s*\{[\s\S]*?min-height:\s*32px[\s\S]*?font-size:\s*9px/,
+  );
 });
 
 void test('collapsed parameter evidence keeps an explicit disclosure cue', () => {
