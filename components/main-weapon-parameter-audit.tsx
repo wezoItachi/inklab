@@ -1,7 +1,6 @@
 'use client';
 
 import { useState } from 'react';
-import type { ParameterVerificationStatus } from '@/database/schema';
 import {
   getMainWeaponParameters,
   summarizeMainWeaponParameters,
@@ -14,8 +13,12 @@ import {
 } from '@/lib/parameter-display';
 import { getParameterEvidenceReference } from '@/lib/parameter-evidence';
 import { verificationStatusLabels } from '@/lib/weapon-parameter-status';
+import {
+  filterParameterAuditFields,
+  type ParameterAuditStatusFilter,
+} from '@/lib/parameter-audit-filter';
 
-type ParameterAuditFilter = 'all' | ParameterVerificationStatus;
+type ParameterAuditFilter = ParameterAuditStatusFilter;
 
 const parameterAuditFilterLabels: Readonly<
   Record<ParameterAuditFilter, string>
@@ -29,6 +32,7 @@ const parameterAuditFilterLabels: Readonly<
 
 export function MainWeaponParameterAudit({ weaponId }: { weaponId: string }) {
   const [filter, setFilter] = useState<ParameterAuditFilter>('all');
+  const [query, setQuery] = useState('');
   const record = getMainWeaponParameters(weaponId);
   const summary = summarizeMainWeaponParameters(weaponId);
   const { applicableTotal, isComplete, verifiedPercent } =
@@ -44,10 +48,11 @@ export function MainWeaponParameterAudit({ weaponId }: { weaponId: string }) {
   const availableFilters = (
     Object.keys(parameterAuditFilterLabels) as ParameterAuditFilter[]
   ).filter((id) => id === 'all' || filterCounts[id] > 0);
-  const visibleParameters =
-    filter === 'all'
-      ? record.parameters
-      : record.parameters.filter((parameter) => parameter.status === filter);
+  const visibleParameters = filterParameterAuditFields(
+    record.parameters,
+    filter,
+    query,
+  );
   const coveragePanel = (
     <section className="parameter-public-audit" aria-label="主武器参数核验进度">
       <header>
@@ -143,12 +148,38 @@ export function MainWeaponParameterAudit({ weaponId }: { weaponId: string }) {
               <small>{filterCounts[id]}</small>
             </button>
           ))}
-          <output aria-live="polite" aria-atomic="true">
-            当前显示：{parameterAuditFilterLabels[filter]}{' '}
-            {visibleParameters.length} 项
+          <label className="parameter-audit-search">
+            <span className="visually-hidden">搜索参数字段</span>
+            <input
+              type="search"
+              enterKeyHint="search"
+              autoComplete="off"
+              spellCheck={false}
+              aria-controls="main-parameter-audit-results"
+              aria-describedby="main-parameter-audit-count"
+              maxLength={80}
+              value={query}
+              placeholder="搜索名称、字段或说明"
+              onChange={(event) => setQuery(event.target.value)}
+            />
+          </label>
+          <output
+            id="main-parameter-audit-count"
+            aria-live="polite"
+            aria-atomic="true"
+          >
+            当前显示：{visibleParameters.length} / {filterCounts[filter]} 项
           </output>
         </fieldset>
-        <div className="parameter-audit-table">
+        <div
+          id="main-parameter-audit-results"
+          className="parameter-audit-table"
+        >
+          {visibleParameters.length === 0 ? (
+            <p className="parameter-audit-empty">
+              没有符合当前状态与搜索条件的参数字段。
+            </p>
+          ) : null}
           {visibleParameters.map((parameter) => {
             const evidence = getParameterEvidenceReference(parameter);
             return (

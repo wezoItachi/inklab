@@ -5039,6 +5039,30 @@ button {
   font-size: 8px;
   font-weight: 700;
 }
+.parameter-audit-search {
+  margin-left: auto;
+}
+.parameter-audit-search input {
+  width: min(220px, 38vw);
+  min-height: 34px;
+  border: 1px solid #cbc5bb;
+  border-radius: 2px;
+  padding: 6px 9px;
+  background: #fff;
+  color: var(--ink);
+  font-size: 9px;
+}
+.parameter-audit-search input:focus-visible {
+  outline: 2px solid var(--purple);
+  outline-offset: 2px;
+}
+.parameter-audit-empty {
+  margin: 0;
+  padding: 18px 12px;
+  color: #6f6b64;
+  font-size: 9px;
+  text-align: center;
+}
 .parameter-audit-row {
   display: grid;
   grid-template-columns: minmax(150px, 1.4fr) 70px 72px 62px;
@@ -5252,6 +5276,13 @@ button {
   .parameter-audit-filters output {
     width: 100%;
     margin-left: 0;
+  }
+  .parameter-audit-search {
+    width: 100%;
+    margin-left: 0;
+  }
+  .parameter-audit-search input {
+    width: 100%;
   }
   .parameter-audit-row {
     grid-template-columns: 1fr auto;
