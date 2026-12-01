@@ -21,6 +21,7 @@ import {
 import { getFirstAvailableGamepad } from '@/lib/gamepad';
 import {
   getMotionDirectionForKey,
+  getMotionStatusTone,
   getMotionVectorForKeys,
   MOTION_DIRECTION_KEYS,
   setMotionKeyPressed,
@@ -218,6 +219,7 @@ export function MotionLab() {
   };
   const points = trail.map((p) => `${p.x},${p.y}`).join(' ');
   const currentPosition = trail.at(-1) ?? { x: 50, y: 78 };
+  const statusTone = getMotionStatusTone(status);
   return (
     <section className="workspace motion-page">
       <div className="intro">
@@ -319,21 +321,14 @@ export function MotionLab() {
             </b>
           </button>
           <div
-            className={
-              'motion-status ' +
-              (status.startsWith('滚行时机命中')
-                ? 'success'
-                : status.startsWith('未命中')
-                  ? 'error'
-                  : '')
-            }
+            className={`motion-status ${statusTone === 'neutral' ? '' : statusTone}`}
             aria-live="polite"
             aria-atomic="true"
           >
             <span>
-              {status.startsWith('滚行时机命中')
+              {statusTone === 'success'
                 ? '✓'
-                : status.startsWith('未命中')
+                : statusTone === 'error'
                   ? '×'
                   : '→'}
             </span>

@@ -54,3 +54,9 @@ export function setMotionKeyPressed(
   }
   return keys.delete(normalized);
 }
+
+export function getMotionStatusTone(status: string) {
+  if (status.startsWith('滚行时机命中')) return 'success' as const;
+  if (status.includes('未命中')) return 'error' as const;
+  return 'neutral' as const;
+}

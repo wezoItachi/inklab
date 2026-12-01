@@ -2,6 +2,7 @@ import assert from 'node:assert/strict';
 import test from 'node:test';
 import {
   getMotionDirectionForKey,
+  getMotionStatusTone,
   getMotionVectorForKeys,
   MOTION_DIRECTION_KEYS,
   setMotionKeyPressed,
@@ -36,4 +37,16 @@ void test('motion key sets ignore releases they did not capture', () => {
   assert.deepEqual(getMotionVectorForKeys(keys), { x: 0, y: -1 });
   assert.equal(setMotionKeyPressed(keys, 'w', false), true);
   assert.equal(setMotionKeyPressed(keys, 'Enter', true), false);
+});
+
+void test('motion result tone follows the full player-facing status text', () => {
+  assert.equal(
+    getMotionStatusTone('滚行时机命中！继续尝试稳定复现'),
+    'success',
+  );
+  assert.equal(
+    getMotionStatusTone('本站练习判定未命中：先快速反向，再于 350ms 内跳跃'),
+    'error',
+  );
+  assert.equal(getMotionStatusTone('先保持一个方向，再快速反向'), 'neutral');
 });
