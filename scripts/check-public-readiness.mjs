@@ -179,10 +179,11 @@ const pnpmWorkspaceConfig = readFileSync('pnpm-workspace.yaml', 'utf8');
 if (
   projectNodeVersion !== '22.13.0' ||
   packageMetadata.engines?.node !== '>=22.13.0' ||
-  packageMetadata.packageManager !== 'pnpm@11.19.0'
+  packageMetadata.packageManager !== 'pnpm@11.19.0' ||
+  !packageMetadata.devDependencies?.['@types/node']?.startsWith('22.')
 ) {
   failures.push(
-    '当前配置: .node-version、package.json engines 与 packageManager 必须保持 Node 22.13.0 最低线和 pnpm 11.19.0',
+    '当前配置: .node-version、package.json engines、@types/node 与 packageManager 必须保持 Node 22.13.0 最低线和 pnpm 11.19.0',
   );
 }
 if (!/^store-dir=\.\.\/\.pnpm-store$/m.test(npmConfig)) {
@@ -235,6 +236,15 @@ for (const group of [
       `当前配置: Dependabot 必须保留 ${dependencyType} 次版本／补丁分组，避免低风险更新占满 PR 队列`,
     );
   }
+}
+if (
+  !/ignore:[\s\S]*?dependency-name:\s*["']?@types\/node["']?[\s\S]*?update-types:[\s\S]*?- version-update:semver-major/.test(
+    dependabotConfig,
+  )
+) {
+  failures.push(
+    '当前配置: Dependabot 必须忽略 @types/node 的跨主版本更新，Node 基线升级需要与运行时和 CI 一并评审',
+  );
 }
 
 for (const workflowFile of [
