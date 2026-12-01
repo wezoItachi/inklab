@@ -59,7 +59,9 @@ export function MotionLab() {
         y = rawY * scale,
         magnitude = Math.min(1, length);
       stickRef.current = { x, y };
-      setStick({ x, y });
+      setStick((current) =>
+        current.x === x && current.y === y ? current : { x, y },
+      );
       sourceRef.current = source;
       setSource(source);
       if (magnitude > 0.5) {
@@ -70,13 +72,22 @@ export function MotionLab() {
           setStatus('反向完成：现在按跳跃');
         }
         previousRef.current = { x, y, time: Date.now() };
-        setStats((s) => ({
-          ...s,
-          angle: ((Math.atan2(x, -y) * 180) / Math.PI + 360) % 360,
-          strength: magnitude * 100,
-          reverse: difference,
-        }));
-      } else setStats((s) => ({ ...s, strength: magnitude * 100 }));
+        setStats((current) => {
+          const angle = ((Math.atan2(x, -y) * 180) / Math.PI + 360) % 360;
+          const strength = magnitude * 100;
+          return current.angle === angle &&
+            current.strength === strength &&
+            current.reverse === difference
+            ? current
+            : { ...current, angle, strength, reverse: difference };
+        });
+      } else
+        setStats((current) => {
+          const strength = magnitude * 100;
+          return current.strength === strength
+            ? current
+            : { ...current, strength };
+        });
     },
     [],
   );
@@ -139,8 +150,10 @@ export function MotionLab() {
             x: Math.max(3, Math.min(97, posRef.current.x + v.x * 1.05 * scale)),
             y: Math.max(4, Math.min(96, posRef.current.y + v.y * 1.05 * scale)),
           };
-          posRef.current = next;
-          setTrail((t) => [...t.slice(-179), next]);
+          if (next.x !== posRef.current.x || next.y !== posRef.current.y) {
+            posRef.current = next;
+            setTrail((current) => [...current.slice(-179), next]);
+          }
         }
       }
       id = requestAnimationFrame(tick);
