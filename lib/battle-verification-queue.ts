@@ -9,6 +9,8 @@ export type VerificationRouteSummary = {
     count: number;
     protocolHref: string;
     protocolLabel: string;
+    boundaryHref?: string;
+    boundaryLabel?: string;
   }>;
   shortLabel: string;
 };
@@ -83,6 +85,18 @@ const categoryProtocols: Record<string, { path: string; label: string }> = {
   },
 };
 
+const omittedSemanticsCategories = new Set([
+  'capability-or-inheritance-semantics-required',
+  'runtime-default-or-capability-observation-required',
+  'runtime-default-or-calibrated-measurement-required',
+  'runtime-default-or-frame-capture-required',
+]);
+
+const omittedSemanticsAudit = {
+  path: 'verification/Omitted-field-semantics-audit-v12.0.0.md',
+  label: '缺省语义审计',
+};
+
 const routeCountsByWeapon = new Map(
   Object.entries(summaryDocument.countsByWeapon).map(
     ([weaponId, indexedCounts]) => [
@@ -123,6 +137,12 @@ function getVerificationRoute(category: string, count: number) {
     count,
     protocolHref: `${repositoryDocumentUrl}/${protocol.path}`,
     protocolLabel: protocol.label,
+    ...(omittedSemanticsCategories.has(category)
+      ? {
+          boundaryHref: `${repositoryDocumentUrl}/${omittedSemanticsAudit.path}`,
+          boundaryLabel: omittedSemanticsAudit.label,
+        }
+      : {}),
   };
 }
 

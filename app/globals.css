@@ -5283,17 +5283,22 @@ button {
   font-size: 8px;
   line-height: 1.5;
 }
-.parameter-route-list article > a {
-  display: inline-flex;
+.parameter-route-actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px 12px;
   margin-top: 6px;
+}
+.parameter-route-actions a {
+  display: inline-flex;
   color: var(--purple);
   font-size: 8px;
   font-weight: 800;
   text-decoration-thickness: 1px;
   text-underline-offset: 2px;
 }
-.parameter-route-list article > a:hover,
-.parameter-route-list article > a:focus-visible {
+.parameter-route-actions a:hover,
+.parameter-route-actions a:focus-visible {
   color: #241b4b;
 }
 @media (max-width: 680px) {

@@ -134,14 +134,26 @@ export function MainWeaponParameterAudit({ weaponId }: { weaponId: string }) {
                   <em>×{route.count}</em>
                 </span>
                 <p>{route.note}</p>
-                <a
-                  href={route.protocolHref}
-                  target="_blank"
-                  rel="noreferrer"
-                  aria-label={`${route.protocolLabel}（在新窗口打开）`}
-                >
-                  打开{route.protocolLabel}
-                </a>
+                <div className="parameter-route-actions">
+                  <a
+                    href={route.protocolHref}
+                    target="_blank"
+                    rel="noreferrer"
+                    aria-label={`${route.protocolLabel}（在新窗口打开）`}
+                  >
+                    打开{route.protocolLabel}
+                  </a>
+                  {route.boundaryHref && route.boundaryLabel ? (
+                    <a
+                      href={route.boundaryHref}
+                      target="_blank"
+                      rel="noreferrer"
+                      aria-label={`${route.boundaryLabel}（在新窗口打开）`}
+                    >
+                      查看{route.boundaryLabel}
+                    </a>
+                  ) : null}
+                </div>
               </article>
             ))}
           </div>
@@ -279,6 +291,20 @@ export function MainWeaponParameterAudit({ weaponId }: { weaponId: string }) {
                       >
                         {pendingRoute.protocolLabel}
                       </a>
+                      {pendingRoute.boundaryHref &&
+                      pendingRoute.boundaryLabel ? (
+                        <>
+                          {' · '}
+                          <a
+                            href={pendingRoute.boundaryHref}
+                            target="_blank"
+                            rel="noreferrer"
+                            aria-label={`${parameter.label}的${pendingRoute.boundaryLabel}（在新窗口打开）`}
+                          >
+                            {pendingRoute.boundaryLabel}
+                          </a>
+                        </>
+                      ) : null}
                       {' · '}
                       {pendingRoute.label}
                     </span>

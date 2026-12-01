@@ -68,6 +68,16 @@ void test('verification routes open the matching public protocol', () => {
     capabilityRoute?.protocolHref ?? '',
     /Capability-observation-protocol/,
   );
+  assert.match(
+    capabilityRoute?.boundaryHref ?? '',
+    /Omitted-field-semantics-audit-v12[.]0[.]0/,
+  );
+
+  const rangeRoute = shooter.breakdown.find(
+    ({ category }) =>
+      category === 'range-model-or-controlled-measurement-required',
+  );
+  assert.equal(rangeRoute?.boundaryHref, undefined);
 });
 
 void test('every queued field resolves its own public evidence route', () => {
