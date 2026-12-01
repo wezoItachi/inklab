@@ -7,6 +7,8 @@ export type VerificationRouteSummary = {
     label: string;
     note: string;
     count: number;
+    protocolHref: string;
+    protocolLabel: string;
   }>;
   shortLabel: string;
 };
@@ -41,6 +43,44 @@ const categoryNotes: Record<string, string> = {
     '需要逐帧采集运行时默认动作值，不能从相邻武器直接继承。',
 };
 
+const repositoryDocumentUrl =
+  'https://github.com/wezoItachi/inklab/blob/main/docs';
+
+const categoryProtocols: Record<string, { path: string; label: string }> = {
+  'action-cycle-controlled-capture-required': {
+    path: 'verification/Action-cycle-capture-protocol-v11.3.0.md',
+    label: '动作周期采集协议',
+  },
+  'capability-or-inheritance-semantics-required': {
+    path: 'verification/Capability-observation-protocol-v11.3.0.md',
+    label: '能力开关观察协议',
+  },
+  'explicit-source-or-controlled-capture-required': {
+    path: 'verification/Action-cycle-capture-protocol-v11.3.0.md',
+    label: '受控逐帧采集协议',
+  },
+  'external-semantic-source-required': {
+    path: 'MANUAL_REVIEW_QUEUE.md',
+    label: '人工证据提交要求',
+  },
+  'range-model-or-controlled-measurement-required': {
+    path: 'verification/Range-measurement-protocol-v11.3.0.md',
+    label: '射程测量协议',
+  },
+  'runtime-default-or-capability-observation-required': {
+    path: 'verification/Capability-observation-protocol-v11.3.0.md',
+    label: '能力开关观察协议',
+  },
+  'runtime-default-or-calibrated-measurement-required': {
+    path: 'verification/Range-measurement-protocol-v11.3.0.md',
+    label: '标定测量协议',
+  },
+  'runtime-default-or-frame-capture-required': {
+    path: 'verification/Action-cycle-capture-protocol-v11.3.0.md',
+    label: '逐帧采集协议',
+  },
+};
+
 const routeCountsByWeapon = new Map(
   Object.entries(summaryDocument.countsByWeapon).map(
     ([weaponId, indexedCounts]) => [
@@ -60,12 +100,20 @@ export function getWeaponVerificationRouteSummary(
 ): VerificationRouteSummary {
   const counts = routeCountsByWeapon.get(weaponId) ?? new Map<string, number>();
   const breakdown = [...counts.entries()]
-    .map(([category, count]) => ({
-      category,
-      label: categoryLabels[category] ?? category,
-      note: categoryNotes[category] ?? '需要补充可复核证据。',
-      count,
-    }))
+    .map(([category, count]) => {
+      const protocol = categoryProtocols[category] ?? {
+        path: 'MANUAL_REVIEW_QUEUE.md',
+        label: '人工复核队列',
+      };
+      return {
+        category,
+        label: categoryLabels[category] ?? category,
+        note: categoryNotes[category] ?? '需要补充可复核证据。',
+        count,
+        protocolHref: `${repositoryDocumentUrl}/${protocol.path}`,
+        protocolLabel: protocol.label,
+      };
+    })
     .sort(
       (left, right) =>
         right.count - left.count || left.label.localeCompare(right.label),

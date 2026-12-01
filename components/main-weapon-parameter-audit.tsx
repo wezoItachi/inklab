@@ -98,6 +98,14 @@ export function MainWeaponParameterAudit({ weaponId }: { weaponId: string }) {
                   <em>×{route.count}</em>
                 </span>
                 <p>{route.note}</p>
+                <a
+                  href={route.protocolHref}
+                  target="_blank"
+                  rel="noreferrer"
+                  aria-label={`${route.protocolLabel}（在新窗口打开）`}
+                >
+                  打开{route.protocolLabel}
+                </a>
               </article>
             ))}
           </div>

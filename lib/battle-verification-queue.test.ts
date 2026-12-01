@@ -39,6 +39,30 @@ void test('every public verification route has a readable explanation', () => {
       .breakdown) {
       assert.ok(route.label.length > 0, route.category);
       assert.ok(route.note.length > 0, route.category);
+      assert.match(
+        route.protocolHref,
+        /^https:\/\/github\.com\/wezoItachi\/inklab\/blob\/main\/docs\//,
+      );
+      assert.ok(route.protocolLabel.length > 0, route.category);
     }
   }
+});
+
+void test('verification routes open the matching public protocol', () => {
+  const shooter = getWeaponVerificationRouteSummary('shooter-normalt');
+  const frameRoute = shooter.breakdown.find(
+    ({ category }) => category === 'runtime-default-or-frame-capture-required',
+  );
+  assert.match(frameRoute?.protocolHref ?? '', /Action-cycle-capture-protocol/);
+
+  const standardSpinner =
+    getWeaponVerificationRouteSummary('spinner-standardt');
+  const capabilityRoute = standardSpinner.breakdown.find(
+    ({ category }) =>
+      category === 'runtime-default-or-capability-observation-required',
+  );
+  assert.match(
+    capabilityRoute?.protocolHref ?? '',
+    /Capability-observation-protocol/,
+  );
 });
