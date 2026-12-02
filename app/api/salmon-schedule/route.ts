@@ -51,7 +51,7 @@ export async function fetchSalmonSchedule(fetcher: ScheduleFetcher = fetch) {
     redirect: 'error',
     signal: AbortSignal.timeout(UPSTREAM_TIMEOUT_MS),
   });
-  if (!response.ok) throw new Error(`upstream ${response.status}`);
+  if (response.status !== 200) throw new Error(`upstream ${response.status}`);
   const declaredSize = Number(response.headers.get('content-length'));
   if (Number.isFinite(declaredSize) && declaredSize > MAX_UPSTREAM_BYTES)
     throw new Error('upstream payload too large');

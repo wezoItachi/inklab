@@ -537,6 +537,8 @@ for (const requirement of localToolStateRequirements) {
 for (const pattern of [
   /AbortSignal\.timeout\(assetTimeoutMs\)/,
   /redirect: 'error'/,
+  /response\.status !== 200/,
+  /\^image\\\/png\(\?:\\s\*;\|\$\)\/i/,
   /declaredSize > maxAssetBytes/,
   /readBoundedResponseBytes\([\s\S]*?maxAssetBytes/,
   /validatePngAsset\(bytes\)/,

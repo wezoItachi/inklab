@@ -69,9 +69,10 @@ async function importAsset(request, stageRoot) {
     redirect: 'error',
     signal: AbortSignal.timeout(assetTimeoutMs),
   });
-  if (!response.ok) throw new Error(`${response.status} ${sourceUrl}`);
+  if (response.status !== 200)
+    throw new Error(`${response.status} ${sourceUrl}`);
   const contentType = response.headers.get('content-type') ?? '';
-  if (!contentType.startsWith('image/png')) {
+  if (!/^image\/png(?:\s*;|$)/i.test(contentType)) {
     throw new Error(`Unexpected content type ${contentType}: ${sourceUrl}`);
   }
   const declaredSize = Number(response.headers.get('content-length'));
