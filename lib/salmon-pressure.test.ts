@@ -167,6 +167,22 @@ void test('pressure comparison exposes limit and explicit routine profiles', () 
   assert.equal(result.limit.recoveryModelBlockers.length, 4);
 });
 
+void test('fire-together and staggered labels do not invent a recovery difference', () => {
+  const weaponIds = salmonPressurePresets[2].weaponIds;
+  const together = analyzeSalmonPressure(weaponIds, 'together');
+  const staggered = analyzeSalmonPressure(weaponIds, 'staggered');
+  assert.equal(together.ready, true);
+  assert.equal(staggered.ready, true);
+  if (!together.ready || !staggered.ready) return;
+  assert.equal(together.combinedActionDps, staggered.combinedActionDps);
+  assert.equal(together.recoveryModelReady, false);
+  assert.equal(staggered.recoveryModelReady, false);
+  assert.deepEqual(
+    together.recoveryModelBlockers,
+    staggered.recoveryModelBlockers,
+  );
+});
+
 void test('pressure presets always contain four supported action profiles', () => {
   for (const preset of salmonPressurePresets) {
     assert.equal(preset.weaponIds.length, 4, preset.label);
