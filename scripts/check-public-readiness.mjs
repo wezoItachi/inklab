@@ -1,6 +1,7 @@
-import { execFileSync, spawnSync } from 'node:child_process';
+import { execFileSync } from 'node:child_process';
 import { existsSync, readFileSync } from 'node:fs';
 import { dirname, resolve } from 'node:path';
+import { findHistoryPatternMatches } from './git-history-scan.mjs';
 
 const includeHistory = process.argv.includes('--history');
 
@@ -672,58 +673,25 @@ if (includeHistory) {
     '(^|[[:space:]])aws_secret_access_key[[:space:]]*=[[:space:]]*[A-Za-z0-9/+=]{30,}',
     'Authorization[[:space:]]*:[[:space:]]*Bearer[[:space:]]+[A-Za-z0-9._~+/=-]{20,}',
   ].join('|');
-  const commitMarker = '__INKLAB_HISTORY_COMMIT__';
-  const result = spawnSync(
-    'git',
-    [
-      'log',
-      '--all',
-      '-m',
-      `--format=${commitMarker}%H`,
-      '--name-only',
-      '-z',
-      '-G',
-      historicalPattern,
-      '--',
-    ],
-    {
-      encoding: 'utf8',
-      maxBuffer: 64 * 1024 * 1024,
-      windowsHide: true,
-    },
-  );
-  if (result.status === 0) {
-    let revision = null;
-    const matches = new Set();
-    for (const rawToken of result.stdout.split('\0')) {
-      const token = rawToken.replace(/^\r?\n/, '');
-      if (token.startsWith(commitMarker)) {
-        revision = token.slice(commitMarker.length);
-      } else if (revision && token) {
-        matches.add(`${revision}\0${token}`);
-      }
-    }
-    for (const match of matches) {
-      const [revision, file] = match.split('\0');
-      let details = [];
-      try {
-        details = scanContent(
-          file,
-          git('show', `${revision}:${file}`),
-          '历史内容',
-        );
-      } catch {
-        // A removal commit still proves the sensitive text existed in a
-        // reachable parent; the matching patch remains a release failure.
-      }
-      failures.push(
-        ...(details.length
-          ? details
-          : [`历史补丁: ${revision}:${file}（敏感模式）`]),
+  for (const { revision, file } of findHistoryPatternMatches({
+    pattern: historicalPattern,
+  })) {
+    let details = [];
+    try {
+      details = scanContent(
+        file,
+        git('show', `${revision}:${file}`),
+        '历史内容',
       );
+    } catch {
+      // A removal commit still proves the sensitive text existed in a
+      // reachable parent; the matching patch remains a release failure.
     }
-  } else {
-    throw new Error(result.stderr || `git log failed with ${result.status}`);
+    failures.push(
+      ...(details.length
+        ? details
+        : [`历史补丁: ${revision}:${file}（敏感模式）`]),
+    );
   }
 }
 
