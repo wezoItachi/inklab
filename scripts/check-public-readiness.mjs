@@ -297,6 +297,11 @@ if (!/run:\s*pnpm check:licenses\b/.test(qualityWorkflow)) {
 if (!/run:\s*pnpm check:format\b/.test(qualityWorkflow)) {
   failures.push('当前配置: Quality 工作流必须核对手写源码格式');
 }
+if (!/run:\s*git diff --exit-code\b/.test(qualityWorkflow)) {
+  failures.push(
+    '当前配置: Quality 工作流必须确认完整检查没有改写受版本控制文件',
+  );
+}
 if (
   !/git diff --check "origin\/\$BASE_REF\.\.\.\$HEAD_SHA"/.test(
     qualityWorkflow,
