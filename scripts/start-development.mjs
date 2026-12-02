@@ -55,7 +55,8 @@ child.on('error', (error) => {
   process.exitCode = 1;
 });
 
-child.on('exit', (code, signal) => {
+child.on('close', (code, signal) => {
   process.exitCode =
     signal === 'SIGINT' || signal === 'SIGTERM' ? 0 : (code ?? 1);
+  process.stdin.pause();
 });
