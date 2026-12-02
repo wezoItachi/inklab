@@ -131,3 +131,31 @@ void test('all eight special events receive an explicit provisional assessment',
     undefined,
   );
 });
+
+void test('every catalog tag distribution produces a complete bounded assessment', () => {
+  const gradeLabels = new Set(['优势编成', '编成均衡', '存在短板', '高压编成']);
+  const toneLabels = new Map([
+    ['easy', '较低压力'],
+    ['steady', '中等压力'],
+    ['caution', '需要留意'],
+    ['hard', '高压倾向'],
+  ]);
+  for (const primary of salmonWeapons) {
+    for (const repeated of salmonWeapons) {
+      const composition = [primary, repeated, repeated, repeated];
+      const assessment = assessSalmonComposition(composition);
+      assert.ok(gradeLabels.has(assessment.label));
+      assert.ok(assessment.recommendation.length > 0);
+      assert.ok(assessment.summary.length > 0);
+
+      const events = assessSalmonEvents(composition);
+      assert.equal(events.length, 8);
+      assert.equal(new Set(events.map(({ id }) => id)).size, 8);
+      for (const event of events) {
+        assert.equal(event.label, toneLabels.get(event.tone));
+        assert.ok(event.influence.length > 0);
+        assert.ok(event.summary.length > 0);
+      }
+    }
+  }
+});
