@@ -165,6 +165,13 @@ try {
   assertSecurityHeaders(page, '首页');
   assertNoApplicationCookies(page, '首页');
   const pageBody = await page.text();
+  const pageBytes = Buffer.byteLength(pageBody);
+  if (pageBytes > 140_000) {
+    throw new Error(
+      `首页服务端 HTML 超过 140 kB 预算（${pageBytes} bytes），请检查是否误内联完整数据库或非首屏内容。`,
+    );
+  }
+  console.log(`首页服务端 HTML：${(pageBytes / 1000).toFixed(1)} kB。`);
   for (const marker of [
     '<html lang="zh-CN"',
     'INKLAB · Splatoon 3 配装实验室',
