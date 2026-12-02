@@ -8,7 +8,9 @@
 - [ ] 已运行 `pnpm typecheck`
 - [ ] 已运行 `pnpm test`
 - [ ] 涉及生产界面或构建时，已运行 `pnpm build`、`pnpm check:bundle` 和 `pnpm check:preview`
-- [ ] 涉及文档、来源或公开文件时，已运行 `pnpm check:public`
+- [ ] 涉及文档、来源或公开文件时，已运行 `pnpm check:public -- --history`
+- [ ] 涉及依赖更新时，已运行 `pnpm audit`；不涉及则写明“不适用”
+- [ ] 涉及鲑鱼跑实时日程时，已运行 `pnpm check:schedule-live`；不涉及则写明“不适用”
 
 ## 数据、素材与边界
 
