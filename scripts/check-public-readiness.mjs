@@ -20,6 +20,7 @@ function git(...args) {
 
 const forbiddenNames = [
   /(^|\/|\\)\.env(?:\.|$)/i,
+  /(^|\/|\\)\.dev\.vars(?:\.|$)/i,
   /(^|\/|\\)(?:handoff|decisions)[^/\\]*\.md$/i,
   /(^|\/|\\)(?:id_rsa|credentials|secrets?|tokens?)(?:\.|$)/i,
   /\.(?:pem|key|p12|pfx)$/i,
