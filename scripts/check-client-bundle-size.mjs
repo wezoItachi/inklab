@@ -15,10 +15,26 @@ function collectFiles(directory) {
 }
 
 const clientFiles = collectFiles(clientDirectory);
-const auditableOutputFiles = [
-  ...clientFiles,
-  ...collectFiles(serverDirectory),
-].filter((file) => /\.(?:css|html|js|json|map|txt|webmanifest)$/.test(file));
+const serverFiles = collectFiles(serverDirectory);
+const clientOutputBytes = clientFiles.reduce(
+  (total, file) => total + readFileSync(file).byteLength,
+  0,
+);
+const serverOutputBytes = serverFiles.reduce(
+  (total, file) => total + readFileSync(file).byteLength,
+  0,
+);
+console.log(
+  `部署产物：客户端 ${(clientOutputBytes / 1_000_000).toFixed(1)} MB，服务端 ${(serverOutputBytes / 1_000_000).toFixed(1)} MB。`,
+);
+if (clientOutputBytes > 7_000_000 || serverOutputBytes > 12_000_000) {
+  throw new Error(
+    '部署产物超过客户端 7 MB／服务端 12 MB 预算，请检查是否误打包数据库、素材或开发依赖。',
+  );
+}
+const auditableOutputFiles = [...clientFiles, ...serverFiles].filter((file) =>
+  /\.(?:css|html|js|json|map|txt|webmanifest)$/.test(file),
+);
 const privateOutputPatterns = [
   ['本机工作区路径', /CodexWorkspace/i],
   ['Windows 用户目录', /[A-Z]:[\\/]Users[\\/]/i],
