@@ -477,6 +477,10 @@ const weaponImageImporter = readFileSync(
   'scripts/import-leanny-weapon-images.mjs',
   'utf8',
 );
+const filePromotionTransaction = readFileSync(
+  'scripts/file-promotion-transaction.mjs',
+  'utf8',
+);
 const pngValidator = readFileSync('scripts/png-validation.mjs', 'utf8');
 const localToolStateRequirements = [
   {
@@ -565,13 +569,31 @@ for (const pattern of [
 for (const pattern of [
   /mkdtemp\(path\.join\(workRoot, 'weapon-assets-'\)\)/,
   /Promise\.allSettled\(/,
-  /for \(const asset of imported\)[\s\S]*?promoteAsset\(asset\.relativePath, stageRoot\)/,
-  /rename\(temporaryManifestPath, manifestPath\)/,
+  /promotionInputs = \[[\s\S]*?imported\.map\([\s\S]*?stagedManifestPath/,
+  /prepareFilePromotion\(/,
+  /commitFilePromotions\(promotionPlans\)/,
+  /discardFilePromotions\(promotionPlans\)/,
   /finally \{[\s\S]*?rm\(stageRoot, \{ recursive: true, force: true \}\)/,
 ]) {
   if (!pattern.test(weaponImageImporter)) {
     failures.push(
       '当前脚本: 武器图片导入器必须先完整暂存与校验，再替换公开素材和来源清单，并清理临时目录',
+    );
+    break;
+  }
+}
+
+for (const pattern of [
+  /copyFile\(destination, backupPath\)/,
+  /rename\(plan\.temporaryDestination, plan\.destination\)/,
+  /if \(!plan\.existed\)/,
+  /copyFile\(plan\.backupPath, rollbackTemporaryPath\)/,
+  /rollback was incomplete/,
+  /discardFilePromotions\(plans\)/,
+]) {
+  if (!pattern.test(filePromotionTransaction)) {
+    failures.push(
+      '当前脚本: 文件发布事务必须在替换失败时恢复旧文件、移除新文件并清理临时文件',
     );
     break;
   }

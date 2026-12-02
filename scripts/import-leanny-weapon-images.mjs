@@ -1,15 +1,12 @@
 import { createHash } from 'node:crypto';
-import {
-  copyFile,
-  mkdir,
-  mkdtemp,
-  readFile,
-  rename,
-  rm,
-  writeFile,
-} from 'node:fs/promises';
+import { mkdir, mkdtemp, readFile, rm, writeFile } from 'node:fs/promises';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
+import {
+  commitFilePromotions,
+  discardFilePromotions,
+  prepareFilePromotion,
+} from './file-promotion-transaction.mjs';
 import { validatePngAsset } from './png-validation.mjs';
 
 const projectRoot = path.resolve(
@@ -100,22 +97,6 @@ async function importAsset(request, stageRoot) {
   };
 }
 
-async function promoteAsset(relativePath, stageRoot) {
-  const normalizedPath = relativePath.replace(/^\//, '');
-  const source = path.join(stageRoot, normalizedPath);
-  const destination = path.join(projectRoot, 'public', normalizedPath);
-  const temporaryDestination = `${destination}.${path.basename(
-    stageRoot,
-  )}.inklab-import`;
-  await mkdir(path.dirname(destination), { recursive: true });
-  try {
-    await copyFile(source, temporaryDestination);
-    await rename(temporaryDestination, destination);
-  } finally {
-    await rm(temporaryDestination, { force: true });
-  }
-}
-
 await mkdir(workRoot, { recursive: true });
 const stageRoot = await mkdtemp(path.join(workRoot, 'weapon-assets-'));
 const resolvedStageRoot = path.resolve(stageRoot);
@@ -169,26 +150,39 @@ try {
     assets: imported,
   };
 
-  for (const asset of imported) {
-    await promoteAsset(asset.relativePath, stageRoot);
-  }
-
   const manifestPath = path.join(
     projectRoot,
     `database/weapon-image-assets.v${gameVersion}.json`,
   );
-  const temporaryManifestPath = `${manifestPath}.${path.basename(
-    stageRoot,
-  )}.inklab-import`;
+  const stagedManifestPath = path.join(stageRoot, 'manifest.json');
+  await writeFile(stagedManifestPath, `${JSON.stringify(manifest, null, 2)}\n`);
+
+  const promotionInputs = [
+    ...imported.map((asset) => {
+      const normalizedPath = asset.relativePath.replace(/^\//, '');
+      return {
+        source: path.join(stageRoot, normalizedPath),
+        destination: path.join(projectRoot, 'public', normalizedPath),
+      };
+    }),
+    { source: stagedManifestPath, destination: manifestPath },
+  ];
+  const promotionPlans = [];
   try {
-    await writeFile(
-      temporaryManifestPath,
-      `${JSON.stringify(manifest, null, 2)}\n`,
-    );
-    await rename(temporaryManifestPath, manifestPath);
-  } finally {
-    await rm(temporaryManifestPath, { force: true });
+    for (const [index, input] of promotionInputs.entries()) {
+      promotionPlans.push(
+        await prepareFilePromotion({
+          ...input,
+          backupPath: path.join(stageRoot, 'rollback', String(index)),
+          transactionId: path.basename(stageRoot),
+        }),
+      );
+    }
+  } catch (error) {
+    await discardFilePromotions(promotionPlans);
+    throw error;
   }
+  await commitFilePromotions(promotionPlans);
 
   console.log(
     `完成：${manifest.counts.main} 主武器、${manifest.counts.sub} 副武器、${manifest.counts.special} 特殊武器。`,
