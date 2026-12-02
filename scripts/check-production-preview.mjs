@@ -1,4 +1,5 @@
 import { spawn } from 'node:child_process';
+import { createHash } from 'node:crypto';
 import { readdirSync, readFileSync } from 'node:fs';
 import { createServer } from 'node:net';
 import { fileURLToPath } from 'node:url';
@@ -7,6 +8,16 @@ import { dirname, extname, join, resolve } from 'node:path';
 const root = resolve(dirname(fileURLToPath(import.meta.url)), '..');
 const databaseManifest = JSON.parse(
   readFileSync(join(root, 'database', 'manifest.json'), 'utf8'),
+);
+const weaponAssetManifest = JSON.parse(
+  readFileSync(
+    join(
+      root,
+      'database',
+      `weapon-image-assets.v${databaseManifest.gameVersion}.json`,
+    ),
+    'utf8',
+  ),
 );
 const port = await new Promise((resolvePort, rejectPort) => {
   const server = createServer();
@@ -218,6 +229,30 @@ try {
   }
   assertNoThirdPartyFontHosts(resolve(root, 'dist', 'client'));
 
+  if (weaponAssetManifest.gameVersion !== databaseManifest.gameVersion)
+    throw new Error('武器图片清单版本与当前参数数据集不一致。');
+  for (const kind of ['main', 'sub', 'special']) {
+    const asset = weaponAssetManifest.assets.find(
+      (candidate) => candidate.kind === kind,
+    );
+    if (!asset) throw new Error(`武器图片清单缺少 ${kind} 样本。`);
+    const assetResponse = await waitForResponse(asset.relativePath);
+    if (!assetResponse.ok)
+      throw new Error(`${kind} 武器图片返回 ${assetResponse.status}。`);
+    assertNoApplicationCookies(assetResponse, `${kind} 武器图片`);
+    const contentType = assetResponse.headers.get('content-type');
+    if (!contentType || !/^image\/png(?:\s*;|$)/i.test(contentType))
+      throw new Error(
+        `${kind} 武器图片 Content-Type 无效：${contentType ?? '缺失'}`,
+      );
+    const bytes = Buffer.from(await assetResponse.arrayBuffer());
+    if (bytes.byteLength !== asset.byteLength)
+      throw new Error(`${kind} 武器图片生产字节数与来源清单不一致。`);
+    const digest = createHash('sha256').update(bytes).digest('hex');
+    if (digest !== asset.sha256)
+      throw new Error(`${kind} 武器图片生产哈希与来源清单不一致。`);
+  }
+
   const manifestResponse = await waitForResponse('/site.webmanifest');
   assertNoApplicationCookies(manifestResponse, '站点清单');
   const manifestContentType = manifestResponse.headers.get('content-type');
@@ -302,7 +337,7 @@ try {
   }
 
   console.log(
-    '生产预览检查通过：首页服务端内容、参数纠错与待验证证据入口、法律与来源入口、移动站点清单、搜索引擎规则、无应用 Cookie 边界、元数据、标题层级、安全响应头、同源资源边界、字体隐私、健康接口与 404 页面均正常。',
+    '生产预览检查通过：首页服务端内容、参数纠错与待验证证据入口、法律与来源入口、移动站点清单、搜索引擎规则、无应用 Cookie 边界、元数据、标题层级、安全响应头、同源资源边界、武器图片产物、字体隐私、健康接口与 404 页面均正常。',
   );
 } finally {
   if (preview.exitCode === null) preview.kill('SIGTERM');
