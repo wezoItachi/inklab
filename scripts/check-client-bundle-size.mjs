@@ -69,6 +69,24 @@ if (sourceMapReferences.length) {
 }
 console.log('浏览器产物未发布 source map 文件或引用。');
 
+const clientScriptFiles = clientFiles.filter((file) => file.endsWith('.js'));
+const clientScriptRawBytes = clientScriptFiles.reduce(
+  (total, file) => total + readFileSync(file).byteLength,
+  0,
+);
+const clientScriptGzipBytes = clientScriptFiles.reduce(
+  (total, file) => total + gzipSync(readFileSync(file)).byteLength,
+  0,
+);
+console.log(
+  `浏览器脚本总量：${clientScriptFiles.length} 个文件，${(clientScriptRawBytes / 1000).toFixed(1)} kB，gzip ${(clientScriptGzipBytes / 1000).toFixed(1)} kB。`,
+);
+if (clientScriptRawBytes > 2_400_000 || clientScriptGzipBytes > 420_000) {
+  throw new Error(
+    '浏览器脚本总量超过 2.4 MB／gzip 420 kB 预算，请检查按需模块是否累计膨胀或重复打包。',
+  );
+}
+
 const cssDirectory = join(clientDirectory, '_next', 'static', 'css');
 const cssFiles = readdirSync(cssDirectory).filter((file) =>
   file.endsWith('.css'),
