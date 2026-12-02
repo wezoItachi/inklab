@@ -2,7 +2,11 @@ import { execFileSync } from 'node:child_process';
 import { existsSync, readFileSync } from 'node:fs';
 import { dirname, resolve } from 'node:path';
 import { readAuditableTrackedContent } from './auditable-tracked-content.mjs';
-import { findHistoryPatternMatches } from './git-history-scan.mjs';
+import {
+  getHistoryFileNames,
+  findHistoryPatternMatches,
+  getHistoryCommitMessages,
+} from './git-history-scan.mjs';
 
 const includeHistory = process.argv.includes('--history');
 
@@ -673,14 +677,17 @@ for (const file of trackedFiles) {
 }
 
 if (includeHistory) {
-  const historicalEntries = git(
-    'log',
-    '--all',
-    '--name-only',
-    '--pretty=format:',
-  )
-    .split(/\r?\n/)
-    .filter(Boolean);
+  for (const { revision, message } of getHistoryCommitMessages()) {
+    failures.push(
+      ...scanContent(
+        '提交说明',
+        message,
+        `历史提交信息 ${revision.slice(0, 12)}`,
+      ),
+    );
+  }
+
+  const historicalEntries = getHistoryFileNames();
   failures.push(...scanNames(historicalEntries, '历史文件名'));
 
   const historicalPattern = [
