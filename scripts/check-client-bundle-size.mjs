@@ -1,6 +1,7 @@
 import { gzipSync } from 'node:zlib';
 import { readdirSync, readFileSync } from 'node:fs';
 import { join } from 'node:path';
+import { privateCredentialPatterns } from './private-content-patterns.mjs';
 
 const clientDirectory = join('dist', 'client');
 const serverDirectory = join('dist', 'server');
@@ -36,32 +37,17 @@ const auditableOutputFiles = [...clientFiles, ...serverFiles].filter((file) =>
   /\.(?:css|html|js|json|map|txt|webmanifest)$/.test(file),
 );
 const privateOutputPatterns = [
-  ['本机工作区路径', /CodexWorkspace/i],
-  ['Windows 用户目录', /[A-Z]:[\\/]Users[\\/]/i],
-  ['本地文件地址', /file:\/\//i],
-  [
-    'GitHub 访问令牌',
-    /(?:github_pat_[A-Za-z0-9_]{20,}|gh[pousr]_[A-Za-z0-9]{20,})/,
-  ],
-  ['npm 访问令牌', /npm_[A-Za-z0-9]{30,}/],
-  ['GitLab 访问令牌', /glpat-[A-Za-z0-9_-]{20,}/],
-  ['Slack 访问令牌', /xox[baprs]-[A-Za-z0-9-]{20,}/],
-  ['Google API 密钥', /AIza[0-9A-Za-z_-]{35}/],
-  ['服务 API 密钥', /sk-[A-Za-z0-9_-]{20,}/],
-  ['AWS 访问密钥', /AKIA[0-9A-Z]{16}/],
-  [
-    '含凭据的数据库地址',
-    /(?:postgres(?:ql)?|mysql|mongodb(?:\+srv)?):\/\/[^:/\s]+:[^@/\s]+@/i,
-  ],
-  ['Bearer 认证头', /\bAuthorization\s*:\s*Bearer\s+[A-Za-z0-9._~+/=-]{20,}/i],
-  ['私钥正文', /-----BEGIN (?:EC |OPENSSH |RSA )?PRIVATE KEY-----/],
+  { label: '本机工作区路径', pattern: /CodexWorkspace/i },
+  { label: 'Windows 用户目录', pattern: /[A-Z]:[\\/]Users[\\/]/i },
+  { label: '本地文件地址', pattern: /file:\/\//i },
+  ...privateCredentialPatterns,
 ];
 for (const file of auditableOutputFiles) {
   const content = readFileSync(file, 'utf8');
-  const exposed = privateOutputPatterns.find(([, pattern]) =>
+  const exposed = privateOutputPatterns.find(({ pattern }) =>
     pattern.test(content),
   );
-  if (exposed) throw new Error(`浏览器产物泄露${exposed[0]}：${file}`);
+  if (exposed) throw new Error(`浏览器产物泄露${exposed.label}：${file}`);
 }
 console.log('客户端与服务端文本产物未包含本机路径、访问令牌或私钥正文。');
 
