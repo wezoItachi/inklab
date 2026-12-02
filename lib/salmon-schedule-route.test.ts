@@ -96,6 +96,15 @@ void test('schedule proxy rejects invalid and oversized upstream payloads', asyn
   await assert.rejects(
     fetchSalmonSchedule(
       async () =>
+        new Response(null, {
+          headers: { 'content-type': 'application/json' },
+        }),
+    ),
+    /JSON|Unexpected end/i,
+  );
+  await assert.rejects(
+    fetchSalmonSchedule(
+      async () =>
         new Response('x'.repeat(2 * 1024 * 1024 + 1), {
           headers: { 'content-type': 'application/json' },
         }),
