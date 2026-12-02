@@ -7,6 +7,7 @@ import {
   discardFilePromotions,
   prepareFilePromotion,
 } from './file-promotion-transaction.mjs';
+import { readBoundedResponseBytes } from './bounded-response.mjs';
 import { validatePngAsset } from './png-validation.mjs';
 
 const projectRoot = path.resolve(
@@ -76,9 +77,11 @@ async function importAsset(request, stageRoot) {
   const declaredSize = Number(response.headers.get('content-length'));
   if (Number.isFinite(declaredSize) && declaredSize > maxAssetBytes)
     throw new Error(`Asset exceeds ${maxAssetBytes} bytes: ${sourceUrl}`);
-  const bytes = Buffer.from(await response.arrayBuffer());
-  if (bytes.byteLength > maxAssetBytes)
-    throw new Error(`Asset exceeds ${maxAssetBytes} bytes: ${sourceUrl}`);
+  const bytes = await readBoundedResponseBytes(
+    response,
+    maxAssetBytes,
+    `Asset ${sourceUrl}`,
+  );
   try {
     validatePngAsset(bytes);
   } catch (error) {

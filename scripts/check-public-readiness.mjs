@@ -481,6 +481,10 @@ const filePromotionTransaction = readFileSync(
   'scripts/file-promotion-transaction.mjs',
   'utf8',
 );
+const boundedResponseReader = readFileSync(
+  'scripts/bounded-response.mjs',
+  'utf8',
+);
 const pngValidator = readFileSync('scripts/png-validation.mjs', 'utf8');
 const localToolStateRequirements = [
   {
@@ -534,7 +538,7 @@ for (const pattern of [
   /AbortSignal\.timeout\(assetTimeoutMs\)/,
   /redirect: 'error'/,
   /declaredSize > maxAssetBytes/,
-  /bytes\.byteLength > maxAssetBytes/,
+  /readBoundedResponseBytes\([\s\S]*?maxAssetBytes/,
   /validatePngAsset\(bytes\)/,
   /\^\[a-z0-9\]\+\(\?:\[\.-\]\[a-z0-9\]\+\)\*\$/,
   /\^\[A-Za-z0-9_\]\+\$/,
@@ -542,6 +546,20 @@ for (const pattern of [
   if (!pattern.test(weaponImageImporter)) {
     failures.push(
       '当前脚本: 武器图片导入器必须保留超时、重定向、体积、PNG 校验与安全资源标识边界',
+    );
+    break;
+  }
+}
+
+for (const pattern of [
+  /size \+= value\.byteLength/,
+  /if \(size > maxBytes\)/,
+  /chunks\.push\(Buffer\.from\(value\)\)/,
+  /await reader\.cancel\(\)/,
+]) {
+  if (!pattern.test(boundedResponseReader)) {
+    failures.push(
+      '当前脚本: 外部二进制响应必须边读边限制真实字节数，并在超限或读取失败时取消响应流',
     );
     break;
   }
