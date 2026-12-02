@@ -169,7 +169,7 @@ void test('pressure comparison exposes limit and explicit routine profiles', () 
 
 void test('fire-together and staggered labels do not invent a recovery difference', () => {
   const weaponIds = salmonPressurePresets[2].weaponIds;
-  const together = analyzeSalmonPressure(weaponIds, 'together');
+  const together = analyzeSalmonPressure(weaponIds, 'synchronized');
   const staggered = analyzeSalmonPressure(weaponIds, 'staggered');
   assert.equal(together.ready, true);
   assert.equal(staggered.ready, true);
