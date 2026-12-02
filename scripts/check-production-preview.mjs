@@ -9,6 +9,12 @@ const root = resolve(dirname(fileURLToPath(import.meta.url)), '..');
 const databaseManifest = JSON.parse(
   readFileSync(join(root, 'database', 'manifest.json'), 'utf8'),
 );
+const abilityAssetManifest = JSON.parse(
+  readFileSync(
+    join(root, 'database', databaseManifest.records.abilityImageAssets),
+    'utf8',
+  ),
+);
 const weaponAssetManifest = JSON.parse(
   readFileSync(
     join(
@@ -252,6 +258,25 @@ try {
     if (digest !== asset.sha256)
       throw new Error(`${kind} 武器图片生产哈希与来源清单不一致。`);
   }
+  for (const asset of abilityAssetManifest.assets) {
+    const assetResponse = await waitForResponse(
+      `/assets/abilities/${asset.file}`,
+    );
+    if (!assetResponse.ok)
+      throw new Error(`能力图标 ${asset.file} 返回 ${assetResponse.status}。`);
+    assertNoApplicationCookies(assetResponse, `能力图标 ${asset.file}`);
+    const contentType = assetResponse.headers.get('content-type');
+    if (!contentType || !/^image\/avif(?:\s*;|$)/i.test(contentType))
+      throw new Error(
+        `能力图标 ${asset.file} Content-Type 无效：${contentType ?? '缺失'}`,
+      );
+    const bytes = Buffer.from(await assetResponse.arrayBuffer());
+    if (bytes.byteLength !== asset.bytes)
+      throw new Error(`能力图标 ${asset.file} 生产字节数与来源清单不一致。`);
+    const digest = createHash('sha256').update(bytes).digest('hex');
+    if (digest !== asset.sha256)
+      throw new Error(`能力图标 ${asset.file} 生产哈希与来源清单不一致。`);
+  }
 
   const manifestResponse = await waitForResponse('/site.webmanifest');
   assertNoApplicationCookies(manifestResponse, '站点清单');
@@ -337,7 +362,7 @@ try {
   }
 
   console.log(
-    '生产预览检查通过：首页服务端内容、参数纠错与待验证证据入口、法律与来源入口、移动站点清单、搜索引擎规则、无应用 Cookie 边界、元数据、标题层级、安全响应头、同源资源边界、武器图片产物、字体隐私、健康接口与 404 页面均正常。',
+    '生产预览检查通过：首页服务端内容、参数纠错与待验证证据入口、法律与来源入口、移动站点清单、搜索引擎规则、无应用 Cookie 边界、元数据、标题层级、安全响应头、同源资源边界、能力与武器图片产物、字体隐私、健康接口与 404 页面均正常。',
   );
 } finally {
   if (preview.exitCode === null) preview.kill('SIGTERM');
