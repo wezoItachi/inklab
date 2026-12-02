@@ -566,6 +566,58 @@ void test('database provenance rejects impossible calendar dates', () => {
   );
 });
 
+void test('database validation rejects impossible numeric values', () => {
+  const invalidSubWeapons = structuredClone(
+    subWeaponDocument,
+  ) as SubWeaponDatabase;
+  invalidSubWeapons.subWeapons[0].baseInkCost = Number.NaN;
+  assert.throws(
+    () =>
+      validateGameDatabase(
+        mainWeaponDocument as MainWeaponDatabase,
+        invalidSubWeapons,
+        specialWeaponDocument as SpecialWeaponDatabase,
+        weaponKitDocument as WeaponKitDatabase,
+      ),
+    /Invalid sub ink cost/,
+  );
+
+  const invalidKits = structuredClone(weaponKitDocument) as WeaponKitDatabase;
+  invalidKits.kits[0].recommendedPreset = 1.5;
+  assert.throws(
+    () =>
+      validateGameDatabase(
+        mainWeaponDocument as MainWeaponDatabase,
+        subWeaponDocument as SubWeaponDatabase,
+        specialWeaponDocument as SpecialWeaponDatabase,
+        invalidKits,
+      ),
+    /Invalid preset index/,
+  );
+
+  const invalidParameters = structuredClone(
+    mainWeaponParameterDocument,
+  ) as MainWeaponParameterDatabase;
+  const numericParameter = invalidParameters.records
+    .flatMap(({ parameters }) => parameters)
+    .find(
+      ({ status, value }) => status === 'verified' && typeof value === 'number',
+    );
+  assert.ok(numericParameter);
+  numericParameter.value = -1;
+  assert.throws(
+    () =>
+      validateGameDatabase(
+        mainWeaponDocument as MainWeaponDatabase,
+        subWeaponDocument as SubWeaponDatabase,
+        specialWeaponDocument as SpecialWeaponDatabase,
+        weaponKitDocument as WeaponKitDatabase,
+        invalidParameters,
+      ),
+    /Invalid numeric parameter/,
+  );
+});
+
 void test('battle weapon names are unique normalized Simplified Chinese source strings', () => {
   const names = mainWeaponDocument.weapons.map(({ name }) => name);
   assert.equal(new Set(names).size, 174);

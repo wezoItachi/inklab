@@ -195,7 +195,9 @@ export function validateGameDatabase(
     validateProvenance(sub, sub.id);
     if (
       sub.baseInkCost !== null &&
-      (sub.baseInkCost <= 0 || sub.baseInkCost > 100)
+      (!Number.isFinite(sub.baseInkCost) ||
+        sub.baseInkCost <= 0 ||
+        sub.baseInkCost > 100)
     )
       throw new Error(`Invalid sub ink cost: ${sub.id}`);
     if (
@@ -235,7 +237,9 @@ export function validateGameDatabase(
       throw new Error(`Duplicate weapon kit: ${kit.weaponId}`);
     if (
       kit.recommendedPreset !== null &&
-      (kit.recommendedPreset < 0 || kit.recommendedPreset > 2)
+      (!Number.isInteger(kit.recommendedPreset) ||
+        kit.recommendedPreset < 0 ||
+        kit.recommendedPreset > 2)
     )
       throw new Error(`Invalid preset index: ${kit.weaponId}`);
     kitWeaponIds.add(kit.weaponId);
@@ -266,6 +270,13 @@ export function validateGameDatabase(
         if (!parameter.label || !parameter.note)
           throw new Error(
             `Missing parameter description: ${record.weaponId}.${parameter.key}`,
+          );
+        if (
+          typeof parameter.value === 'number' &&
+          (!Number.isFinite(parameter.value) || parameter.value < 0)
+        )
+          throw new Error(
+            `Invalid numeric parameter: ${record.weaponId}.${parameter.key}`,
           );
         if (parameter.status === 'pending' && parameter.value !== null)
           throw new Error(
