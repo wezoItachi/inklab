@@ -44,6 +44,7 @@ export type AbilityCurveDefinition = {
 };
 
 export function clampAbilityPoints(ap: number) {
+  if (!Number.isFinite(ap)) return 0;
   return Math.max(0, Math.min(MAX_ABILITY_POINTS, ap));
 }
 

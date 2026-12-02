@@ -1,6 +1,7 @@
 import assert from 'node:assert/strict';
 import test from 'node:test';
 import {
+  clampAbilityPoints,
   getAbilityCurveDefinition,
   getAbilityCurveSample,
   getSuperJumpFrames,
@@ -9,6 +10,14 @@ import {
   representableAbilityPoints,
 } from './ability-curves.ts';
 import { DATA_VERSION } from './data-release.ts';
+
+void test('ability point bounds reject non-finite inputs safely', () => {
+  assert.equal(clampAbilityPoints(Number.NaN), 0);
+  assert.equal(clampAbilityPoints(Number.POSITIVE_INFINITY), 0);
+  assert.equal(clampAbilityPoints(Number.NEGATIVE_INFINITY), 0);
+  assert.equal(clampAbilityPoints(-1), 0);
+  assert.equal(clampAbilityPoints(58), 57);
+});
 
 void test('ability source notes use the active dataset identity', () => {
   for (const abilityId of [
