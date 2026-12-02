@@ -103,6 +103,10 @@ void test('concurrent share copies preserve invocation order', async () => {
 
 void test('copy failure remains explicit when no method succeeds', async () => {
   assert.equal(
+    await copyTextToClipboard('server-rendered-share', { clipboard: null }),
+    false,
+  );
+  assert.equal(
     await copyTextToClipboard('share-url', {
       clipboard: null,
       fallback: () => false,
@@ -117,6 +121,25 @@ void test('copy failure remains explicit when no method succeeds', async () => {
       },
     }),
     false,
+  );
+});
+
+void test('one rejected operation cannot poison the shared copy queue', async () => {
+  const hostileOptions = Object.defineProperty({}, 'clipboard', {
+    get() {
+      throw new Error('clipboard discovery failed');
+    },
+  });
+  await assert.rejects(
+    copyTextToClipboard('broken', hostileOptions),
+    /clipboard discovery failed/,
+  );
+  assert.equal(
+    await copyTextToClipboard('recovered', {
+      clipboard: null,
+      fallback: (text) => text === 'recovered',
+    }),
+    true,
   );
 });
 
