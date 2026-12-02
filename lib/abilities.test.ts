@@ -1,7 +1,9 @@
 import assert from 'node:assert/strict';
+import { createHash } from 'node:crypto';
 import { existsSync } from 'node:fs';
 import { readFile, readdir } from 'node:fs/promises';
 import test from 'node:test';
+import abilityImageManifest from '../database/ability-image-assets.json' with { type: 'json' };
 import {
   abilities,
   abilityAssetCodes,
@@ -61,6 +63,40 @@ void test('ability icon directory contains exactly the registered assets', async
       bytes.subarray(4, 12).toString('ascii'),
       'ftypavif',
       `${file} must remain an AVIF file`,
+    );
+  }
+});
+
+void test('ability icons match their fixed upstream content manifest', async () => {
+  assert.equal(abilityImageManifest.schemaVersion, 1);
+  assert.equal(abilityImageManifest.source.repository, 'sendou-ink/assets');
+  assert.match(abilityImageManifest.source.commit, /^[0-9a-f]{40}$/);
+  assert.equal(abilityImageManifest.source.directory, 'assets/img/abilities');
+  assert.equal(abilityImageManifest.assets.length, abilities.length);
+  assert.equal(
+    new Set(abilityImageManifest.assets.map(({ code }) => code)).size,
+    abilities.length,
+  );
+
+  for (const asset of abilityImageManifest.assets) {
+    assert.equal(asset.file, `${asset.code}.avif`);
+    assert.equal(Object.values(abilityAssetCodes).includes(asset.code), true);
+    const bytes = await readFile(
+      new URL(`../public/assets/abilities/${asset.file}`, import.meta.url),
+    );
+    assert.equal(bytes.byteLength, asset.bytes, asset.file);
+    assert.equal(
+      createHash('sha256').update(bytes).digest('hex'),
+      asset.sha256,
+      asset.file,
+    );
+    assert.equal(
+      createHash('sha1')
+        .update(`blob ${bytes.byteLength}\0`)
+        .update(bytes)
+        .digest('hex'),
+      asset.gitBlobSha,
+      asset.file,
     );
   }
 });

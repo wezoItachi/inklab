@@ -6,6 +6,7 @@
   "updatedAt": "2026-11-22",
   "scope": "full-weapon-catalog-partial-parameters",
   "records": {
+    "abilityImageAssets": "ability-image-assets.json",
     "mainWeapons": "main-weapons.v12.0.0.json",
     "mainWeaponParameters": "main-weapon-parameters.v12.0.0.json",
     "subWeapons": "sub-weapons.v12.0.0.json",

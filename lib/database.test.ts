@@ -1,4 +1,5 @@
 import assert from 'node:assert/strict';
+import { existsSync } from 'node:fs';
 import test from 'node:test';
 import manifest from '../database/manifest.json' with { type: 'json' };
 import mainWeaponParameterDocument from '../database/main-weapon-parameters.v12.0.0.json' with { type: 'json' };
@@ -44,6 +45,10 @@ void test('database manifest keeps game data and authorization boundaries explic
   assert.equal(COMPATIBLE_CLIENT_VERSION, manifest.compatibleClientVersion);
   assert.equal(DATA_UPDATED_AT, manifest.updatedAt);
   assert.equal(manifest.records.mainWeapons, 'main-weapons.v12.0.0.json');
+  assert.equal(
+    manifest.records.abilityImageAssets,
+    'ability-image-assets.json',
+  );
   assert.equal(
     manifest.records.mainWeaponParameters,
     'main-weapon-parameters.v12.0.0.json',
@@ -126,6 +131,17 @@ void test('database manifest keeps game data and authorization boundaries explic
     numericVersion(manifest.compatibleClientVersion) >=
       numericVersion(manifest.gameVersion),
   );
+});
+
+void test('every database manifest record resolves inside the database directory', () => {
+  for (const [record, file] of Object.entries(manifest.records)) {
+    assert.match(file, /^[a-z0-9][a-z0-9.-]*\.json$/, record);
+    assert.equal(
+      existsSync(new URL(`../database/${file}`, import.meta.url)),
+      true,
+      record,
+    );
+  }
 });
 
 void test('source index keeps unique HTTPS references and valid review metadata', () => {

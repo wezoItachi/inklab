@@ -1,0 +1,38 @@
+{
+  "schemaVersion": 1,
+  "source": {
+    "repository": "sendou-ink/assets",
+    "commit": "d4a4c7cf3d189b56ae825809bebcfeb7401a1a7b",
+    "directory": "assets/img/abilities",
+    "acquiredAt": "2026-09-01",
+    "reviewedAt": "2026-12-02"
+  },
+  "assets": [
+    { "code": "AD", "file": "AD.avif", "bytes": 2462, "gitBlobSha": "e065a7d589f37e630c7a6cc6faaede8d1efeb70e", "sha256": "256e75c3738cf48c77c04af2280df9ab2819ebc2197d61fb3ae61130ad92f987" },
+    { "code": "BRU", "file": "BRU.avif", "bytes": 2134, "gitBlobSha": "e361763bf14bf0f50736fa73977cf5d5987be0b4", "sha256": "4dbcd57874fdd3203d782bdae670781c5da9259598df0fdc94b8d5b4297b60b0" },
+    { "code": "CB", "file": "CB.avif", "bytes": 2779, "gitBlobSha": "2fb62446528fc09d7eec9b7bd13b338a39e4c633", "sha256": "dc8b4f62c49681cc94c2e8824aedc8aa0b1c684ca8b493e9330da7b8707931f3" },
+    { "code": "DR", "file": "DR.avif", "bytes": 2847, "gitBlobSha": "c31fa82730347049b2784db89202156ef2948177", "sha256": "c91c8f115f9c0e35dba8d3d27aae7e85dff89fb011d6bf2b9b18430619b6f990" },
+    { "code": "H", "file": "H.avif", "bytes": 2898, "gitBlobSha": "68e3a16e8389f6f98d93d209c583920bef3173b1", "sha256": "9f1802beaa4d9c24c6b15469a7c91341b8f33b838adc1be88ecbe22965fbb492" },
+    { "code": "IA", "file": "IA.avif", "bytes": 3060, "gitBlobSha": "d826b9b5be55b205a31c7494bce3b2a7a99f77a1", "sha256": "602a20fcaa9e1c929392a9f338d0962b707bf1e8a0c8835c576f064a73a7285b" },
+    { "code": "IRU", "file": "IRU.avif", "bytes": 2158, "gitBlobSha": "6f4536d0ed6c30ea745baaf582a3a93fe92222a6", "sha256": "7b4e798e5495e11e6f2aa4e7bc5f72d2b1f0b3d636917e2666608910880c85a6" },
+    { "code": "ISM", "file": "ISM.avif", "bytes": 2464, "gitBlobSha": "aa61ee5e3ba4c3f32a9bc79a9ae6a5d5bcbfbfb1", "sha256": "37135997e35b958218ae675701c2e36918b52127f6c642fc27feb33271784b02" },
+    { "code": "ISS", "file": "ISS.avif", "bytes": 2015, "gitBlobSha": "46d910e2d4c1910ce273b0b622180f2fffe3efd8", "sha256": "162428e563de60858717623b9b4c948eb08f633cd6b8e8805c8aab75590dc7b9" },
+    { "code": "LDE", "file": "LDE.avif", "bytes": 2927, "gitBlobSha": "1a199006b0037fd1ccb646c95c0c87ba21c30985", "sha256": "cf3ff4c00fb20b69f6f5e27a19280193a5af09881cd112be57e31712af990abd" },
+    { "code": "NS", "file": "NS.avif", "bytes": 2271, "gitBlobSha": "6d509e241b09bbf2490579f9548c0f6d38df480c", "sha256": "3ec7ee447603a46e68e568221cc29d2f0d07cb49a58ce117fbefc76924886d37" },
+    { "code": "OG", "file": "OG.avif", "bytes": 2388, "gitBlobSha": "ac069822eccd53caeb5ea166c488e7301a5cb637", "sha256": "ebdf9b8203d380cc4e36a947c3c73cf2841b763c35fd7d7a0565c93d033ed691" },
+    { "code": "OS", "file": "OS.avif", "bytes": 2962, "gitBlobSha": "61f86f2337bbf3adc9e9800baf0bde4a98214c20", "sha256": "ff9e9f4dc853bee4d72da9f6879dad540d1d6906e7f7a931a94777a7bc034e9b" },
+    { "code": "QR", "file": "QR.avif", "bytes": 3191, "gitBlobSha": "04a88f29955e274027d54c8b4563ec064f1d2cd9", "sha256": "5cc267dd079516e2cd920d19d82623004b5ce7de694f4946e66cf472304faea5" },
+    { "code": "QSJ", "file": "QSJ.avif", "bytes": 2771, "gitBlobSha": "db570d55fef42adb079b2b147499cda4ffa86638", "sha256": "69bcc342a95a9ec4fc59ad85ee6069da87820b91e186c70a44703a18b3eab195" },
+    { "code": "RES", "file": "RES.avif", "bytes": 2957, "gitBlobSha": "97cf803889bff6d7a9534ff9a55dd23a69403d79", "sha256": "5329e259a7af80c9875cfb1347e2102c2fb7c81bd70024b8e204866a1df1b03f" },
+    { "code": "RP", "file": "RP.avif", "bytes": 1919, "gitBlobSha": "662a4911e511c10bd3d11660fa3bca147f078214", "sha256": "c2427358665549319eb45cf9ca12ea5f0a74f04e2a3755686d995ff195a3bfbc" },
+    { "code": "RSU", "file": "RSU.avif", "bytes": 2613, "gitBlobSha": "0705448dba75665cea5ed2f8196efff9d589f62a", "sha256": "45cd0c9ff04aa52530a71015fa7a990e0a95906f0f8bcf2b3f4714ead185bfdf" },
+    { "code": "SCU", "file": "SCU.avif", "bytes": 2849, "gitBlobSha": "402c83f00e48cc6ebd35fe5aaa4136bb6acfbaca", "sha256": "50d9275de7d1b07e5056252601edaaf8e6947bf5ecc1cf43748d998a30302288" },
+    { "code": "SJ", "file": "SJ.avif", "bytes": 2345, "gitBlobSha": "64371506ca0d63ce12178c5d0e00bfd55d0c349a", "sha256": "5437acd6defbd8920ed0a99b02d53edc948031eff09e8d92ba9a00990d90d132" },
+    { "code": "SPU", "file": "SPU.avif", "bytes": 2777, "gitBlobSha": "98a4d1c69bc9a525355bf6e4d71417124badad4c", "sha256": "9de4aaba8a049b7f4ab34e08a97369dcb2c057b404a141027ea3a4906c08b30f" },
+    { "code": "SRU", "file": "SRU.avif", "bytes": 2637, "gitBlobSha": "06e5e2aed37b2efdc7961a4e3d3cbeb1fcbfbd02", "sha256": "ad16334ab7a5c1d3909d6feaf7a33e847e2a1a79f29d38487c0a4e7f5ebc9288" },
+    { "code": "SS", "file": "SS.avif", "bytes": 2684, "gitBlobSha": "96be17b6e0ec86911724f74852a7f503b4be2a90", "sha256": "d43496e0eeb27b1fc197c576056536023bcfa320df836bb5cf4e36bb033eadfd" },
+    { "code": "SSU", "file": "SSU.avif", "bytes": 1865, "gitBlobSha": "59417ce405c645428ef0382686c658b6b136f4c0", "sha256": "9a3b0b7f6fbae9656c731065dd4bbe7d3b84581a223b6ee0af607b2d17fe4566" },
+    { "code": "T", "file": "T.avif", "bytes": 2668, "gitBlobSha": "d015e4a4e59b503a668e05627d026d2441e58789", "sha256": "a80ed57cb3c96aaa1ca143a9b4a11f7aa232bb3eef8c49b944b20a685a204411" },
+    { "code": "TI", "file": "TI.avif", "bytes": 1977, "gitBlobSha": "ffc20e19f5e9ba71b646ce1da0613f92d60d9382", "sha256": "9159120f0961db9d8cdcf6fd44d5a63d53ca9e74add1fb9c3c545fb18f7a9ea5" }
+  ]
+}
