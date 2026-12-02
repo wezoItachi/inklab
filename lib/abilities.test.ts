@@ -3,6 +3,7 @@ import { createHash } from 'node:crypto';
 import { existsSync } from 'node:fs';
 import { readFile, readdir } from 'node:fs/promises';
 import test from 'node:test';
+import { validateAvifAsset } from '../scripts/avif-validation.mjs';
 import abilityImageManifest from '../database/ability-image-assets.json' with { type: 'json' };
 import sourcesDocument from '../database/sources.json' with { type: 'json' };
 import {
@@ -65,6 +66,7 @@ void test('ability icon directory contains exactly the registered assets', async
       'ftypavif',
       `${file} must remain an AVIF file`,
     );
+    validateAvifAsset(bytes);
   }
 });
 
