@@ -127,6 +127,76 @@ void test('schedule payloads reject oversized untrusted text and rotation lists'
   assert.deepEqual(parseSalmonRotations(upstream), []);
 });
 
+void test('schedule parsers remain safe across deterministic untrusted shapes', () => {
+  let state = 0x5a17c9e3;
+  const random = () => {
+    state = (Math.imul(state, 1664525) + 1013904223) >>> 0;
+    return state / 0x1_0000_0000;
+  };
+  const primitives: unknown[] = [
+    null,
+    false,
+    true,
+    -1,
+    0,
+    Number.MAX_SAFE_INTEGER,
+    '',
+    '2026-11-20T00:00:00Z',
+    '\u0000',
+    '鱿鱼'.repeat(80),
+  ];
+  const buildValue = (depth = 0): unknown => {
+    if (depth >= 4 || random() < 0.42)
+      return primitives[Math.floor(random() * primitives.length)];
+    if (random() < 0.45)
+      return Array.from({ length: Math.floor(random() * 7) }, () =>
+        buildValue(depth + 1),
+      );
+    const keys = [
+      'data',
+      'coopGroupingSchedule',
+      'regularSchedules',
+      'nodes',
+      'setting',
+      'rotations',
+      'weapons',
+      'stage',
+      'name',
+      'id',
+      'startTime',
+      'endTime',
+      'fetchedAt',
+    ];
+    return Object.fromEntries(
+      Array.from({ length: Math.floor(random() * 6) }, () => [
+        keys[Math.floor(random() * keys.length)],
+        buildValue(depth + 1),
+      ]),
+    );
+  };
+
+  for (let index = 0; index < 1_024; index += 1) {
+    const payload =
+      index % 64 === 0 ? createSalmonScheduleEnvelope(rotations) : buildValue();
+    assert.doesNotThrow(() => parseSalmonRotations(payload));
+    const parsedRotations = parseSalmonRotations(payload);
+    for (const rotation of parsedRotations) {
+      assert.equal(rotation.weapons.length, 4);
+      assert.ok(Date.parse(rotation.startTime) < Date.parse(rotation.endTime));
+    }
+
+    assert.doesNotThrow(() => parseSalmonScheduleEnvelope(payload));
+    const envelope = parseSalmonScheduleEnvelope(payload);
+    if (!envelope) continue;
+    assert.ok(envelope.rotations.length > 0);
+    assert.ok(envelope.rotations.length <= 32);
+    assert.ok(Number.isFinite(Date.parse(envelope.fetchedAt)));
+    assert.ok(
+      envelope.rotations.every((rotation) => rotation.weapons.length === 4),
+    );
+  }
+});
+
 void test('schedule envelope keeps only the reviewed public schema', () => {
   const parsed = parseSalmonScheduleEnvelope({
     ...createSalmonScheduleEnvelope(rotations, '2026-11-20T00:00:00Z'),
