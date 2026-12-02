@@ -436,6 +436,22 @@ try {
     );
   }
 
+  for (const apiPath of ['/api/health', '/api/salmon-schedule']) {
+    const mutationAttempt = await fetch(`${origin}${apiPath}`, {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: '{}',
+      signal: AbortSignal.timeout(1000),
+    });
+    assertSecurityHeaders(mutationAttempt, `${apiPath} 只读边界`);
+    assertNoApplicationCookies(mutationAttempt, `${apiPath} 只读边界`);
+    if (mutationAttempt.status !== 405) {
+      throw new Error(
+        `${apiPath} 不应接受写入请求：${mutationAttempt.status}。`,
+      );
+    }
+  }
+
   const notFound = await waitForResponse('/missing-public-route');
   assertSecurityHeaders(notFound, '404 页面');
   assertNoApplicationCookies(notFound, '404 页面');
@@ -451,7 +467,7 @@ try {
   }
 
   console.log(
-    '生产预览检查通过：首页服务端内容、参数纠错与待验证证据入口、法律与来源入口、移动站点清单、搜索引擎规则、无应用 Cookie 边界、元数据、标题层级、安全响应头、同源资源边界、能力与武器图片产物、字体隐私、健康接口与 404 页面均正常。',
+    '生产预览检查通过：首页服务端内容、参数纠错与待验证证据入口、法律与来源入口、移动站点清单、搜索引擎规则、无应用 Cookie 边界、元数据、标题层级、安全响应头、同源资源边界、能力与武器图片产物、字体隐私、只读接口边界、健康接口与 404 页面均正常。',
   );
 } finally {
   if (preview.exitCode === null) preview.kill('SIGTERM');
