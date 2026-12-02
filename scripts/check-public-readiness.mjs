@@ -653,10 +653,6 @@ for (const file of trackedFiles) {
 }
 
 if (includeHistory) {
-  const revisions = git('rev-list', '--all')
-    .trim()
-    .split(/\s+/)
-    .filter(Boolean);
   const historicalEntries = git(
     'log',
     '--all',
@@ -676,9 +672,20 @@ if (includeHistory) {
     '(^|[[:space:]])aws_secret_access_key[[:space:]]*=[[:space:]]*[A-Za-z0-9/+=]{30,}',
     'Authorization[[:space:]]*:[[:space:]]*Bearer[[:space:]]+[A-Za-z0-9._~+/=-]{20,}',
   ].join('|');
+  const commitMarker = '__INKLAB_HISTORY_COMMIT__';
   const result = spawnSync(
     'git',
-    ['grep', '-I', '-l', '-E', '-e', historicalPattern, ...revisions, '--'],
+    [
+      'log',
+      '--all',
+      '-m',
+      `--format=${commitMarker}%H`,
+      '--name-only',
+      '-z',
+      '-G',
+      historicalPattern,
+      '--',
+    ],
     {
       encoding: 'utf8',
       maxBuffer: 64 * 1024 * 1024,
@@ -686,20 +693,37 @@ if (includeHistory) {
     },
   );
   if (result.status === 0) {
-    for (const match of new Set(result.stdout.split(/\r?\n/).filter(Boolean))) {
-      const separator = match.indexOf(':');
-      const revision = match.slice(0, separator);
-      const file = match.slice(separator + 1);
-      const details =
-        separator > 0
-          ? scanContent(file, git('show', `${revision}:${file}`), '历史内容')
-          : [];
+    let revision = null;
+    const matches = new Set();
+    for (const rawToken of result.stdout.split('\0')) {
+      const token = rawToken.replace(/^\r?\n/, '');
+      if (token.startsWith(commitMarker)) {
+        revision = token.slice(commitMarker.length);
+      } else if (revision && token) {
+        matches.add(`${revision}\0${token}`);
+      }
+    }
+    for (const match of matches) {
+      const [revision, file] = match.split('\0');
+      let details = [];
+      try {
+        details = scanContent(
+          file,
+          git('show', `${revision}:${file}`),
+          '历史内容',
+        );
+      } catch {
+        // A removal commit still proves the sensitive text existed in a
+        // reachable parent; the matching patch remains a release failure.
+      }
       failures.push(
-        ...(details.length ? details : [`历史内容: ${match}（敏感模式）`]),
+        ...(details.length
+          ? details
+          : [`历史补丁: ${revision}:${file}（敏感模式）`]),
       );
     }
-  } else if (result.status !== 1) {
-    throw new Error(result.stderr || `git grep failed with ${result.status}`);
+  } else {
+    throw new Error(result.stderr || `git log failed with ${result.status}`);
   }
 }
 
