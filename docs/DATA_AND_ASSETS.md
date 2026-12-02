@@ -56,6 +56,8 @@ Ver. 12.0.0 的 174 把对战武器名称直接取自固定上游快照的 `Comm
 - `database/sources.json`：来源、核对日期与使用状态。
 - `database/main-weapons.v12.0.0.json`：Ver. 12.0.0 的 174 把对战主武器。
 - `database/weapon-image-assets.v12.0.0.json`：页面实际自托管的 207 张对战武器图片来源、字节数与 SHA-256。
+
+发布门禁会在真实生产预览中请求上述 233 张图片，逐项核对响应类型、字节数、SHA-256、缓存和静态安全响应头；源码文件存在但没有进入构建、被构建过程改写或缺少来源登记时都不能通过。
 - `database/main-weapon-parameters.v12.0.0.json`：主武器参数字段、单位、核验状态和字段级来源位置。
 - `database/weapon-movement-classes.v12.0.0.json`：174 套对战武器的轻量／中量／重量级、来源模式与字段位置。
 - `database/weapon-action-movement.v12.0.0.json`：射击／动作、蓄力、满蓄力与第二射击状态的基础走速、通用或武器专用倍率及来源位置。
