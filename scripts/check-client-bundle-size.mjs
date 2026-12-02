@@ -39,8 +39,21 @@ const privateOutputPatterns = [
   ['本机工作区路径', /CodexWorkspace/i],
   ['Windows 用户目录', /[A-Z]:[\\/]Users[\\/]/i],
   ['本地文件地址', /file:\/\//i],
-  ['GitHub 访问令牌', /gh[pousr]_[A-Za-z0-9]{20,}/],
+  [
+    'GitHub 访问令牌',
+    /(?:github_pat_[A-Za-z0-9_]{20,}|gh[pousr]_[A-Za-z0-9]{20,})/,
+  ],
+  ['npm 访问令牌', /npm_[A-Za-z0-9]{30,}/],
+  ['GitLab 访问令牌', /glpat-[A-Za-z0-9_-]{20,}/],
+  ['Slack 访问令牌', /xox[baprs]-[A-Za-z0-9-]{20,}/],
+  ['Google API 密钥', /AIza[0-9A-Za-z_-]{35}/],
+  ['服务 API 密钥', /sk-[A-Za-z0-9_-]{20,}/],
   ['AWS 访问密钥', /AKIA[0-9A-Z]{16}/],
+  [
+    '含凭据的数据库地址',
+    /(?:postgres(?:ql)?|mysql|mongodb(?:\+srv)?):\/\/[^:/\s]+:[^@/\s]+@/i,
+  ],
+  ['Bearer 认证头', /\bAuthorization\s*:\s*Bearer\s+[A-Za-z0-9._~+/=-]{20,}/i],
   ['私钥正文', /-----BEGIN (?:EC |OPENSSH |RSA )?PRIVATE KEY-----/],
 ];
 for (const file of auditableOutputFiles) {
