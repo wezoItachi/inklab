@@ -531,6 +531,8 @@ const localToolStateRequirements = [
       /MINIFLARE_REGISTRY_PATH: resolve\(root, '\.wrangler\/registry'\)/,
       /WRANGLER_LOG_PATH: resolve\(root, '\.wrangler\/logs'\)/,
       /XDG_CONFIG_HOME: resolve\(root, '\.wrangler\/config'\)/,
+      /const persistence = resolve\(root, '\.wrangler\/state'\)/,
+      /'--persist-to',\s*persistence/,
     ],
   },
 ];
@@ -538,6 +540,11 @@ const localToolStateRequirements = [
 if (packageMetadata.scripts?.dev !== 'node scripts/start-development.mjs') {
   failures.push(
     '当前配置: pnpm dev 必须经过项目内开发启动器，避免工具状态写入工作区外',
+  );
+}
+if (packageMetadata.scripts?.start !== 'node scripts/start-production.mjs') {
+  failures.push(
+    '当前配置: pnpm start 必须经过项目内生产启动器，避免本地状态进入部署目录',
   );
 }
 

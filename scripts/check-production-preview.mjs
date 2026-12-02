@@ -1,6 +1,6 @@
 import { spawn } from 'node:child_process';
 import { createHash } from 'node:crypto';
-import { readdirSync, readFileSync } from 'node:fs';
+import { existsSync, readdirSync, readFileSync } from 'node:fs';
 import { createServer } from 'node:net';
 import { fileURLToPath } from 'node:url';
 import { dirname, extname, join, resolve } from 'node:path';
@@ -445,4 +445,20 @@ try {
     new Promise((resolveTimeout) => setTimeout(resolveTimeout, 3000)),
   ]);
   if (preview.exitCode === null) preview.kill('SIGKILL');
+}
+
+function containsFiles(directory) {
+  if (!existsSync(directory)) return false;
+
+  return readdirSync(directory, { withFileTypes: true }).some((entry) =>
+    entry.isDirectory()
+      ? containsFiles(join(directory, entry.name))
+      : entry.isFile(),
+  );
+}
+
+if (containsFiles(join(root, 'dist', 'server', '.wrangler'))) {
+  throw new Error(
+    '生产预览不应在 dist/server 内写入 Wrangler／Miniflare 本地状态文件。',
+  );
 }

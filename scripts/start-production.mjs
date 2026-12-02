@@ -4,12 +4,21 @@ import { dirname, resolve } from 'node:path';
 
 const root = resolve(dirname(fileURLToPath(import.meta.url)), '..');
 const wrangler = resolve(root, 'node_modules/wrangler/bin/wrangler.js');
+const persistence = resolve(root, '.wrangler/state');
 const forwardedArgs = process.argv.slice(2);
 if (forwardedArgs[0] === '--') forwardedArgs.shift();
 
 const child = spawn(
   process.execPath,
-  [wrangler, 'dev', '--config', 'dist/server/wrangler.json', ...forwardedArgs],
+  [
+    wrangler,
+    'dev',
+    '--config',
+    'dist/server/wrangler.json',
+    '--persist-to',
+    persistence,
+    ...forwardedArgs,
+  ],
   {
     cwd: root,
     env: {
