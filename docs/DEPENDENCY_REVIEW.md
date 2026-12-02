@@ -1,5 +1,7 @@
 # 依赖检查记录
 
+2026-12-02 兼容性批次：Tailwind CSS 与 PostCSS 插件更新到 4.3.5，Vite 更新到 8.4.0，React 插件同步到 6.3.0。类型检查、438 项测试与覆盖率门槛、生产构建、客户端包体、本地生产预览和来源／隐私边界均按同一锁文件复核；许可证族没有新增，MIT 包版本组合由 126 变为 127。`lucide-react` 1.84.0 仍会让当前 vinext 跳过图标 barrel 优化，因此恢复已验证的 1.31.0，不用“构建能完成”掩盖兼容性退步。`oxlint` 1.96.0 移除了当前启用的 React Compiler 规则，也继续保持 1.76.0，待规则迁移独立处理。Node 类型与 TypeScript 的跨主版本更新不进入本批。
+
 2026-12-02 跨平台补充：Windows 本地把 Sharp 原生运行时报告为一个 `Apache-2.0 AND LGPL-3.0-or-later` 组合包，Linux CI 则把同一运行时拆成一个 Apache 包和一个 LGPL 包，导致旧版按许可证族直接计数的门禁在 Linux 上误报。检查现会先确认原生包恰好符合已复核的单包或双包结构，再归并为一个 Sharp 平台运行时；其余许可证族仍精确比较。修复后的 GitHub Quality 与 CodeQL 均通过，未通过放宽数量范围绕过新增许可。
 
 2026-12-02 再次追加：npm 新公告 GHSA-6jpm-p5cq-9q44 将 `terser >=5.0.0 <5.51.3` 标为中危 source map 源码内容泄漏风险。当前 React Server DOM／webpack、Vite 与 vinext 的 14 条路径共同解析到 5.51.2；已通过 `pnpm-workspace.yaml` 统一覆盖到修复版 5.51.3，并由公开门禁阻止静默回退。客户端成品原本就不发布 `.map` 文件，包体门禁现也会拒绝浏览器目录中的 source map 文件或引用；生产构建链仍按公告修复，不以现有输出恰好未暴露来代替依赖升级。
@@ -25,7 +27,7 @@
 - React Server DOM／webpack、Vite 与 vinext 构建链间接使用的 `terser` 统一锁定到 5.51.3，退出 GHSA-6jpm-p5cq-9q44 中危 source map 源码内容泄漏范围；公开门禁会阻止覆盖规则静默回退。
 - 移除未引用的 UI 脚手架运行时、样式合并工具与动画样式包；生产许可证组合和精确安装数量以当前锁文件及 `pnpm licenses list --prod` 为准，Sharp 的平台原生包按已复核结构归并后比较，重新审计仍未发现已知漏洞。
 - React、React DOM 与 React Server DOM 升级到 19.3.1。
-- vinext 升级到 1.4.7，Vite 更新到 8.3.5，并采用已完成同条件构建对照的 `@vitejs/plugin-rsc` 0.5.40；生产预览已验证 `next.config.ts` 响应头会真实下发。
+- vinext 升级到 1.4.7，Vite 更新到 8.4.0，并采用已完成同条件构建对照的 `@vitejs/plugin-rsc` 0.5.40；生产预览已验证 `next.config.ts` 响应头会真实下发。
 - 对已有兼容补丁的 `fast-uri`、`fflate`、`source-map-js` 和 PostCSS 统一锁定安全版本。
 
 ## 已退出当前依赖图
