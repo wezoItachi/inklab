@@ -1,6 +1,7 @@
 # Changelog
 
 - 2026-12-02：公开内容门禁新增 Git 索引类型检查，拒绝可能把检查范围引向工作区外的符号链接，以及未进入当前来源与许可证审计的子模块。
+- 2026-12-02：浏览器网络回归门禁不再放行无法静态确认目标的 `fetch`、`sendBeacon`、`EventSource` 或 `WebSocket`；Public Alpha 的浏览器请求继续限制为源码中明确可审计的同源接口。
 
 ## Unreleased
 

@@ -110,6 +110,14 @@ function containsActiveUrlScheme(value: string | null) {
   return Boolean(value && /^\s*(?:javascript|vbscript):/i.test(value));
 }
 
+function isStaticSameOriginTarget(value: string | null) {
+  return (
+    value !== null &&
+    !containsExternalUrl(value) &&
+    !containsActiveUrlScheme(value)
+  );
+}
+
 void test('browser network gate distinguishes external and same-origin targets', () => {
   assert.equal(containsExternalUrl('https://example.com/data.json'), true);
   assert.equal(containsExternalUrl('//example.com/socket'), true);
@@ -123,6 +131,14 @@ void test('browser network gate distinguishes external and same-origin targets',
   assert.equal(containsActiveUrlScheme('  VBSCRIPT:msgbox(1)'), true);
   assert.equal(containsActiveUrlScheme('/lab#analysis'), false);
   assert.equal(containsActiveUrlScheme(null), false);
+  assert.equal(isStaticSameOriginTarget('/api/salmon-schedule'), true);
+  assert.equal(isStaticSameOriginTarget('api/local.json'), true);
+  assert.equal(
+    isStaticSameOriginTarget('https://example.com/data.json'),
+    false,
+  );
+  assert.equal(isStaticSameOriginTarget('javascript:alert(1)'), false);
+  assert.equal(isStaticSameOriginTarget(null), false);
 });
 
 void test('user-facing source labels derive the current dataset version', () => {
@@ -412,27 +428,37 @@ void test('native controls and images preserve baseline markup contracts', () =>
       if (
         ts.isCallExpression(node) &&
         ts.isIdentifier(node.expression) &&
-        node.expression.text === 'fetch' &&
-        containsExternalUrl(getStaticText(node.arguments[0]))
-      )
-        problems.push(`${label}:${line} 浏览器 fetch 必须使用同源接口`);
+        node.expression.text === 'fetch'
+      ) {
+        const target = getStaticText(node.arguments[0]);
+        if (!isStaticSameOriginTarget(target))
+          problems.push(
+            `${label}:${line} 浏览器 fetch 必须使用可静态审计的同源接口`,
+          );
+      }
       if (
         ts.isCallExpression(node) &&
         ts.isPropertyAccessExpression(node.expression) &&
         node.expression.expression.getText(sourceFile) === 'navigator' &&
-        node.expression.name.text === 'sendBeacon' &&
-        containsExternalUrl(getStaticText(node.arguments[0]))
-      )
-        problems.push(`${label}:${line} 浏览器 sendBeacon 必须使用同源接口`);
+        node.expression.name.text === 'sendBeacon'
+      ) {
+        const target = getStaticText(node.arguments[0]);
+        if (!isStaticSameOriginTarget(target))
+          problems.push(
+            `${label}:${line} 浏览器 sendBeacon 必须使用可静态审计的同源接口`,
+          );
+      }
       if (
         ts.isNewExpression(node) &&
         ts.isIdentifier(node.expression) &&
-        ['EventSource', 'WebSocket'].includes(node.expression.text) &&
-        containsExternalUrl(getStaticText(node.arguments?.[0]))
-      )
-        problems.push(
-          `${label}:${line} 浏览器 ${node.expression.text} 必须使用同源接口`,
-        );
+        ['EventSource', 'WebSocket'].includes(node.expression.text)
+      ) {
+        const target = getStaticText(node.arguments?.[0]);
+        if (!isStaticSameOriginTarget(target))
+          problems.push(
+            `${label}:${line} 浏览器 ${node.expression.text} 必须使用可静态审计的同源接口`,
+          );
+      }
       ts.forEachChild(node, inspect);
     };
     inspect(sourceFile);
