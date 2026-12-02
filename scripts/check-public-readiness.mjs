@@ -252,16 +252,27 @@ const pnpmWorkspaceConfig = readFileSync('pnpm-workspace.yaml', 'utf8');
 if (
   projectNodeVersion !== '22.13.0' ||
   packageMetadata.engines?.node !== '>=22.13.0' ||
-  packageMetadata.packageManager !== 'pnpm@11.28.13' ||
+  packageMetadata.packageManager !== 'pnpm@11.29.0' ||
   !packageMetadata.devDependencies?.['@types/node']?.startsWith('22.')
 ) {
   failures.push(
-    '当前配置: .node-version、package.json engines、@types/node 与 packageManager 必须保持 Node 22.13.0 最低线和 pnpm 11.28.13',
+    '当前配置: .node-version、package.json engines、@types/node 与 packageManager 必须保持 Node 22.13.0 最低线和 pnpm 11.29.0',
   );
 }
 if (!/^store-dir=\.\.\/\.pnpm-store$/m.test(npmConfig)) {
   failures.push(
     '当前配置: pnpm store 必须继续固定在工作区 .pnpm-store，不得回退到磁盘根目录',
+  );
+}
+const weakenedPnpmPolicies = [
+  /^\s*minimumReleaseAge:\s*0\s*$/m,
+  /^\s*blockExoticSubdeps:\s*false\s*$/m,
+  /^\s*strictDepBuilds:\s*false\s*$/m,
+  /^\s*dangerouslyAllowAllBuilds:\s*true\s*$/m,
+];
+if (weakenedPnpmPolicies.some((pattern) => pattern.test(pnpmWorkspaceConfig))) {
+  failures.push(
+    '当前配置: 不得关闭 pnpm 11 的最小发布年龄、特殊依赖或构建脚本默认保护',
   );
 }
 if (!/^\s{2}ws:\s+8\.23\.0\s*$/m.test(pnpmWorkspaceConfig)) {
@@ -287,11 +298,9 @@ if (
 const qualityWorkflow = readFileSync('.github/workflows/quality.yml', 'utf8');
 if (
   !/node-version:\s*22\b/.test(qualityWorkflow) ||
-  !/version:\s*11\.28\.13\b/.test(qualityWorkflow)
+  !/version:\s*11\.29\.0\b/.test(qualityWorkflow)
 ) {
-  failures.push(
-    '当前配置: Quality 工作流必须继续使用 Node 22 与 pnpm 11.28.13',
-  );
+  failures.push('当前配置: Quality 工作流必须继续使用 Node 22 与 pnpm 11.29.0');
 }
 if (!/run:\s*pnpm check:licenses\b/.test(qualityWorkflow)) {
   failures.push('当前配置: Quality 工作流必须核对生产依赖许可证清单');

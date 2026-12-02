@@ -4,7 +4,7 @@
   "description": "Splatoon 3 配装研究与操作实验工具",
   "license": "AGPL-3.0-only",
   "private": true,
-  "packageManager": "pnpm@11.28.13",
+  "packageManager": "pnpm@11.29.0",
   "author": "wezoItachi",
   "repository": {
     "type": "git",
