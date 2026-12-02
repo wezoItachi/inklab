@@ -92,6 +92,14 @@ void test('PNG encoding resolves, rejects null output, and times out safely', as
     canvasToPngBlob({ toBlob: () => undefined }, 1),
     /PNG encoding timeout/,
   );
+  await assert.rejects(
+    canvasToPngBlob({
+      toBlob: () => {
+        throw new Error('encoder unavailable');
+      },
+    }),
+    /encoder unavailable/,
+  );
 });
 
 void test('font readiness never blocks a local export indefinitely', async () => {
@@ -165,7 +173,9 @@ void test('complete PNG export remains usable when every optional image falls ba
       naturalHeight = 50;
 
       decode() {
-        return Promise.resolve();
+        return this.src.includes('fail')
+          ? Promise.reject(new Error('decode failed'))
+          : Promise.resolve();
       }
     },
   });
@@ -175,7 +185,7 @@ void test('complete PNG export remains usable when every optional image falls ba
       title: 'N-ZAP89: 实验配装',
       author: '',
       tags: ['机动', '续航', '前线', '雨帘', '额外'],
-      note: '所有图片失败时仍应导出可辨认的文字卡片。',
+      note: '所有图片失败时仍应导出可辨认的文字卡片。'.repeat(80),
       dataVersion: '12.0.0',
       weapon: {
         name: 'N-ZAP89',
@@ -222,7 +232,7 @@ void test('complete PNG export remains usable when every optional image falls ba
         ap: 3,
         iconUrl: '/ability.png',
       })),
-      totals: [{ short: '游速', ap: 36, iconUrl: '/ability.png' }],
+      totals: [{ short: '游速', ap: 36, iconUrl: '/fail.png' }],
     });
 
     assert.equal(clicked, 2);
