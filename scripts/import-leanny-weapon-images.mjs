@@ -104,7 +104,9 @@ async function promoteAsset(relativePath, stageRoot) {
   const normalizedPath = relativePath.replace(/^\//, '');
   const source = path.join(stageRoot, normalizedPath);
   const destination = path.join(projectRoot, 'public', normalizedPath);
-  const temporaryDestination = `${destination}.inklab-import`;
+  const temporaryDestination = `${destination}.${path.basename(
+    stageRoot,
+  )}.inklab-import`;
   await mkdir(path.dirname(destination), { recursive: true });
   try {
     await copyFile(source, temporaryDestination);
@@ -175,7 +177,9 @@ try {
     projectRoot,
     `database/weapon-image-assets.v${gameVersion}.json`,
   );
-  const temporaryManifestPath = `${manifestPath}.inklab-import`;
+  const temporaryManifestPath = `${manifestPath}.${path.basename(
+    stageRoot,
+  )}.inklab-import`;
   try {
     await writeFile(
       temporaryManifestPath,
