@@ -2,6 +2,7 @@ import { createHash } from 'node:crypto';
 import { mkdir, readFile, writeFile } from 'node:fs/promises';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
+import { validatePngAsset } from './png-validation.mjs';
 
 const projectRoot = path.resolve(
   path.dirname(fileURLToPath(import.meta.url)),
@@ -13,7 +14,6 @@ const checkedAt = '2026-11-20';
 const sourceBaseUrl = 'https://leanny.github.io/splat3';
 const assetTimeoutMs = 15_000;
 const maxAssetBytes = 5 * 1024 * 1024;
-const pngSignature = Buffer.from([137, 80, 78, 71, 13, 10, 26, 10]);
 
 async function readJson(relativePath) {
   return JSON.parse(
@@ -71,11 +71,11 @@ async function importAsset(request) {
   const bytes = Buffer.from(await response.arrayBuffer());
   if (bytes.byteLength > maxAssetBytes)
     throw new Error(`Asset exceeds ${maxAssetBytes} bytes: ${sourceUrl}`);
-  if (
-    bytes.byteLength < pngSignature.byteLength ||
-    !bytes.subarray(0, pngSignature.byteLength).equals(pngSignature)
-  )
-    throw new Error(`Invalid PNG signature: ${sourceUrl}`);
+  try {
+    validatePngAsset(bytes);
+  } catch (error) {
+    throw new Error(`${error.message}: ${sourceUrl}`);
+  }
   const relativePath = `assets/weapons/${request.kind}/${request.id}.png`;
   const destination = path.join(projectRoot, 'public', relativePath);
   await mkdir(path.dirname(destination), { recursive: true });

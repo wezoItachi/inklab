@@ -2,6 +2,7 @@ import assert from 'node:assert/strict';
 import { createHash } from 'node:crypto';
 import { readFile, readdir } from 'node:fs/promises';
 import test from 'node:test';
+import { validatePngAsset } from '../scripts/png-validation.mjs';
 import { weaponCatalogDatabases } from './weapon-catalog.ts';
 import {
   getMainWeaponAssetUrl,
@@ -74,7 +75,7 @@ void test('weapon image manifest covers the complete battle catalog', () => {
   }
 });
 
-void test('every weapon image matches its recorded path, size, and sha256', async () => {
+void test('every weapon image matches its recorded path, size, hash, and safe dimensions', async () => {
   for (const asset of manifest.assets) {
     const bytes = await readFile(
       new URL(`../public${asset.relativePath}`, import.meta.url),
@@ -85,6 +86,7 @@ void test('every weapon image matches its recorded path, size, and sha256', asyn
       [0x89, 0x50, 0x4e, 0x47, 0x0d, 0x0a, 0x1a, 0x0a],
       `${asset.relativePath} must remain a PNG file`,
     );
+    validatePngAsset(bytes);
     assert.equal(
       createHash('sha256').update(bytes).digest('hex'),
       asset.sha256,
