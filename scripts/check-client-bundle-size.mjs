@@ -82,9 +82,9 @@ const cssGzipBytes = gzipSync(cssSource).byteLength;
 console.log(
   `页面样式：${(cssRawBytes / 1000).toFixed(1)} kB，gzip ${(cssGzipBytes / 1000).toFixed(1)} kB。`,
 );
-if (cssRawBytes > 180_000 || cssGzipBytes > 32_000) {
+if (cssRawBytes > 150_000 || cssGzipBytes > 28_000) {
   throw new Error(
-    '页面样式超过 180 kB／gzip 32 kB 预算，请检查是否重复引入样式或未拆除遗留规则。',
+    '页面样式超过 150 kB／gzip 28 kB 预算，请检查是否重复引入样式、重新启用未使用工具类或未拆除遗留规则。',
   );
 }
 

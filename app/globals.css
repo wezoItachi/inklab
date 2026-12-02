@@ -1,4 +1,4 @@
-@import 'tailwindcss';
+@import 'tailwindcss' source(none);
 :root {
   --ink: #202027;
   --paper: #f5f3ee;

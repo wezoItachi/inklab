@@ -32,6 +32,11 @@ function contrastRatio(foreground: string, background: string) {
   );
 }
 
+void test('custom laboratory styles do not auto-generate unused utility classes', () => {
+  const stylesheet = readFileSync('app/globals.css', 'utf8');
+  assert.match(stylesheet, /^@import 'tailwindcss' source\(none\);/);
+});
+
 void test('every referenced CSS custom property is declared', () => {
   const stylesheet = readFileSync('app/globals.css', 'utf8');
   const declared = new Set(
