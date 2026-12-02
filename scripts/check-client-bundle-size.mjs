@@ -3,6 +3,7 @@ import { readdirSync, readFileSync } from 'node:fs';
 import { join } from 'node:path';
 
 const clientDirectory = join('dist', 'client');
+const serverDirectory = join('dist', 'server');
 const manifestPath = join('dist', 'client', '.vite', 'manifest.json');
 const manifest = JSON.parse(readFileSync(manifestPath, 'utf8'));
 
@@ -14,6 +15,27 @@ function collectFiles(directory) {
 }
 
 const clientFiles = collectFiles(clientDirectory);
+const auditableOutputFiles = [
+  ...clientFiles,
+  ...collectFiles(serverDirectory),
+].filter((file) => /\.(?:css|html|js|json|map|txt|webmanifest)$/.test(file));
+const privateOutputPatterns = [
+  ['本机工作区路径', /CodexWorkspace/i],
+  ['Windows 用户目录', /[A-Z]:[\\/]Users[\\/]/i],
+  ['本地文件地址', /file:\/\//i],
+  ['GitHub 访问令牌', /gh[pousr]_[A-Za-z0-9]{20,}/],
+  ['AWS 访问密钥', /AKIA[0-9A-Z]{16}/],
+  ['私钥正文', /-----BEGIN (?:EC |OPENSSH |RSA )?PRIVATE KEY-----/],
+];
+for (const file of auditableOutputFiles) {
+  const content = readFileSync(file, 'utf8');
+  const exposed = privateOutputPatterns.find(([, pattern]) =>
+    pattern.test(content),
+  );
+  if (exposed) throw new Error(`浏览器产物泄露${exposed[0]}：${file}`);
+}
+console.log('客户端与服务端文本产物未包含本机路径、访问令牌或私钥正文。');
+
 const publicSourceMaps = clientFiles.filter((file) => file.endsWith('.map'));
 if (publicSourceMaps.length) {
   throw new Error(
