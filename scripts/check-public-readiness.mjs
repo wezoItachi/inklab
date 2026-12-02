@@ -347,14 +347,29 @@ for (const group of [
     );
   }
 }
-if (
-  !/ignore:[\s\S]*?dependency-name:\s*["']?@types\/node["']?[\s\S]*?update-types:[\s\S]*?- version-update:semver-major/.test(
-    dependabotConfig,
-  )
-) {
-  failures.push(
-    '当前配置: Dependabot 必须忽略 @types/node 的跨主版本更新，Node 基线升级需要与运行时和 CI 一并评审',
+for (const dependency of ['@types/node', 'typescript']) {
+  const escapedDependency = dependency.replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
+  const majorIgnore = new RegExp(
+    `ignore:[\\s\\S]*?dependency-name:\\s*["']?${escapedDependency}["']?[\\s\\S]*?update-types:[\\s\\S]*?- version-update:semver-major`,
   );
+  if (!majorIgnore.test(dependabotConfig)) {
+    failures.push(
+      `当前配置: Dependabot 必须忽略 ${dependency} 的跨主版本更新，运行时与类型基线升级需要独立评审`,
+    );
+  }
+}
+for (const [dependency, version] of [
+  ['lucide-react', '1.84.0'],
+  ['oxlint', '1.96.0'],
+]) {
+  const exactIgnore = new RegExp(
+    `dependency-name:\\s*["']?${dependency}["']?[\\s\\S]*?versions:\\s*\\r?\\n\\s*-\\s*["']${version.replace(/\\./g, '\\\\.')}["']`,
+  );
+  if (!exactIgnore.test(dependabotConfig)) {
+    failures.push(
+      `当前配置: Dependabot 必须精确隔离已复现不兼容的 ${dependency} ${version}，且不能隐藏所有后续版本`,
+    );
+  }
 }
 
 for (const workflowFile of [

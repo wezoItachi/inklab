@@ -25,6 +25,17 @@ updates:
       - dependency-name: '@types/node'
         update-types:
           - version-update:semver-major
+      - dependency-name: 'typescript'
+        update-types:
+          - version-update:semver-major
+      # Keep the two currently verified compatibility holds narrow: later
+      # releases should be proposed again instead of being hidden forever.
+      - dependency-name: 'lucide-react'
+        versions:
+          - '1.84.0'
+      - dependency-name: 'oxlint'
+        versions:
+          - '1.96.0'
 
   - package-ecosystem: github-actions
     directory: /
