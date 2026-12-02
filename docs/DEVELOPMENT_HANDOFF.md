@@ -38,7 +38,7 @@
 
 ## 继续开发前的检查顺序
 
-使用 `.node-version` 声明的 Node.js 22.13.0 最低版本和 `package.json` 声明的 pnpm 11.19.0；CI 在 Node 22 主版本的最新可用补丁上复核。
+使用 `.node-version` 声明的 Node.js 22.13.0 最低版本和 `package.json` 声明的 pnpm 11.28.13；CI 在 Node 22 主版本的最新可用补丁上复核。
 
 ```bash
 pnpm install --frozen-lockfile
