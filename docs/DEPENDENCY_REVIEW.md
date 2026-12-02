@@ -12,7 +12,7 @@ Dependabot 只忽略上述两个已经复现问题的准确版本，并继续允
 
 2026-12-02 追加安全复核：npm 新公告 GHSA-37g9-w4hg-h9qr 将 `ws >=8.0.0 <8.23.0` 标为高危内存耗尽风险。当前 Cloudflare Vite 插件与两条 Miniflare 链分别解析到 8.21.0／8.22.0；在上游尚未发布新的直接版本时，已通过 `pnpm-workspace.yaml` 把传递依赖统一覆盖到 8.23.0。`pnpm why ws` 只剩一个 8.23.0 实例，完整 `pnpm audit` 恢复为 `No known vulnerabilities found`。该依赖只用于开发／构建工具链，不进入浏览器包，但仍按高危公告处理。
 
-2026-12-02 补充：再次核对 npm 注册表，只合并 `@cloudflare/workers-types` 5.20261129.1、`@vitejs/plugin-rsc` 0.5.40、`oxfmt` 0.81.0 与 `wrangler` 4.169.1 四项兼容补丁。完整发布门禁、生产预览、包体边界和 Git 历史公开检查均通过，`pnpm audit --prod --audit-level moderate` 仍未发现已知漏洞。Tailwind、Vite、TypeScript、Node 类型及 React 插件的跨版本更新继续留给独立兼容性批次；`lucide-react` 继续保留已验证的 1.31.0。
+2026-12-02 补充：再次核对 npm 注册表，合并 `@cloudflare/workers-types` 5.20261129.1、`@vitejs/plugin-rsc` 0.5.40、`oxfmt` 0.81.0、`wrangler` 4.169.1，以及同主版本的 `@types/node` 22.20.7。完整发布门禁、生产预览、包体边界和 Git 历史公开检查均通过，`pnpm audit --prod --audit-level moderate` 仍未发现已知漏洞。Tailwind、Vite、TypeScript、Node 类型及 React 插件的跨主版本更新继续留给独立兼容性批次；`lucide-react` 继续保留已验证的 1.31.0。
 
 2026-11-29 补充：生产依赖更新检查只发现 `lucide-react` 落后。试升 1.82.0 后，当前 vinext 无法解析其部分 barrel 导出，虽能完成构建，但转换模块从约 300 个增加到 2400 多个并产生大量跳过优化警告，因此恢复 1.31.0。现有版本重新审计无已知漏洞，许可证为 ISC；待 vinext 导入优化兼容后再单独升级。
 
