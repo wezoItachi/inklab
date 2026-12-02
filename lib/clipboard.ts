@@ -26,9 +26,13 @@ async function writeClipboardWithTimeout(
 }
 
 function browserClipboard(): ClipboardWriter | null {
-  return typeof navigator === 'undefined'
-    ? null
-    : (navigator.clipboard ?? null);
+  try {
+    return typeof navigator === 'undefined'
+      ? null
+      : (navigator.clipboard ?? null);
+  } catch {
+    return null;
+  }
 }
 
 function legacyCopyText(text: string) {
@@ -68,8 +72,13 @@ function legacyCopyText(text: string) {
 }
 
 async function performCopyText(text: string, options: CopyTextOptions = {}) {
-  const clipboard =
-    'clipboard' in options ? options.clipboard : browserClipboard();
+  let clipboard: ClipboardWriter | null = null;
+  try {
+    clipboard =
+      'clipboard' in options ? (options.clipboard ?? null) : browserClipboard();
+  } catch {
+    // Capability access can throw in restricted or hostile embedded browsers.
+  }
   if (clipboard) {
     try {
       await writeClipboardWithTimeout(

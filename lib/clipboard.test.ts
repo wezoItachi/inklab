@@ -124,23 +124,41 @@ void test('copy failure remains explicit when no method succeeds', async () => {
   );
 });
 
-void test('one rejected operation cannot poison the shared copy queue', async () => {
-  const hostileOptions = Object.defineProperty({}, 'clipboard', {
+void test('clipboard capability access failures fall back without poisoning the queue', async () => {
+  const navigatorDescriptor = Object.getOwnPropertyDescriptor(
+    globalThis,
+    'navigator',
+  );
+  const hostileOptions = Object.defineProperty(
+    {
+      fallback: (text: string) => text === 'recovered',
+    },
+    'clipboard',
+    {
+      get() {
+        throw new Error('clipboard discovery failed');
+      },
+    },
+  );
+  assert.equal(await copyTextToClipboard('recovered', hostileOptions), true);
+  Object.defineProperty(globalThis, 'navigator', {
+    configurable: true,
     get() {
-      throw new Error('clipboard discovery failed');
+      throw new Error('navigator blocked');
     },
   });
-  await assert.rejects(
-    copyTextToClipboard('broken', hostileOptions),
-    /clipboard discovery failed/,
-  );
-  assert.equal(
-    await copyTextToClipboard('recovered', {
-      clipboard: null,
-      fallback: (text) => text === 'recovered',
-    }),
-    true,
-  );
+  try {
+    assert.equal(
+      await copyTextToClipboard('next', {
+        fallback: (text) => text === 'next',
+      }),
+      true,
+    );
+  } finally {
+    if (navigatorDescriptor)
+      Object.defineProperty(globalThis, 'navigator', navigatorDescriptor);
+    else Reflect.deleteProperty(globalThis, 'navigator');
+  }
 });
 
 void test('legacy copy exceptions remain explicit and restore the active element', async () => {
