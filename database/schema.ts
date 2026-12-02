@@ -158,7 +158,7 @@ function validateUniqueIds(
 ): void {
   const ids = new Set<string>();
   for (const record of records) {
-    if (!record.id || ids.has(record.id))
+    if (!/^[a-z0-9]+(?:[.-][a-z0-9]+)*$/.test(record.id) || ids.has(record.id))
       throw new Error(`Invalid or duplicate ${label} id: ${record.id}`);
     ids.add(record.id);
   }

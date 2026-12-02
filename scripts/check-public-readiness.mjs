@@ -532,7 +532,7 @@ for (const pattern of [
   /declaredSize > maxAssetBytes/,
   /bytes\.byteLength > maxAssetBytes/,
   /validatePngAsset\(bytes\)/,
-  /\^\[a-z0-9-\]\+\$/,
+  /\^\[a-z0-9\]\+\(\?:\[\.-\]\[a-z0-9\]\+\)\*\$/,
   /\^\[A-Za-z0-9_\]\+\$/,
 ]) {
   if (!pattern.test(weaponImageImporter)) {

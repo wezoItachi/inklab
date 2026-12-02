@@ -619,6 +619,21 @@ void test('database validation rejects impossible numeric values', () => {
 });
 
 void test('database validation rejects unsafe upstream asset identifiers', () => {
+  const invalidLocalIds = structuredClone(
+    mainWeaponDocument,
+  ) as MainWeaponDatabase;
+  invalidLocalIds.weapons[0].id = '../unexpected';
+  assert.throws(
+    () =>
+      validateGameDatabase(
+        invalidLocalIds,
+        subWeaponDocument as SubWeaponDatabase,
+        specialWeaponDocument as SpecialWeaponDatabase,
+        weaponKitDocument as WeaponKitDatabase,
+      ),
+    /Invalid or duplicate weapon id/,
+  );
+
   const invalidWeapons = structuredClone(
     mainWeaponDocument,
   ) as MainWeaponDatabase;

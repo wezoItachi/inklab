@@ -62,7 +62,7 @@ const requests = [
 ];
 
 async function importAsset(request, stageRoot) {
-  if (!/^[a-z0-9-]+$/.test(request.id))
+  if (!/^[a-z0-9]+(?:[.-][a-z0-9]+)*$/.test(request.id))
     throw new Error(`Unsafe local asset id: ${request.id}`);
   if (!/^[A-Za-z0-9_]+$/.test(String(request.upstreamId)))
     throw new Error(`Unsafe upstream asset id: ${request.upstreamId}`);
