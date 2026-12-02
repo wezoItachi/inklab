@@ -337,6 +337,7 @@ try {
 
   const manifestResponse = await waitForResponse('/site.webmanifest');
   assertNoApplicationCookies(manifestResponse, '站点清单');
+  assertStaticAssetSecurityHeaders(manifestResponse, '站点清单');
   const manifestContentType = manifestResponse.headers.get('content-type');
   if (
     !manifestContentType ||
@@ -366,6 +367,8 @@ try {
   }
 
   const robots = await waitForResponse('/robots.txt');
+  assertNoApplicationCookies(robots, '搜索引擎规则');
+  assertStaticAssetSecurityHeaders(robots, '搜索引擎规则');
   const robotsBody = await robots.text();
   if (
     !robots.ok ||
@@ -374,6 +377,20 @@ try {
     !robotsBody.includes('Disallow: /api/')
   ) {
     throw new Error(`搜索引擎规则无效：${robots.status} ${robotsBody}`);
+  }
+
+  const favicon = await waitForResponse('/favicon.svg');
+  assertNoApplicationCookies(favicon, '站点图标');
+  assertStaticAssetSecurityHeaders(favicon, '站点图标');
+  if (
+    !favicon.ok ||
+    !/^image\/svg\+xml(?:\s*;|$)/i.test(
+      favicon.headers.get('content-type') ?? '',
+    )
+  ) {
+    throw new Error(
+      `站点图标响应无效：${favicon.status} ${favicon.headers.get('content-type') ?? '缺失类型'}`,
+    );
   }
 
   const health = await waitForResponse('/api/health');
