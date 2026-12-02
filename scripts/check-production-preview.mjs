@@ -282,28 +282,36 @@ try {
 
   if (weaponAssetManifest.gameVersion !== databaseManifest.gameVersion)
     throw new Error('武器图片清单版本与当前参数数据集不一致。');
-  for (const kind of ['main', 'sub', 'special']) {
-    const asset = weaponAssetManifest.assets.find(
-      (candidate) => candidate.kind === kind,
+  const weaponAssetConcurrency = 16;
+  for (
+    let offset = 0;
+    offset < weaponAssetManifest.assets.length;
+    offset += weaponAssetConcurrency
+  ) {
+    await Promise.all(
+      weaponAssetManifest.assets
+        .slice(offset, offset + weaponAssetConcurrency)
+        .map(async (asset) => {
+          const label = `${asset.kind} 武器图片 ${asset.id}`;
+          const assetResponse = await waitForResponse(asset.relativePath);
+          if (!assetResponse.ok)
+            throw new Error(`${label} 返回 ${assetResponse.status}。`);
+          assertNoApplicationCookies(assetResponse, label);
+          assertStaticAssetSecurityHeaders(assetResponse, label);
+          assertPublicAssetCaching(assetResponse, label);
+          const contentType = assetResponse.headers.get('content-type');
+          if (!contentType || !/^image\/png(?:\s*;|$)/i.test(contentType))
+            throw new Error(
+              `${label} Content-Type 无效：${contentType ?? '缺失'}`,
+            );
+          const bytes = Buffer.from(await assetResponse.arrayBuffer());
+          if (bytes.byteLength !== asset.byteLength)
+            throw new Error(`${label} 生产字节数与来源清单不一致。`);
+          const digest = createHash('sha256').update(bytes).digest('hex');
+          if (digest !== asset.sha256)
+            throw new Error(`${label} 生产哈希与来源清单不一致。`);
+        }),
     );
-    if (!asset) throw new Error(`武器图片清单缺少 ${kind} 样本。`);
-    const assetResponse = await waitForResponse(asset.relativePath);
-    if (!assetResponse.ok)
-      throw new Error(`${kind} 武器图片返回 ${assetResponse.status}。`);
-    assertNoApplicationCookies(assetResponse, `${kind} 武器图片`);
-    assertStaticAssetSecurityHeaders(assetResponse, `${kind} 武器图片`);
-    assertPublicAssetCaching(assetResponse, `${kind} 武器图片`);
-    const contentType = assetResponse.headers.get('content-type');
-    if (!contentType || !/^image\/png(?:\s*;|$)/i.test(contentType))
-      throw new Error(
-        `${kind} 武器图片 Content-Type 无效：${contentType ?? '缺失'}`,
-      );
-    const bytes = Buffer.from(await assetResponse.arrayBuffer());
-    if (bytes.byteLength !== asset.byteLength)
-      throw new Error(`${kind} 武器图片生产字节数与来源清单不一致。`);
-    const digest = createHash('sha256').update(bytes).digest('hex');
-    if (digest !== asset.sha256)
-      throw new Error(`${kind} 武器图片生产哈希与来源清单不一致。`);
   }
   for (const asset of abilityAssetManifest.assets) {
     const assetResponse = await waitForResponse(
