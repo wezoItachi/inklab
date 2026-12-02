@@ -127,6 +127,34 @@ function assertNoApplicationCookies(response, label) {
   }
 }
 
+function assertStaticAssetSecurityHeaders(response, label) {
+  for (const [name, expected] of [
+    ['cross-origin-resource-policy', 'same-origin'],
+    ['x-content-type-options', 'nosniff'],
+  ]) {
+    const actual = response.headers.get(name);
+    if (actual !== expected) {
+      throw new Error(`${label} ${name} 响应头不匹配：${actual ?? '缺失'}`);
+    }
+  }
+}
+
+function assertPublicAssetCaching(response, label) {
+  const expected = 'public, max-age=86400, stale-while-revalidate=604800';
+  const actual = response.headers.get('cache-control');
+  if (actual !== expected) {
+    throw new Error(`${label} Cache-Control 不匹配：${actual ?? '缺失'}`);
+  }
+}
+
+function assertHashedAssetCaching(response, label) {
+  const expected = 'public, max-age=31536000, immutable';
+  const actual = response.headers.get('cache-control');
+  if (actual !== expected) {
+    throw new Error(`${label} Cache-Control 不匹配：${actual ?? '缺失'}`);
+  }
+}
+
 let output = '';
 const preview = spawn(
   process.execPath,
@@ -232,6 +260,16 @@ try {
     }
   }
   assertNoThirdPartyEmbeddedResources(pageBody);
+  const hashedAssetPath = pageBody.match(
+    /(?:href|src)="(\/_next\/static\/[^"?]+\.(?:css|js))"/i,
+  )?.[1];
+  if (!hashedAssetPath) throw new Error('首页缺少内容哈希静态资源入口。');
+  const hashedAsset = await waitForResponse(hashedAssetPath);
+  if (!hashedAsset.ok)
+    throw new Error(`内容哈希静态资源返回 ${hashedAsset.status}。`);
+  assertNoApplicationCookies(hashedAsset, '内容哈希静态资源');
+  assertStaticAssetSecurityHeaders(hashedAsset, '内容哈希静态资源');
+  assertHashedAssetCaching(hashedAsset, '内容哈希静态资源');
   assertNoThirdPartyStyleResources(resolve(root, 'dist', 'client'));
   if (
     /<link\s+rel="preload"\s+as="image"\s+href="\/assets\/abilities\//i.test(
@@ -253,6 +291,8 @@ try {
     if (!assetResponse.ok)
       throw new Error(`${kind} 武器图片返回 ${assetResponse.status}。`);
     assertNoApplicationCookies(assetResponse, `${kind} 武器图片`);
+    assertStaticAssetSecurityHeaders(assetResponse, `${kind} 武器图片`);
+    assertPublicAssetCaching(assetResponse, `${kind} 武器图片`);
     const contentType = assetResponse.headers.get('content-type');
     if (!contentType || !/^image\/png(?:\s*;|$)/i.test(contentType))
       throw new Error(
@@ -272,6 +312,8 @@ try {
     if (!assetResponse.ok)
       throw new Error(`能力图标 ${asset.file} 返回 ${assetResponse.status}。`);
     assertNoApplicationCookies(assetResponse, `能力图标 ${asset.file}`);
+    assertStaticAssetSecurityHeaders(assetResponse, `能力图标 ${asset.file}`);
+    assertPublicAssetCaching(assetResponse, `能力图标 ${asset.file}`);
     const contentType = assetResponse.headers.get('content-type');
     if (!contentType || !/^image\/avif(?:\s*;|$)/i.test(contentType))
       throw new Error(
