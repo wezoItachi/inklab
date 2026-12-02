@@ -616,6 +616,7 @@ for (const pattern of [
   /width \* height > maxPixels/,
   /bytesEqualAt\(bytes, idatType, typeOffset\)/,
   /bytesEqualAt\(bytes, iendType, typeOffset\)/,
+  /rejectedMetadataChunkTypes\.has\(chunkType\)/,
   /chunkEnd !== bytes\.byteLength/,
   /calculatePngCrc\(bytes, typeOffset, dataEnd\)/,
 ]) {

@@ -2,6 +2,14 @@ const pngSignature = Uint8Array.from([137, 80, 78, 71, 13, 10, 26, 10]);
 const ihdrType = Uint8Array.from([73, 72, 68, 82]);
 const idatType = Uint8Array.from([73, 68, 65, 84]);
 const iendType = Uint8Array.from([73, 69, 78, 68]);
+const rejectedMetadataChunkTypes = new Set([
+  'eXIf',
+  'iCCP',
+  'iTXt',
+  'tEXt',
+  'tIME',
+  'zTXt',
+]);
 const crcTable = Uint32Array.from({ length: 256 }, (_, value) => {
   let crc = value;
   for (let bit = 0; bit < 8; bit += 1)
@@ -77,6 +85,14 @@ export function validatePngAsset(
       })
     )
       throw new Error('Invalid PNG chunk type');
+    const chunkType = String.fromCharCode(
+      bytes[typeOffset],
+      bytes[typeOffset + 1],
+      bytes[typeOffset + 2],
+      bytes[typeOffset + 3],
+    );
+    if (rejectedMetadataChunkTypes.has(chunkType))
+      throw new Error(`PNG metadata chunk is not allowed: ${chunkType}`);
     if (calculatePngCrc(bytes, typeOffset, dataEnd) !== view.getUint32(dataEnd))
       throw new Error('Invalid PNG chunk CRC');
     if (offset === 8) {

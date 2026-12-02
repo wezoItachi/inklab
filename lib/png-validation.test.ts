@@ -31,6 +31,19 @@ function minimalPng(width: number, height: number) {
   return bytes;
 }
 
+function pngWithChunk(type: string, data: Uint8Array) {
+  const base = minimalPng(64, 64);
+  const bytes = new Uint8Array(base.byteLength + 12 + data.byteLength);
+  bytes.set(base.subarray(0, 33));
+  const view = new DataView(bytes.buffer);
+  view.setUint32(33, data.byteLength);
+  bytes.set(Buffer.from(type, 'ascii'), 37);
+  bytes.set(data, 41);
+  writeChunkCrc(bytes, 37, data.byteLength);
+  bytes.set(base.subarray(33), 45 + data.byteLength);
+  return bytes;
+}
+
 void test('PNG CRC implementation preserves the standard IEND checksum', () => {
   assert.equal(
     calculatePngCrc(Uint8Array.from([73, 69, 78, 68]), 0, 4),
@@ -81,13 +94,22 @@ void test('weapon image import rejects truncated or trailing PNG chunks', () => 
   writeChunkCrc(missingIend, 49, 0);
   assert.throws(() => validatePngAsset(missingIend), /IEND/);
   const missingIdat = minimalPng(64, 64);
-  missingIdat[37] = 116;
-  missingIdat[38] = 69;
-  missingIdat[39] = 88;
-  missingIdat[40] = 116;
+  missingIdat[37] = 97;
+  missingIdat[38] = 66;
+  missingIdat[39] = 67;
+  missingIdat[40] = 68;
   writeChunkCrc(missingIdat, 37, 0);
   assert.throws(() => validatePngAsset(missingIdat), /IEND/);
   const trailing = new Uint8Array(58);
   trailing.set(minimalPng(64, 64));
   assert.throws(() => validatePngAsset(trailing), /IEND/);
+});
+
+void test('weapon image import rejects embedded public metadata', () => {
+  for (const type of ['eXIf', 'iCCP', 'iTXt', 'tEXt', 'tIME', 'zTXt']) {
+    assert.throws(
+      () => validatePngAsset(pngWithChunk(type, Uint8Array.from([1, 2, 3]))),
+      new RegExp(`metadata chunk is not allowed: ${type}`),
+    );
+  }
 });
