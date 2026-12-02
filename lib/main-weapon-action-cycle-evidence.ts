@@ -26,6 +26,15 @@ function verifiedNumber(
     : null;
 }
 
+function isPending(
+  parameters: readonly MainWeaponParameterField[],
+  key: ActionCycleEvidence['key'],
+) {
+  return parameters.some(
+    (parameter) => parameter.key === key && parameter.status === 'pending',
+  );
+}
+
 export function getMainWeaponActionCycleEvidence(
   record: MainWeaponParameterRecord,
   family: WeaponFamily,
@@ -39,44 +48,54 @@ export function getMainWeaponActionCycleEvidence(
       record.parameters,
       'verticalSwingPhaseFrames',
     );
-    return [
-      {
-        key: 'horizontalSwingFrames',
-        label: '横挥连续周期',
-        definition:
-          '连续横挥时，第 N 次主要墨滴释放帧到第 N+1 次同一释放帧的间隔。',
-        inputProtocol:
-          '站立、平地、持续保持最快合法横挥输入，至少记录 10 个连续周期。',
-        excluded: '首次按键前等待、转向、跳跃、竖挥、潜墨取消和墨水回复。',
-        sourcePrimitive:
-          horizontalPhase === null
-            ? null
-            : {
-                label: '横挥内部阶段',
-                value: horizontalPhase,
-                unit: '帧',
-              },
-      },
-      {
-        key: 'verticalSwingFrames',
-        label: '竖挥连续周期',
-        definition:
-          '连续竖挥时，第 N 次主要墨滴释放帧到第 N+1 次同一释放帧的间隔。',
-        inputProtocol:
-          '站立、平地、持续保持最快合法竖挥输入，至少记录 10 个连续周期。',
-        excluded: '首次跳跃过程、落地硬直、横挥、潜墨取消和墨水回复。',
-        sourcePrimitive:
-          verticalPhase === null
-            ? null
-            : {
-                label: '竖挥内部阶段',
-                value: verticalPhase,
-                unit: '帧',
-              },
-      },
+    const entries: (ActionCycleEvidence | null)[] = [
+      isPending(record.parameters, 'horizontalSwingFrames')
+        ? {
+            key: 'horizontalSwingFrames',
+            label: '横挥连续周期',
+            definition:
+              '连续横挥时，第 N 次主要墨滴释放帧到第 N+1 次同一释放帧的间隔。',
+            inputProtocol:
+              '站立、平地、持续保持最快合法横挥输入，至少记录 10 个连续周期。',
+            excluded: '首次按键前等待、转向、跳跃、竖挥、潜墨取消和墨水回复。',
+            sourcePrimitive:
+              horizontalPhase === null
+                ? null
+                : {
+                    label: '横挥内部阶段',
+                    value: horizontalPhase,
+                    unit: '帧',
+                  },
+          }
+        : null,
+      isPending(record.parameters, 'verticalSwingFrames')
+        ? {
+            key: 'verticalSwingFrames',
+            label: '竖挥连续周期',
+            definition:
+              '连续竖挥时，第 N 次主要墨滴释放帧到第 N+1 次同一释放帧的间隔。',
+            inputProtocol:
+              '站立、平地、持续保持最快合法竖挥输入，至少记录 10 个连续周期。',
+            excluded: '首次跳跃过程、落地硬直、横挥、潜墨取消和墨水回复。',
+            sourcePrimitive:
+              verticalPhase === null
+                ? null
+                : {
+                    label: '竖挥内部阶段',
+                    value: verticalPhase,
+                    unit: '帧',
+                  },
+          }
+        : null,
     ];
+    return entries.filter(
+      (entry): entry is ActionCycleEvidence => entry !== null,
+    );
   }
-  if (family === '伞') {
+  if (
+    family === '伞' &&
+    isPending(record.parameters, 'completeFireCycleFrames')
+  ) {
     return [
       {
         key: 'completeFireCycleFrames',
