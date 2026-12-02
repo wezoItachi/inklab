@@ -549,6 +549,10 @@ for (const pattern of [
   /width > maxDimension/,
   /height > maxDimension/,
   /width \* height > maxPixels/,
+  /bytesEqualAt\(bytes, idatType, typeOffset\)/,
+  /bytesEqualAt\(bytes, iendType, typeOffset\)/,
+  /chunkEnd !== bytes\.byteLength/,
+  /calculatePngCrc\(bytes, typeOffset, dataEnd\)/,
 ]) {
   if (!pattern.test(pngValidator)) {
     failures.push(
