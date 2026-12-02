@@ -21,7 +21,9 @@ function verifiedNumber(
   key: string,
 ) {
   const field = parameters.find((parameter) => parameter.key === key);
-  return field?.status === 'verified' && typeof field.value === 'number'
+  return field?.status === 'verified' &&
+    typeof field.value === 'number' &&
+    Number.isFinite(field.value)
     ? field.value
     : null;
 }

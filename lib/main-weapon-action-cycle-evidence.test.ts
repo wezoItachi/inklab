@@ -92,3 +92,21 @@ void test('verified complete cycles leave the pending capture queue', () => {
   };
   assert.deepEqual(getMainWeaponActionCycleEvidence(verifiedShelter, '伞'), []);
 });
+
+void test('non-finite phase values never enter the laboratory evidence card', () => {
+  const roller = getMainWeaponParameters('main-1000');
+  const corrupted = {
+    ...roller,
+    parameters: roller.parameters.map((field) =>
+      field.key === 'horizontalSwingPhaseFrames'
+        ? {
+            ...field,
+            status: 'verified' as const,
+            value: Number.POSITIVE_INFINITY,
+          }
+        : field,
+    ),
+  };
+  const [horizontal] = getMainWeaponActionCycleEvidence(corrupted, '滚筒');
+  assert.equal(horizontal?.sourcePrimitive, null);
+});
