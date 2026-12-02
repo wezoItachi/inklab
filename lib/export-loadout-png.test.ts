@@ -143,6 +143,7 @@ void test('complete PNG export remains usable when every optional image falls ba
     },
     remove: () => {
       removed += 1;
+      if (clicked === 3) throw new Error('DOM cleanup unavailable');
     },
   };
   const canvas = {
@@ -239,6 +240,29 @@ void test('complete PNG export remains usable when every optional image falls ba
     assert.equal(appended, 2);
     assert.equal(removed, 2);
     assert.equal(download, '图片版.png');
+
+    await assert.doesNotReject(
+      exportLoadoutPng({
+        title: '清理容错',
+        author: '',
+        tags: [],
+        note: '下载已触发时，移除临时链接失败不应让导出失败。',
+        dataVersion: '12.0.0',
+        weapon: {
+          name: 'N-ZAP89',
+          badge: '89',
+          family: '射击枪',
+          sub: '机器人炸弹',
+          special: '诱饵烟花',
+        },
+        slots: [],
+        totals: [],
+      }),
+    );
+    assert.equal(clicked, 3);
+    assert.equal(appended, 3);
+    assert.equal(removed, 3);
+    assert.equal(download, '清理容错.png');
   } finally {
     Object.defineProperty(globalThis, 'document', {
       configurable: true,
