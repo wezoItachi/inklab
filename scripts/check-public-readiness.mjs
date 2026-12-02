@@ -164,6 +164,26 @@ function scanJsonCalendarDates(file, content) {
 
 const trackedFiles = git('ls-files', '-z').split('\0').filter(Boolean);
 const failures = scanNames(trackedFiles, '当前文件名');
+const trackedIndexEntries = git('ls-files', '-s', '-z')
+  .split('\0')
+  .filter(Boolean);
+for (const entry of trackedIndexEntries) {
+  const match = /^(\d{6}) [0-9a-f]+ \d+\t([\s\S]+)$/.exec(entry);
+  if (!match) {
+    failures.push(`当前索引: 无法解析 Git 条目：${entry}`);
+    continue;
+  }
+  const [, mode, file] = match;
+  if (mode === '120000') {
+    failures.push(
+      `当前索引: ${file}（不允许跟踪符号链接，避免公开检查读取工作区外文件）`,
+    );
+  } else if (mode === '160000') {
+    failures.push(
+      `当前索引: ${file}（不允许未纳入当前来源与许可证审计的 Git 子模块）`,
+    );
+  }
+}
 
 const packageMetadata = JSON.parse(readFileSync('package.json', 'utf8'));
 const hostingConfig = JSON.parse(readFileSync('.openai/hosting.json', 'utf8'));
