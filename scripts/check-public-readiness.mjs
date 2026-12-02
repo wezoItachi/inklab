@@ -1,6 +1,7 @@
 import { execFileSync } from 'node:child_process';
 import { existsSync, readFileSync } from 'node:fs';
 import { dirname, resolve } from 'node:path';
+import { readAuditableTrackedContent } from './auditable-tracked-content.mjs';
 import { findHistoryPatternMatches } from './git-history-scan.mjs';
 
 const includeHistory = process.argv.includes('--history');
@@ -55,25 +56,6 @@ const privateContentPatterns = [
     pattern: /\bAuthorization\s*:\s*Bearer\s+[A-Za-z0-9._~+/=-]{20,}/i,
   },
 ];
-
-const allowedBinaryAssets = [
-  /^public\/assets\/abilities\/[A-Z0-9-]+\.avif$/,
-  /^public\/assets\/weapons\/(?:main|sub|special)\/[a-z0-9.-]+\.png$/,
-];
-const utf8Decoder = new TextDecoder('utf-8', { fatal: true });
-
-function readAuditableTrackedContent(file) {
-  const bytes = readFileSync(file);
-  if (allowedBinaryAssets.some((pattern) => pattern.test(file))) return null;
-  let content;
-  try {
-    content = utf8Decoder.decode(bytes);
-  } catch {
-    throw new Error('包含未登记的非 UTF-8 二进制内容');
-  }
-  if (content.includes('\0')) throw new Error('包含未登记的 NUL 二进制内容');
-  return content;
-}
 
 function scanNames(entries, scope) {
   return entries.flatMap((entry) =>
