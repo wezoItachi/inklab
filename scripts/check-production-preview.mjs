@@ -142,6 +142,27 @@ function assertNoApplicationCookies(response, label) {
   }
 }
 
+function assertRscCacheVariation(response) {
+  const vary = new Set(
+    (response.headers.get('vary') ?? '')
+      .split(',')
+      .map((value) => value.trim().toLowerCase())
+      .filter(Boolean),
+  );
+  for (const required of [
+    'rsc',
+    'next-router-state-tree',
+    'next-router-prefetch',
+    'next-router-segment-prefetch',
+  ]) {
+    if (!vary.has(required)) {
+      throw new Error(
+        `首页 Vary 缺少 ${required}，可能混淆 HTML 与 RSC 缓存。`,
+      );
+    }
+  }
+}
+
 function assertStaticAssetSecurityHeaders(response, label) {
   for (const [name, expected] of [
     ['cross-origin-resource-policy', 'same-origin'],
@@ -207,6 +228,7 @@ try {
   if (!page.ok) throw new Error(`首页返回 ${page.status}。`);
   assertSecurityHeaders(page, '首页');
   assertNoApplicationCookies(page, '首页');
+  assertRscCacheVariation(page);
   const pageBody = await page.text();
   const pageBytes = Buffer.byteLength(pageBody);
   if (pageBytes > 140_000) {
