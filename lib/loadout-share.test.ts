@@ -306,3 +306,34 @@ void test('legacy Splash-o-matic ids migrate without breaking saved builds', () 
     current,
   );
 });
+
+void test('public share decoder contains arbitrary malformed query text', () => {
+  let seed = 0x1a2b3c4d;
+  const next = () => {
+    seed ^= seed << 13;
+    seed ^= seed >>> 17;
+    seed ^= seed << 5;
+    return seed >>> 0;
+  };
+  const alphabet =
+    'abcdefghijklmnopqrstuvwxyzABCDEFGHIJKLMNOPQRSTUVWXYZ0123456789%&=,+._- 　游鱿🦑\0';
+
+  for (let sample = 0; sample < 1_024; sample += 1) {
+    const length = next() % 513;
+    let query = '';
+    for (let index = 0; index < length; index += 1)
+      query += alphabet[next() % alphabet.length];
+
+    let decoded: ReturnType<typeof decodeLoadoutQuery>;
+    assert.doesNotThrow(() => {
+      decoded = decodeLoadoutQuery(query, weaponIds, abilityIds);
+    });
+    if (!decoded) continue;
+    assert.equal(weaponIds.has(decoded.weaponId), true);
+    assert.equal(decoded.slots.length, 12);
+    decoded.slots.forEach(([abilityId, ap], index) => {
+      assert.equal(ap, index % 4 === 0 ? 10 : 3);
+      assert.equal(abilityId === null || abilityIds.has(abilityId), true);
+    });
+  }
+});
