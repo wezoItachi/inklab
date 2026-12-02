@@ -164,6 +164,8 @@ function validateUniqueIds(
   }
 }
 
+const upstreamAssetIdPattern = /^[A-Za-z0-9_]+$/;
+
 export function validateGameDatabase(
   weapons: MainWeaponDatabase,
   subWeapons: SubWeaponDatabase,
@@ -190,9 +192,19 @@ export function validateGameDatabase(
   validateUniqueIds(subWeapons.subWeapons, 'sub weapon');
   validateUniqueIds(specialWeapons.specialWeapons, 'special weapon');
 
-  for (const weapon of weapons.weapons) validateProvenance(weapon, weapon.id);
+  for (const weapon of weapons.weapons) {
+    validateProvenance(weapon, weapon.id);
+    if (
+      !Number.isInteger(weapon.upstreamId) ||
+      weapon.upstreamId < 0 ||
+      !upstreamAssetIdPattern.test(weapon.upstreamRowId)
+    )
+      throw new Error(`Invalid upstream weapon id: ${weapon.id}`);
+  }
   for (const sub of subWeapons.subWeapons) {
     validateProvenance(sub, sub.id);
+    if (!upstreamAssetIdPattern.test(sub.upstreamId))
+      throw new Error(`Invalid upstream sub weapon id: ${sub.id}`);
     if (
       sub.baseInkCost !== null &&
       (!Number.isFinite(sub.baseInkCost) ||
@@ -218,8 +230,11 @@ export function validateGameDatabase(
     )
       throw new Error(`Missing sub power context: ${sub.id}`);
   }
-  for (const special of specialWeapons.specialWeapons)
+  for (const special of specialWeapons.specialWeapons) {
     validateProvenance(special, special.id);
+    if (!upstreamAssetIdPattern.test(special.upstreamId))
+      throw new Error(`Invalid upstream special weapon id: ${special.id}`);
+  }
 
   const weaponIds = new Set(weapons.weapons.map(({ id }) => id));
   const subIds = new Set(subWeapons.subWeapons.map(({ id }) => id));

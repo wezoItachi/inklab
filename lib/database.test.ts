@@ -618,6 +618,53 @@ void test('database validation rejects impossible numeric values', () => {
   );
 });
 
+void test('database validation rejects unsafe upstream asset identifiers', () => {
+  const invalidWeapons = structuredClone(
+    mainWeaponDocument,
+  ) as MainWeaponDatabase;
+  invalidWeapons.weapons[0].upstreamRowId = '../unexpected';
+  assert.throws(
+    () =>
+      validateGameDatabase(
+        invalidWeapons,
+        subWeaponDocument as SubWeaponDatabase,
+        specialWeaponDocument as SpecialWeaponDatabase,
+        weaponKitDocument as WeaponKitDatabase,
+      ),
+    /Invalid upstream weapon id/,
+  );
+
+  const invalidSubWeapons = structuredClone(
+    subWeaponDocument,
+  ) as SubWeaponDatabase;
+  invalidSubWeapons.subWeapons[0].upstreamId = 'Bomb/Unexpected';
+  assert.throws(
+    () =>
+      validateGameDatabase(
+        mainWeaponDocument as MainWeaponDatabase,
+        invalidSubWeapons,
+        specialWeaponDocument as SpecialWeaponDatabase,
+        weaponKitDocument as WeaponKitDatabase,
+      ),
+    /Invalid upstream sub weapon id/,
+  );
+
+  const invalidSpecialWeapons = structuredClone(
+    specialWeaponDocument,
+  ) as SpecialWeaponDatabase;
+  invalidSpecialWeapons.specialWeapons[0].upstreamId = 'Sp../Unexpected';
+  assert.throws(
+    () =>
+      validateGameDatabase(
+        mainWeaponDocument as MainWeaponDatabase,
+        subWeaponDocument as SubWeaponDatabase,
+        invalidSpecialWeapons,
+        weaponKitDocument as WeaponKitDatabase,
+      ),
+    /Invalid upstream special weapon id/,
+  );
+});
+
 void test('battle weapon names are unique normalized Simplified Chinese source strings', () => {
   const names = mainWeaponDocument.weapons.map(({ name }) => name);
   assert.equal(new Set(names).size, 174);

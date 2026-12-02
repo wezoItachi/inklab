@@ -35,7 +35,7 @@ Ver. 12.0.0 的 174 把对战武器名称直接取自固定上游快照的 `Comm
 - 核对日期：2026-11-20
 - 数量：174 张对战主武器、14 张副武器、19 张特殊武器，共 207 张
 
-图片保持上游 PNG 字节，不进行二次转码；导入脚本为 `scripts/import-leanny-weapon-images.mjs`。Leanny 已在[追加回复](https://github.com/Leanny/splat3/issues/7#issuecomment-6402785216)中同意请求所列图片的复制、缩放、转换、自托管与分享图用途。项目继续使用 **Data provided by Lean** 并链接其仓库。图片底层权利仍归 Nintendo 等相应权利人所有，不纳入 INKLAB 自有代码的 `AGPL-3.0-only` 再许可范围。
+图片保持上游 PNG 字节，不进行二次转码；导入脚本为 `scripts/import-leanny-weapon-images.mjs`。脚本会先在已忽略的项目临时目录中完整下载并校验类型、体积、PNG 结构和像素边界，整批合格后才替换公开文件，最后更新来源清单；中途网络失败不会把未完整批次写入正式目录。Leanny 已在[追加回复](https://github.com/Leanny/splat3/issues/7#issuecomment-6402785216)中同意请求所列图片的复制、缩放、转换、自托管与分享图用途。项目继续使用 **Data provided by Lean** 并链接其仓库。图片底层权利仍归 Nintendo 等相应权利人所有，不纳入 INKLAB 自有代码的 `AGPL-3.0-only` 再许可范围。
 
 - 数据源：[`Leanny/splat3`](https://github.com/Leanny/splat3)
 - 参数浏览：[`Splatoon 3 Parameter Database`](https://leanny.github.io/splat3/parameters.html)

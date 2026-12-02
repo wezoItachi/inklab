@@ -477,6 +477,7 @@ const weaponImageImporter = readFileSync(
   'scripts/import-leanny-weapon-images.mjs',
   'utf8',
 );
+const pngValidator = readFileSync('scripts/png-validation.mjs', 'utf8');
 const localToolStateRequirements = [
   {
     file: 'vite.config.ts',
@@ -530,12 +531,43 @@ for (const pattern of [
   /redirect: 'error'/,
   /declaredSize > maxAssetBytes/,
   /bytes\.byteLength > maxAssetBytes/,
-  /equals\(pngSignature\)/,
+  /validatePngAsset\(bytes\)/,
   /\^\[a-z0-9-\]\+\$/,
+  /\^\[A-Za-z0-9_\]\+\$/,
 ]) {
   if (!pattern.test(weaponImageImporter)) {
     failures.push(
-      '当前脚本: 武器图片导入器必须保留超时、重定向、体积、PNG 签名与安全文件名边界',
+      '当前脚本: 武器图片导入器必须保留超时、重定向、体积、PNG 校验与安全资源标识边界',
+    );
+    break;
+  }
+}
+
+for (const pattern of [
+  /bytesEqualAt\(bytes, pngSignature, 0\)/,
+  /view\.getUint32\(8\) !== 13/,
+  /width > maxDimension/,
+  /height > maxDimension/,
+  /width \* height > maxPixels/,
+]) {
+  if (!pattern.test(pngValidator)) {
+    failures.push(
+      '当前脚本: PNG 校验器必须保留签名、IHDR、单边尺寸与总像素边界',
+    );
+    break;
+  }
+}
+
+for (const pattern of [
+  /mkdtemp\(path\.join\(workRoot, 'weapon-assets-'\)\)/,
+  /Promise\.allSettled\(/,
+  /for \(const asset of imported\)[\s\S]*?promoteAsset\(asset\.relativePath, stageRoot\)/,
+  /rename\(temporaryManifestPath, manifestPath\)/,
+  /finally \{[\s\S]*?rm\(stageRoot, \{ recursive: true, force: true \}\)/,
+]) {
+  if (!pattern.test(weaponImageImporter)) {
+    failures.push(
+      '当前脚本: 武器图片导入器必须先完整暂存与校验，再替换公开素材和来源清单，并清理临时目录',
     );
     break;
   }

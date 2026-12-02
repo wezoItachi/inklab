@@ -1,5 +1,13 @@
 import { createHash } from 'node:crypto';
-import { mkdir, readFile, writeFile } from 'node:fs/promises';
+import {
+  copyFile,
+  mkdir,
+  mkdtemp,
+  readFile,
+  rename,
+  rm,
+  writeFile,
+} from 'node:fs/promises';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { validatePngAsset } from './png-validation.mjs';
@@ -14,6 +22,7 @@ const checkedAt = '2026-11-20';
 const sourceBaseUrl = 'https://leanny.github.io/splat3';
 const assetTimeoutMs = 15_000;
 const maxAssetBytes = 5 * 1024 * 1024;
+const workRoot = path.join(projectRoot, 'work');
 
 async function readJson(relativePath) {
   return JSON.parse(
@@ -52,9 +61,11 @@ const requests = [
   })),
 ];
 
-async function importAsset(request) {
+async function importAsset(request, stageRoot) {
   if (!/^[a-z0-9-]+$/.test(request.id))
     throw new Error(`Unsafe local asset id: ${request.id}`);
+  if (!/^[A-Za-z0-9_]+$/.test(String(request.upstreamId)))
+    throw new Error(`Unsafe upstream asset id: ${request.upstreamId}`);
   const sourceUrl = `${sourceBaseUrl}${request.sourcePath}`;
   const response = await fetch(sourceUrl, {
     redirect: 'error',
@@ -77,9 +88,9 @@ async function importAsset(request) {
     throw new Error(`${error.message}: ${sourceUrl}`);
   }
   const relativePath = `assets/weapons/${request.kind}/${request.id}.png`;
-  const destination = path.join(projectRoot, 'public', relativePath);
-  await mkdir(path.dirname(destination), { recursive: true });
-  await writeFile(destination, bytes);
+  const stagedPath = path.join(stageRoot, relativePath);
+  await mkdir(path.dirname(stagedPath), { recursive: true });
+  await writeFile(stagedPath, bytes);
   return {
     ...request,
     sourceUrl,
@@ -89,41 +100,95 @@ async function importAsset(request) {
   };
 }
 
-const imported = [];
-const concurrency = 12;
-for (let offset = 0; offset < requests.length; offset += concurrency) {
-  imported.push(
-    ...(await Promise.all(
-      requests.slice(offset, offset + concurrency).map(importAsset),
-    )),
-  );
-  process.stdout.write(`\r已导入 ${imported.length}/${requests.length}`);
+async function promoteAsset(relativePath, stageRoot) {
+  const normalizedPath = relativePath.replace(/^\//, '');
+  const source = path.join(stageRoot, normalizedPath);
+  const destination = path.join(projectRoot, 'public', normalizedPath);
+  const temporaryDestination = `${destination}.inklab-import`;
+  await mkdir(path.dirname(destination), { recursive: true });
+  try {
+    await copyFile(source, temporaryDestination);
+    await rename(temporaryDestination, destination);
+  } finally {
+    await rm(temporaryDestination, { force: true });
+  }
 }
-process.stdout.write('\n');
 
-const manifest = {
-  gameVersion,
-  checkedAt,
-  catalogCommit,
-  sourceBaseUrl,
-  attribution: 'Data provided by Lean',
-  authorizationUrl:
-    'https://github.com/Leanny/splat3/issues/7#issuecomment-6402785216',
-  note: "Nintendo retains the underlying rights to the game images. These files are not relicensed under INKLAB's AGPL-3.0-only license.",
-  counts: {
-    main: imported.filter(({ kind }) => kind === 'main').length,
-    sub: imported.filter(({ kind }) => kind === 'sub').length,
-    special: imported.filter(({ kind }) => kind === 'special').length,
-    total: imported.length,
-  },
-  assets: imported,
-};
+await mkdir(workRoot, { recursive: true });
+const stageRoot = await mkdtemp(path.join(workRoot, 'weapon-assets-'));
+const resolvedStageRoot = path.resolve(stageRoot);
+const resolvedWorkRoot = `${path.resolve(workRoot)}${path.sep}`;
+if (!resolvedStageRoot.startsWith(resolvedWorkRoot)) {
+  throw new Error(`Unsafe staging path: ${stageRoot}`);
+}
 
-await writeFile(
-  path.join(projectRoot, `database/weapon-image-assets.v${gameVersion}.json`),
-  `${JSON.stringify(manifest, null, 2)}\n`,
-);
+try {
+  const imported = [];
+  const concurrency = 12;
+  for (let offset = 0; offset < requests.length; offset += concurrency) {
+    const results = await Promise.allSettled(
+      requests
+        .slice(offset, offset + concurrency)
+        .map((request) => importAsset(request, stageRoot)),
+    );
+    const failures = results.filter((result) => result.status === 'rejected');
+    if (failures.length > 0) {
+      throw new AggregateError(
+        failures.map(({ reason }) => reason),
+        `Failed to import ${failures.length} weapon image assets`,
+      );
+    }
+    imported.push(
+      ...results.map((result) => {
+        if (result.status !== 'fulfilled')
+          throw new Error('Unreachable rejected weapon image result');
+        return result.value;
+      }),
+    );
+    process.stdout.write(`\r已校验 ${imported.length}/${requests.length}`);
+  }
+  process.stdout.write('\n');
 
-console.log(
-  `完成：${manifest.counts.main} 主武器、${manifest.counts.sub} 副武器、${manifest.counts.special} 特殊武器。`,
-);
+  const manifest = {
+    gameVersion,
+    checkedAt,
+    catalogCommit,
+    sourceBaseUrl,
+    attribution: 'Data provided by Lean',
+    authorizationUrl:
+      'https://github.com/Leanny/splat3/issues/7#issuecomment-6402785216',
+    note: "Nintendo retains the underlying rights to the game images. These files are not relicensed under INKLAB's AGPL-3.0-only license.",
+    counts: {
+      main: imported.filter(({ kind }) => kind === 'main').length,
+      sub: imported.filter(({ kind }) => kind === 'sub').length,
+      special: imported.filter(({ kind }) => kind === 'special').length,
+      total: imported.length,
+    },
+    assets: imported,
+  };
+
+  for (const asset of imported) {
+    await promoteAsset(asset.relativePath, stageRoot);
+  }
+
+  const manifestPath = path.join(
+    projectRoot,
+    `database/weapon-image-assets.v${gameVersion}.json`,
+  );
+  const temporaryManifestPath = `${manifestPath}.inklab-import`;
+  try {
+    await writeFile(
+      temporaryManifestPath,
+      `${JSON.stringify(manifest, null, 2)}\n`,
+    );
+    await rename(temporaryManifestPath, manifestPath);
+  } finally {
+    await rm(temporaryManifestPath, { force: true });
+  }
+
+  console.log(
+    `完成：${manifest.counts.main} 主武器、${manifest.counts.sub} 副武器、${manifest.counts.special} 特殊武器。`,
+  );
+} finally {
+  await rm(stageRoot, { recursive: true, force: true });
+}
