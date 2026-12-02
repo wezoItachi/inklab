@@ -178,3 +178,57 @@ void test('planner goals keep their distinct scoring routes', () => {
     'shoes',
   );
 });
+
+void test('every battle weapon pair produces valid plans for every goal', () => {
+  const goals = ['shared-slots', 'main-conflict', 'verified-first'] as const;
+  for (let left = 0; left < weapons.length; left += 1) {
+    for (let right = left + 1; right < weapons.length; right += 1) {
+      const pair = [weapons[left], weapons[right]];
+      const pairLabel = `${pair[0].id}+${pair[1].id}`;
+      for (const goal of goals) {
+        const plan = buildUniversalGearPlan(pair, goal);
+        assert.equal(plan.selectedCount, 2, pairLabel);
+        assert.equal(plan.goal, goal, pairLabel);
+        assert.equal(plan.candidates.length, 3, pairLabel);
+        assert.ok(plan.candidate, pairLabel);
+        assert.equal(plan.weaponRequirements.length, 2, pairLabel);
+        for (const candidate of plan.candidates) {
+          assert.ok(
+            Number.isInteger(candidate.commonSlotCount) &&
+              candidate.commonSlotCount >= 0 &&
+              candidate.commonSlotCount <= 4,
+            `${pairLabel}.${goal}.${candidate.partId}`,
+          );
+          assert.ok(
+            candidate.verifiedCommonSlotCount >= 0 &&
+              candidate.verifiedCommonSlotCount <= candidate.commonSlotCount,
+            `${pairLabel}.${goal}.${candidate.partId}.verified`,
+          );
+          assert.equal(
+            candidate.compatibilityPercent,
+            candidate.commonSlotCount * 25,
+            `${pairLabel}.${goal}.${candidate.partId}.compatibility`,
+          );
+          assert.ok(
+            candidate.mainAbilityIds.length >= 1 &&
+              candidate.mainAbilityIds.length <= 2,
+            `${pairLabel}.${goal}.${candidate.partId}.mains`,
+          );
+          assert.ok(
+            candidate.sharedSubAbilityIds.length <= 3,
+            `${pairLabel}.${goal}.${candidate.partId}.subs`,
+          );
+        }
+        for (const requirement of plan.weaponRequirements)
+          assert.equal(
+            requirement.allocation.reduce(
+              (total, allocation) => total + allocation.ap,
+              0,
+            ),
+            57,
+            `${pairLabel}.${goal}.${requirement.weaponId}`,
+          );
+      }
+    }
+  }
+});
