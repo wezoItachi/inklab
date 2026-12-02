@@ -397,7 +397,12 @@ export function analyzeTargetActions(
   pattern: SalmonAttackPattern,
   targetHealth: number,
 ) {
-  const health = Number.isFinite(targetHealth) ? Math.max(1, targetHealth) : 1;
+  const health = Number.isFinite(targetHealth)
+    ? Math.min(
+        SALMON_TARGET_HEALTH_MAX,
+        Math.max(SALMON_TARGET_HEALTH_MIN, targetHealth),
+      )
+    : SALMON_TARGET_HEALTH_MIN;
   const damageEquivalent = health / pattern.damagePerAction;
   const requiredActions = Math.ceil(damageEquivalent);
   const totalDamage = requiredActions * pattern.damagePerAction;

@@ -269,13 +269,17 @@ void test('every supported attack profile crosses each target boundary exactly o
   }
 });
 
-void test('non-finite target health falls back without leaking invalid results', () => {
+void test('out-of-range target health cannot leak invalid results', () => {
   const pattern = salmonWeaponPerformance[0].limit;
-  for (const health of [Number.NaN, Number.POSITIVE_INFINITY]) {
+  for (const health of [
+    Number.NaN,
+    Number.POSITIVE_INFINITY,
+    Number.MAX_VALUE,
+  ]) {
     const result = analyzeTargetActions(pattern, health);
-    assert.equal(result.requiredActions, 1);
     assert.ok(Object.values(result).every(Number.isFinite));
   }
+  assert.equal(analyzeTargetActions(pattern, Number.NaN).requiredActions, 1);
 });
 
 void test('custom target health rejects incomplete or out-of-range input without changing the model', () => {
