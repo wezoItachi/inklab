@@ -33,8 +33,26 @@ const child = spawn(
   },
 );
 
+let stopping = false;
+const stopProduction = (signal) => {
+  if (stopping) return;
+  stopping = true;
+
+  if (process.platform === 'win32' && child.pid) {
+    const killer = spawn('taskkill', ['/pid', String(child.pid), '/T', '/F'], {
+      stdio: 'ignore',
+      windowsHide: true,
+    });
+    killer.on('error', () => child.kill());
+    killer.on('exit', () => process.exit(0));
+    return;
+  }
+
+  child.kill(signal);
+};
+
 for (const signal of ['SIGINT', 'SIGTERM']) {
-  process.on(signal, () => child.kill(signal));
+  process.once(signal, () => stopProduction(signal));
 }
 
 child.on('error', (error) => {
@@ -42,6 +60,7 @@ child.on('error', (error) => {
   process.exitCode = 1;
 });
 
-child.on('exit', (code) => {
-  process.exitCode = code ?? 1;
+child.on('exit', (code, signal) => {
+  process.exitCode =
+    signal === 'SIGINT' || signal === 'SIGTERM' ? 0 : (code ?? 1);
 });

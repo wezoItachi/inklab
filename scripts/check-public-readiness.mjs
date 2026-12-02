@@ -538,6 +538,7 @@ const localToolStateRequirements = [
       /XDG_CONFIG_HOME: resolve\(root, '\.wrangler\/config'\)/,
       /const persistence = resolve\(root, '\.wrangler\/state'\)/,
       /'--persist-to',\s*persistence/,
+      /'taskkill',[\s\S]*?'\/T',[\s\S]*?'\/F'/,
     ],
   },
 ];

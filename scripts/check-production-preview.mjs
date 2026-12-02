@@ -55,6 +55,21 @@ const expectedHeaders = {
 };
 const forbiddenFontHosts = ['fonts.googleapis.com', 'fonts.gstatic.com'];
 
+async function assertPortReleased(retries = 20) {
+  for (let attempt = 0; attempt < retries; attempt += 1) {
+    const released = await new Promise((resolveReleased) => {
+      const server = createServer();
+      server.once('error', () => resolveReleased(false));
+      server.listen(port, '127.0.0.1', () =>
+        server.close(() => resolveReleased(true)),
+      );
+    });
+    if (released) return;
+    await new Promise((resolveDelay) => setTimeout(resolveDelay, 100));
+  }
+  throw new Error(`生产预览退出后仍占用测试端口 ${port}。`);
+}
+
 function assertNoThirdPartyEmbeddedResources(html) {
   for (const tagMatch of html.matchAll(
     /<(script|img|link|iframe|source|video|audio)\b[^>]*>/gi,
@@ -446,6 +461,8 @@ try {
   ]);
   if (preview.exitCode === null) preview.kill('SIGKILL');
 }
+
+await assertPortReleased();
 
 function containsFiles(directory) {
   if (!existsSync(directory)) return false;
