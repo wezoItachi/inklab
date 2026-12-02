@@ -56,6 +56,25 @@ const privateContentPatterns = [
   },
 ];
 
+const allowedBinaryAssets = [
+  /^public\/assets\/abilities\/[A-Z0-9-]+\.avif$/,
+  /^public\/assets\/weapons\/(?:main|sub|special)\/[a-z0-9.-]+\.png$/,
+];
+const utf8Decoder = new TextDecoder('utf-8', { fatal: true });
+
+function readAuditableTrackedContent(file) {
+  const bytes = readFileSync(file);
+  if (allowedBinaryAssets.some((pattern) => pattern.test(file))) return null;
+  let content;
+  try {
+    content = utf8Decoder.decode(bytes);
+  } catch {
+    throw new Error('包含未登记的非 UTF-8 二进制内容');
+  }
+  if (content.includes('\0')) throw new Error('包含未登记的 NUL 二进制内容');
+  return content;
+}
+
 function scanNames(entries, scope) {
   return entries.flatMap((entry) =>
     forbiddenNames.some((pattern) => pattern.test(entry))
@@ -643,13 +662,16 @@ for (const pattern of [
 
 for (const file of trackedFiles) {
   try {
-    const content = readFileSync(file, 'utf8');
+    const content = readAuditableTrackedContent(file);
+    if (content === null) continue;
     failures.push(...scanContent(file, content, '当前内容'));
     failures.push(...scanLocalMarkdownLinks(file, content));
     failures.push(...scanSvgSafety(file, content));
     failures.push(...scanJsonCalendarDates(file, content));
-  } catch {
-    // A missing worktree file will already be reported by Git elsewhere.
+  } catch (error) {
+    failures.push(
+      `当前内容: ${file}（${error instanceof Error ? error.message : '无法读取'}）`,
+    );
   }
 }
 
