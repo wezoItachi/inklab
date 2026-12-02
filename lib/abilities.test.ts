@@ -4,6 +4,7 @@ import { existsSync } from 'node:fs';
 import { readFile, readdir } from 'node:fs/promises';
 import test from 'node:test';
 import abilityImageManifest from '../database/ability-image-assets.json' with { type: 'json' };
+import sourcesDocument from '../database/sources.json' with { type: 'json' };
 import {
   abilities,
   abilityAssetCodes,
@@ -99,6 +100,24 @@ void test('ability icons match their fixed upstream content manifest', async () 
       asset.file,
     );
   }
+});
+
+void test('ability icon source index is pinned to the same immutable snapshot', () => {
+  const source = sourcesDocument.sources.find(
+    ({ id }) => id === 'sendou-ability-assets',
+  );
+  assert.ok(source);
+  assert.equal(source.commit, abilityImageManifest.source.commit);
+  assert.equal(source.directory, abilityImageManifest.source.directory);
+  assert.equal(
+    source.url,
+    `https://github.com/sendou-ink/assets/tree/${source.commit}/${source.directory}`,
+  );
+  assert.equal(source.authorization, 'permission-without-attribution');
+  assert.equal(
+    source.permissionRecord,
+    'https://github.com/sendou-ink/assets/issues/37#issuecomment-6000744990',
+  );
 });
 
 void test('ability lookup and asset URLs fail safely', () => {
