@@ -60,8 +60,37 @@ if (!sharpRuntimeIsReviewed) {
 actual.set(SHARP_RUNTIME_FAMILY, 1);
 const review = readFileSync('docs/THIRD_PARTY_LICENSES.md', 'utf8');
 const documented = new Map(
-  [...review.matchAll(/^\|\s*([^|]+?)\s*\|\s*(\d+)\s*\|/gm)].map(
-    ([, license, count]) => [license.trim(), Number(count)],
+  [...review.matchAll(/^\|\s*([^|]+?)\s*\|\s*([^|]+?)\s*\|/gm)].flatMap(
+    ([, license, countCell]) => {
+      const normalizedLicense = license.trim();
+      if (
+        normalizedLicense === 'SPDX / 上游声明' ||
+        /^-+$/.test(normalizedLicense)
+      ) {
+        return [];
+      }
+      const commonCount = countCell.trim().match(/^\d+$/);
+      if (commonCount) {
+        return [[normalizedLicense, Number(commonCount[0])]];
+      }
+      const platformCounts = countCell
+        .trim()
+        .match(/^(\d+)（Linux）／(\d+)（Windows）$/);
+      if (platformCounts) {
+        if (process.platform === 'linux') {
+          return [[normalizedLicense, Number(platformCounts[1])]];
+        }
+        if (process.platform === 'win32') {
+          return [[normalizedLicense, Number(platformCounts[2])]];
+        }
+        throw new Error(
+          `生产依赖许可证数量尚未复核 ${process.platform} 平台：${normalizedLicense}。`,
+        );
+      }
+      throw new Error(
+        `无法解析生产依赖许可证复核数量：${normalizedLicense} = ${countCell.trim()}。`,
+      );
+    },
   ),
 );
 
