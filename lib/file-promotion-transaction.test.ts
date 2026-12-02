@@ -94,3 +94,54 @@ void test('prepared promotion files can be discarded before commit', async () =>
     await rm(root, { recursive: true, force: true });
   }
 });
+
+void test('file promotion rejects duplicate live destinations before commit', async () => {
+  const root = await mkdtemp(path.join(os.tmpdir(), 'inklab-promotion-'));
+  try {
+    const first = await createPlan(
+      root,
+      'duplicate.png',
+      'first replacement',
+      'original',
+    );
+    const secondSource = path.join(root, 'sources', 'second.png');
+    await writeFile(secondSource, 'second replacement');
+    const second = await prepareFilePromotion({
+      source: secondSource,
+      destination: first.destination,
+      backupPath: path.join(root, 'backups', 'second.png'),
+      transactionId: 'second-transaction',
+    });
+    await assert.rejects(
+      () => commitFilePromotions([first, second]),
+      /destinations must be unique/,
+    );
+    assert.equal(await readFile(first.destination, 'utf8'), 'original');
+    for (const plan of [first, second])
+      await assert.rejects(() => access(plan.temporaryDestination));
+  } finally {
+    await rm(root, { recursive: true, force: true });
+  }
+});
+
+void test('failed promotion preparation removes its temporary replacement', async () => {
+  const root = await mkdtemp(path.join(os.tmpdir(), 'inklab-promotion-'));
+  try {
+    const source = path.join(root, 'source.png');
+    const destination = path.join(root, 'live', 'blocked.png');
+    await writeFile(source, 'replacement');
+    await mkdir(destination, { recursive: true });
+    const temporaryDestination = `${destination}.test-transaction.inklab-import`;
+    await assert.rejects(() =>
+      prepareFilePromotion({
+        source,
+        destination,
+        backupPath: path.join(root, 'backups', 'blocked.png'),
+        transactionId: 'test-transaction',
+      }),
+    );
+    await assert.rejects(() => access(temporaryDestination));
+  } finally {
+    await rm(root, { recursive: true, force: true });
+  }
+});

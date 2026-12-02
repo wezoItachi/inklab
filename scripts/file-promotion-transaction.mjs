@@ -37,6 +37,10 @@ export async function prepareFilePromotion({
 export async function commitFilePromotions(plans) {
   const committed = [];
   try {
+    if (
+      new Set(plans.map(({ destination }) => destination)).size !== plans.length
+    )
+      throw new Error('File promotion destinations must be unique');
     for (const plan of plans) {
       await rename(plan.temporaryDestination, plan.destination);
       committed.push(plan);

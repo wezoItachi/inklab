@@ -584,6 +584,7 @@ for (const pattern of [
 }
 
 for (const pattern of [
+  /File promotion destinations must be unique/,
   /copyFile\(destination, backupPath\)/,
   /rename\(plan\.temporaryDestination, plan\.destination\)/,
   /if \(!plan\.existed\)/,
