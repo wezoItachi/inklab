@@ -182,6 +182,7 @@ void test('share query accepts only canonical decimal AP encoding', () => {
 void test('share query rejects an oversized address before parsing fields', () => {
   const oversized = `?w=${weapons[0].id}&g=${'x'.repeat(2_048)}`;
   assert.equal(hasLoadoutShareQuery(oversized), true);
+  assert.equal(getLoadoutShareDataVersion(`${oversized}&d=12.0.0`), undefined);
   assert.equal(decodeLoadoutQuery(oversized, weaponIds, abilityIds), undefined);
 });
 
@@ -189,6 +190,7 @@ void test('share query detection only accepts complete parameter names', () => {
   assert.equal(hasLoadoutShareQuery('?preview=a&w=x&g=y'), true);
   assert.equal(hasLoadoutShareQuery('?preview=w=x%26g=y'), false);
   assert.equal(hasLoadoutShareQuery('?%77=x&%67=y'), true);
+  assert.equal(hasLoadoutShareQuery('?%57=x&%47=y'), false);
   assert.equal(hasLoadoutShareQuery('?weapon=x&gear=y'), false);
   assert.equal(hasLoadoutShareQuery('?w&g'), true);
 });
@@ -233,6 +235,7 @@ void test('share query marks the current schema and rejects unknown versions', (
   );
   assert.equal(getLoadoutShareDataVersion('?d=invalid'), undefined);
   assert.equal(getLoadoutShareDataVersion('?w=x&g=y'), undefined);
+  assert.equal(getLoadoutShareDataVersion('?d=12.0.0&d=11.3.0'), undefined);
 });
 
 void test('share query rejects ambiguous duplicate loadout fields', () => {

@@ -55,12 +55,17 @@ export function buildLoadoutShareUrl(
 }
 
 export function hasLoadoutShareQuery(search: string) {
-  const query = new URLSearchParams(search);
-  return query.has('w') && query.has('g');
+  const hasField = (name: 'w' | 'g') =>
+    new RegExp(
+      `(?:^|[?&])(?:${name}|%${name.charCodeAt(0).toString(16)})(?:=|&|$)`,
+    ).test(search);
+  return hasField('w') && hasField('g');
 }
 
 export function getLoadoutShareDataVersion(search: string) {
+  if (search.length > MAX_LOADOUT_QUERY_LENGTH) return undefined;
   const query = new URLSearchParams(search);
+  if (query.getAll('d').length !== 1) return undefined;
   const version = query.get('d');
   return version && /^\d+\.\d+\.\d+$/.test(version) ? version : undefined;
 }
