@@ -218,6 +218,50 @@ void test('target solver reports fractional equivalents and real action count', 
   assert.equal(result.totalInkConsumption, 10);
 });
 
+void test('every supported attack profile crosses each target boundary exactly once', () => {
+  for (const performance of salmonWeaponPerformance) {
+    for (const profile of ['limit', 'routine'] as const) {
+      const pattern = performance[profile];
+      const healthValues = [
+        1,
+        Math.max(1, pattern.damagePerAction - 1),
+        pattern.damagePerAction,
+        pattern.damagePerAction + 1,
+        100_000,
+      ];
+      for (const health of healthValues) {
+        const result = analyzeTargetActions(pattern, health);
+        assert.ok(Number.isFinite(result.damageEquivalent));
+        assert.ok(Number.isInteger(result.requiredActions));
+        assert.ok(result.requiredActions >= 1);
+        assert.ok(result.totalDamage >= health);
+        assert.ok(
+          (result.requiredActions - 1) * pattern.damagePerAction < health,
+        );
+        assert.ok(result.overkill >= 0);
+        assert.ok(result.overkill < pattern.damagePerAction);
+        assert.equal(
+          result.totalFrames,
+          result.requiredActions * pattern.actionFrames,
+        );
+        assert.equal(
+          result.totalInkConsumption,
+          result.requiredActions * pattern.inkConsumptionPerAction,
+        );
+      }
+    }
+  }
+});
+
+void test('non-finite target health falls back without leaking invalid results', () => {
+  const pattern = salmonWeaponPerformance[0].limit;
+  for (const health of [Number.NaN, Number.POSITIVE_INFINITY]) {
+    const result = analyzeTargetActions(pattern, health);
+    assert.equal(result.requiredActions, 1);
+    assert.ok(Object.values(result).every(Number.isFinite));
+  }
+});
+
 void test('custom target health rejects incomplete or out-of-range input without changing the model', () => {
   assert.deepEqual(parseSalmonTargetHealth('300'), {
     value: 300,
