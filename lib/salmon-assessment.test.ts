@@ -297,6 +297,17 @@ void test('event-specific tone ceilings preserve scene-model honesty', () => {
     'utf8',
   );
   assert.match(protocol, /不得为了让四种颜色平均出现而调阈值/);
+  for (const task of [
+    '远程威胁',
+    '杂鱼减压',
+    '单体集火',
+    '路线维护',
+    '转点救援',
+  ])
+    assert.match(protocol, new RegExp(task));
+  assert.match(protocol, /重复武器也按槽位分别显示/);
+  assert.match(protocol, /当前标签无明确候选/);
+  assert.match(protocol, /不是固定岗位或实战指令/);
 });
 
 void test('every catalog tag distribution produces a complete bounded assessment', () => {
