@@ -29,6 +29,7 @@ void test('Salmon experiment summary preserves reproducible inputs and boundarie
   assert.match(summary, /^INKLAB 鲑鱼跑编成实验摘要/m);
   assert.match(summary, /数据版本：Ver\. 12\.0\.0/);
   assert.match(summary, /四武器：斯普拉滚筒 \/ 斯普拉射击枪/);
+  assert.match(summary, /系统初评：.+同标签模型相对判断/);
   assert.match(
     summary,
     /光蝇输出目标：狂潮金鲑鱼 500 HP · 动作模型 2\/4 把就绪/,

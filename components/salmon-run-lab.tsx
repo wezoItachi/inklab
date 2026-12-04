@@ -616,7 +616,8 @@ export function SalmonRunLab() {
               {compositionAssessment.profileBasis} · 武器层
               {compositionAssessment.confidence === 'medium'
                 ? '中置信'
-                : '低置信'}
+                : '低置信'}{' '}
+              · 同标签模型相对判断
             </span>
             <em>开发诊断：{analysis.pattern} · 仅表示职能重复结构</em>
           </div>

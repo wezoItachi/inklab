@@ -42,7 +42,7 @@ export function buildSalmonExperimentSummary({
     'INKLAB 鲑鱼跑编成实验摘要',
     `数据版本：Ver. ${dataVersion}`,
     `四武器：${weapons.map(({ name }) => name).join(' / ')}`,
-    `系统初评：${composition.label} · ${composition.profileBasis} · 武器层${composition.confidence === 'medium' ? '中置信' : '低置信'}`,
+    `系统初评：${composition.label} · ${composition.profileBasis} · 武器层${composition.confidence === 'medium' ? '中置信' : '低置信'} · 同标签模型相对判断`,
     `建议：${composition.recommendation}`,
     '',
     '任务候选：',
