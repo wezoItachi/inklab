@@ -15,6 +15,12 @@ type SalmonExperimentSummaryInput = {
   preflight: readonly SalmonEventPreflightItem[];
   taskCoverage: readonly SalmonTaskCoverage[];
   pressureTarget: { name: string; health: number; readyWeapons: number };
+  rotationContext: {
+    stage: string;
+    startTime: string;
+    endTime: string;
+    compositionMatches: boolean;
+  } | null;
 };
 
 export function buildSalmonExperimentSummary({
@@ -25,6 +31,7 @@ export function buildSalmonExperimentSummary({
   preflight,
   taskCoverage,
   pressureTarget,
+  rotationContext,
 }: SalmonExperimentSummaryInput): string {
   const eventBriefing = getSalmonEventBriefing(events);
   const eventLines = events.map(
@@ -51,6 +58,9 @@ export function buildSalmonExperimentSummary({
     'INKLAB 鲑鱼跑编成实验摘要',
     `数据版本：Ver. ${dataVersion}`,
     `四武器：${weapons.map(({ name }) => name).join(' / ')}`,
+    rotationContext
+      ? `参考轮换：${rotationContext.stage} · ${rotationContext.startTime} — ${rotationContext.endTime} · ${rotationContext.compositionMatches ? '采用该期四武器' : '手动编成，武器与该期不同'} · 日程来源 splatoon3.ink`
+      : '参考轮换：未绑定实时班表',
     `系统初评：${composition.label} · ${composition.profileBasis} · 武器层${composition.confidence === 'medium' ? '中置信' : '低置信'} · 同标签模型相对判断`,
     `建议：${composition.recommendation}`,
     '',

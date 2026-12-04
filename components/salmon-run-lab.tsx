@@ -14,6 +14,7 @@ import {
   DEFAULT_SALMON_COMPOSITION_IDS,
   getCompositionAnalysis,
   getSalmonTaskCoverage,
+  hasSameSalmonComposition,
   GRIZZCO_FAMILY,
   grizzcoWeapons,
   isRandomSalmonWeaponName,
@@ -135,6 +136,12 @@ export function SalmonRunLab() {
   const liveMatches =
     rotation?.weapons.map((item) => matchSalmonWeapon(item.name)) ?? [];
   const canApplyLive = liveMatches.length === 4 && liveMatches.every(Boolean);
+  const rotationCompositionMatches =
+    canApplyLive &&
+    hasSameSalmonComposition(
+      selectedIds,
+      liveMatches.filter(isMatchedWeapon).map(({ id }) => id),
+    );
   const hasRandomLiveWeapons =
     rotation?.weapons.some((item) => isRandomSalmonWeaponName(item.name)) ??
     false;
@@ -160,6 +167,14 @@ export function SalmonRunLab() {
       health: customTargetHealth,
       readyWeapons: verifiedDps,
     },
+    rotationContext: rotation
+      ? {
+          stage: localizeSalmonStageName(rotation.stage),
+          startTime: rotation.startTime,
+          endTime: rotation.endTime,
+          compositionMatches: rotationCompositionMatches,
+        }
+      : null,
   });
   const targetSolutions = selected.map((weapon) => {
     const performance = getSalmonWeaponPerformance(weapon.id);

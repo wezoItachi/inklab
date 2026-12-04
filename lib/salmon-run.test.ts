@@ -7,6 +7,7 @@ import {
   getSalmonTaskCoverage,
   GRIZZCO_FAMILY,
   grizzcoWeapons,
+  hasSameSalmonComposition,
   matchSalmonWeapon,
   isRandomSalmonWeaponName,
   regularSalmonWeapons,
@@ -24,6 +25,18 @@ void test('default Salmon Run composition remains valid after catalog updates', 
   );
   for (const id of DEFAULT_SALMON_COMPOSITION_IDS)
     assert.equal(catalogIds.has(id), true, `missing Salmon Run default ${id}`);
+});
+
+void test('rotation composition matching preserves duplicate weapon counts', () => {
+  assert.equal(
+    hasSameSalmonComposition(['a', 'a', 'b', 'c'], ['c', 'a', 'b', 'a']),
+    true,
+  );
+  assert.equal(
+    hasSameSalmonComposition(['a', 'a', 'b', 'c'], ['a', 'b', 'b', 'c']),
+    false,
+  );
+  assert.equal(hasSameSalmonComposition(['a'], ['a', 'a']), false);
 });
 
 void test('salmon weapon draft has unique ids and explicit tags', () => {

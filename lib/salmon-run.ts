@@ -533,6 +533,22 @@ export function matchSalmonWeapon(name: string) {
   );
 }
 
+export function hasSameSalmonComposition(
+  left: readonly string[],
+  right: readonly string[],
+) {
+  if (left.length !== right.length) return false;
+  const counts = new Map<string, number>();
+  for (const id of left) counts.set(id, (counts.get(id) ?? 0) + 1);
+  for (const id of right) {
+    const count = counts.get(id);
+    if (!count) return false;
+    if (count === 1) counts.delete(id);
+    else counts.set(id, count - 1);
+  }
+  return counts.size === 0;
+}
+
 export function selectActiveRotation(
   rotations: readonly SalmonRotation[],
   now = new Date(),
