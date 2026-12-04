@@ -170,7 +170,7 @@ void test('Salmon schedule restores usable cache before live refresh', () => {
   assert.match(source, /window\.clearTimeout\(cacheRestoreTimer\);/);
   assert.match(source, /研究轮换/);
   assert.match(source, /scheduleRotations\.map/);
-  assert.match(source, /后续轮换/);
+  assert.match(source, /getSalmonRotationTimingLabel/);
   assert.match(source, /所选轮换开始/);
   assert.match(
     source,

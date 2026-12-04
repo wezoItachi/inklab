@@ -5,6 +5,7 @@ import {
   getSalmonScheduleBoundaryTime,
   createSalmonScheduleEnvelope,
   getSalmonRotationOptions,
+  getSalmonRotationTimingLabel,
   getSalmonScheduleRefreshDelay,
   isSalmonScheduleExpired,
   isSalmonScheduleUpcoming,
@@ -60,6 +61,30 @@ void test('rotation options keep current and future shifts in chronological orde
   assert.deepEqual(
     options.map(({ stage }) => stage),
     ['Sockeye Station', 'Gone Fission Hydroplant', "Marooner's Bay"],
+  );
+  assert.equal(
+    getSalmonRotationTimingLabel(
+      options[0],
+      options,
+      Date.parse('2026-11-20T00:00:00Z'),
+    ),
+    '当期轮换',
+  );
+  assert.equal(
+    getSalmonRotationTimingLabel(
+      options[1],
+      options,
+      Date.parse('2026-11-20T00:00:00Z'),
+    ),
+    '下期轮换',
+  );
+  assert.equal(
+    getSalmonRotationTimingLabel(
+      options[2],
+      options,
+      Date.parse('2026-11-20T00:00:00Z'),
+    ),
+    '后续轮换',
   );
 });
 

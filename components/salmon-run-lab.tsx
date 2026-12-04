@@ -29,6 +29,7 @@ import {
   getSalmonScheduleBoundaryTime,
   getSalmonScheduleRefreshDelay,
   getSalmonRotationOptions,
+  getSalmonRotationTimingLabel,
   isSalmonScheduleUpcoming,
   localizeSalmonStageName,
   parseSalmonScheduleEnvelope,
@@ -210,13 +211,8 @@ export function SalmonRunLab() {
   const rotationIsUpcoming = rotation
     ? isSalmonScheduleUpcoming(rotation.startTime)
     : false;
-  const firstUpcomingRotationStart = scheduleRotations.find((candidate) =>
-    isSalmonScheduleUpcoming(candidate.startTime),
-  )?.startTime;
-  const rotationTimingLabel = rotationIsUpcoming
-    ? rotation?.startTime === firstUpcomingRotationStart
-      ? '下期轮换'
-      : '后续轮换'
+  const rotationTimingLabel = rotation
+    ? getSalmonRotationTimingLabel(rotation, scheduleRotations)
     : '当期轮换';
   const rotationBoundaryTime = rotation
     ? getSalmonScheduleBoundaryTime(rotation)
@@ -487,12 +483,10 @@ export function SalmonRunLab() {
               onChange={(event) => selectScheduleRotation(event.target.value)}
             >
               {scheduleRotations.map((item) => {
-                const upcoming = isSalmonScheduleUpcoming(item.startTime);
-                const timing = upcoming
-                  ? item.startTime === firstUpcomingRotationStart
-                    ? '下期'
-                    : '后续'
-                  : '当期';
+                const timing = getSalmonRotationTimingLabel(
+                  item,
+                  scheduleRotations,
+                ).replace('轮换', '');
                 return (
                   <option key={item.startTime} value={item.startTime}>
                     {timing} ·{' '}

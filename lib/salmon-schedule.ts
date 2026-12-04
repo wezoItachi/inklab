@@ -115,6 +115,20 @@ export function getSalmonRotationOptions(
     );
 }
 
+export function getSalmonRotationTimingLabel(
+  rotation: SalmonRotation,
+  rotations: readonly SalmonRotation[],
+  now = Date.now(),
+) {
+  if (!isSalmonScheduleUpcoming(rotation.startTime, now)) return '当期轮换';
+  const firstUpcoming = getSalmonRotationOptions(rotations, now).find(
+    ({ startTime }) => isSalmonScheduleUpcoming(startTime, now),
+  );
+  return rotation.startTime === firstUpcoming?.startTime
+    ? '下期轮换'
+    : '后续轮换';
+}
+
 export function getSalmonScheduleBoundaryTime(
   rotation: Pick<SalmonRotation, 'startTime' | 'endTime'>,
   now = Date.now(),
