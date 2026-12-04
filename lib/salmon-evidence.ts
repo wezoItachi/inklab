@@ -17,6 +17,11 @@ export const salmonEventEvidenceTarget =
 export const salmonEventEvidenceConditions =
   '特殊事件：\n地图：\n潮位：\n危险度 / EVP 层级：\n站位、路线或分工：';
 
+export type SalmonEventEvidenceContext = {
+  stage?: string | null;
+  weapons?: readonly string[];
+};
+
 function buildEventEvidenceSubmissionUrl(target: string, conditions: string) {
   return (
     `${evidenceIssueUrl}&title=${encodeURIComponent(`[Evidence] ${target}`)}` +
@@ -38,14 +43,26 @@ export const salmonEventEvidenceSubmissionUrl = buildEventEvidenceSubmissionUrl(
   salmonEventEvidenceConditions,
 );
 
-export function getSalmonEventEvidenceSubmissionUrl(eventName: string) {
-  const normalized = eventName
+function normalizeEvidenceText(value: string | null | undefined, limit = 80) {
+  return (value ?? '')
     .trim()
     .replace(/[\p{Cc}\p{Cf}]/gu, '')
-    .slice(0, 80);
+    .slice(0, limit);
+}
+
+export function getSalmonEventEvidenceSubmissionUrl(
+  eventName: string,
+  context: SalmonEventEvidenceContext = {},
+) {
+  const normalized = normalizeEvidenceText(eventName);
   if (!normalized) return salmonEventEvidenceSubmissionUrl;
+  const stage = normalizeEvidenceText(context.stage);
+  const weapons = (context.weapons ?? [])
+    .map((weapon) => normalizeEvidenceText(weapon, 40))
+    .filter(Boolean)
+    .slice(0, 4);
   return buildEventEvidenceSubmissionUrl(
     `鲑鱼跑黑夜特殊事件 / ${normalized} / 地图 / 潮位 / 点位`,
-    `特殊事件：${normalized}\n地图：\n潮位：\n危险度 / EVP 层级：\n站位、路线或分工：`,
+    `特殊事件：${normalized}\n地图：${stage}\n潮位：\n危险度 / EVP 层级：\n当前四武器：${weapons.join(' / ')}\n站位、路线或分工：`,
   );
 }

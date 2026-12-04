@@ -876,7 +876,12 @@ export function SalmonRunLab() {
                 </ul>
                 <a
                   className="salmon-event-evidence-link"
-                  href={getSalmonEventEvidenceSubmissionUrl(event.name)}
+                  href={getSalmonEventEvidenceSubmissionUrl(event.name, {
+                    stage: rotation
+                      ? localizeSalmonStageName(rotation.stage)
+                      : null,
+                    weapons: selected.map(({ name }) => name),
+                  })}
                   target="_blank"
                   rel="noreferrer"
                   aria-label={`提交${event.name}地图、潮位或点位证据（在新窗口打开）`}

@@ -248,7 +248,10 @@ void test('Salmon event evidence links separate scene strategy from pressure evi
   );
 
   const eventSubmission = new URL(
-    getSalmonEventEvidenceSubmissionUrl('泥鲑鱼\u0000喷发'),
+    getSalmonEventEvidenceSubmissionUrl('泥鲑鱼\u0000喷发', {
+      stage: '鲑坝',
+      weapons: ['工作刮水刀', '熊先生印章爆破枪', '三发猎鱼弓', '宽滚筒'],
+    }),
   );
   assert.equal(
     eventSubmission.searchParams.get('target'),
@@ -256,7 +259,21 @@ void test('Salmon event evidence links separate scene strategy from pressure evi
   );
   assert.match(
     eventSubmission.searchParams.get('conditions') ?? '',
-    /^特殊事件：泥鲑鱼喷发\n地图：\n潮位：/,
+    /^特殊事件：泥鲑鱼喷发\n地图：鲑坝\n潮位：/,
+  );
+  assert.match(
+    eventSubmission.searchParams.get('conditions') ?? '',
+    /当前四武器：工作刮水刀 \/ 熊先生印章爆破枪 \/ 三发猎鱼弓 \/ 宽滚筒/,
+  );
+  const sanitizedSubmission = new URL(
+    getSalmonEventEvidenceSubmissionUrl('雾', {
+      stage: '  麦年海洋发电所\u0000  ',
+      weapons: ['  武器一\u0000  ', '', '武器二', '武器三', '不会进入第五把'],
+    }),
+  );
+  assert.match(
+    sanitizedSubmission.searchParams.get('conditions') ?? '',
+    /地图：麦年海洋发电所\n[\s\S]*当前四武器：武器一 \/ 武器二 \/ 武器三/,
   );
   assert.equal(
     getSalmonEventEvidenceSubmissionUrl('   '),

@@ -214,7 +214,11 @@ void test('Salmon special-event UI keeps evidence and profile-source boundaries 
   assert.match(source, /复制实验摘要/);
   assert.match(source, /buildSalmonExperimentSummary/);
   assert.match(source, /特殊事件实验与证据操作/);
-  assert.match(source, /getSalmonEventEvidenceSubmissionUrl\(event\.name\)/);
+  assert.match(
+    source,
+    /getSalmonEventEvidenceSubmissionUrl\(event\.name,\s*\{/,
+  );
+  assert.match(source, /weapons:\s*selected\.map/);
   assert.match(source, /提交此关场景证据/);
   assert.match(source, /aria-live="polite"/);
 });
