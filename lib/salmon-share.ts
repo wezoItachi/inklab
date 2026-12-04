@@ -16,6 +16,7 @@ type SalmonExperimentSummaryInput = {
   taskCoverage: readonly SalmonTaskCoverage[];
   pressureTarget: { name: string; health: number; readyWeapons: number };
   rotationContext: {
+    timingLabel: string;
     stage: string;
     startTime: string;
     endTime: string;
@@ -59,7 +60,7 @@ export function buildSalmonExperimentSummary({
     `数据版本：Ver. ${dataVersion}`,
     `四武器：${weapons.map(({ name }) => name).join(' / ')}`,
     rotationContext
-      ? `参考轮换：${rotationContext.stage} · ${rotationContext.startTime} — ${rotationContext.endTime} · ${rotationContext.compositionMatches ? '采用该期四武器' : '手动编成，武器与该期不同'} · 日程来源 splatoon3.ink`
+      ? `参考${rotationContext.timingLabel}：${rotationContext.stage} · ${rotationContext.startTime} — ${rotationContext.endTime} · ${rotationContext.compositionMatches ? '采用该期四武器' : '手动编成，武器与该期不同'} · 日程来源 splatoon3.ink`
       : '参考轮换：未绑定实时班表',
     `系统初评：${composition.label} · ${composition.profileBasis} · 武器层${composition.confidence === 'medium' ? '中置信' : '低置信'} · 同标签模型相对判断 · ${composition.boundary}`,
     `建议：${composition.recommendation}`,

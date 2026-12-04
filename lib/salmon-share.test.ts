@@ -26,6 +26,7 @@ void test('Salmon experiment summary preserves reproducible inputs and boundarie
     taskCoverage: getSalmonTaskCoverage(weapons),
     pressureTarget: { name: '狂潮金鲑鱼', health: 500, readyWeapons: 2 },
     rotationContext: {
+      timingLabel: '当期轮换',
       stage: '新卷堡',
       startTime: '2026-12-05T00:00:00Z',
       endTime: '2026-12-06T16:00:00Z',
@@ -37,7 +38,7 @@ void test('Salmon experiment summary preserves reproducible inputs and boundarie
   assert.match(summary, /四武器：斯普拉滚筒 \/ 斯普拉射击枪/);
   assert.match(
     summary,
-    /参考轮换：新卷堡 · 2026-12-05T00:00:00Z — 2026-12-06T16:00:00Z · 采用该期四武器 · 日程来源 splatoon3\.ink/,
+    /参考当期轮换：新卷堡 · 2026-12-05T00:00:00Z — 2026-12-06T16:00:00Z · 采用该期四武器 · 日程来源 splatoon3\.ink/,
   );
   assert.match(
     summary,
@@ -105,11 +106,13 @@ void test('Salmon experiment summary distinguishes a hypothetical manual lineup'
     taskCoverage: getSalmonTaskCoverage(weapons),
     pressureTarget: { name: '狂潮金鲑鱼', health: 500, readyWeapons: 2 },
     rotationContext: {
+      timingLabel: '下期轮换',
       stage: '鲑坝',
       startTime: '2026-12-07T00:00:00Z',
       endTime: '2026-12-08T16:00:00Z',
       compositionMatches: false,
     },
   });
+  assert.match(summary, /参考下期轮换：鲑坝/);
   assert.match(summary, /手动编成，武器与该期不同/);
 });

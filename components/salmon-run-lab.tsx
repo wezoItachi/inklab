@@ -157,6 +157,9 @@ export function SalmonRunLab() {
       : null;
   const selectedTarget =
     salmonTargets.find((target) => target.id === targetId) ?? salmonTargets[0];
+  const rotationTimingLabel = rotation
+    ? getSalmonRotationTimingLabel(rotation, scheduleRotations)
+    : '当期轮换';
   const experimentSummary = buildSalmonExperimentSummary({
     dataVersion: DATA_VERSION,
     weapons: selected,
@@ -171,6 +174,7 @@ export function SalmonRunLab() {
     },
     rotationContext: rotation
       ? {
+          timingLabel: rotationTimingLabel,
           stage: localizeSalmonStageName(rotation.stage),
           startTime: rotation.startTime,
           endTime: rotation.endTime,
@@ -211,9 +215,6 @@ export function SalmonRunLab() {
   const rotationIsUpcoming = rotation
     ? isSalmonScheduleUpcoming(rotation.startTime)
     : false;
-  const rotationTimingLabel = rotation
-    ? getSalmonRotationTimingLabel(rotation, scheduleRotations)
-    : '当期轮换';
   const rotationBoundaryTime = rotation
     ? getSalmonScheduleBoundaryTime(rotation)
     : undefined;
