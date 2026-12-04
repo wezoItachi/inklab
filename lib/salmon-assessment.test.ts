@@ -25,7 +25,8 @@ void test('composition assessment replaces role letters with a player-facing ver
   ]);
   assert.equal(result.grade, 'strong');
   assert.equal(result.label, '优势编成');
-  assert.match(result.recommendation, /冲分/);
+  assert.match(result.recommendation, /优先熟悉/);
+  assert.doesNotMatch(result.recommendation, /冲分|胜率|保证/);
   assert.equal(result.profileBasis, '逐武器标签 4/4');
   assert.equal(result.confidence, 'medium');
   assert.equal(result.boundary, '未计入地图、潮位与玩家熟练度');
@@ -372,6 +373,7 @@ void test('every catalog tag distribution produces a complete bounded assessment
       const assessment = assessSalmonComposition(composition);
       assert.ok(gradeLabels.has(assessment.label));
       assert.ok(assessment.recommendation.length > 0);
+      assert.doesNotMatch(assessment.recommendation, /冲分|胜率|保证/);
       assert.ok(assessment.summary.length > 0);
       assert.equal(assessment.boundary, '未计入地图、潮位与玩家熟练度');
 

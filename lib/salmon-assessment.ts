@@ -314,7 +314,7 @@ export function assessSalmonComposition(
       ...getCompositionEvidence(items),
       grade: 'strong',
       label: '优势编成',
-      recommendation: '熟悉本期武器后，适合尝试冲分',
+      recommendation: '标签层较完整，可优先熟悉本期分工',
       summary: '清杂、单体处理、射程与涂地的标签覆盖较完整。',
     };
   if (score >= 4)
@@ -322,7 +322,7 @@ export function assessSalmonComposition(
       ...getCompositionEvidence(items),
       grade: 'balanced',
       label: '编成均衡',
-      recommendation: '适合正常挑战，也可作为冲分候选',
+      recommendation: '标签层较均衡，适合正常挑战',
       summary: '主要职能没有明显断层，但仍需要按武器分工。',
     };
   if (score >= 2)
@@ -330,14 +330,14 @@ export function assessSalmonComposition(
       ...getCompositionEvidence(items),
       grade: 'mixed',
       label: '存在短板',
-      recommendation: '建议先熟悉分工，再决定是否冲分',
+      recommendation: '建议先熟悉分工，再决定投入场次',
       summary: '部分关键任务会集中到少数武器，容错取决于配合。',
     };
   return {
     ...getCompositionEvidence(items),
     grade: 'demanding',
     label: '高压编成',
-    recommendation: '更依赖熟练度与配合，谨慎冲分',
+    recommendation: '更依赖熟练度与配合，建议谨慎尝试',
     summary: '标签层存在多项覆盖缺口，失误后的补位空间偏小。',
   };
 }
