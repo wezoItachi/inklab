@@ -144,6 +144,9 @@ void test('laboratory functional microcopy keeps readable contrast', () => {
     ['.motion-metrics small', '#ffffff'],
     ['.salmon-event-grid small', '#f7f5f0'],
     ['.salmon-event-grid h3 span', '#f7f5f0'],
+    ['.salmon-event-overview small', '#ffffff'],
+    ['.salmon-event-legend span', '#ffffff'],
+    ['.salmon-event-legend small', '#ffffff'],
     ['.glowfly-weapons em', '#ffffff'],
     ['.salmon-target-head label output', '#f5f2ff'],
     ['.salmon-target-buttons small', '#faf9f6'],
@@ -285,6 +288,9 @@ void test('motion and Salmon Run result labels stay at least eight pixels', () =
     '.salmon-event-grid small',
     '.salmon-event-grid h3 span',
     '.salmon-event-grid header > strong',
+    '.salmon-event-overview small',
+    '.salmon-event-legend span',
+    '.salmon-event-legend small',
     '.glowfly-weapons em',
     '.glowfly-weapons i',
     '.glowfly-weapons small',
@@ -413,7 +419,11 @@ void test('laboratory evidence actions remain readable and touchable', () => {
   );
   assert.match(
     stylesheet,
-    /\.salmon-evidence-actions a\s*\{[\s\S]*?min-height:\s*36px[\s\S]*?font-size:\s*9px/,
+    /\.salmon-evidence-actions :where\(a, button\)\s*\{[\s\S]*?min-height:\s*36px[\s\S]*?font-size:\s*9px/,
+  );
+  assert.match(
+    stylesheet,
+    /\.salmon-event-tasks summary\s*\{[\s\S]*?min-height:\s*36px[\s\S]*?font-size:\s*8px/,
   );
   assert.match(
     stylesheet,

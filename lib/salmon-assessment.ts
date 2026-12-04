@@ -15,6 +15,13 @@ export type SalmonEventFactor = {
   status: SalmonEventFactorStatus;
 };
 
+export type SalmonEventWeaponTask = {
+  weaponId: string;
+  weaponName: string;
+  tasks: readonly string[];
+  profileSource: SalmonWeapon['profileSource'];
+};
+
 export type SalmonCompositionAssessment = {
   grade: SalmonCompositionGrade;
   label: string;
@@ -35,7 +42,23 @@ export type SalmonEventAssessment = {
   influence: string;
   summary: string;
   factors: readonly SalmonEventFactor[];
+  weaponTasks: readonly SalmonEventWeaponTask[];
 };
+
+export type SalmonEventToneCounts = Record<SalmonEventTone, number>;
+
+export function countSalmonEventTones(
+  events: readonly SalmonEventAssessment[],
+): SalmonEventToneCounts {
+  const counts: SalmonEventToneCounts = {
+    easy: 0,
+    steady: 0,
+    caution: 0,
+    hard: 0,
+  };
+  for (const event of events) counts[event.tone] += 1;
+  return counts;
+}
 
 type Profile = {
   countTag: (tag: SalmonWeaponTag) => number;
@@ -73,6 +96,72 @@ function factor(
 
 function context(label: string): SalmonEventFactor {
   return { label, status: 'context' };
+}
+
+function hasTag(weapon: SalmonWeapon, tag: SalmonWeaponTag): boolean {
+  return weapon.tags.includes(tag);
+}
+
+function getEventWeaponTasksForWeapon(
+  eventId: string,
+  weapon: SalmonWeapon,
+): readonly string[] {
+  const tasks: string[] = [];
+  switch (eventId) {
+    case 'rush':
+      if (hasTag(weapon, '清杂')) tasks.push('近线清杂');
+      if (weapon.role === 'frontline') tasks.push('近身承压');
+      if (hasTag(weapon, '涂地')) tasks.push('补路与回位');
+      return tasks.length > 0 ? tasks : ['输出补位，站位待校准'];
+    case 'griller':
+      if (hasTag(weapon, '对单体')) tasks.push('烤架鱼弱点输出');
+      if (hasTag(weapon, '长手')) tasks.push('远程弱点补位');
+      if (hasTag(weapon, '清杂')) tasks.push('小鲑鱼处理');
+      return tasks.length > 0 ? tasks : ['引导与补位待地图校准'];
+    case 'goldie-seeking':
+      if (hasTag(weapon, '高机动')) tasks.push('快速探路');
+      if (hasTag(weapon, '涂地')) tasks.push('开路与转点');
+      if (hasTag(weapon, '清杂')) tasks.push('喷泉周边清杂');
+      return tasks.length > 0 ? tasks : ['运蛋补位，路线待接入'];
+    case 'mothership':
+      if (hasTag(weapon, '长手')) tasks.push('远处箱子处理');
+      if (hasTag(weapon, '涂地')) tasks.push('回收路线维护');
+      if (hasTag(weapon, '清杂')) tasks.push('篮筐周边清理');
+      return tasks.length > 0 ? tasks : ['运蛋补位，航线待接入'];
+    case 'cohock-charge':
+      if (hasTag(weapon, '高机动')) tasks.push('炮台外运蛋');
+      if (hasTag(weapon, '涂地')) tasks.push('炮台外开路');
+      return tasks.length > 0 ? tasks : ['炮台分工待地图校准'];
+    case 'fog':
+      if (hasTag(weapon, '长手')) tasks.push('远处威胁补位');
+      if (hasTag(weapon, '清杂')) tasks.push('近身清杂');
+      if (hasTag(weapon, '对单体')) tasks.push('大鲑鱼处理');
+      return tasks.length > 0 ? tasks : ['临时补位，沟通层待接入'];
+    case 'mudmouth':
+      if (weapon.role === 'control' || hasTag(weapon, '清杂'))
+        tasks.push('喷口周边清杂');
+      if (hasTag(weapon, '高机动')) tasks.push('跨喷口转点');
+      if (hasTag(weapon, '涂地')) tasks.push('补路与回墨');
+      return tasks.length > 0 ? tasks : ['墨量管理待实机校准'];
+    case 'tornado':
+      if (hasTag(weapon, '高机动')) tasks.push('前后段接力');
+      if (hasTag(weapon, '涂地')) tasks.push('运送路线补路');
+      return tasks.length > 0 ? tasks : ['搬运补位，箱体路线待接入'];
+    default:
+      return ['职责待事件规则接入'];
+  }
+}
+
+function getEventWeaponTasks(
+  eventId: string,
+  items: readonly SalmonWeapon[],
+): readonly SalmonEventWeaponTask[] {
+  return items.map((weapon) => ({
+    weaponId: weapon.id,
+    weaponName: weapon.name,
+    tasks: getEventWeaponTasksForWeapon(eventId, weapon),
+    profileSource: weapon.profileSource,
+  }));
 }
 
 function getEventEvidence(
@@ -204,6 +293,7 @@ export function assessSalmonEvents(
         factor(tag('涂地') > 0, '有涂地与回位余量', '回位余量偏少'),
         context('地图站位与滚筒碾压阈值未计入'),
       ],
+      weaponTasks: getEventWeaponTasks('rush', items),
     },
     {
       id: 'griller',
@@ -218,6 +308,7 @@ export function assessSalmonEvents(
         factor(tag('清杂') > 0, '有人可照看小鲑鱼', '小鲑鱼处理容易断档'),
         context('引导路线与篮筐点位未计入'),
       ],
+      weaponTasks: getEventWeaponTasks('griller', items),
     },
     {
       id: 'goldie-seeking',
@@ -232,6 +323,7 @@ export function assessSalmonEvents(
         factor(tag('清杂') > 0, '喷泉周边清杂可分工', '杂鱼清理容易占用探路位'),
         context('井盖规律与潮位未计入'),
       ],
+      weaponTasks: getEventWeaponTasks('goldie-seeking', items),
     },
     {
       id: 'mothership',
@@ -247,6 +339,7 @@ export function assessSalmonEvents(
         factor(tag('清杂') > 0, '近篮筐清理可分工', '近篮筐清理容易积压'),
         context('走私鱼航线与潮位未计入'),
       ],
+      weaponTasks: getEventWeaponTasks('mothership', items),
     },
     {
       id: 'cohock-charge',
@@ -262,6 +355,7 @@ export function assessSalmonEvents(
         factor(tag('清杂') > 0, '离炮位自保可分工', '离炮位自保压力集中'),
         context('炮台位置与射界主导实际难度'),
       ],
+      weaponTasks: getEventWeaponTasks('cohock-charge', items),
     },
     {
       id: 'fog',
@@ -276,6 +370,7 @@ export function assessSalmonEvents(
         factor(tag('对单体') > 0, '大鲑鱼处理可分工', '大鲑鱼处理容易集中'),
         context('视野、报点与金鲑鱼引导未计入'),
       ],
+      weaponTasks: getEventWeaponTasks('fog', items),
     },
     {
       id: 'mudmouth',
@@ -291,6 +386,7 @@ export function assessSalmonEvents(
         factor(profile.control > 0, '有范围清杂位', '喷口周边清杂容易积压'),
         context('三角雷耗墨、墨锁与特殊武器例外未计入'),
       ],
+      weaponTasks: getEventWeaponTasks('mudmouth', items),
     },
     {
       id: 'tornado',
@@ -304,6 +400,7 @@ export function assessSalmonEvents(
         factor(tag('涂地') > 0, '运送路线可持续补路', '运送路线补路偏弱'),
         context('箱体落点与接力路线主导实际难度'),
       ],
+      weaponTasks: getEventWeaponTasks('tornado', items),
     },
   ];
 }

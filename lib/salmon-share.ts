@@ -1,0 +1,39 @@
+import type {
+  SalmonCompositionAssessment,
+  SalmonEventAssessment,
+} from './salmon-assessment.ts';
+import type { SalmonWeapon } from './salmon-run.ts';
+
+type SalmonExperimentSummaryInput = {
+  dataVersion: string;
+  weapons: readonly SalmonWeapon[];
+  composition: SalmonCompositionAssessment;
+  events: readonly SalmonEventAssessment[];
+  pressureTarget: { name: string; health: number; readyWeapons: number };
+};
+
+export function buildSalmonExperimentSummary({
+  dataVersion,
+  weapons,
+  composition,
+  events,
+  pressureTarget,
+}: SalmonExperimentSummaryInput): string {
+  const eventLines = events.map(
+    ({ name, alias, label, confidence }) =>
+      `- ${name}${alias ? `（${alias}）` : ''}：${label} · 武器层${confidence === 'medium' ? '中置信' : '低置信'}`,
+  );
+  return [
+    'INKLAB 鲑鱼跑编成实验摘要',
+    `数据版本：Ver. ${dataVersion}`,
+    `四武器：${weapons.map(({ name }) => name).join(' / ')}`,
+    `系统初评：${composition.label} · ${composition.profileBasis} · 武器层${composition.confidence === 'medium' ? '中置信' : '低置信'}`,
+    `建议：${composition.recommendation}`,
+    `光蝇输出目标：${pressureTarget.name} ${pressureTarget.health} HP · 动作模型 ${pressureTarget.readyWeapons}/${weapons.length} 把就绪`,
+    '',
+    '黑夜特殊事件：',
+    ...eventLines,
+    '',
+    '边界：当前只比较 INKLAB 武器标签与已核对动作窗口；持续回墨、墨锁、地图、潮位、点位、玩家熟练度与未核验机制未计入，不代表通关保证或社区共识。',
+  ].join('\n');
+}

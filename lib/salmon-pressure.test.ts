@@ -1,6 +1,9 @@
 import assert from 'node:assert/strict';
 import test from 'node:test';
 import {
+  salmonEventAssessmentProtocolUrl,
+  salmonEventEvidenceSubmissionUrl,
+  salmonEventEvidenceTarget,
   salmonPressureEvidenceSubmissionUrl,
   salmonPressureEvidenceTarget,
   salmonPressureProtocolUrl,
@@ -212,6 +215,28 @@ void test('Salmon pressure evidence links preserve the model boundary and struct
   assert.equal(
     submission.searchParams.get('evidence_type'),
     '鲑鱼跑回墨、墨锁或持续输出',
+  );
+});
+
+void test('Salmon event evidence links separate scene strategy from pressure evidence', () => {
+  assert.match(
+    salmonEventAssessmentProtocolUrl,
+    /Salmon-special-event-assessment-v12\.0\.0\.md$/,
+  );
+  const submission = new URL(salmonEventEvidenceSubmissionUrl);
+  assert.equal(submission.searchParams.get('template'), 'evidence-report.yml');
+  assert.equal(
+    submission.searchParams.get('target'),
+    salmonEventEvidenceTarget,
+  );
+  assert.equal(submission.searchParams.get('dataset_version'), 'Ver. 12.0.0');
+  assert.equal(
+    submission.searchParams.get('evidence_type'),
+    '鲑鱼跑地图、潮位或特殊事件策略',
+  );
+  assert.notEqual(
+    salmonEventEvidenceSubmissionUrl,
+    salmonPressureEvidenceSubmissionUrl,
   );
 });
 

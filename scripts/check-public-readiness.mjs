@@ -442,6 +442,8 @@ for (const marker of [
   'dataset_version=',
   'evidence_type=',
   '鲑鱼跑回墨、墨锁或持续输出',
+  '鲑鱼跑地图、潮位或特殊事件策略',
+  'Salmon-special-event-assessment-v12.0.0.md',
 ]) {
   if (!salmonEvidenceRoute.includes(marker)) {
     failures.push(`当前配置: 鲑鱼跑证据路由缺少 ${marker}`);
@@ -450,8 +452,12 @@ for (const marker of [
 for (const marker of [
   'salmonPressureProtocolUrl',
   'salmonPressureEvidenceSubmissionUrl',
+  'salmonEventAssessmentProtocolUrl',
+  'salmonEventEvidenceSubmissionUrl',
   '查看验证边界',
   '提交实机证据',
+  '查看评价协议',
+  '提交场景证据',
 ]) {
   if (!salmonEvidenceView.includes(marker)) {
     failures.push(`当前页面: 鲑鱼跑压力实验缺少 ${marker}`);

@@ -5,6 +5,7 @@ import {
   Activity,
   AlertTriangle,
   Check,
+  ClipboardCopy,
   ExternalLink,
   RefreshCw,
   Waves,
@@ -50,21 +51,32 @@ import {
 import {
   assessSalmonComposition,
   assessSalmonEvents,
+  countSalmonEventTones,
 } from '@/lib/salmon-assessment';
 import {
+  salmonEventAssessmentProtocolUrl,
+  salmonEventEvidenceSubmissionUrl,
   salmonPressureEvidenceSubmissionUrl,
   salmonPressureProtocolUrl,
 } from '@/lib/salmon-evidence';
+import { copyTextToClipboard } from '@/lib/clipboard';
+import { DATA_VERSION } from '@/lib/data-release';
+import { buildSalmonExperimentSummary } from '@/lib/salmon-share';
 
 const salmonWeaponPickerItems: readonly WeaponPickerItem[] = salmonWeapons.map(
   (weapon) => ({
     id: weapon.id,
     name: weapon.name,
     family: weapon.family,
-    meta: weapon.family === GRIZZCO_FAMILY ? '熊武' : '打工武器',
+    meta: `${weapon.family === GRIZZCO_FAMILY ? '熊武' : '打工武器'} · ${
+      weapon.profileSource === 'weapon-draft' ? '逐武器草案' : '武器族默认'
+    }`,
     tags: weapon.tags,
   }),
 );
+const reviewedSalmonProfiles = salmonWeapons.filter(
+  ({ profileSource }) => profileSource === 'weapon-draft',
+).length;
 const defaultSalmonTarget =
   salmonTargets.find(({ id }) => id === 'rush-goldie') ?? salmonTargets[0];
 
@@ -92,7 +104,10 @@ export function SalmonRunLab() {
     ),
     [targetHealthMessage, setTargetHealthMessage] = useState<string | null>(
       null,
-    );
+    ),
+    [summaryCopyState, setSummaryCopyState] = useState<
+      'idle' | 'copying' | 'copied' | 'failed'
+    >('idle');
   const manuallyEdited = useRef(false);
   const rotationRef = useRef<SalmonRotation | null>(null);
   const refreshSchedule = useRef<() => void>(() => {});
@@ -103,6 +118,7 @@ export function SalmonRunLab() {
   const analysis = getCompositionAnalysis(selected);
   const compositionAssessment = assessSalmonComposition(selected);
   const eventAssessments = assessSalmonEvents(selected);
+  const eventToneCounts = countSalmonEventTones(eventAssessments);
   const reviewedProfileCount = selected.filter(
     ({ profileSource }) => profileSource === 'weapon-draft',
   ).length;
@@ -122,6 +138,17 @@ export function SalmonRunLab() {
       : null;
   const selectedTarget =
     salmonTargets.find((target) => target.id === targetId) ?? salmonTargets[0];
+  const experimentSummary = buildSalmonExperimentSummary({
+    dataVersion: DATA_VERSION,
+    weapons: selected,
+    composition: compositionAssessment,
+    events: eventAssessments,
+    pressureTarget: {
+      name: selectedTarget.name,
+      health: customTargetHealth,
+      readyWeapons: verifiedDps,
+    },
+  });
   const targetSolutions = selected.map((weapon) => {
     const performance = getSalmonWeaponPerformance(weapon.id);
     return performance
@@ -291,6 +318,7 @@ export function SalmonRunLab() {
   }, [rotationBoundaryTime, status]);
   const replaceWeapon = (index: number, id: string) => {
     manuallyEdited.current = true;
+    setSummaryCopyState('idle');
     setSelectedIds((current) =>
       current.map((value, i) => (i === index ? id : value)),
     );
@@ -298,11 +326,19 @@ export function SalmonRunLab() {
   const applyLive = () => {
     if (!canApplyLive) return;
     manuallyEdited.current = true;
+    setSummaryCopyState('idle');
     setSelectedIds(liveMatches.filter(isMatchedWeapon).map((item) => item.id));
   };
   const applyPressurePreset = (weaponIds: readonly string[]) => {
     manuallyEdited.current = true;
+    setSummaryCopyState('idle');
     setSelectedIds([...weaponIds]);
+  };
+  const copyExperimentSummary = async () => {
+    if (summaryCopyState === 'copying') return;
+    setSummaryCopyState('copying');
+    const copied = await copyTextToClipboard(experimentSummary);
+    setSummaryCopyState(copied ? 'copied' : 'failed');
   };
   const selectTarget = (id: string) => {
     const target = salmonTargets.find((item) => item.id === id);
@@ -311,8 +347,10 @@ export function SalmonRunLab() {
     setCustomTargetHealth(target.health);
     setTargetHealthInput(String(target.health));
     setTargetHealthMessage(null);
+    setSummaryCopyState('idle');
   };
   const updateTargetHealth = (raw: string) => {
+    setSummaryCopyState('idle');
     setTargetHealthInput(raw);
     const parsed = parseSalmonTargetHealth(raw);
     setTargetHealthMessage(parsed.message);
@@ -476,8 +514,10 @@ export function SalmonRunLab() {
               <h2>手动编成四把武器</h2>
               <p>
                 已收录 {regularSalmonWeapons.length} 把常规武器 +{' '}
-                {grizzcoWeapons.length} 把熊武，共 {salmonWeapons.length}{' '}
-                把；可重复选择并测试 AAAA、AABC、AABB、ABCD 等职能结构。
+                {grizzcoWeapons.length} 把熊武，共 {salmonWeapons.length} 把；
+                {reviewedSalmonProfiles}{' '}
+                把已单独整理标签，其余沿用武器族默认。可重复选择并测试
+                AAAA、AABC、AABB、ABCD 等职能结构。
               </p>
             </div>
           </div>
@@ -513,6 +553,18 @@ export function SalmonRunLab() {
                 />
                 <div>
                   {weapon.family === GRIZZCO_FAMILY && <small>熊武</small>}
+                  <small
+                    className={`profile-${weapon.profileSource}`}
+                    title={
+                      weapon.profileSource === 'weapon-draft'
+                        ? '这把武器已经单独整理职能标签；仍属于待校准草案。'
+                        : '这把武器暂时沿用武器族默认标签，评价会自动降低置信度。'
+                    }
+                  >
+                    {weapon.profileSource === 'weapon-draft'
+                      ? '逐武器草案'
+                      : '武器族默认'}
+                  </small>
                   {weapon.tags.map((tag) => (
                     <small key={tag}>{tag}</small>
                   ))}
@@ -529,7 +581,8 @@ export function SalmonRunLab() {
             <AlertTriangle size={15} />
             <p>
               <b>编成标签草案</b>
-              　当前标签用于生成第一层系统初评；它不是玩家胜率或社区排名，仍需结合打工专用参数、地图、潮位与实战样本校准。
+              　当前四把中有 {reviewedProfileCount}{' '}
+              把已单独整理标签；其余沿用武器族默认值并自动降低评价置信度。标签只用于第一层系统初评，不是玩家胜率或社区排名。
             </p>
           </div>
         </section>
@@ -601,6 +654,27 @@ export function SalmonRunLab() {
             </p>
           </div>
         </div>
+        <div
+          className="salmon-event-overview"
+          aria-label="八种特殊事件压力分布"
+        >
+          <span className="easy">
+            <small>较低压力</small>
+            <strong>{eventToneCounts.easy}</strong>
+          </span>
+          <span className="steady">
+            <small>中等压力</small>
+            <strong>{eventToneCounts.steady}</strong>
+          </span>
+          <span className="caution">
+            <small>需要留意</small>
+            <strong>{eventToneCounts.caution}</strong>
+          </span>
+          <span className="hard">
+            <small>高压倾向</small>
+            <strong>{eventToneCounts.hard}</strong>
+          </span>
+        </div>
         <div className="salmon-event-scope" aria-label="特殊事件评价范围">
           <p>
             <small>当前输入</small>
@@ -618,6 +692,12 @@ export function SalmonRunLab() {
             <small>玩家层</small>
             <strong>熟练度待校准</strong>
           </p>
+        </div>
+        <div className="salmon-event-legend" aria-label="特殊事件评估线索图例">
+          <span className="advantage">有利线索</span>
+          <span className="risk">风险线索</span>
+          <span className="context">场景待接入</span>
+          <small>颜色只辅助阅读，结论以文字与置信度为准。</small>
         </div>
         <div className="salmon-event-grid">
           {eventAssessments.map((event) => (
@@ -643,6 +723,22 @@ export function SalmonRunLab() {
                   </span>
                 ))}
               </div>
+              <details className="salmon-event-tasks">
+                <summary>查看四武器职责线索</summary>
+                <ul>
+                  {event.weaponTasks.map((item, index) => (
+                    <li key={`${item.weaponId}-${index}`}>
+                      <span>{item.weaponName}</span>
+                      <b>{item.tasks.join(' · ')}</b>
+                      <small>
+                        {item.profileSource === 'weapon-draft'
+                          ? '逐武器草案'
+                          : '武器族默认'}
+                      </small>
+                    </li>
+                  ))}
+                </ul>
+              </details>
               <small className="salmon-event-confidence">
                 {event.profileBasis} · 武器层
                 {event.confidence === 'medium' ? '中置信' : '低置信'}
@@ -652,8 +748,50 @@ export function SalmonRunLab() {
         </div>
         <p className="salmon-event-boundary">
           这是 INKLAB
-          的可解释武器标签初评，不是社区共识或通关保证；卡片会把武器线索与尚未计入的场景因素分开。狂潮会继续以下方独立
+          的可解释武器标签初评，不是社区共识或通关保证；四档只用于本站同一标签模型内比较，不映射胜率或其他工具分数。卡片会把武器线索与尚未计入的场景因素分开。狂潮会继续以下方独立
           DPS 压力实验为准；其余事件将在地图与经许可的社区样本接入后分层校准。
+        </p>
+        <nav
+          className="salmon-evidence-actions"
+          aria-label="鲑鱼跑特殊事件实验与证据操作"
+        >
+          <button
+            type="button"
+            onClick={() => void copyExperimentSummary()}
+            disabled={summaryCopyState === 'copying'}
+          >
+            <ClipboardCopy size={12} aria-hidden="true" />
+            {summaryCopyState === 'copying'
+              ? '正在复制'
+              : summaryCopyState === 'copied'
+                ? '已复制实验摘要'
+                : summaryCopyState === 'failed'
+                  ? '复制失败，请重试'
+                  : '复制实验摘要'}
+          </button>
+          <a
+            href={salmonEventAssessmentProtocolUrl}
+            target="_blank"
+            rel="noreferrer"
+            aria-label="查看特殊事件评价协议（在新窗口打开）"
+          >
+            查看评价协议 <ExternalLink size={12} aria-hidden="true" />
+          </a>
+          <a
+            href={salmonEventEvidenceSubmissionUrl}
+            target="_blank"
+            rel="noreferrer"
+            aria-label="提交地图、潮位或特殊事件证据（在新窗口打开）"
+          >
+            提交场景证据 <ExternalLink size={12} aria-hidden="true" />
+          </a>
+        </nav>
+        <p className="visually-hidden" aria-live="polite">
+          {summaryCopyState === 'copied'
+            ? '鲑鱼跑实验摘要已复制。'
+            : summaryCopyState === 'failed'
+              ? '鲑鱼跑实验摘要复制失败。'
+              : ''}
         </p>
       </section>
 

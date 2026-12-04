@@ -1,8 +1,10 @@
 import assert from 'node:assert/strict';
+import { readFileSync } from 'node:fs';
 import test from 'node:test';
 import {
   assessSalmonComposition,
   assessSalmonEvents,
+  countSalmonEventTones,
 } from './salmon-assessment.ts';
 import { salmonWeapons } from './salmon-run.ts';
 
@@ -142,6 +144,26 @@ void test('all eight special events receive an explicit provisional assessment',
   );
 });
 
+void test('special-event headings stay aligned with the fixed official name audit', () => {
+  const audit = readFileSync(
+    'docs/verification/Salmon-event-names-v12.0.0.md',
+    'utf8',
+  );
+  const auditedNames = [
+    ...audit.matchAll(/\| `CoopEvent_[^`]+`\s+\|\s+([^|]+?)\s+\|/g),
+  ].map((match) => match[1].trim());
+  const events = assessSalmonEvents([
+    weapon('splat-roller'),
+    weapon('splattershot'),
+    weapon('heavy-splatling'),
+    weapon('splat-charger'),
+  ]);
+  assert.deepEqual(
+    events.map(({ name }) => name),
+    auditedNames,
+  );
+});
+
 void test('event confidence follows weapon-specific profile coverage', () => {
   const fullyReviewed = assessSalmonEvents([
     weapon('splat-roller'),
@@ -168,6 +190,20 @@ void test('event confidence follows weapon-specific profile coverage', () => {
     partlyReviewed.find(({ id }) => id === 'fog')?.confidence,
     'low',
   );
+  for (const event of partlyReviewed) {
+    assert.equal(event.weaponTasks.length, 4);
+    assert.equal(
+      new Set(event.weaponTasks.map(({ weaponId }) => weaponId)).size,
+      4,
+    );
+    assert.equal(event.weaponTasks.at(-1)?.profileSource, 'family-default');
+    assert.ok(
+      event.weaponTasks.every(
+        ({ tasks }) =>
+          tasks.length > 0 && tasks.every((task) => task.length > 0),
+      ),
+    );
+  }
   const composition = assessSalmonComposition([
     weapon('splat-roller'),
     weapon('splattershot'),
@@ -176,6 +212,67 @@ void test('event confidence follows weapon-specific profile coverage', () => {
   ]);
   assert.equal(composition.profileBasis, '逐武器标签 3/4');
   assert.equal(composition.confidence, 'low');
+});
+
+void test('weapon task hints preserve flexible multi-role candidates', () => {
+  const splattershot = weapon('splattershot');
+  const events = assessSalmonEvents([
+    splattershot,
+    splattershot,
+    splattershot,
+    splattershot,
+  ]);
+  const rushTasks = events.find(({ id }) => id === 'rush')?.weaponTasks[0]
+    .tasks;
+  assert.deepEqual(rushTasks, ['近线清杂', '补路与回位']);
+  const goldieTasks = events.find(({ id }) => id === 'goldie-seeking')
+    ?.weaponTasks[0].tasks;
+  assert.deepEqual(goldieTasks, ['快速探路', '开路与转点', '喷泉周边清杂']);
+});
+
+void test('event overview counts every special event exactly once', () => {
+  const events = assessSalmonEvents([
+    weapon('splat-roller'),
+    weapon('splattershot'),
+    weapon('heavy-splatling'),
+    weapon('splat-charger'),
+  ]);
+  const counts = countSalmonEventTones(events);
+  assert.deepEqual(counts, { easy: 5, steady: 3, caution: 0, hard: 0 });
+  assert.equal(
+    Object.values(counts).reduce((sum, count) => sum + count, 0),
+    8,
+  );
+});
+
+void test('event-specific tone ceilings preserve scene-model honesty', () => {
+  const seen = new Map<string, Set<string>>();
+  for (const primary of salmonWeapons) {
+    for (const secondary of salmonWeapons) {
+      for (const event of assessSalmonEvents([
+        primary,
+        primary,
+        secondary,
+        secondary,
+      ])) {
+        if (!seen.has(event.id)) seen.set(event.id, new Set());
+        seen.get(event.id)?.add(event.tone);
+      }
+    }
+  }
+  const all = new Set(['easy', 'steady', 'caution', 'hard']);
+  for (const id of ['rush', 'griller', 'mothership', 'fog'])
+    assert.deepEqual(seen.get(id), all, id);
+  const noEasy = new Set(['steady', 'caution', 'hard']);
+  for (const id of ['goldie-seeking', 'cohock-charge', 'mudmouth'])
+    assert.deepEqual(seen.get(id), noEasy, id);
+  assert.deepEqual(seen.get('tornado'), new Set(['easy', 'steady', 'caution']));
+
+  const protocol = readFileSync(
+    'docs/verification/Salmon-special-event-assessment-v12.0.0.md',
+    'utf8',
+  );
+  assert.match(protocol, /不得为了让四种颜色平均出现而调阈值/);
 });
 
 void test('every catalog tag distribution produces a complete bounded assessment', () => {
@@ -204,6 +301,25 @@ void test('every catalog tag distribution produces a complete bounded assessment
         assert.ok(['medium', 'low'].includes(event.confidence));
         assert.match(event.profileBasis, /^逐武器标签 \d\/4$/);
         assert.ok(event.factors.length >= 3);
+        assert.equal(event.weaponTasks.length, 4);
+        assert.ok(
+          event.weaponTasks.every(
+            ({ weaponName, tasks, profileSource }) =>
+              weaponName.length > 0 &&
+              tasks.length > 0 &&
+              tasks.every((task) => task.length > 0) &&
+              ['weapon-draft', 'family-default'].includes(profileSource),
+          ),
+        );
+        assert.ok(
+          event.factors.some(({ status }) => status === 'context'),
+          `${event.name} must keep at least one explicit scene boundary`,
+        );
+        assert.ok(
+          event.factors.filter(({ status }) => status !== 'context').length >=
+            2,
+          `${event.name} must keep at least two weapon-layer signals`,
+        );
         assert.equal(
           event.factors.every(({ label, status }) => {
             return (

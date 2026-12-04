@@ -156,6 +156,17 @@ void test('manual review queue stays aligned with generated verification counts'
   assert.ok(canopyLaunchCount);
   assert.match(document, new RegExp(`${rechargeCount} 个加特林续蓄`));
   assert.match(document, new RegExp(`${canopyLaunchCount} 个伞面发射开关`));
+  const reviewedSalmonProfiles = salmonWeapons.filter(
+    ({ profileSource }) => profileSource === 'weapon-draft',
+  ).length;
+  const defaultSalmonProfiles = salmonWeapons.length - reviewedSalmonProfiles;
+  assert.match(
+    document,
+    new RegExp(
+      `当前 ${salmonWeapons.length} 把打工武器中有 ${reviewedSalmonProfiles} 把具备逐武器草案标签，${defaultSalmonProfiles} 把仍沿用武器族默认值`,
+    ),
+  );
+  assert.match(document, /展开后的多职责提示和复制实验摘要/);
 });
 
 void test('database guide stays aligned with generated verification counts', async () => {

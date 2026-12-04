@@ -3561,6 +3561,17 @@ button {
   color: #68635a;
   font-size: 8px;
 }
+.salmon-slots article small.profile-weapon-draft {
+  border-color: #b8cf76;
+  background: #f4ffd7;
+  color: #4d6718;
+}
+.salmon-slots article small.profile-family-default {
+  border-style: dashed;
+  border-color: #d4b15f;
+  background: #fff7dc;
+  color: #775d1e;
+}
 .salmon-draft-note {
   display: flex;
   align-items: flex-start;
@@ -3669,6 +3680,44 @@ button {
 .salmon-event-panel {
   margin-top: 20px;
 }
+.salmon-event-overview {
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  gap: 7px;
+  margin-bottom: 10px;
+}
+.salmon-event-overview > span {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  border: 1px solid #ddd8ce;
+  border-left: 4px solid #8b8b96;
+  border-radius: 9px;
+  background: #fff;
+  padding: 7px 9px;
+}
+.salmon-event-overview > span.easy {
+  border-left-color: var(--acid);
+}
+.salmon-event-overview > span.steady {
+  border-left-color: #7fc2a0;
+}
+.salmon-event-overview > span.caution {
+  border-left-color: #e8ba50;
+}
+.salmon-event-overview > span.hard {
+  border-left-color: #e67468;
+}
+.salmon-event-overview small {
+  color: #68635a;
+  font-size: 8px;
+  font-weight: 800;
+}
+.salmon-event-overview strong {
+  color: #2f2d33;
+  font: 800 14px monospace;
+}
 .salmon-event-scope {
   display: grid;
   grid-template-columns: repeat(4, minmax(0, 1fr));
@@ -3699,6 +3748,37 @@ button {
 }
 .salmon-event-scope p.pending strong {
   color: #746d62;
+}
+.salmon-event-legend {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 6px;
+  margin: 0 0 10px;
+}
+.salmon-event-legend span {
+  border: 1px solid #d8d2c7;
+  border-radius: 999px;
+  padding: 4px 7px;
+  background: #fff;
+  color: #676158;
+  font-size: 8px;
+  font-weight: 800;
+}
+.salmon-event-legend span.advantage {
+  border-color: rgba(86, 151, 109, 0.48);
+  color: #27613d;
+}
+.salmon-event-legend span.risk {
+  border-color: rgba(184, 98, 73, 0.48);
+  color: #8b3d2b;
+}
+.salmon-event-legend span.context {
+  border-style: dashed;
+}
+.salmon-event-legend small {
+  color: #746d62;
+  font-size: 8px;
 }
 .salmon-event-grid {
   display: grid;
@@ -3796,6 +3876,47 @@ button {
 }
 .salmon-event-factors span.context {
   border-style: dashed;
+}
+.salmon-event-tasks {
+  margin-top: 10px;
+  border-top: 1px dashed #d5cfc4;
+  padding-top: 8px;
+}
+.salmon-event-tasks summary {
+  min-height: 36px;
+  color: #4f4660;
+  cursor: pointer;
+  font-size: 8px;
+  font-weight: 900;
+  line-height: 36px;
+}
+.salmon-event-tasks ul {
+  display: grid;
+  gap: 5px;
+  margin: 3px 0 0;
+  padding: 0;
+  list-style: none;
+}
+.salmon-event-tasks li {
+  display: grid;
+  grid-template-columns: minmax(0, 0.8fr) minmax(0, 1.2fr);
+  gap: 2px 7px;
+  border-left: 2px solid #cfc8dc;
+  background: rgba(255, 255, 255, 0.55);
+  padding: 6px 7px;
+}
+.salmon-event-tasks li > span,
+.salmon-event-tasks li > b {
+  overflow-wrap: anywhere;
+  font-size: 8px;
+}
+.salmon-event-tasks li > b {
+  color: #4b4650;
+  text-align: right;
+}
+.salmon-event-tasks li > small {
+  grid-column: 1 / -1;
+  color: #746d62;
 }
 .salmon-event-grid .salmon-event-confidence {
   display: block;
@@ -3967,7 +4088,7 @@ button {
   gap: 7px;
   margin-top: 8px;
 }
-.salmon-evidence-actions a {
+.salmon-evidence-actions :where(a, button) {
   display: inline-flex;
   align-items: center;
   justify-content: center;
@@ -3983,8 +4104,17 @@ button {
   text-decoration: underline;
   text-underline-offset: 2px;
 }
-.salmon-evidence-actions a:hover,
-.salmon-evidence-actions a:focus-visible {
+.salmon-evidence-actions button {
+  cursor: pointer;
+  font-family: inherit;
+  text-decoration: none;
+}
+.salmon-evidence-actions button:disabled {
+  cursor: wait;
+  opacity: 0.7;
+}
+.salmon-evidence-actions :where(a, button):hover,
+.salmon-evidence-actions :where(a, button):focus-visible {
   border-color: #241b4b;
   background: #fff;
   color: #241b4b;
@@ -4043,6 +4173,7 @@ button {
   }
 }
 @media (max-width: 520px) {
+  .salmon-event-overview,
   .salmon-event-scope {
     grid-template-columns: 1fr 1fr;
   }

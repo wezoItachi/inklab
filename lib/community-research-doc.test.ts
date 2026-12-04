@@ -1,0 +1,45 @@
+import assert from 'node:assert/strict';
+import { readFileSync } from 'node:fs';
+import test from 'node:test';
+
+const document = readFileSync('docs/COMMUNITY_RESEARCH_2026-12-05.md', 'utf8');
+
+void test('community research counts source groups without claiming a player survey', () => {
+  const observations = document
+    .split('## 观察到的现有方案')[1]
+    ?.split('## 对 INKLAB 的直接结论')[0]
+    ?.split('\n')
+    .filter((line) => line.startsWith('- '));
+  assert.equal(observations?.length, 18);
+  assert.ok(
+    observations?.every((observation) =>
+      /\[[^\]]+\]\(https:\/\//.test(observation),
+    ),
+    'every observation must point back to at least one public HTTPS source',
+  );
+  assert.match(document, /不代表玩家人数、投票比例或市场规模/);
+  assert.match(document, /不构成随机抽样/);
+  for (const count of [6, 9, 10, 5, 4, 2])
+    assert.ok(count <= (observations?.length ?? 0));
+});
+
+void test('community research external references remain explicit HTTPS links', () => {
+  const links = [...document.matchAll(/\[[^\]]+\]\((https:\/\/[^)]+)\)/g)].map(
+    (match) => match[1],
+  );
+  assert.ok(links.length >= 18);
+  assert.ok(new Set(links).size >= 18);
+  assert.equal(
+    links.every((link) => URL.canParse(link)),
+    true,
+  );
+});
+
+void test('community research keeps permission and evidence boundaries explicit', () => {
+  assert.match(document, /不把单篇帖子、单位作者或其他工具的评分复制/);
+  assert.match(document, /须先取得作者许可/);
+  assert.match(document, /不进入当前无账号、无上传的 Public Alpha/);
+  assert.match(document, /Salmon-community-analysis-review\.md/);
+  assert.match(document, /不建立脱离版本、地图和玩家层级的“全武器绝对梯度榜”/);
+  assert.match(document, /不声称生成或导入游戏内情景代码/);
+});

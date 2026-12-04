@@ -46,6 +46,16 @@ void test('salmon weapon draft has unique ids and explicit tags', () => {
     new Set(['weapon-draft', 'family-default']),
   );
   assert.equal(
+    salmonWeapons.filter((item) => item.profileSource === 'weapon-draft')
+      .length,
+    25,
+  );
+  assert.equal(
+    salmonWeapons.filter((item) => item.profileSource === 'family-default')
+      .length,
+    46,
+  );
+  assert.equal(
     grizzcoWeapons.every((item) => item.profileSource === 'weapon-draft'),
     true,
   );

@@ -170,6 +170,30 @@ void test('Salmon schedule restores usable cache before live refresh', () => {
   assert.match(source, /window\.clearTimeout\(cacheRestoreTimer\);/);
 });
 
+void test('Salmon special-event UI keeps evidence and profile-source boundaries visible', () => {
+  const source = readFileSync('components/salmon-run-lab.tsx', 'utf8');
+  assert.match(source, /逐武器草案/);
+  assert.match(source, /武器族默认/);
+  assert.match(source, /有利线索/);
+  assert.match(source, /风险线索/);
+  assert.match(source, /场景待接入/);
+  assert.match(source, /结论以文字与置信度为准/);
+  assert.match(source, /不映射胜率或其他工具分数/);
+  assert.match(source, /八种特殊事件压力分布/);
+  assert.match(source, /eventToneCounts\.easy/);
+  assert.match(source, /eventToneCounts\.hard/);
+  assert.match(source, /event\.profileBasis/);
+  assert.match(source, /event\.confidence === 'medium'/);
+  assert.match(source, /查看四武器职责线索/);
+  assert.match(source, /event\.weaponTasks\.map/);
+  assert.match(source, /item\.tasks\.join\(' · '\)/);
+  assert.match(source, /key=\{`\$\{item\.weaponId\}-\$\{index\}`\}/);
+  assert.match(source, /复制实验摘要/);
+  assert.match(source, /buildSalmonExperimentSummary/);
+  assert.match(source, /特殊事件实验与证据操作/);
+  assert.match(source, /aria-live="polite"/);
+});
+
 void test('global persistence warning stays accurate for partial failures', () => {
   const page = readFileSync('app/page.tsx', 'utf8');
   assert.match(page, /部分本地保存不可用/);
