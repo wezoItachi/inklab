@@ -212,6 +212,11 @@ export function SalmonRunLab() {
   const firstUpcomingRotationStart = scheduleRotations.find((candidate) =>
     isSalmonScheduleUpcoming(candidate.startTime),
   )?.startTime;
+  const rotationTimingLabel = rotationIsUpcoming
+    ? rotation?.startTime === firstUpcomingRotationStart
+      ? '下期轮换'
+      : '后续轮换'
+    : '当期轮换';
   const rotationBoundaryTime = rotation
     ? getSalmonScheduleBoundaryTime(rotation)
     : undefined;
@@ -436,7 +441,7 @@ export function SalmonRunLab() {
           <div>
             <span className="salmon-kicker">
               <Waves size={15} />
-              {rotationIsUpcoming ? '下期轮换' : '当期轮换'}
+              {rotationTimingLabel}
             </span>
             <h2>
               {(rotation && localizeSalmonStageName(rotation.stage)) ??
@@ -444,8 +449,7 @@ export function SalmonRunLab() {
             </h2>
             {rotationWindow && (
               <p className="salmon-live-window">
-                {rotationIsUpcoming ? '下期轮换' : '本期轮换'} ·{' '}
-                {rotationWindow}
+                {rotationTimingLabel} · {rotationWindow}
               </p>
             )}
           </div>
@@ -550,8 +554,8 @@ export function SalmonRunLab() {
               splatoon3.ink
             </a>
             。当前仅经 INKLAB 接口读取地图与武器名称，不复制上游图片素材。
-            页面会在
-            {rotationIsUpcoming ? '下期轮换开始' : '本期轮换结束'}后自动刷新。
+            页面会在{rotationIsUpcoming ? '所选轮换开始' : '本期轮换结束'}
+            后自动刷新。
             {!canApplyLive && rotation ? (
               <small id="salmon-live-apply-reason">
                 {hasRandomLiveWeapons
