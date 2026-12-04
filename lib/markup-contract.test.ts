@@ -189,6 +189,8 @@ void test('Salmon special-event UI keeps evidence and profile-source boundaries 
   assert.match(source, /eventBriefing\.headline/);
   assert.match(source, /eventBriefing\.detail/);
   assert.match(source, /任务候选/);
+  assert.match(source, /标签候选覆盖/);
+  assert.doesNotMatch(source, />\s*已覆盖\s*</);
   assert.match(source, /不是固定分工/);
   assert.match(source, /getSalmonTaskCoverage/);
   assert.match(source, /当前标签无明确候选/);

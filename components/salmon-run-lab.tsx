@@ -703,7 +703,7 @@ export function SalmonRunLab() {
           <div className="salmon-findings">
             <h3>
               <Check size={14} />
-              已覆盖
+              标签候选覆盖
             </h3>
             {analysis.strengths.map((item) => (
               <p className="good" key={item}>
