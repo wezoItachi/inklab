@@ -42,6 +42,20 @@ void test('salmon weapon draft has unique ids and explicit tags', () => {
     true,
   );
   assert.deepEqual(
+    new Set(salmonWeapons.map((item) => item.profileSource)),
+    new Set(['weapon-draft', 'family-default']),
+  );
+  assert.equal(
+    grizzcoWeapons.every((item) => item.profileSource === 'weapon-draft'),
+    true,
+  );
+  assert.equal(
+    regularSalmonWeapons.some(
+      (item) => item.profileSource === 'family-default',
+    ),
+    true,
+  );
+  assert.deepEqual(
     salmonWeapons
       .filter((item) => item.family === '画笔')
       .map((item) => item.name),

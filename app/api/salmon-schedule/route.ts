@@ -8,7 +8,7 @@ const UPSTREAM_TIMEOUT_MS = 8_000;
 const MAX_UPSTREAM_BYTES = 2 * 1024 * 1024;
 
 const cacheHeaders = {
-  'Cache-Control': 'public, s-maxage=300, stale-while-revalidate=3600',
+  'Cache-Control': 'public, s-maxage=3600, stale-while-revalidate=21600',
   'Content-Type': 'application/json; charset=utf-8',
   'X-Content-Type-Options': 'nosniff',
   'X-Robots-Tag': 'noindex, nofollow',
@@ -47,7 +47,10 @@ async function readBoundedResponseText(response: Response) {
 
 export async function fetchSalmonSchedule(fetcher: ScheduleFetcher = fetch) {
   const response = await fetcher(SALMON_SCHEDULE_SOURCE_URL, {
-    headers: { Accept: 'application/json' },
+    headers: {
+      Accept: 'application/json',
+      'User-Agent': 'INKLAB/0.1 (+https://github.com/wezoItachi/inklab)',
+    },
     redirect: 'error',
     signal: AbortSignal.timeout(UPSTREAM_TIMEOUT_MS),
   });

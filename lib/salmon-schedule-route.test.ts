@@ -35,6 +35,7 @@ void test('schedule proxy validates upstream data before publishing it', async (
   let requestedUrl = '';
   let hasTimeoutSignal = false;
   let redirectMode: RequestRedirect | undefined;
+  let userAgent = '';
   const envelope = await fetchSalmonSchedule(async (input, init) => {
     requestedUrl =
       typeof input === 'string'
@@ -44,11 +45,13 @@ void test('schedule proxy validates upstream data before publishing it', async (
           : input.url;
     hasTimeoutSignal = init?.signal !== undefined;
     redirectMode = init?.redirect;
+    userAgent = new Headers(init?.headers).get('user-agent') ?? '';
     return Response.json(validPayload);
   });
   assert.equal(requestedUrl, SALMON_SCHEDULE_SOURCE_URL);
   assert.equal(hasTimeoutSignal, true);
   assert.equal(redirectMode, 'error');
+  assert.match(userAgent, /^INKLAB\/0\.1/);
   assert.equal(envelope.schemaVersion, 1);
   assert.equal(envelope.rotations.length, 1);
   assert.equal(envelope.rotations[0]?.weapons.length, 4);
@@ -157,7 +160,7 @@ void test('schedule endpoint publishes a cacheable validated envelope', async ()
   assert.equal(response.status, 200);
   assert.equal(
     response.headers.get('cache-control'),
-    'public, s-maxage=300, stale-while-revalidate=3600',
+    'public, s-maxage=3600, stale-while-revalidate=21600',
   );
   assert.equal(
     response.headers.get('content-type'),

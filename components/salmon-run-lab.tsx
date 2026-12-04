@@ -103,6 +103,9 @@ export function SalmonRunLab() {
   const analysis = getCompositionAnalysis(selected);
   const compositionAssessment = assessSalmonComposition(selected);
   const eventAssessments = assessSalmonEvents(selected);
+  const reviewedProfileCount = selected.filter(
+    ({ profileSource }) => profileSource === 'weapon-draft',
+  ).length;
   const liveMatches =
     rotation?.weapons.map((item) => matchSalmonWeapon(item.name)) ?? [];
   const canApplyLive = liveMatches.length === 4 && liveMatches.every(Boolean);
@@ -550,6 +553,12 @@ export function SalmonRunLab() {
             <strong>{compositionAssessment.label}</strong>
             <b>{compositionAssessment.recommendation}</b>
             <p>{compositionAssessment.summary}</p>
+            <span>
+              {compositionAssessment.profileBasis} · 武器层
+              {compositionAssessment.confidence === 'medium'
+                ? '中置信'
+                : '低置信'}
+            </span>
             <em>开发诊断：{analysis.pattern} · 仅表示职能重复结构</em>
           </div>
           <div className="salmon-findings">
@@ -592,6 +601,24 @@ export function SalmonRunLab() {
             </p>
           </div>
         </div>
+        <div className="salmon-event-scope" aria-label="特殊事件评价范围">
+          <p>
+            <small>当前输入</small>
+            <strong>四武器职能标签</strong>
+          </p>
+          <p>
+            <small>逐武器草案</small>
+            <strong>{reviewedProfileCount} / 4</strong>
+          </p>
+          <p className="pending">
+            <small>场景层</small>
+            <strong>地图／潮位待接入</strong>
+          </p>
+          <p className="pending">
+            <small>玩家层</small>
+            <strong>熟练度待校准</strong>
+          </p>
+        </div>
         <div className="salmon-event-grid">
           {eventAssessments.map((event) => (
             <article className={event.tone} key={event.id}>
@@ -606,13 +633,27 @@ export function SalmonRunLab() {
                 <strong>{event.label}</strong>
               </header>
               <p>{event.summary}</p>
+              <div
+                className="salmon-event-factors"
+                aria-label={`${event.name}评估依据`}
+              >
+                {event.factors.map((factor) => (
+                  <span className={factor.status} key={factor.label}>
+                    {factor.label}
+                  </span>
+                ))}
+              </div>
+              <small className="salmon-event-confidence">
+                {event.profileBasis} · 武器层
+                {event.confidence === 'medium' ? '中置信' : '低置信'}
+              </small>
             </article>
           ))}
         </div>
         <p className="salmon-event-boundary">
           这是 INKLAB
-          的武器标签初评，不是社区共识或通关保证。狂潮会继续以下方独立 DPS
-          压力实验为准；其余事件将在地图与社区样本接入后分层校准。
+          的可解释武器标签初评，不是社区共识或通关保证；卡片会把武器线索与尚未计入的场景因素分开。狂潮会继续以下方独立
+          DPS 压力实验为准；其余事件将在地图与经许可的社区样本接入后分层校准。
         </p>
       </section>
 

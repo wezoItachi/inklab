@@ -22,6 +22,8 @@ void test('composition assessment replaces role letters with a player-facing ver
   assert.equal(result.grade, 'strong');
   assert.equal(result.label, '优势编成');
   assert.match(result.recommendation, /冲分/);
+  assert.equal(result.profileBasis, '逐武器标签 4/4');
+  assert.equal(result.confidence, 'medium');
 });
 
 void test('composition assessment lowers the verdict when key coverage is missing', () => {
@@ -109,6 +111,14 @@ void test('all eight special events receive an explicit provisional assessment',
     events.every((event) => event.summary.length > 0),
     true,
   );
+  assert.equal(
+    events.every(
+      (event) =>
+        event.factors.length >= 3 &&
+        event.factors.some(({ status }) => status === 'context'),
+    ),
+    true,
+  );
   assert.deepEqual(
     events.map((event) => event.name),
     [
@@ -130,6 +140,42 @@ void test('all eight special events receive an explicit provisional assessment',
     events.find((event) => event.id === 'tornado')?.alias,
     undefined,
   );
+});
+
+void test('event confidence follows weapon-specific profile coverage', () => {
+  const fullyReviewed = assessSalmonEvents([
+    weapon('splat-roller'),
+    weapon('splattershot'),
+    weapon('heavy-splatling'),
+    weapon('splat-charger'),
+  ]);
+  assert.equal(fullyReviewed[0].profileBasis, '逐武器标签 4/4');
+  assert.equal(fullyReviewed[0].confidence, 'medium');
+
+  const inferred = salmonWeapons.find(
+    ({ profileSource }) => profileSource === 'family-default',
+  );
+  assert.ok(inferred);
+  const partlyReviewed = assessSalmonEvents([
+    weapon('splat-roller'),
+    weapon('splattershot'),
+    weapon('heavy-splatling'),
+    inferred,
+  ]);
+  assert.equal(partlyReviewed[0].profileBasis, '逐武器标签 3/4');
+  assert.equal(partlyReviewed[0].confidence, 'low');
+  assert.equal(
+    partlyReviewed.find(({ id }) => id === 'fog')?.confidence,
+    'low',
+  );
+  const composition = assessSalmonComposition([
+    weapon('splat-roller'),
+    weapon('splattershot'),
+    weapon('heavy-splatling'),
+    inferred,
+  ]);
+  assert.equal(composition.profileBasis, '逐武器标签 3/4');
+  assert.equal(composition.confidence, 'low');
 });
 
 void test('every catalog tag distribution produces a complete bounded assessment', () => {
@@ -155,6 +201,18 @@ void test('every catalog tag distribution produces a complete bounded assessment
         assert.equal(event.label, toneLabels.get(event.tone));
         assert.ok(event.influence.length > 0);
         assert.ok(event.summary.length > 0);
+        assert.ok(['medium', 'low'].includes(event.confidence));
+        assert.match(event.profileBasis, /^逐武器标签 \d\/4$/);
+        assert.ok(event.factors.length >= 3);
+        assert.equal(
+          event.factors.every(({ label, status }) => {
+            return (
+              label.length > 0 &&
+              ['advantage', 'risk', 'context'].includes(status)
+            );
+          }),
+          true,
+        );
       }
     }
   }

@@ -27,6 +27,7 @@ export type SalmonWeapon = {
   tags: readonly SalmonWeaponTag[];
   salmonDps: number | null;
   parameterSource: string | null;
+  profileSource: 'weapon-draft' | 'family-default';
 };
 
 export type SalmonRotation = {
@@ -45,7 +46,7 @@ export const DEFAULT_SALMON_COMPOSITION_IDS = [
 
 const curatedSalmonWeapons: readonly Omit<
   SalmonWeapon,
-  'family' | 'parameterSource'
+  'family' | 'parameterSource' | 'profileSource'
 >[] = [
   {
     id: 'splattershot',
@@ -273,6 +274,7 @@ export const regularSalmonWeapons: readonly SalmonWeapon[] =
         family: weapon.family,
         aliases: mergeAliases(curated.aliases, [englishName]),
         parameterSource,
+        profileSource: 'weapon-draft',
       };
     const inferred = inferSalmonProfile(weapon.family);
     return {
@@ -284,6 +286,7 @@ export const regularSalmonWeapons: readonly SalmonWeapon[] =
       tags: inferred.tags,
       salmonDps: null,
       parameterSource,
+      profileSource: 'family-default',
     };
   });
 
@@ -302,6 +305,7 @@ export const grizzcoWeapons: readonly SalmonWeapon[] = [
     tags: ['短手', '高机动', '清杂', '涂地'],
     salmonDps: null,
     parameterSource: 'WeaponBlasterBear_Coop.game__GameParameterTable.json',
+    profileSource: 'weapon-draft',
   },
   {
     id: 'grizzco-charger',
@@ -312,6 +316,7 @@ export const grizzcoWeapons: readonly SalmonWeapon[] = [
     tags: ['长手', '对单体', '贯通'],
     salmonDps: null,
     parameterSource: 'WeaponChargerBear_Coop.game__GameParameterTable.json',
+    profileSource: 'weapon-draft',
   },
   {
     id: 'grizzco-dualies',
@@ -322,6 +327,7 @@ export const grizzcoWeapons: readonly SalmonWeapon[] = [
     tags: ['短手', '高机动', '对单体', '清杂'],
     salmonDps: null,
     parameterSource: 'WeaponManeuverBear_Coop.game__GameParameterTable.json',
+    profileSource: 'weapon-draft',
   },
   {
     id: 'grizzco-roller',
@@ -332,6 +338,7 @@ export const grizzcoWeapons: readonly SalmonWeapon[] = [
     tags: ['短手', '高机动', '清杂', '涂地'],
     salmonDps: null,
     parameterSource: 'WeaponRollerBear_Coop.game__GameParameterTable.json',
+    profileSource: 'weapon-draft',
   },
   {
     id: 'grizzco-splatana',
@@ -342,6 +349,7 @@ export const grizzcoWeapons: readonly SalmonWeapon[] = [
     tags: ['短手', '对单体', '贯通', '蓄力'],
     salmonDps: null,
     parameterSource: 'WeaponSaberBear_Coop.game__GameParameterTable.json',
+    profileSource: 'weapon-draft',
   },
   {
     id: 'grizzco-brella',
@@ -352,6 +360,7 @@ export const grizzcoWeapons: readonly SalmonWeapon[] = [
     tags: ['中程', '高机动', '清杂', '涂地'],
     salmonDps: null,
     parameterSource: 'WeaponShelterBear_Coop.game__GameParameterTable.json',
+    profileSource: 'weapon-draft',
   },
   {
     id: 'grizzco-slosher',
@@ -362,6 +371,7 @@ export const grizzcoWeapons: readonly SalmonWeapon[] = [
     tags: ['中程', '低机动', '清杂', '贯通'],
     salmonDps: null,
     parameterSource: 'WeaponSlosherBear_Coop.game__GameParameterTable.json',
+    profileSource: 'weapon-draft',
   },
   {
     id: 'grizzco-stringer',
@@ -372,6 +382,7 @@ export const grizzcoWeapons: readonly SalmonWeapon[] = [
     tags: ['长手', '对单体', '清杂', '蓄力'],
     salmonDps: null,
     parameterSource: 'WeaponStringerBear_Coop.game__GameParameterTable.json',
+    profileSource: 'weapon-draft',
   },
 ] as const;
 
