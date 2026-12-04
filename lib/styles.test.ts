@@ -440,6 +440,22 @@ void test('laboratory evidence actions remain readable and touchable', () => {
   );
 });
 
+void test('Salmon profile backlog stays compact and readable', () => {
+  const stylesheet = readFileSync('app/globals.css', 'utf8');
+  assert.match(
+    stylesheet,
+    /\.salmon-profile-backlog summary\s*\{[^}]*min-height:\s*36px/,
+  );
+  assert.match(
+    stylesheet,
+    /\.salmon-profile-backlog ul\s*\{[^}]*grid-template-columns:\s*repeat\(3,/,
+  );
+  assert.match(
+    stylesheet,
+    /@media \(max-width:\s*520px\)[\s\S]*\.salmon-profile-backlog ul\s*\{[^}]*grid-template-columns:\s*1fr 1fr/,
+  );
+});
+
 void test('collapsed parameter evidence keeps an explicit disclosure cue', () => {
   const stylesheet = readFileSync('app/globals.css', 'utf8');
   assert.match(

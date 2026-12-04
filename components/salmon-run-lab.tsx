@@ -84,6 +84,9 @@ const salmonWeaponPickerItems: readonly WeaponPickerItem[] = salmonWeapons.map(
 const reviewedSalmonProfiles = salmonWeapons.filter(
   ({ profileSource }) => profileSource === 'weapon-draft',
 ).length;
+const fallbackSalmonProfiles = salmonWeapons.filter(
+  ({ profileSource }) => profileSource === 'family-default',
+);
 const defaultSalmonTarget =
   salmonTargets.find(({ id }) => id === 'rush-goldie') ?? salmonTargets[0];
 
@@ -662,6 +665,17 @@ export function SalmonRunLab() {
               把已单独整理标签；其余沿用武器族默认值并自动降低评价置信度。标签只用于第一层系统初评，不是玩家胜率或社区排名。
             </p>
           </div>
+          <details className="salmon-profile-backlog">
+            <summary>
+              查看仍沿用武器族默认的 {fallbackSalmonProfiles.length} 把武器
+            </summary>
+            <p>名单只表示逐武器标签尚未复核，不表示这些武器较弱或缺少参数。</p>
+            <ul>
+              {fallbackSalmonProfiles.map((weapon) => (
+                <li key={weapon.id}>{weapon.name}</li>
+              ))}
+            </ul>
+          </details>
         </section>
 
         <aside
