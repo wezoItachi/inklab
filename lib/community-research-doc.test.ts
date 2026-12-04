@@ -10,7 +10,7 @@ void test('community research counts source groups without claiming a player sur
     ?.split('## 对 INKLAB 的直接结论')[0]
     ?.split('\n')
     .filter((line) => line.startsWith('- '));
-  assert.equal(observations?.length, 22);
+  assert.equal(observations?.length, 25);
   assert.ok(
     observations?.every((observation) =>
       /\[[^\]]+\]\(https:\/\//.test(observation),
@@ -19,7 +19,7 @@ void test('community research counts source groups without claiming a player sur
   );
   assert.match(document, /不代表玩家人数、投票比例或市场规模/);
   assert.match(document, /不构成随机抽样/);
-  for (const count of [7, 10, 12, 5, 5, 3])
+  for (const count of [7, 12, 15, 5, 5, 3, 3])
     assert.ok(count <= (observations?.length ?? 0));
 });
 
@@ -43,4 +43,6 @@ void test('community research keeps permission and evidence boundaries explicit'
   assert.match(document, /不建立脱离版本、地图和玩家层级的“全武器绝对梯度榜”/);
   assert.match(document, /不声称生成或导入游戏内情景代码/);
   assert.match(document, /不在 Public Alpha 内暗示已经读取游戏回放/);
+  assert.match(document, /旧攻略只能作为待复核问题/);
+  assert.match(document, /非固定岗位/);
 });
