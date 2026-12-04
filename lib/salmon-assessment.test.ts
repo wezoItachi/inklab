@@ -318,6 +318,17 @@ void test('every catalog tag distribution produces a complete bounded assessment
       const events = assessSalmonEvents(composition);
       assert.equal(events.length, 8);
       assert.equal(new Set(events.map(({ id }) => id)).size, 8);
+      const preflight = getSalmonEventPreflight(events);
+      assert.equal(preflight.length, 3);
+      assert.equal(new Set(preflight.map(({ eventId }) => eventId)).size, 3);
+      assert.ok(
+        preflight.every(
+          ({ eventId, attention, boundary }) =>
+            events.some(({ id }) => id === eventId) &&
+            attention.length > 0 &&
+            boundary.length > 0,
+        ),
+      );
       for (const event of events) {
         assert.equal(event.label, toneLabels.get(event.tone));
         assert.ok(event.influence.length > 0);
