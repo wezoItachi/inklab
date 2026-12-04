@@ -650,7 +650,10 @@ export function SalmonRunLab() {
             <ol>
               {eventPreflight.map((item) => (
                 <li className={item.tone} key={item.eventId}>
-                  <b>{item.eventName}</b>
+                  <b>
+                    {item.eventName}
+                    <em>{item.label}</em>
+                  </b>
                   <span>{item.attention}</span>
                   <small>{item.boundary}</small>
                 </li>

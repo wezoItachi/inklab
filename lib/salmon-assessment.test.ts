@@ -323,8 +323,9 @@ void test('every catalog tag distribution produces a complete bounded assessment
       assert.equal(new Set(preflight.map(({ eventId }) => eventId)).size, 3);
       assert.ok(
         preflight.every(
-          ({ eventId, attention, boundary }) =>
+          ({ eventId, label, attention, boundary }) =>
             events.some(({ id }) => id === eventId) &&
+            new Set(toneLabels.values()).has(label) &&
             attention.length > 0 &&
             boundary.length > 0,
         ),

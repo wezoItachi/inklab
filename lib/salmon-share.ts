@@ -27,8 +27,8 @@ export function buildSalmonExperimentSummary({
       `- ${name}${alias ? `（${alias}）` : ''}：${label} · 武器层${confidence === 'medium' ? '中置信' : '低置信'}`,
   );
   const preflightLines = preflight.map(
-    ({ eventName, attention, boundary }) =>
-      `- ${eventName}：${attention}；${boundary}`,
+    ({ eventName, label, attention, boundary }) =>
+      `- ${eventName}（${label}）：${attention}；${boundary}`,
   );
   return [
     'INKLAB 鲑鱼跑编成实验摘要',

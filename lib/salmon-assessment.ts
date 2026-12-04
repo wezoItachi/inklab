@@ -50,6 +50,7 @@ export type SalmonEventToneCounts = Record<SalmonEventTone, number>;
 export type SalmonEventPreflightItem = {
   eventId: string;
   eventName: string;
+  label: string;
   tone: SalmonEventTone;
   attention: string;
   boundary: string;
@@ -94,6 +95,7 @@ export function getSalmonEventPreflight(
         item: {
           eventId: event.id,
           eventName: event.name,
+          label: event.label,
           tone: event.tone,
           attention: risks.length > 0 ? risks.join('、') : '武器层暂无明显短板',
           boundary,

@@ -3737,7 +3737,16 @@ button {
   grid-column: 2;
 }
 .salmon-preflight li b {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 6px;
   font-size: 9px;
+}
+.salmon-preflight li b em {
+  color: #6f657d;
+  font: 700 8px monospace;
+  font-style: normal;
 }
 .salmon-preflight li span {
   font-size: 8px;

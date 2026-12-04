@@ -32,6 +32,10 @@ void test('Salmon experiment summary preserves reproducible inputs and boundarie
     /光蝇输出目标：狂潮金鲑鱼 500 HP · 动作模型 2\/4 把就绪/,
   );
   assert.match(summary, /开工前确认：\n- /);
+  assert.match(
+    summary,
+    /开工前确认：\n- .+（(?:较低压力|中等压力|需要留意|高压倾向)）：/,
+  );
   assert.equal(
     summary.split('开工前确认：')[1]?.split('光蝇输出目标：')[0].match(/^- /gm)
       ?.length,
