@@ -97,6 +97,24 @@ export function isSalmonScheduleUpcoming(startTime: string, now = Date.now()) {
   return Number.isFinite(start) && start > now;
 }
 
+export function getSalmonRotationOptions(
+  rotations: readonly SalmonRotation[],
+  now = Date.now(),
+): readonly SalmonRotation[] {
+  const seenStarts = new Set<string>();
+  return rotations
+    .filter(({ startTime, endTime }) => {
+      const end = Date.parse(endTime);
+      if (!Number.isFinite(end) || end <= now || seenStarts.has(startTime))
+        return false;
+      seenStarts.add(startTime);
+      return true;
+    })
+    .sort(
+      (left, right) => Date.parse(left.startTime) - Date.parse(right.startTime),
+    );
+}
+
 export function getSalmonScheduleBoundaryTime(
   rotation: Pick<SalmonRotation, 'startTime' | 'endTime'>,
   now = Date.now(),

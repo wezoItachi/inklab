@@ -4,6 +4,7 @@ import { auditSalmonScheduleCompatibility } from './salmon-schedule-compatibilit
 import {
   getSalmonScheduleBoundaryTime,
   createSalmonScheduleEnvelope,
+  getSalmonRotationOptions,
   getSalmonScheduleRefreshDelay,
   isSalmonScheduleExpired,
   isSalmonScheduleUpcoming,
@@ -29,6 +30,38 @@ const rotations = [
     ],
   },
 ];
+
+void test('rotation options keep current and future shifts in chronological order', () => {
+  const options = getSalmonRotationOptions(
+    [
+      {
+        ...rotations[0],
+        stage: "Marooner's Bay",
+        startTime: '2026-11-23T00:00:00Z',
+        endTime: '2026-11-24T16:00:00Z',
+      },
+      {
+        ...rotations[0],
+        stage: 'Spawning Grounds',
+        startTime: '2026-11-17T00:00:00Z',
+        endTime: '2026-11-18T16:00:00Z',
+      },
+      rotations[0],
+      { ...rotations[0], stage: 'Duplicate shift' },
+      {
+        ...rotations[0],
+        stage: 'Gone Fission Hydroplant',
+        startTime: '2026-11-21T08:00:00Z',
+        endTime: '2026-11-23T00:00:00Z',
+      },
+    ],
+    Date.parse('2026-11-20T00:00:00Z'),
+  );
+  assert.deepEqual(
+    options.map(({ stage }) => stage),
+    ['Sockeye Station', 'Gone Fission Hydroplant', "Marooner's Bay"],
+  );
+});
 
 void test('schedule envelope round-trips through browser storage', () => {
   const values = new Map<string, string>();

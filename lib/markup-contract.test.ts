@@ -168,6 +168,9 @@ void test('Salmon schedule restores usable cache before live refresh', () => {
     /if \(scheduleRequest\.current && acceptCachedSchedule\(\)\)\s*setStatus\('refreshing'\)/,
   );
   assert.match(source, /window\.clearTimeout\(cacheRestoreTimer\);/);
+  assert.match(source, /研究轮换/);
+  assert.match(source, /scheduleRotations\.map/);
+  assert.match(source, /不会自动覆盖手动编成/);
 });
 
 void test('Salmon special-event UI keeps evidence and profile-source boundaries visible', () => {

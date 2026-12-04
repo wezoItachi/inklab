@@ -27,6 +27,7 @@ import {
 import {
   getSalmonScheduleBoundaryTime,
   getSalmonScheduleRefreshDelay,
+  getSalmonRotationOptions,
   isSalmonScheduleUpcoming,
   localizeSalmonStageName,
   parseSalmonScheduleEnvelope,
@@ -93,7 +94,10 @@ export function SalmonRunLab() {
   const [selectedIds, setSelectedIds] = useState<string[]>([
       ...DEFAULT_SALMON_COMPOSITION_IDS,
     ]),
-    [rotation, setRotation] = useState<SalmonRotation | null>(null);
+    [rotation, setRotation] = useState<SalmonRotation | null>(null),
+    [scheduleRotations, setScheduleRotations] = useState<
+      readonly SalmonRotation[]
+    >([]);
   const [status, setStatus] = useState<SalmonScheduleStatus>('loading'),
     [scheduleFetchedAt, setScheduleFetchedAt] = useState<string | null>(null),
     [pressureStrategy, setPressureStrategy] =
@@ -190,6 +194,9 @@ export function SalmonRunLab() {
   const rotationIsUpcoming = rotation
     ? isSalmonScheduleUpcoming(rotation.startTime)
     : false;
+  const firstUpcomingRotationStart = scheduleRotations.find((candidate) =>
+    isSalmonScheduleUpcoming(candidate.startTime),
+  )?.startTime;
   const rotationBoundaryTime = rotation
     ? getSalmonScheduleBoundaryTime(rotation)
     : undefined;
@@ -198,8 +205,17 @@ export function SalmonRunLab() {
     envelope: SalmonScheduleEnvelope,
     mode: 'live' | 'cached',
   ) => {
-    const active = selectActiveRotation(envelope.rotations);
+    const options = getSalmonRotationOptions(envelope.rotations);
+    const retained = rotationRef.current
+      ? options.find(
+          ({ startTime, endTime }) =>
+            startTime === rotationRef.current?.startTime &&
+            endTime === rotationRef.current?.endTime,
+        )
+      : undefined;
+    const active = retained ?? selectActiveRotation(options);
     if (!active) throw new Error('no regular rotation');
+    setScheduleRotations(options);
     rotationRef.current = active;
     setRotation(active);
     setStatus(mode);
@@ -269,6 +285,7 @@ export function SalmonRunLab() {
         if (!acceptCachedSchedule() && !retainUsableInMemorySchedule()) {
           rotationRef.current = null;
           setRotation(null);
+          setScheduleRotations([]);
           setScheduleFetchedAt(null);
           setStatus('error');
         }
@@ -336,6 +353,12 @@ export function SalmonRunLab() {
     manuallyEdited.current = true;
     setSummaryCopyState('idle');
     setSelectedIds(liveMatches.filter(isMatchedWeapon).map((item) => item.id));
+  };
+  const selectScheduleRotation = (startTime: string) => {
+    const next = scheduleRotations.find((item) => item.startTime === startTime);
+    if (!next) return;
+    rotationRef.current = next;
+    setRotation(next);
   };
   const applyPressurePreset = (weaponIds: readonly string[]) => {
     manuallyEdited.current = true;
@@ -436,6 +459,37 @@ export function SalmonRunLab() {
             </a>
           </div>
         </div>
+        {rotation && scheduleRotations.length > 1 ? (
+          <label className="salmon-rotation-picker">
+            <span>研究轮换</span>
+            <select
+              value={rotation.startTime}
+              onChange={(event) => selectScheduleRotation(event.target.value)}
+            >
+              {scheduleRotations.map((item) => {
+                const upcoming = isSalmonScheduleUpcoming(item.startTime);
+                const timing = upcoming
+                  ? item.startTime === firstUpcomingRotationStart
+                    ? '下期'
+                    : '后续'
+                  : '当期';
+                return (
+                  <option key={item.startTime} value={item.startTime}>
+                    {timing} ·{' '}
+                    {new Date(item.startTime).toLocaleString('zh-CN', {
+                      month: 'numeric',
+                      day: 'numeric',
+                      hour: '2-digit',
+                      minute: '2-digit',
+                    })}{' '}
+                    · {localizeSalmonStageName(item.stage)}
+                  </option>
+                );
+              })}
+            </select>
+            <small>选择后可查看并采用该期四武器；不会自动覆盖手动编成。</small>
+          </label>
+        ) : null}
         {rotation ? (
           <div className="salmon-live-weapons">
             {rotation.weapons.map((item, index) => (
