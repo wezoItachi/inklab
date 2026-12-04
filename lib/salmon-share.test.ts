@@ -60,7 +60,8 @@ void test('Salmon experiment summary preserves reproducible inputs and boundarie
       ?.length,
     3,
   );
-  assert.equal(summary.match(/^- .+：.+ · 武器层.+置信$/gm)?.length, 8);
+  assert.equal(summary.match(/^- .+：.+ · .+ · 武器层.+置信$/gm)?.length, 8);
+  assert.match(summary, /大胖鱼大量出现：.+ · 炮台分工主导 ·/);
   assert.match(
     summary,
     /事件简报：.+；.+高压 \d+ · 留意 \d+ · 中等 \d+ · 较低 \d+/,

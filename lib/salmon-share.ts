@@ -35,8 +35,8 @@ export function buildSalmonExperimentSummary({
 }: SalmonExperimentSummaryInput): string {
   const eventBriefing = getSalmonEventBriefing(events);
   const eventLines = events.map(
-    ({ name, alias, label, confidence }) =>
-      `- ${name}${alias ? `（${alias}）` : ''}：${label} · 武器层${confidence === 'medium' ? '中置信' : '低置信'}`,
+    ({ name, alias, label, influence, confidence }) =>
+      `- ${name}${alias ? `（${alias}）` : ''}：${label} · ${influence} · 武器层${confidence === 'medium' ? '中置信' : '低置信'}`,
   );
   const preflightLines = preflight.map(
     ({ eventName, label, attention, boundary }) =>
