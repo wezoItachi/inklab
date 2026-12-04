@@ -560,8 +560,8 @@ export function SalmonRunLab() {
             {!canApplyLive && rotation ? (
               <small id="salmon-live-apply-reason">
                 {hasRandomLiveWeapons
-                  ? '本期为随机武器轮换，开工前没有固定四武器可带入；下方手动编成仍可使用。'
-                  : '当期至少一把武器尚未匹配本地目录，不能整组带入；下方手动编成仍可使用。'}
+                  ? '所选轮换为随机武器，开工前没有固定四武器可带入；下方手动编成仍可使用。'
+                  : '所选轮换至少一把武器尚未匹配本地目录，不能整组带入；下方手动编成仍可使用。'}
               </small>
             ) : null}
           </span>
@@ -573,14 +573,14 @@ export function SalmonRunLab() {
             }
             title={
               canApplyLive
-                ? '把当期四把武器带入下方'
+                ? '把所选轮换四把武器带入下方'
                 : hasRandomLiveWeapons
                   ? '随机武器轮换不能作为固定四武器带入'
-                  : '当期武器中有尚未建立标签的武器'
+                  : '所选轮换中有尚未建立标签的武器'
             }
             onClick={applyLive}
           >
-            采用当期编成
+            采用{rotationTimingLabel.replace('轮换', '')}编成
           </button>
         </div>
       </section>

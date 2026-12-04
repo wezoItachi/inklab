@@ -172,6 +172,11 @@ void test('Salmon schedule restores usable cache before live refresh', () => {
   assert.match(source, /scheduleRotations\.map/);
   assert.match(source, /后续轮换/);
   assert.match(source, /所选轮换开始/);
+  assert.match(
+    source,
+    /采用\{rotationTimingLabel\.replace\('轮换', ''\)\}编成/,
+  );
+  assert.match(source, /把所选轮换四把武器带入下方/);
   assert.match(source, /不会自动覆盖手动编成/);
 });
 
