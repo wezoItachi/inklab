@@ -4123,6 +4123,27 @@ button {
   grid-column: 1 / -1;
   color: #746d62;
 }
+.salmon-event-evidence-link {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  min-height: 36px;
+  margin-top: 7px;
+  border: 1px solid #d4cbe9;
+  border-radius: 8px;
+  background: #fff;
+  padding: 7px 9px;
+  color: #4d358f;
+  font-size: 8px;
+  font-weight: 900;
+  text-decoration: underline;
+  text-underline-offset: 2px;
+}
+.salmon-event-evidence-link:hover,
+.salmon-event-evidence-link:focus-visible {
+  border-color: #7254d5;
+  background: #f8f5ff;
+}
 .salmon-event-grid .salmon-event-confidence {
   display: block;
   margin-top: 9px;

@@ -59,6 +59,7 @@ import {
   getSalmonEventPreflight,
 } from '@/lib/salmon-assessment';
 import {
+  getSalmonEventEvidenceSubmissionUrl,
   salmonEventAssessmentProtocolUrl,
   salmonEventEvidenceSubmissionUrl,
   salmonPressureEvidenceSubmissionUrl,
@@ -876,6 +877,16 @@ export function SalmonRunLab() {
                     </li>
                   ))}
                 </ul>
+                <a
+                  className="salmon-event-evidence-link"
+                  href={getSalmonEventEvidenceSubmissionUrl(event.name)}
+                  target="_blank"
+                  rel="noreferrer"
+                  aria-label={`提交${event.name}地图、潮位或点位证据（在新窗口打开）`}
+                >
+                  提交此关场景证据
+                  <ExternalLink size={11} aria-hidden="true" />
+                </a>
               </details>
               <small className="salmon-event-confidence">
                 {event.profileBasis} · 武器层

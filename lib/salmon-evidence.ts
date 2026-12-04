@@ -17,15 +17,35 @@ export const salmonEventEvidenceTarget =
 export const salmonEventEvidenceConditions =
   '特殊事件：\n地图：\n潮位：\n危险度 / EVP 层级：\n站位、路线或分工：';
 
+function buildEventEvidenceSubmissionUrl(target: string, conditions: string) {
+  return (
+    `${evidenceIssueUrl}&title=${encodeURIComponent(`[Evidence] ${target}`)}` +
+    `&target=${encodeURIComponent(target)}` +
+    `&dataset_version=${encodeURIComponent(`Ver. ${DATA_VERSION}`)}` +
+    `&evidence_type=${encodeURIComponent('鲑鱼跑地图、潮位或特殊事件策略')}` +
+    `&conditions=${encodeURIComponent(conditions)}`
+  );
+}
+
 export const salmonPressureEvidenceSubmissionUrl =
   `${evidenceIssueUrl}&title=${encodeURIComponent(`[Evidence] ${salmonPressureEvidenceTarget}`)}` +
   `&target=${encodeURIComponent(salmonPressureEvidenceTarget)}` +
   `&dataset_version=${encodeURIComponent(`Ver. ${DATA_VERSION}`)}` +
   `&evidence_type=${encodeURIComponent('鲑鱼跑回墨、墨锁或持续输出')}`;
 
-export const salmonEventEvidenceSubmissionUrl =
-  `${evidenceIssueUrl}&title=${encodeURIComponent(`[Evidence] ${salmonEventEvidenceTarget}`)}` +
-  `&target=${encodeURIComponent(salmonEventEvidenceTarget)}` +
-  `&dataset_version=${encodeURIComponent(`Ver. ${DATA_VERSION}`)}` +
-  `&evidence_type=${encodeURIComponent('鲑鱼跑地图、潮位或特殊事件策略')}` +
-  `&conditions=${encodeURIComponent(salmonEventEvidenceConditions)}`;
+export const salmonEventEvidenceSubmissionUrl = buildEventEvidenceSubmissionUrl(
+  salmonEventEvidenceTarget,
+  salmonEventEvidenceConditions,
+);
+
+export function getSalmonEventEvidenceSubmissionUrl(eventName: string) {
+  const normalized = eventName
+    .trim()
+    .replace(/[\p{Cc}\p{Cf}]/gu, '')
+    .slice(0, 80);
+  if (!normalized) return salmonEventEvidenceSubmissionUrl;
+  return buildEventEvidenceSubmissionUrl(
+    `鲑鱼跑黑夜特殊事件 / ${normalized} / 地图 / 潮位 / 点位`,
+    `特殊事件：${normalized}\n地图：\n潮位：\n危险度 / EVP 层级：\n站位、路线或分工：`,
+  );
+}

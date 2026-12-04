@@ -1,6 +1,7 @@
 import assert from 'node:assert/strict';
 import test from 'node:test';
 import {
+  getSalmonEventEvidenceSubmissionUrl,
   salmonEventAssessmentProtocolUrl,
   salmonEventEvidenceSubmissionUrl,
   salmonEventEvidenceConditions,
@@ -244,6 +245,22 @@ void test('Salmon event evidence links separate scene strategy from pressure evi
   assert.notEqual(
     salmonEventEvidenceSubmissionUrl,
     salmonPressureEvidenceSubmissionUrl,
+  );
+
+  const eventSubmission = new URL(
+    getSalmonEventEvidenceSubmissionUrl('泥鲑鱼\u0000喷发'),
+  );
+  assert.equal(
+    eventSubmission.searchParams.get('target'),
+    '鲑鱼跑黑夜特殊事件 / 泥鲑鱼喷发 / 地图 / 潮位 / 点位',
+  );
+  assert.match(
+    eventSubmission.searchParams.get('conditions') ?? '',
+    /^特殊事件：泥鲑鱼喷发\n地图：\n潮位：/,
+  );
+  assert.equal(
+    getSalmonEventEvidenceSubmissionUrl('   '),
+    salmonEventEvidenceSubmissionUrl,
   );
 });
 
