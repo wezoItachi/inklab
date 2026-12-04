@@ -249,6 +249,47 @@ void test('task coverage exposes uncovered work instead of inventing a candidate
   assert.deepEqual(rangedThreat.candidates, []);
 });
 
+void test('every catalog composition keeps task candidates bounded to its slots', () => {
+  const taskIds = new Set([
+    'ranged-threat',
+    'lesser-control',
+    'single-target',
+    'route-paint',
+    'rescue-rotation',
+  ]);
+  for (const primary of salmonWeapons) {
+    for (const repeated of salmonWeapons) {
+      const composition = [primary, repeated, repeated, repeated];
+      const coverage = getSalmonTaskCoverage(composition);
+      assert.equal(coverage.length, taskIds.size);
+      assert.deepEqual(new Set(coverage.map(({ id }) => id)), taskIds);
+      for (const task of coverage) {
+        assert.equal(
+          new Set(task.candidates.map(({ slot }) => slot)).size,
+          task.candidates.length,
+        );
+        assert.ok(
+          task.candidates.every(
+            ({ slot, weaponId, profileSource }) =>
+              slot >= 1 &&
+              slot <= 4 &&
+              composition[slot - 1]?.id === weaponId &&
+              composition[slot - 1]?.profileSource === profileSource,
+          ),
+        );
+        assert.equal(
+          task.status,
+          task.candidates.length === 0
+            ? 'gap'
+            : task.candidates.length === 1
+              ? 'single'
+              : 'shared',
+        );
+      }
+    }
+  }
+});
+
 void test('schedule parser accepts wrapped splatoon3.ink data and selects current rotation', () => {
   const rotations = parseSalmonRotations({
     data: {
