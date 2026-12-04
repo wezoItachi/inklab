@@ -52,6 +52,7 @@ import {
   assessSalmonComposition,
   assessSalmonEvents,
   countSalmonEventTones,
+  getSalmonEventPreflight,
 } from '@/lib/salmon-assessment';
 import {
   salmonEventAssessmentProtocolUrl,
@@ -119,6 +120,7 @@ export function SalmonRunLab() {
   const compositionAssessment = assessSalmonComposition(selected);
   const eventAssessments = assessSalmonEvents(selected);
   const eventToneCounts = countSalmonEventTones(eventAssessments);
+  const eventPreflight = getSalmonEventPreflight(eventAssessments);
   const reviewedProfileCount = selected.filter(
     ({ profileSource }) => profileSource === 'weapon-draft',
   ).length;
@@ -637,6 +639,22 @@ export function SalmonRunLab() {
             ) : (
               <p className="good">标签层暂无明显空缺，这不等于实战结论。</p>
             )}
+          </div>
+          <div className="salmon-preflight">
+            <h3>
+              <Waves size={14} />
+              开工前确认
+            </h3>
+            <p>按当前四武器，从八种黑夜事件中优先列出三项；不是通关预测。</p>
+            <ol>
+              {eventPreflight.map((item) => (
+                <li className={item.tone} key={item.eventId}>
+                  <b>{item.eventName}</b>
+                  <span>{item.attention}</span>
+                  <small>{item.boundary}</small>
+                </li>
+              ))}
+            </ol>
           </div>
         </aside>
       </div>

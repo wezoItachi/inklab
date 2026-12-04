@@ -5,6 +5,7 @@ import {
   assessSalmonComposition,
   assessSalmonEvents,
   countSalmonEventTones,
+  getSalmonEventPreflight,
 } from './salmon-assessment.ts';
 import { salmonWeapons } from './salmon-run.ts';
 
@@ -243,6 +244,29 @@ void test('event overview counts every special event exactly once', () => {
     Object.values(counts).reduce((sum, count) => sum + count, 0),
     8,
   );
+});
+
+void test('preflight keeps the three highest-pressure event checks explainable', () => {
+  const events = assessSalmonEvents([
+    weapon('splat-roller'),
+    weapon('splattershot'),
+    weapon('heavy-splatling'),
+    weapon('splat-charger'),
+  ]);
+  const preflight = getSalmonEventPreflight(events);
+  assert.equal(preflight.length, 3);
+  const priority = { hard: 3, caution: 2, steady: 1, easy: 0 } as const;
+  assert.ok(
+    preflight.every(
+      (item, index) =>
+        item.attention.length > 0 &&
+        item.boundary.length > 0 &&
+        (index === 0 ||
+          priority[preflight[index - 1].tone] >= priority[item.tone]),
+    ),
+  );
+  assert.deepEqual(getSalmonEventPreflight(events, 0), []);
+  assert.deepEqual(getSalmonEventPreflight(events, Number.NaN), []);
 });
 
 void test('event-specific tone ceilings preserve scene-model honesty', () => {

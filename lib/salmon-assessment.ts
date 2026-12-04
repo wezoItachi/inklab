@@ -47,6 +47,14 @@ export type SalmonEventAssessment = {
 
 export type SalmonEventToneCounts = Record<SalmonEventTone, number>;
 
+export type SalmonEventPreflightItem = {
+  eventId: string;
+  eventName: string;
+  tone: SalmonEventTone;
+  attention: string;
+  boundary: string;
+};
+
 export function countSalmonEventTones(
   events: readonly SalmonEventAssessment[],
 ): SalmonEventToneCounts {
@@ -58,6 +66,49 @@ export function countSalmonEventTones(
   };
   for (const event of events) counts[event.tone] += 1;
   return counts;
+}
+
+const eventTonePriority: Record<SalmonEventTone, number> = {
+  hard: 3,
+  caution: 2,
+  steady: 1,
+  easy: 0,
+};
+
+export function getSalmonEventPreflight(
+  events: readonly SalmonEventAssessment[],
+  limit = 3,
+): readonly SalmonEventPreflightItem[] {
+  if (!Number.isSafeInteger(limit) || limit <= 0) return [];
+  return events
+    .map((event, index) => {
+      const risks = event.factors
+        .filter(({ status }) => status === 'risk')
+        .map(({ label }) => label);
+      const boundary =
+        event.factors.find(({ status }) => status === 'context')?.label ??
+        '场景层仍待接入';
+      return {
+        index,
+        riskCount: risks.length,
+        item: {
+          eventId: event.id,
+          eventName: event.name,
+          tone: event.tone,
+          attention: risks.length > 0 ? risks.join('、') : '武器层暂无明显短板',
+          boundary,
+        },
+      };
+    })
+    .sort(
+      (left, right) =>
+        eventTonePriority[right.item.tone] -
+          eventTonePriority[left.item.tone] ||
+        right.riskCount - left.riskCount ||
+        left.index - right.index,
+    )
+    .slice(0, Math.min(limit, events.length))
+    .map(({ item }) => item);
 }
 
 type Profile = {

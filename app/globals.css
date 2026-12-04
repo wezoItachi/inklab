@@ -3677,6 +3677,77 @@ button {
   background: #fff6da;
   color: #775b19;
 }
+.salmon-preflight {
+  margin-top: 14px;
+  border-top: 1px solid #ddd8ce;
+  padding-top: 12px;
+}
+.salmon-preflight h3 {
+  display: flex;
+  align-items: center;
+  gap: 5px;
+  margin: 0;
+  color: #5b43bc;
+  font-size: 10px;
+}
+.salmon-preflight > p {
+  margin: 5px 0 8px;
+  color: #77727f;
+  font-size: 8px;
+  line-height: 1.5;
+}
+.salmon-preflight ol {
+  display: grid;
+  gap: 6px;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+  counter-reset: salmon-preflight;
+}
+.salmon-preflight li {
+  display: grid;
+  grid-template-columns: auto 1fr;
+  gap: 2px 7px;
+  border-left: 3px solid #8b8b96;
+  background: #f4f2f8;
+  padding: 7px 8px;
+  counter-increment: salmon-preflight;
+}
+.salmon-preflight li::before {
+  grid-row: 1 / 3;
+  color: #6f657d;
+  font: 800 8px monospace;
+  content: counter(salmon-preflight, decimal-leading-zero);
+}
+.salmon-preflight li.hard {
+  border-color: #e26356;
+}
+.salmon-preflight li.caution {
+  border-color: #e5b951;
+}
+.salmon-preflight li.steady {
+  border-color: #83b99c;
+}
+.salmon-preflight li.easy {
+  border-color: var(--acid);
+}
+.salmon-preflight li b,
+.salmon-preflight li span,
+.salmon-preflight li small {
+  grid-column: 2;
+}
+.salmon-preflight li b {
+  font-size: 9px;
+}
+.salmon-preflight li span {
+  font-size: 8px;
+  line-height: 1.45;
+}
+.salmon-preflight li small {
+  color: #77727f;
+  font-size: 8px;
+  line-height: 1.4;
+}
 .salmon-event-panel {
   margin-top: 20px;
 }
