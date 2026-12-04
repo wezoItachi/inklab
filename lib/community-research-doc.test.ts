@@ -3,6 +3,10 @@ import { readFileSync } from 'node:fs';
 import test from 'node:test';
 
 const document = readFileSync('docs/COMMUNITY_RESEARCH_2026-12-05.md', 'utf8');
+const reviewProtocol = readFileSync(
+  'docs/verification/Salmon-community-analysis-review.md',
+  'utf8',
+);
 
 void test('community research counts source groups without claiming a player survey', () => {
   const observations = document
@@ -45,4 +49,7 @@ void test('community research keeps permission and evidence boundaries explicit'
   assert.match(document, /不在 Public Alpha 内暗示已经读取游戏回放/);
   assert.match(document, /旧攻略只能作为待复核问题/);
   assert.match(document, /非固定岗位/);
+  assert.match(reviewProtocol, /版本待复核/);
+  assert.match(reviewProtocol, /参数数据集版本/);
+  assert.match(reviewProtocol, /不能把 `family-default` 升为 `weapon-draft`/);
 });
