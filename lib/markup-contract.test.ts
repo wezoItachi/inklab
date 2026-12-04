@@ -219,6 +219,8 @@ void test('Salmon special-event UI keeps evidence and profile-source boundaries 
     /getSalmonEventEvidenceSubmissionUrl\(event\.name,\s*\{/,
   );
   assert.match(source, /weapons:\s*selected\.map/);
+  assert.match(source, /href=\{`#salmon-event-\$\{item\.eventId\}`\}/);
+  assert.match(source, /id=\{`salmon-event-\$\{event\.id\}`\}/);
   assert.match(source, /提交此关场景证据/);
   assert.match(source, /aria-live="polite"/);
 });

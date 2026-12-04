@@ -3825,19 +3825,28 @@ button {
 .salmon-preflight li.easy {
   border-color: var(--acid);
 }
-.salmon-preflight li b,
+.salmon-preflight li a,
 .salmon-preflight li span,
 .salmon-preflight li small {
   grid-column: 2;
 }
-.salmon-preflight li b {
+.salmon-preflight li a {
   display: flex;
   align-items: baseline;
   justify-content: space-between;
   gap: 6px;
+  color: inherit;
   font-size: 9px;
+  font-weight: 800;
+  text-decoration: none;
 }
-.salmon-preflight li b em {
+.salmon-preflight li a:hover,
+.salmon-preflight li a:focus-visible {
+  color: #5b43bc;
+  text-decoration: underline;
+  text-underline-offset: 3px;
+}
+.salmon-preflight li a em {
   color: #6f657d;
   font: 700 8px monospace;
   font-style: normal;
@@ -3996,6 +4005,7 @@ button {
   gap: 9px;
 }
 .salmon-event-grid article {
+  scroll-margin-top: 18px;
   min-width: 0;
   border: 1px solid #ddd8ce;
   border-top: 4px solid #8b8b96;
