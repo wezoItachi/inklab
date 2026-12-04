@@ -3668,6 +3668,11 @@ button {
   color: #c8c2d8;
   font: 700 8px monospace;
 }
+.salmon-verdict span.salmon-verdict-boundary {
+  color: #ffe29a;
+  font-family: inherit;
+  font-weight: 800;
+}
 .salmon-verdict em {
   display: block;
   margin-top: 10px;

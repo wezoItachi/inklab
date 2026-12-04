@@ -29,6 +29,7 @@ export type SalmonCompositionAssessment = {
   summary: string;
   confidence: SalmonEventConfidence;
   profileBasis: string;
+  boundary: string;
 };
 
 export type SalmonEventAssessment = {
@@ -280,8 +281,14 @@ function getEventEvidence(
 
 function getCompositionEvidence(
   items: readonly SalmonWeapon[],
-): Pick<SalmonCompositionAssessment, 'confidence' | 'profileBasis'> {
-  return getEventEvidence(items, 'medium');
+): Pick<
+  SalmonCompositionAssessment,
+  'confidence' | 'profileBasis' | 'boundary'
+> {
+  return {
+    ...getEventEvidence(items, 'medium'),
+    boundary: '未计入地图、潮位与玩家熟练度',
+  };
 }
 
 export function assessSalmonComposition(

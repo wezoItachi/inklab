@@ -39,7 +39,10 @@ void test('Salmon experiment summary preserves reproducible inputs and boundarie
     summary,
     /参考轮换：新卷堡 · 2026-12-05T00:00:00Z — 2026-12-06T16:00:00Z · 采用该期四武器 · 日程来源 splatoon3\.ink/,
   );
-  assert.match(summary, /系统初评：.+同标签模型相对判断/);
+  assert.match(
+    summary,
+    /系统初评：.+同标签模型相对判断 · 未计入地图、潮位与玩家熟练度/,
+  );
   assert.match(
     summary,
     /光蝇输出目标：狂潮金鲑鱼 500 HP · 动作模型 2\/4 把就绪/,

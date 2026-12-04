@@ -28,6 +28,7 @@ void test('composition assessment replaces role letters with a player-facing ver
   assert.match(result.recommendation, /冲分/);
   assert.equal(result.profileBasis, '逐武器标签 4/4');
   assert.equal(result.confidence, 'medium');
+  assert.equal(result.boundary, '未计入地图、潮位与玩家熟练度');
 });
 
 void test('composition assessment lowers the verdict when key coverage is missing', () => {
@@ -372,6 +373,7 @@ void test('every catalog tag distribution produces a complete bounded assessment
       assert.ok(gradeLabels.has(assessment.label));
       assert.ok(assessment.recommendation.length > 0);
       assert.ok(assessment.summary.length > 0);
+      assert.equal(assessment.boundary, '未计入地图、潮位与玩家熟练度');
 
       const events = assessSalmonEvents(composition);
       assert.equal(events.length, 8);
