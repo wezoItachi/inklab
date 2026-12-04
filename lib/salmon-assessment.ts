@@ -79,9 +79,15 @@ export function getSalmonEventBriefing(
   events: readonly SalmonEventAssessment[],
 ): SalmonEventBriefing {
   const counts = countSalmonEventTones(events);
-  const priority = events.filter(
-    ({ tone }) => tone === 'hard' || tone === 'caution',
-  );
+  const priority = events
+    .map((event, index) => ({ event, index }))
+    .filter(({ event }) => event.tone === 'hard' || event.tone === 'caution')
+    .sort(
+      (left, right) =>
+        eventTonePriority[right.event.tone] -
+          eventTonePriority[left.event.tone] || left.index - right.index,
+    )
+    .map(({ event }) => event);
   const hard = priority.filter(({ tone }) => tone === 'hard');
   const tone: SalmonEventTone =
     hard.length > 0

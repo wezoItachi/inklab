@@ -265,6 +265,20 @@ void test('event briefing turns the eight ratings into a bounded quick read', ()
   );
   for (const event of priority)
     assert.match(briefing.detail, new RegExp(event.name));
+  const listedNames = briefing.detail
+    .split('。')[0]
+    ?.replace('优先查看：', '')
+    .split('、');
+  assert.deepEqual(
+    listedNames,
+    priority
+      .toSorted(
+        (left, right) =>
+          ({ hard: 1, caution: 0 }[right.tone as 'hard' | 'caution'] ?? 0) -
+          ({ hard: 1, caution: 0 }[left.tone as 'hard' | 'caution'] ?? 0),
+      )
+      .map(({ name }) => name),
+  );
   assert.match(briefing.detail, /高压 \d+ · 留意 \d+ · 中等 \d+ · 较低 \d+/);
 
   const lowerPressure = assessSalmonEvents([

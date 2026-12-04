@@ -289,6 +289,8 @@ void test('motion and Salmon Run result labels stay at least eight pixels', () =
     '.salmon-event-grid h3 span',
     '.salmon-event-grid header > strong',
     '.salmon-event-overview small',
+    '.salmon-event-briefing small',
+    '.salmon-event-briefing p',
     '.salmon-event-legend span',
     '.salmon-event-legend small',
     '.glowfly-weapons em',
