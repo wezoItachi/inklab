@@ -51,9 +51,10 @@ body:
     validations:
       required: true
   - type: textarea
+    id: conditions
     attributes:
-      label: 模式、场地、目标与装备条件
-      description: 说明对战或鲑鱼跑模式、地图／训练场目标、潮位、装备 AP、墨水状态及其他会影响结果的条件。
+      label: 模式、场地、潮位、目标与玩家层级／装备条件
+      description: 说明对战或鲑鱼跑模式、地图／训练场目标、潮位、危险度或 EVP 层级、装备 AP、墨水状态及其他会影响结果的条件；不适用的项目写“不适用”。
     validations:
       required: true
   - type: textarea

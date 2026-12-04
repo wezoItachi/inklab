@@ -3,6 +3,7 @@ import test from 'node:test';
 import {
   salmonEventAssessmentProtocolUrl,
   salmonEventEvidenceSubmissionUrl,
+  salmonEventEvidenceConditions,
   salmonEventEvidenceTarget,
   salmonPressureEvidenceSubmissionUrl,
   salmonPressureEvidenceTarget,
@@ -234,6 +235,12 @@ void test('Salmon event evidence links separate scene strategy from pressure evi
     submission.searchParams.get('evidence_type'),
     '鲑鱼跑地图、潮位或特殊事件策略',
   );
+  assert.equal(
+    submission.searchParams.get('conditions'),
+    salmonEventEvidenceConditions,
+  );
+  assert.match(salmonEventEvidenceConditions, /特殊事件：/);
+  assert.match(salmonEventEvidenceConditions, /危险度 \/ EVP 层级：/);
   assert.notEqual(
     salmonEventEvidenceSubmissionUrl,
     salmonPressureEvidenceSubmissionUrl,

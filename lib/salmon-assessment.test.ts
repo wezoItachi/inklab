@@ -307,6 +307,8 @@ void test('every catalog tag distribution produces a complete bounded assessment
             ({ weaponName, tasks, profileSource }) =>
               weaponName.length > 0 &&
               tasks.length > 0 &&
+              tasks.length <= 3 &&
+              new Set(tasks).size === tasks.length &&
               tasks.every((task) => task.length > 0) &&
               ['weapon-draft', 'family-default'].includes(profileSource),
           ),

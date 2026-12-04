@@ -414,6 +414,7 @@ const issueTemplateRequirements = [
       'label: 证据类型',
       'id: evidence_type',
       'id: target',
+      'id: conditions',
       'label: 操作与计时方法',
       'label: 原始录像、截图或逐帧记录',
       'label: 重复次数与逐次结果',
@@ -444,6 +445,7 @@ for (const marker of [
   '鲑鱼跑回墨、墨锁或持续输出',
   '鲑鱼跑地图、潮位或特殊事件策略',
   'Salmon-special-event-assessment-v12.0.0.md',
+  '危险度 / EVP 层级',
 ]) {
   if (!salmonEvidenceRoute.includes(marker)) {
     failures.push(`当前配置: 鲑鱼跑证据路由缺少 ${marker}`);
@@ -458,6 +460,11 @@ for (const marker of [
   '提交实机证据',
   '查看评价协议',
   '提交场景证据',
+  '查看四武器职责线索',
+  '复制实验摘要',
+  '逐武器草案',
+  '武器族默认',
+  '不映射胜率或其他工具分数',
 ]) {
   if (!salmonEvidenceView.includes(marker)) {
     failures.push(`当前页面: 鲑鱼跑压力实验缺少 ${marker}`);
