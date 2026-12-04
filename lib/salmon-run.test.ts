@@ -193,10 +193,10 @@ void test('default composition reports each covered role without warnings', () =
   );
   assert.deepEqual(result.warnings, []);
   assert.deepEqual(result.strengths, [
-    '2 把长手可处理远程目标。',
-    '2 把武器有清杂标签。',
-    '2 把武器偏向头目集火。',
-    '射程、清杂、对单体与机动标签未见明显空缺。',
+    '2 个长手标签候选可优先补远程目标。',
+    '2 个清杂标签候选。',
+    '2 个单体集火标签候选。',
+    '射程、清杂、对单体与机动标签层未见明显空缺。',
   ]);
 });
 

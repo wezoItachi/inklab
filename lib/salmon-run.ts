@@ -415,17 +415,17 @@ export function getCompositionAnalysis(items: readonly SalmonWeapon[]) {
   const strengths: string[] = [];
   if (countTag('长手') === 0)
     warnings.push('缺少长手位：远处塔与锅盖压力可能集中在走位上。');
-  else strengths.push(`${countTag('长手')} 把长手可处理远程目标。`);
+  else strengths.push(`${countTag('长手')} 个长手标签候选可优先补远程目标。`);
   if (countTag('清杂') === 0)
     warnings.push('清杂标签缺失：杂鱼堆积时容错较低。');
-  else strengths.push(`${countTag('清杂')} 把武器有清杂标签。`);
+  else strengths.push(`${countTag('清杂')} 个清杂标签候选。`);
   if (countTag('对单体') === 0)
     warnings.push('缺少对单体位：高血量头目的集火余量待确认。');
-  else strengths.push(`${countTag('对单体')} 把武器偏向头目集火。`);
+  else strengths.push(`${countTag('对单体')} 个单体集火标签候选。`);
   if (countTag('高机动') <= 1 && countTag('低机动') >= 2)
     warnings.push('机动性偏紧：送蛋、救人和被包围时需要更早转点。');
   if (warnings.length === 0)
-    strengths.push('射程、清杂、对单体与机动标签未见明显空缺。');
+    strengths.push('射程、清杂、对单体与机动标签层未见明显空缺。');
   return {
     pattern: getCompositionPattern(items),
     warnings,
