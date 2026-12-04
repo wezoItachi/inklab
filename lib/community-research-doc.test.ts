@@ -14,7 +14,7 @@ void test('community research counts source groups without claiming a player sur
     ?.split('## 对 INKLAB 的直接结论')[0]
     ?.split('\n')
     .filter((line) => line.startsWith('- '));
-  assert.equal(observations?.length, 25);
+  assert.equal(observations?.length, 29);
   assert.ok(
     observations?.every((observation) =>
       /\[[^\]]+\]\(https:\/\//.test(observation),
@@ -23,7 +23,7 @@ void test('community research counts source groups without claiming a player sur
   );
   assert.match(document, /不代表玩家人数、投票比例或市场规模/);
   assert.match(document, /不构成随机抽样/);
-  for (const count of [7, 12, 15, 5, 5, 3, 3])
+  for (const count of [10, 14, 17, 6, 5, 3, 5])
     assert.ok(count <= (observations?.length ?? 0));
 });
 
