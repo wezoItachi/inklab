@@ -85,6 +85,7 @@ import { WeaponPicker } from '@/components/weapon-picker';
 import { SectionErrorBoundary } from '@/components/section-error-boundary';
 import type { WeaponPickerItem } from '@/lib/weapon-picker';
 import {
+  getNestedPageAnchorId,
   getPageHash,
   getPageTitle,
   LOCAL_LAB_MODE_KEY,
@@ -365,8 +366,9 @@ export default function Home() {
   );
   useEffect(() => {
     const syncPageFromHash = () => {
-      setPage(parsePageHash(window.location.hash));
-      focusWorkspaceStart();
+      const hash = window.location.hash;
+      setPage(parsePageHash(hash));
+      if (!getNestedPageAnchorId(hash)) focusWorkspaceStart();
     };
     const initialSync = window.setTimeout(
       () => setPage(parsePageHash(window.location.hash)),
@@ -378,6 +380,14 @@ export default function Home() {
       window.removeEventListener('hashchange', syncPageFromHash);
     };
   }, []);
+  useEffect(() => {
+    const anchorId = getNestedPageAnchorId(window.location.hash);
+    if (!anchorId) return undefined;
+    const frame = window.requestAnimationFrame(() => {
+      document.getElementById(anchorId)?.scrollIntoView({ block: 'start' });
+    });
+    return () => window.cancelAnimationFrame(frame);
+  }, [page]);
   useEffect(() => {
     document.title = getPageTitle(page, labMode);
   }, [labMode, page]);

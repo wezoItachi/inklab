@@ -26,9 +26,22 @@ const pageTitles: Readonly<Record<PageId, string>> = {
   motion: '操作实验 · INKLAB',
 };
 
+function normalizePageHash(hash: string) {
+  return hash.trim().replace(/^#/, '').trim().toLowerCase();
+}
+
 export function parsePageHash(hash: string): PageId {
-  const candidate = hash.trim().replace(/^#/, '').trim().toLowerCase();
-  return pageIdSet.has(candidate) ? (candidate as PageId) : 'lab';
+  const candidate = normalizePageHash(hash);
+  if (pageIdSet.has(candidate)) return candidate as PageId;
+  return pageIds.find((page) => candidate.startsWith(`${page}-`)) ?? 'lab';
+}
+
+export function getNestedPageAnchorId(hash: string): string | null {
+  const candidate = normalizePageHash(hash);
+  const page = parsePageHash(hash);
+  return candidate !== page && candidate.startsWith(`${page}-`)
+    ? candidate
+    : null;
 }
 
 export function getPageHash(page: PageId): `#${PageId}` {

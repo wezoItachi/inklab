@@ -1,6 +1,7 @@
 import assert from 'node:assert/strict';
 import test from 'node:test';
 import {
+  getNestedPageAnchorId,
   getPageHash,
   getPageTitle,
   LOCAL_LAB_MODE_KEY,
@@ -16,12 +17,22 @@ void test('page hashes resolve every public Web section', () => {
   assert.equal(parsePageHash('#wiki'), 'wiki');
   assert.equal(parsePageHash('#library'), 'library');
   assert.equal(parsePageHash('#motion'), 'motion');
+  assert.equal(parsePageHash('#salmon-event-mudmouth'), 'salmon');
 });
 
 void test('page hash parsing is tolerant and safely defaults to the laboratory', () => {
   assert.equal(parsePageHash(' #SALMON '), 'salmon');
   assert.equal(parsePageHash(''), 'lab');
   assert.equal(parsePageHash('#unknown'), 'lab');
+});
+
+void test('nested page anchors stay inside their owning section', () => {
+  assert.equal(
+    getNestedPageAnchorId('#salmon-event-mudmouth'),
+    'salmon-event-mudmouth',
+  );
+  assert.equal(getNestedPageAnchorId('#salmon'), null);
+  assert.equal(getNestedPageAnchorId('#unknown'), null);
 });
 
 void test('page hash generation keeps section links stable', () => {

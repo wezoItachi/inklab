@@ -247,6 +247,18 @@ void test('skip link preserves the active laboratory section', () => {
   );
 });
 
+void test('nested Salmon anchors keep their section and restore their target', () => {
+  const source = readFileSync('app/page.tsx', 'utf8');
+  assert.match(
+    source,
+    /if \(!getNestedPageAnchorId\(hash\)\) focusWorkspaceStart/,
+  );
+  assert.match(
+    source,
+    /document\.getElementById\(anchorId\)\?\.scrollIntoView\(\{ block: 'start' \}\)/,
+  );
+});
+
 void test('motion practice leaves modified shortcuts to the browser', () => {
   const source = readFileSync('components/motion-lab.tsx', 'utf8');
   assert.match(source, /e\.defaultPrevented/);
