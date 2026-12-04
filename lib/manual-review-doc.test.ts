@@ -400,4 +400,6 @@ void test('privacy notice discloses laboratory local storage and share precedenc
   assert.match(document, /上次使用的是单套分析还是通用规划/);
   assert.match(document, /分享网址始终优先打开单套分析/);
   assert.match(document, /旧数据集状态则会安全回退/);
+  assert.match(document, /当期与未来常规轮换/);
+  assert.match(document, /日程集合会保存在浏览器本地存储中/);
 });
