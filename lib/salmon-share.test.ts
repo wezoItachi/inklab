@@ -6,6 +6,7 @@ import {
   getSalmonEventPreflight,
 } from './salmon-assessment.ts';
 import { DEFAULT_SALMON_COMPOSITION_IDS, salmonWeapons } from './salmon-run.ts';
+import { getSalmonTaskCoverage } from './salmon-run.ts';
 import { buildSalmonExperimentSummary } from './salmon-share.ts';
 
 const weapons = DEFAULT_SALMON_COMPOSITION_IDS.map((id) => {
@@ -22,6 +23,7 @@ void test('Salmon experiment summary preserves reproducible inputs and boundarie
     composition: assessSalmonComposition(weapons),
     events,
     preflight: getSalmonEventPreflight(events),
+    taskCoverage: getSalmonTaskCoverage(weapons),
     pressureTarget: { name: '狂潮金鲑鱼', health: 500, readyWeapons: 2 },
   });
   assert.match(summary, /^INKLAB 鲑鱼跑编成实验摘要/m);
@@ -32,6 +34,12 @@ void test('Salmon experiment summary preserves reproducible inputs and boundarie
     /光蝇输出目标：狂潮金鲑鱼 500 HP · 动作模型 2\/4 把就绪/,
   );
   assert.match(summary, /开工前确认：\n- /);
+  assert.match(summary, /任务候选：\n- 远程威胁：/);
+  assert.equal(
+    summary.split('任务候选：')[1]?.split('开工前确认：')[0].match(/^- /gm)
+      ?.length,
+    5,
+  );
   assert.match(
     summary,
     /开工前确认：\n- .+（(?:较低压力|中等压力|需要留意|高压倾向)）：/,

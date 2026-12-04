@@ -434,6 +434,86 @@ export function getCompositionAnalysis(items: readonly SalmonWeapon[]) {
   };
 }
 
+export type SalmonTaskCoverage = {
+  id: string;
+  label: string;
+  description: string;
+  status: 'gap' | 'single' | 'shared';
+  candidates: readonly {
+    slot: number;
+    weaponId: string;
+    weaponName: string;
+  }[];
+};
+
+const salmonTaskDefinitions: readonly {
+  id: string;
+  label: string;
+  description: string;
+  tag: SalmonWeaponTag;
+}[] = [
+  {
+    id: 'ranged-threat',
+    label: '远程威胁',
+    description: '塔鱼、锅盖鱼等远处目标的候选处理位',
+    tag: '长手',
+  },
+  {
+    id: 'lesser-control',
+    label: '杂鱼减压',
+    description: '持续清理杂鱼、为篮筐区与队友腾出空间',
+    tag: '清杂',
+  },
+  {
+    id: 'single-target',
+    label: '单体集火',
+    description: '高血量目标与短窗口输出的候选处理位',
+    tag: '对单体',
+  },
+  {
+    id: 'route-paint',
+    label: '路线维护',
+    description: '开路、补墙与维持运蛋回位空间',
+    tag: '涂地',
+  },
+  {
+    id: 'rescue-rotation',
+    label: '转点救援',
+    description: '跨区补位、救援与快速撤离的候选机动位',
+    tag: '高机动',
+  },
+];
+
+export function getSalmonTaskCoverage(
+  items: readonly SalmonWeapon[],
+): readonly SalmonTaskCoverage[] {
+  return salmonTaskDefinitions.map(({ id, label, description, tag }) => {
+    const candidates = items.flatMap((weapon, index) =>
+      weapon.tags.includes(tag)
+        ? [
+            {
+              slot: index + 1,
+              weaponId: weapon.id,
+              weaponName: weapon.name,
+            },
+          ]
+        : [],
+    );
+    return {
+      id,
+      label,
+      description,
+      status:
+        candidates.length === 0
+          ? 'gap'
+          : candidates.length === 1
+            ? 'single'
+            : 'shared',
+      candidates,
+    };
+  });
+}
+
 function normalizeName(value: string) {
   return value.toLowerCase().replace(/[\s·・_'’.-]/g, '');
 }

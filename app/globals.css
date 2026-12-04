@@ -3677,6 +3677,62 @@ button {
   background: #fff6da;
   color: #775b19;
 }
+.salmon-task-coverage {
+  margin-top: 14px;
+  border-top: 1px solid #ddd8ce;
+  padding-top: 12px;
+}
+.salmon-task-coverage h3 {
+  display: flex;
+  align-items: center;
+  gap: 5px;
+  margin: 0;
+  color: #315f70;
+  font-size: 10px;
+}
+.salmon-task-coverage > p {
+  margin: 5px 0 8px;
+  color: #77727f;
+  font-size: 8px;
+  line-height: 1.5;
+}
+.salmon-task-coverage ul {
+  display: grid;
+  gap: 6px;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+.salmon-task-coverage li {
+  display: grid;
+  grid-template-columns: minmax(70px, auto) 1fr;
+  gap: 2px 8px;
+  border-left: 3px solid #83b99c;
+  background: #f2f8f5;
+  padding: 7px 8px;
+}
+.salmon-task-coverage li.single {
+  border-color: #e5b951;
+  background: #fff9e8;
+}
+.salmon-task-coverage li.gap {
+  border-color: #e26356;
+  background: #fff2f0;
+}
+.salmon-task-coverage li b {
+  grid-row: 1 / 3;
+  font-size: 9px;
+}
+.salmon-task-coverage li span {
+  overflow-wrap: anywhere;
+  font-size: 8px;
+  line-height: 1.45;
+}
+.salmon-task-coverage li small {
+  color: #77727f;
+  font-size: 8px;
+  line-height: 1.4;
+}
 .salmon-preflight {
   margin-top: 14px;
   border-top: 1px solid #ddd8ce;

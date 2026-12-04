@@ -4,6 +4,7 @@ import type {
   SalmonEventPreflightItem,
 } from './salmon-assessment.ts';
 import type { SalmonWeapon } from './salmon-run.ts';
+import type { SalmonTaskCoverage } from './salmon-run.ts';
 
 type SalmonExperimentSummaryInput = {
   dataVersion: string;
@@ -11,6 +12,7 @@ type SalmonExperimentSummaryInput = {
   composition: SalmonCompositionAssessment;
   events: readonly SalmonEventAssessment[];
   preflight: readonly SalmonEventPreflightItem[];
+  taskCoverage: readonly SalmonTaskCoverage[];
   pressureTarget: { name: string; health: number; readyWeapons: number };
 };
 
@@ -20,6 +22,7 @@ export function buildSalmonExperimentSummary({
   composition,
   events,
   preflight,
+  taskCoverage,
   pressureTarget,
 }: SalmonExperimentSummaryInput): string {
   const eventLines = events.map(
@@ -30,12 +33,20 @@ export function buildSalmonExperimentSummary({
     ({ eventName, label, attention, boundary }) =>
       `- ${eventName}（${label}）：${attention}；${boundary}`,
   );
+  const taskLines = taskCoverage.map(({ label, candidates }) =>
+    candidates.length > 0
+      ? `- ${label}：${candidates.map(({ slot, weaponName }) => `0${slot} ${weaponName}`).join(' / ')}`
+      : `- ${label}：当前标签无明确候选`,
+  );
   return [
     'INKLAB 鲑鱼跑编成实验摘要',
     `数据版本：Ver. ${dataVersion}`,
     `四武器：${weapons.map(({ name }) => name).join(' / ')}`,
     `系统初评：${composition.label} · ${composition.profileBasis} · 武器层${composition.confidence === 'medium' ? '中置信' : '低置信'}`,
     `建议：${composition.recommendation}`,
+    '',
+    '任务候选：',
+    ...taskLines,
     '',
     '开工前确认：',
     ...preflightLines,

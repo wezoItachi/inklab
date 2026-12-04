@@ -13,6 +13,7 @@ import {
 import {
   DEFAULT_SALMON_COMPOSITION_IDS,
   getCompositionAnalysis,
+  getSalmonTaskCoverage,
   GRIZZCO_FAMILY,
   grizzcoWeapons,
   isRandomSalmonWeaponName,
@@ -117,6 +118,7 @@ export function SalmonRunLab() {
     (id) => salmonWeapons.find((item) => item.id === id) ?? salmonWeapons[0],
   );
   const analysis = getCompositionAnalysis(selected);
+  const taskCoverage = getSalmonTaskCoverage(selected);
   const compositionAssessment = assessSalmonComposition(selected);
   const eventAssessments = assessSalmonEvents(selected);
   const eventToneCounts = countSalmonEventTones(eventAssessments);
@@ -146,6 +148,7 @@ export function SalmonRunLab() {
     composition: compositionAssessment,
     events: eventAssessments,
     preflight: eventPreflight,
+    taskCoverage,
     pressureTarget: {
       name: selectedTarget.name,
       health: customTargetHealth,
@@ -640,6 +643,30 @@ export function SalmonRunLab() {
             ) : (
               <p className="good">标签层暂无明显空缺，这不等于实战结论。</p>
             )}
+          </div>
+          <div className="salmon-task-coverage">
+            <h3>
+              <Activity size={14} />
+              任务候选
+            </h3>
+            <p>按当前标签列出可优先补位的武器；不是固定分工。</p>
+            <ul>
+              {taskCoverage.map((task) => (
+                <li className={task.status} key={task.id}>
+                  <b>{task.label}</b>
+                  <span>
+                    {task.candidates.length > 0
+                      ? task.candidates
+                          .map(
+                            ({ slot, weaponName }) => `0${slot} ${weaponName}`,
+                          )
+                          .join(' · ')
+                      : '当前标签无明确候选'}
+                  </span>
+                  <small>{task.description}</small>
+                </li>
+              ))}
+            </ul>
           </div>
           <div className="salmon-preflight">
             <h3>

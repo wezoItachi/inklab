@@ -4,6 +4,7 @@ import {
   DEFAULT_SALMON_COMPOSITION_IDS,
   getCompositionAnalysis,
   getCompositionPattern,
+  getSalmonTaskCoverage,
   GRIZZCO_FAMILY,
   grizzcoWeapons,
   matchSalmonWeapon,
@@ -197,6 +198,30 @@ void test('default composition reports each covered role without warnings', () =
     '2 把武器偏向头目集火。',
     '射程、清杂、对单体与机动标签未见明显空缺。',
   ]);
+});
+
+void test('task coverage keeps duplicate weapons tied to their slots', () => {
+  const weapon = salmonWeapons.find((item) => item.tags.includes('清杂'));
+  assert.ok(weapon);
+  const coverage = getSalmonTaskCoverage([weapon, weapon, weapon, weapon]);
+  const lesserControl = coverage.find(({ id }) => id === 'lesser-control');
+  assert.ok(lesserControl);
+  assert.equal(lesserControl.status, 'shared');
+  assert.deepEqual(
+    lesserControl.candidates.map(({ slot }) => slot),
+    [1, 2, 3, 4],
+  );
+});
+
+void test('task coverage exposes uncovered work instead of inventing a candidate', () => {
+  const withoutLongRange = salmonWeapons
+    .filter((item) => !item.tags.includes('长手'))
+    .slice(0, 4);
+  const coverage = getSalmonTaskCoverage(withoutLongRange);
+  const rangedThreat = coverage.find(({ id }) => id === 'ranged-threat');
+  assert.ok(rangedThreat);
+  assert.equal(rangedThreat.status, 'gap');
+  assert.deepEqual(rangedThreat.candidates, []);
 });
 
 void test('schedule parser accepts wrapped splatoon3.ink data and selects current rotation', () => {
