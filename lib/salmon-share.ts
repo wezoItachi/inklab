@@ -1,6 +1,7 @@
 import type {
   SalmonCompositionAssessment,
   SalmonEventAssessment,
+  SalmonEventPreflightItem,
 } from './salmon-assessment.ts';
 import type { SalmonWeapon } from './salmon-run.ts';
 
@@ -9,6 +10,7 @@ type SalmonExperimentSummaryInput = {
   weapons: readonly SalmonWeapon[];
   composition: SalmonCompositionAssessment;
   events: readonly SalmonEventAssessment[];
+  preflight: readonly SalmonEventPreflightItem[];
   pressureTarget: { name: string; health: number; readyWeapons: number };
 };
 
@@ -17,11 +19,16 @@ export function buildSalmonExperimentSummary({
   weapons,
   composition,
   events,
+  preflight,
   pressureTarget,
 }: SalmonExperimentSummaryInput): string {
   const eventLines = events.map(
     ({ name, alias, label, confidence }) =>
       `- ${name}${alias ? `（${alias}）` : ''}：${label} · 武器层${confidence === 'medium' ? '中置信' : '低置信'}`,
+  );
+  const preflightLines = preflight.map(
+    ({ eventName, attention, boundary }) =>
+      `- ${eventName}：${attention}；${boundary}`,
   );
   return [
     'INKLAB 鲑鱼跑编成实验摘要',
@@ -29,6 +36,9 @@ export function buildSalmonExperimentSummary({
     `四武器：${weapons.map(({ name }) => name).join(' / ')}`,
     `系统初评：${composition.label} · ${composition.profileBasis} · 武器层${composition.confidence === 'medium' ? '中置信' : '低置信'}`,
     `建议：${composition.recommendation}`,
+    '',
+    '开工前确认：',
+    ...preflightLines,
     `光蝇输出目标：${pressureTarget.name} ${pressureTarget.health} HP · 动作模型 ${pressureTarget.readyWeapons}/${weapons.length} 把就绪`,
     '',
     '黑夜特殊事件：',

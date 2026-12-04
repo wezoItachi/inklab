@@ -145,6 +145,7 @@ export function SalmonRunLab() {
     weapons: selected,
     composition: compositionAssessment,
     events: eventAssessments,
+    preflight: eventPreflight,
     pressureTarget: {
       name: selectedTarget.name,
       health: customTargetHealth,

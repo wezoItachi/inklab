@@ -3,6 +3,7 @@ import test from 'node:test';
 import {
   assessSalmonComposition,
   assessSalmonEvents,
+  getSalmonEventPreflight,
 } from './salmon-assessment.ts';
 import { DEFAULT_SALMON_COMPOSITION_IDS, salmonWeapons } from './salmon-run.ts';
 import { buildSalmonExperimentSummary } from './salmon-share.ts';
@@ -14,11 +15,13 @@ const weapons = DEFAULT_SALMON_COMPOSITION_IDS.map((id) => {
 });
 
 void test('Salmon experiment summary preserves reproducible inputs and boundaries', () => {
+  const events = assessSalmonEvents(weapons);
   const summary = buildSalmonExperimentSummary({
     dataVersion: '12.0.0',
     weapons,
     composition: assessSalmonComposition(weapons),
-    events: assessSalmonEvents(weapons),
+    events,
+    preflight: getSalmonEventPreflight(events),
     pressureTarget: { name: '狂潮金鲑鱼', health: 500, readyWeapons: 2 },
   });
   assert.match(summary, /^INKLAB 鲑鱼跑编成实验摘要/m);
@@ -27,6 +30,12 @@ void test('Salmon experiment summary preserves reproducible inputs and boundarie
   assert.match(
     summary,
     /光蝇输出目标：狂潮金鲑鱼 500 HP · 动作模型 2\/4 把就绪/,
+  );
+  assert.match(summary, /开工前确认：\n- /);
+  assert.equal(
+    summary.split('开工前确认：')[1]?.split('光蝇输出目标：')[0].match(/^- /gm)
+      ?.length,
+    3,
   );
   assert.equal(summary.match(/^- .+：.+ · 武器层.+置信$/gm)?.length, 8);
   assert.match(summary, /持续回墨、墨锁、地图、潮位、点位、玩家熟练度/);
