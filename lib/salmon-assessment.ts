@@ -47,6 +47,12 @@ export type SalmonEventAssessment = {
 
 export type SalmonEventToneCounts = Record<SalmonEventTone, number>;
 
+export type SalmonEventBriefing = {
+  tone: SalmonEventTone;
+  headline: string;
+  detail: string;
+};
+
 export type SalmonEventPreflightItem = {
   eventId: string;
   eventName: string;
@@ -67,6 +73,39 @@ export function countSalmonEventTones(
   };
   for (const event of events) counts[event.tone] += 1;
   return counts;
+}
+
+export function getSalmonEventBriefing(
+  events: readonly SalmonEventAssessment[],
+): SalmonEventBriefing {
+  const counts = countSalmonEventTones(events);
+  const priority = events.filter(
+    ({ tone }) => tone === 'hard' || tone === 'caution',
+  );
+  const hard = priority.filter(({ tone }) => tone === 'hard');
+  const tone: SalmonEventTone =
+    hard.length > 0
+      ? 'hard'
+      : priority.length > 0
+        ? 'caution'
+        : counts.steady > 0
+          ? 'steady'
+          : 'easy';
+  const headline =
+    priority.length > 0
+      ? `优先预习 ${priority.length} 关`
+      : counts.steady > 0
+        ? '标签层暂无高压事件'
+        : '标签层压力较低';
+  const priorityDetail =
+    priority.length > 0
+      ? `优先查看：${priority.map(({ name }) => name).join('、')}。`
+      : '仍需按地图、潮位与个人熟练度复核。';
+  return {
+    tone,
+    headline,
+    detail: `${priorityDetail} 高压 ${counts.hard} · 留意 ${counts.caution} · 中等 ${counts.steady} · 较低 ${counts.easy}`,
+  };
 }
 
 const eventTonePriority: Record<SalmonEventTone, number> = {

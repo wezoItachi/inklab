@@ -3,6 +3,7 @@ import type {
   SalmonEventAssessment,
   SalmonEventPreflightItem,
 } from './salmon-assessment.ts';
+import { getSalmonEventBriefing } from './salmon-assessment.ts';
 import type { SalmonWeapon } from './salmon-run.ts';
 import type { SalmonTaskCoverage } from './salmon-run.ts';
 
@@ -25,6 +26,7 @@ export function buildSalmonExperimentSummary({
   taskCoverage,
   pressureTarget,
 }: SalmonExperimentSummaryInput): string {
+  const eventBriefing = getSalmonEventBriefing(events);
   const eventLines = events.map(
     ({ name, alias, label, confidence }) =>
       `- ${name}${alias ? `（${alias}）` : ''}：${label} · 武器层${confidence === 'medium' ? '中置信' : '低置信'}`,
@@ -60,6 +62,7 @@ export function buildSalmonExperimentSummary({
     `光蝇输出目标：${pressureTarget.name} ${pressureTarget.health} HP · 动作模型 ${pressureTarget.readyWeapons}/${weapons.length} 把就绪`,
     '',
     '黑夜特殊事件：',
+    `事件简报：${eventBriefing.headline}；${eventBriefing.detail}`,
     ...eventLines,
     '',
     '边界：当前只比较 INKLAB 武器标签与已核对动作窗口；持续回墨、墨锁、地图、潮位、点位、玩家熟练度与未核验机制未计入，不代表通关保证或社区共识。',

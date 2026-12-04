@@ -5,6 +5,7 @@ import {
   assessSalmonComposition,
   assessSalmonEvents,
   countSalmonEventTones,
+  getSalmonEventBriefing,
   getSalmonEventPreflight,
 } from './salmon-assessment.ts';
 import { salmonWeapons } from './salmon-run.ts';
@@ -244,6 +245,38 @@ void test('event overview counts every special event exactly once', () => {
     Object.values(counts).reduce((sum, count) => sum + count, 0),
     8,
   );
+});
+
+void test('event briefing turns the eight ratings into a bounded quick read', () => {
+  const events = assessSalmonEvents([
+    weapon('tri-stringer'),
+    weapon('grizzco-splatana'),
+    weapon('explosher'),
+    weapon('grizzco-charger'),
+  ]);
+  const briefing = getSalmonEventBriefing(events);
+  const priority = events.filter(
+    ({ tone }) => tone === 'hard' || tone === 'caution',
+  );
+  assert.equal(briefing.headline, `优先预习 ${priority.length} 关`);
+  assert.equal(
+    briefing.tone,
+    priority.some(({ tone }) => tone === 'hard') ? 'hard' : 'caution',
+  );
+  for (const event of priority)
+    assert.match(briefing.detail, new RegExp(event.name));
+  assert.match(briefing.detail, /高压 \d+ · 留意 \d+ · 中等 \d+ · 较低 \d+/);
+
+  const lowerPressure = assessSalmonEvents([
+    weapon('splat-roller'),
+    weapon('splattershot'),
+    weapon('heavy-splatling'),
+    weapon('splat-charger'),
+  ]);
+  const lowerBriefing = getSalmonEventBriefing(lowerPressure);
+  assert.equal(lowerBriefing.headline, '标签层暂无高压事件');
+  assert.equal(lowerBriefing.tone, 'steady');
+  assert.match(lowerBriefing.detail, /地图、潮位与个人熟练度/);
 });
 
 void test('preflight keeps the three highest-pressure event checks explainable', () => {

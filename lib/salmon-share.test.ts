@@ -51,6 +51,10 @@ void test('Salmon experiment summary preserves reproducible inputs and boundarie
     3,
   );
   assert.equal(summary.match(/^- .+：.+ · 武器层.+置信$/gm)?.length, 8);
+  assert.match(
+    summary,
+    /事件简报：.+；.+高压 \d+ · 留意 \d+ · 中等 \d+ · 较低 \d+/,
+  );
   assert.match(summary, /持续回墨、墨锁、地图、潮位、点位、玩家熟练度/);
   assert.doesNotMatch(summary, /情景代码|胜率|最优/);
 });

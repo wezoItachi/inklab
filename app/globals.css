@@ -3816,6 +3816,42 @@ button {
 .salmon-event-panel {
   margin-top: 20px;
 }
+.salmon-event-briefing {
+  display: grid;
+  grid-template-columns: auto minmax(130px, 0.55fr) minmax(0, 1fr);
+  gap: 8px 13px;
+  align-items: center;
+  margin-bottom: 8px;
+  border: 1px solid #d9d3c8;
+  border-left: 5px solid #7fc2a0;
+  border-radius: 11px;
+  background: #fff;
+  padding: 10px 12px;
+}
+.salmon-event-briefing.easy {
+  border-left-color: var(--acid);
+}
+.salmon-event-briefing.caution {
+  border-left-color: #e8ba50;
+}
+.salmon-event-briefing.hard {
+  border-left-color: #e67468;
+}
+.salmon-event-briefing small {
+  color: #756f65;
+  font: 800 8px monospace;
+  letter-spacing: 0.04em;
+}
+.salmon-event-briefing strong {
+  color: #2e2b33;
+  font-size: 12px;
+}
+.salmon-event-briefing p {
+  margin: 0;
+  color: #625d56;
+  font-size: 8px;
+  line-height: 1.5;
+}
 .salmon-event-overview {
   display: grid;
   grid-template-columns: repeat(4, minmax(0, 1fr));
@@ -4309,6 +4345,9 @@ button {
   }
 }
 @media (max-width: 520px) {
+  .salmon-event-briefing {
+    grid-template-columns: 1fr;
+  }
   .salmon-event-overview,
   .salmon-event-scope {
     grid-template-columns: 1fr 1fr;

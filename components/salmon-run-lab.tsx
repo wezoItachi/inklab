@@ -53,6 +53,7 @@ import {
   assessSalmonComposition,
   assessSalmonEvents,
   countSalmonEventTones,
+  getSalmonEventBriefing,
   getSalmonEventPreflight,
 } from '@/lib/salmon-assessment';
 import {
@@ -122,6 +123,7 @@ export function SalmonRunLab() {
   const compositionAssessment = assessSalmonComposition(selected);
   const eventAssessments = assessSalmonEvents(selected);
   const eventToneCounts = countSalmonEventTones(eventAssessments);
+  const eventBriefing = getSalmonEventBriefing(eventAssessments);
   const eventPreflight = getSalmonEventPreflight(eventAssessments);
   const reviewedProfileCount = selected.filter(
     ({ profileSource }) => profileSource === 'weapon-draft',
@@ -708,6 +710,14 @@ export function SalmonRunLab() {
               根据当前四把武器的职能标签给出难度倾向；地图、潮位、点位和玩家熟练度尚未计入。
             </p>
           </div>
+        </div>
+        <div
+          className={`salmon-event-briefing ${eventBriefing.tone}`}
+          aria-label="本期特殊事件标签简报"
+        >
+          <small>EVENT BRIEF / 本期简报</small>
+          <strong>{eventBriefing.headline}</strong>
+          <p>{eventBriefing.detail}</p>
         </div>
         <div
           className="salmon-event-overview"
