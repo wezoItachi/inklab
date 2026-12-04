@@ -659,7 +659,12 @@ export function SalmonRunLab() {
                     {task.candidates.length > 0
                       ? task.candidates
                           .map(
-                            ({ slot, weaponName }) => `0${slot} ${weaponName}`,
+                            ({ slot, weaponName, profileSource }) =>
+                              `0${slot} ${weaponName}${
+                                profileSource === 'family-default'
+                                  ? '（武器族默认）'
+                                  : ''
+                              }`,
                           )
                           .join(' · ')
                       : '当前标签无明确候选'}

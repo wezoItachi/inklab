@@ -35,7 +35,14 @@ export function buildSalmonExperimentSummary({
   );
   const taskLines = taskCoverage.map(({ label, candidates }) =>
     candidates.length > 0
-      ? `- ${label}：${candidates.map(({ slot, weaponName }) => `0${slot} ${weaponName}`).join(' / ')}`
+      ? `- ${label}：${candidates
+          .map(
+            ({ slot, weaponName, profileSource }) =>
+              `0${slot} ${weaponName}${
+                profileSource === 'family-default' ? '（武器族默认）' : ''
+              }`,
+          )
+          .join(' / ')}`
       : `- ${label}：当前标签无明确候选`,
   );
   return [

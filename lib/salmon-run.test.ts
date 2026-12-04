@@ -211,6 +211,31 @@ void test('task coverage keeps duplicate weapons tied to their slots', () => {
     lesserControl.candidates.map(({ slot }) => slot),
     [1, 2, 3, 4],
   );
+  assert.equal(
+    lesserControl.candidates.every(
+      ({ profileSource }) => profileSource === weapon.profileSource,
+    ),
+    true,
+  );
+});
+
+void test('task candidates preserve family-default evidence labels', () => {
+  const fallback = salmonWeapons.find(
+    ({ profileSource }) => profileSource === 'family-default',
+  );
+  assert.ok(fallback);
+  const coverage = getSalmonTaskCoverage([
+    fallback,
+    fallback,
+    fallback,
+    fallback,
+  ]);
+  assert.equal(
+    coverage
+      .flatMap(({ candidates }) => candidates)
+      .every(({ profileSource }) => profileSource === 'family-default'),
+    true,
+  );
 });
 
 void test('task coverage exposes uncovered work instead of inventing a candidate', () => {

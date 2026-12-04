@@ -54,3 +54,22 @@ void test('Salmon experiment summary preserves reproducible inputs and boundarie
   assert.match(summary, /持续回墨、墨锁、地图、潮位、点位、玩家熟练度/);
   assert.doesNotMatch(summary, /情景代码|胜率|最优/);
 });
+
+void test('Salmon experiment summary marks family-default task candidates', () => {
+  const fallback = salmonWeapons.find(
+    ({ profileSource }) => profileSource === 'family-default',
+  );
+  assert.ok(fallback);
+  const fallbackWeapons = [fallback, fallback, fallback, fallback];
+  const events = assessSalmonEvents(fallbackWeapons);
+  const summary = buildSalmonExperimentSummary({
+    dataVersion: '12.0.0',
+    weapons: fallbackWeapons,
+    composition: assessSalmonComposition(fallbackWeapons),
+    events,
+    preflight: getSalmonEventPreflight(events),
+    taskCoverage: getSalmonTaskCoverage(fallbackWeapons),
+    pressureTarget: { name: '狂潮金鲑鱼', health: 500, readyWeapons: 0 },
+  });
+  assert.match(summary, /（武器族默认）/);
+});

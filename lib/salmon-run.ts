@@ -443,6 +443,7 @@ export type SalmonTaskCoverage = {
     slot: number;
     weaponId: string;
     weaponName: string;
+    profileSource: SalmonWeapon['profileSource'];
   }[];
 };
 
@@ -495,6 +496,7 @@ export function getSalmonTaskCoverage(
               slot: index + 1,
               weaponId: weapon.id,
               weaponName: weapon.name,
+              profileSource: weapon.profileSource,
             },
           ]
         : [],
