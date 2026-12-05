@@ -29,6 +29,12 @@ body:
       placeholder: 例如 Ver. 12.0.0
     validations:
       required: true
+  - type: input
+    id: assessment_model_version
+    attributes:
+      label: INKLAB 评价规则版本（仅配置评价证据）
+      description: 黑夜特殊事件等配置评价请保留页面自动填入的规则版本；其他参数证据可留空。
+      placeholder: 例如 draft-2026-12-05.2
   - type: dropdown
     id: evidence_type
     attributes:

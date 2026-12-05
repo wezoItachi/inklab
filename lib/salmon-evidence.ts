@@ -27,6 +27,7 @@ function buildEventEvidenceSubmissionUrl(target: string, conditions: string) {
     `${evidenceIssueUrl}&title=${encodeURIComponent(`[Evidence] ${target}`)}` +
     `&target=${encodeURIComponent(target)}` +
     `&dataset_version=${encodeURIComponent(`Ver. ${DATA_VERSION}`)}` +
+    `&assessment_model_version=${encodeURIComponent(SALMON_ASSESSMENT_MODEL_VERSION)}` +
     `&evidence_type=${encodeURIComponent('鲑鱼跑地图、潮位或特殊事件策略')}` +
     `&conditions=${encodeURIComponent(conditions)}`
   );

@@ -238,6 +238,10 @@ void test('Salmon event evidence links separate scene strategy from pressure evi
   );
   assert.equal(submission.searchParams.get('dataset_version'), 'Ver. 12.0.0');
   assert.equal(
+    submission.searchParams.get('assessment_model_version'),
+    SALMON_ASSESSMENT_MODEL_VERSION,
+  );
+  assert.equal(
     submission.searchParams.get('evidence_type'),
     '鲑鱼跑地图、潮位或特殊事件策略',
   );
@@ -322,6 +326,10 @@ void test('all eight assessed events produce bounded prefilled evidence links', 
     assert.equal(
       submission.searchParams.get('target'),
       `鲑鱼跑黑夜特殊事件 / ${event.name} / 地图 / 潮位 / 点位`,
+    );
+    assert.equal(
+      submission.searchParams.get('assessment_model_version'),
+      SALMON_ASSESSMENT_MODEL_VERSION,
     );
     const conditions = submission.searchParams.get('conditions') ?? '';
     assert.match(
