@@ -127,6 +127,7 @@ export function SalmonRunLab() {
   const rotationRef = useRef<SalmonRotation | null>(null);
   const refreshSchedule = useRef<() => void>(() => {});
   const scheduleRequest = useRef<AbortController | null>(null);
+  const summaryCopyOperationId = useRef(0);
   const selected = selectedIds.map(
     (id) => salmonWeapons.find((item) => item.id === id) ?? salmonWeapons[0],
   );
@@ -224,6 +225,11 @@ export function SalmonRunLab() {
     ? getSalmonScheduleBoundaryTime(rotation)
     : undefined;
 
+  const invalidateSummaryCopy = () => {
+    summaryCopyOperationId.current += 1;
+    setSummaryCopyState('idle');
+  };
+
   const acceptSchedule = (
     envelope: SalmonScheduleEnvelope,
     mode: 'live' | 'cached',
@@ -241,7 +247,7 @@ export function SalmonRunLab() {
     setScheduleRotations(options);
     rotationRef.current = active;
     setRotation(active);
-    setSummaryCopyState('idle');
+    invalidateSummaryCopy();
     setStatus(mode);
     setScheduleFetchedAt(envelope.fetchedAt);
     const matches = active.weapons.map((item) => matchSalmonWeapon(item.name));
@@ -327,6 +333,12 @@ export function SalmonRunLab() {
   useEffect(() => {
     refreshSchedule.current = loadSchedule;
   });
+  useEffect(
+    () => () => {
+      summaryCopyOperationId.current += 1;
+    },
+    [],
+  );
   useEffect(() => {
     let frame: number | null = null;
     const syncEventAnchor = () => {
@@ -388,7 +400,7 @@ export function SalmonRunLab() {
   }, [rotationBoundaryTime, status]);
   const replaceWeapon = (index: number, id: string) => {
     manuallyEdited.current = true;
-    setSummaryCopyState('idle');
+    invalidateSummaryCopy();
     setSelectedIds((current) =>
       current.map((value, i) => (i === index ? id : value)),
     );
@@ -396,7 +408,7 @@ export function SalmonRunLab() {
   const applyLive = () => {
     if (!canApplyLive) return;
     manuallyEdited.current = true;
-    setSummaryCopyState('idle');
+    invalidateSummaryCopy();
     setSelectedIds(liveMatches.filter(isMatchedWeapon).map((item) => item.id));
   };
   const selectScheduleRotation = (startTime: string) => {
@@ -404,17 +416,20 @@ export function SalmonRunLab() {
     if (!next) return;
     rotationRef.current = next;
     setRotation(next);
-    setSummaryCopyState('idle');
+    invalidateSummaryCopy();
   };
   const applyPressurePreset = (weaponIds: readonly string[]) => {
     manuallyEdited.current = true;
-    setSummaryCopyState('idle');
+    invalidateSummaryCopy();
     setSelectedIds([...weaponIds]);
   };
   const copyExperimentSummary = async () => {
     if (summaryCopyState === 'copying') return;
+    const operationId = summaryCopyOperationId.current + 1;
+    summaryCopyOperationId.current = operationId;
     setSummaryCopyState('copying');
     const copied = await copyTextToClipboard(experimentSummary);
+    if (summaryCopyOperationId.current !== operationId) return;
     setSummaryCopyState(copied ? 'copied' : 'failed');
   };
   const selectTarget = (id: string) => {
@@ -424,10 +439,10 @@ export function SalmonRunLab() {
     setCustomTargetHealth(target.health);
     setTargetHealthInput(String(target.health));
     setTargetHealthMessage(null);
-    setSummaryCopyState('idle');
+    invalidateSummaryCopy();
   };
   const updateTargetHealth = (raw: string) => {
-    setSummaryCopyState('idle');
+    invalidateSummaryCopy();
     setTargetHealthInput(raw);
     const parsed = parseSalmonTargetHealth(raw);
     setTargetHealthMessage(parsed.message);

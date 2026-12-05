@@ -188,8 +188,9 @@ void test('Salmon summary copy status follows the selected rotation', () => {
   const selectRotation = source.match(
     /const selectScheduleRotation = \([\s\S]*?\n  };\n  const applyPressurePreset/,
   )?.[0];
-  assert.match(acceptSchedule ?? '', /setSummaryCopyState\('idle'\)/);
-  assert.match(selectRotation ?? '', /setSummaryCopyState\('idle'\)/);
+  assert.match(acceptSchedule ?? '', /invalidateSummaryCopy\(\)/);
+  assert.match(selectRotation ?? '', /invalidateSummaryCopy\(\)/);
+  assert.match(source, /summaryCopyOperationId\.current !== operationId/);
 });
 
 void test('Salmon special-event UI keeps evidence and profile-source boundaries visible', () => {
