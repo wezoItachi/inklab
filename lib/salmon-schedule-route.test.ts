@@ -37,6 +37,13 @@ void test('schedule proxy validates upstream data before publishing it', async (
   let hasTimeoutSignal = false;
   let redirectMode: RequestRedirect | undefined;
   let userAgent = '';
+  let cachePolicy:
+    | {
+        cacheEverything: boolean;
+        cacheTtl: number;
+        cacheTtlByStatus: Readonly<Record<string, number>>;
+      }
+    | undefined;
   const envelope = await fetchSalmonSchedule(async (input, init) => {
     requestedUrl =
       typeof input === 'string'
@@ -47,12 +54,18 @@ void test('schedule proxy validates upstream data before publishing it', async (
     hasTimeoutSignal = init?.signal !== undefined;
     redirectMode = init?.redirect;
     userAgent = new Headers(init?.headers).get('user-agent') ?? '';
+    cachePolicy = init?.cf;
     return Response.json(validPayload);
   });
   assert.equal(requestedUrl, SALMON_SCHEDULE_SOURCE_URL);
   assert.equal(hasTimeoutSignal, true);
   assert.equal(redirectMode, 'error');
   assert.equal(userAgent, SALMON_SCHEDULE_USER_AGENT);
+  assert.deepEqual(cachePolicy, {
+    cacheEverything: true,
+    cacheTtl: 3600,
+    cacheTtlByStatus: { '200-299': 3600, '300-599': -1 },
+  });
   assert.match(
     userAgent,
     /^INKLAB\/0\.1 \(\+https:\/\/github\.com\/wezoItachi\/inklab\)$/,
@@ -165,7 +178,7 @@ void test('schedule endpoint publishes a cacheable validated envelope', async ()
   assert.equal(response.status, 200);
   assert.equal(
     response.headers.get('cache-control'),
-    'public, s-maxage=3600, stale-while-revalidate=21600',
+    'public, max-age=60, s-maxage=3600',
   );
   assert.equal(
     response.headers.get('content-type'),

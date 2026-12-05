@@ -10,15 +10,23 @@ export const SALMON_SCHEDULE_USER_AGENT =
   'INKLAB/0.1 (+https://github.com/wezoItachi/inklab)';
 
 const cacheHeaders = {
-  'Cache-Control': 'public, s-maxage=3600, stale-while-revalidate=21600',
+  'Cache-Control': 'public, max-age=60, s-maxage=3600',
   'Content-Type': 'application/json; charset=utf-8',
   'X-Content-Type-Options': 'nosniff',
   'X-Robots-Tag': 'noindex, nofollow',
 };
 
+type ScheduleRequestInit = RequestInit & {
+  cf?: {
+    cacheEverything: boolean;
+    cacheTtl: number;
+    cacheTtlByStatus: Readonly<Record<string, number>>;
+  };
+};
+
 type ScheduleFetcher = (
   input: string | URL | Request,
-  init?: RequestInit,
+  init?: ScheduleRequestInit,
 ) => Promise<Response>;
 
 async function readBoundedResponseText(response: Response) {
@@ -55,6 +63,11 @@ export async function fetchSalmonSchedule(fetcher: ScheduleFetcher = fetch) {
     },
     redirect: 'error',
     signal: AbortSignal.timeout(UPSTREAM_TIMEOUT_MS),
+    cf: {
+      cacheEverything: true,
+      cacheTtl: 3600,
+      cacheTtlByStatus: { '200-299': 3600, '300-599': -1 },
+    },
   });
   if (response.status !== 200) throw new Error(`upstream ${response.status}`);
   const declaredSize = Number(response.headers.get('content-length'));
