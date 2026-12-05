@@ -456,6 +456,18 @@ void test('Salmon profile backlog stays compact and readable', () => {
   );
 });
 
+void test('Salmon assessment scope remains responsive as evidence layers grow', () => {
+  const stylesheet = readFileSync('app/globals.css', 'utf8');
+  assert.match(
+    stylesheet,
+    /\.salmon-event-scope\s*\{[^}]*grid-template-columns:\s*repeat\(auto-fit,\s*minmax\(110px,\s*1fr\)\)/,
+  );
+  assert.match(
+    stylesheet,
+    /@media \(max-width:\s*520px\)[\s\S]*\.salmon-event-overview,\s*\n\s*\.salmon-event-scope\s*\{[^}]*grid-template-columns:\s*1fr 1fr/,
+  );
+});
+
 void test('deep-linked Salmon events keep a visible non-color-only cue', () => {
   const stylesheet = readFileSync('app/globals.css', 'utf8');
   assert.match(
