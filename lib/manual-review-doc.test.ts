@@ -16,6 +16,7 @@ import {
   salmonWeapons,
 } from './salmon-run.ts';
 import { specialGaugeData } from './special-gauge.ts';
+import { UNIVERSAL_PLANNER_MODEL_VERSION } from './universal-planner.ts';
 import {
   COMPATIBLE_CLIENT_VERSION,
   DATA_VERSION,
@@ -380,6 +381,7 @@ void test('development handoff stays aligned with the active release', async () 
     new RegExp(`${salmonWeaponPerformance.length} 把武器已有`),
   );
   assert.match(document, new RegExp(`${abilities.length} 项能力均有明确路由`));
+  assert.match(document, new RegExp(UNIVERSAL_PLANNER_MODEL_VERSION));
   assert.match(document, /pnpm check:release/);
   assert.match(document, /pnpm check:public -- --history/);
   assert.match(document, /Omitted-field-semantics-audit-v12[.]0[.]0[.]md/);
