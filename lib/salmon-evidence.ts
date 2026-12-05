@@ -15,11 +15,15 @@ export const salmonPressureEvidenceTarget =
   '鲑鱼跑通用回墨 / 三角雷墨锁 / 鱿鱼滚行回墨';
 export const salmonEventEvidenceTarget =
   '鲑鱼跑黑夜特殊事件 / 地图 / 潮位 / 点位 / 路线';
-export const salmonEventEvidenceConditions = `评价规则：${SALMON_ASSESSMENT_MODEL_VERSION}\n特殊事件：\n地图：\n潮位：\n危险度 / EVP 层级：\n组队语境（自由匹配 / 固定队 / 是否语音）：\n站位、路线或分工：`;
+export const salmonEventEvidenceConditions = `评价规则：${SALMON_ASSESSMENT_MODEL_VERSION}\n特殊事件：\n地图：\n参考轮换：\n潮位：\n危险度 / EVP 层级：\n组队语境（自由匹配 / 固定队 / 是否语音）：\n站位、路线或分工：`;
 
 export type SalmonEventEvidenceContext = {
   stage?: string | null;
   weapons?: readonly string[];
+  rotationWindow?: {
+    startTime?: string | null;
+    endTime?: string | null;
+  } | null;
 };
 
 function buildEventEvidenceSubmissionUrl(target: string, conditions: string) {
@@ -58,12 +62,24 @@ export function getSalmonEventEvidenceSubmissionUrl(
   const normalized = normalizeEvidenceText(eventName);
   if (!normalized) return salmonEventEvidenceSubmissionUrl;
   const stage = normalizeEvidenceText(context.stage);
+  const rotationStart = normalizeEvidenceText(
+    context.rotationWindow?.startTime,
+    40,
+  );
+  const rotationEnd = normalizeEvidenceText(
+    context.rotationWindow?.endTime,
+    40,
+  );
+  const rotationWindow =
+    rotationStart && rotationEnd
+      ? `${rotationStart} — ${rotationEnd}`
+      : '未绑定实时班表';
   const weapons = (context.weapons ?? [])
     .map((weapon) => normalizeEvidenceText(weapon, 40))
     .filter(Boolean)
     .slice(0, 4);
   return buildEventEvidenceSubmissionUrl(
     `鲑鱼跑黑夜特殊事件 / ${normalized} / 地图 / 潮位 / 点位 / 路线`,
-    `评价规则：${SALMON_ASSESSMENT_MODEL_VERSION}\n特殊事件：${normalized}\n地图：${stage}\n潮位：\n危险度 / EVP 层级：\n组队语境（自由匹配 / 固定队 / 是否语音）：\n当前四武器：${weapons.join(' / ')}\n站位、路线或分工：`,
+    `评价规则：${SALMON_ASSESSMENT_MODEL_VERSION}\n特殊事件：${normalized}\n地图：${stage}\n参考轮换：${rotationWindow}\n潮位：\n危险度 / EVP 层级：\n组队语境（自由匹配 / 固定队 / 是否语音）：\n当前四武器：${weapons.join(' / ')}\n站位、路线或分工：`,
   );
 }

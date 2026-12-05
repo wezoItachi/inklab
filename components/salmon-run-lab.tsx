@@ -1103,6 +1103,12 @@ export function SalmonRunLab() {
                       ? localizeSalmonStageName(rotation.stage)
                       : null,
                     weapons: selected.map(({ name }) => name),
+                    rotationWindow: rotation
+                      ? {
+                          startTime: rotation.startTime,
+                          endTime: rotation.endTime,
+                        }
+                      : null,
                   })}
                   target="_blank"
                   rel="noreferrer"
