@@ -353,7 +353,9 @@ void test('battle laboratory exposes a reproducible text summary beside the raw 
   assert.match(source, /buildLoadoutTextSummary/);
   assert.match(source, /import\('@\/lib\/loadout-summary'\)/);
   assert.match(source, /loadout summary module timeout/);
-  assert.match(source, /请检查网络或剪贴板权限后重试/);
+  assert.match(source, /配装摘要只在本机生成/);
+  assert.match(source, /请检查浏览器剪贴板权限后重试/);
+  assert.doesNotMatch(source, /请检查网络或剪贴板权限后重试/);
   assert.doesNotMatch(
     source,
     /import \{ buildLoadoutTextSummary \} from '@\/lib\/loadout-summary'/,
