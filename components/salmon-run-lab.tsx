@@ -459,6 +459,8 @@ export function SalmonRunLab() {
   };
   const copyExperimentSummary = async () => {
     if (summaryCopyState === 'copying') return;
+    shareCopyOperationId.current += 1;
+    setShareCopyState('idle');
     const operationId = summaryCopyOperationId.current + 1;
     summaryCopyOperationId.current = operationId;
     setSummaryCopyState('copying');
@@ -468,6 +470,8 @@ export function SalmonRunLab() {
   };
   const copyShareLink = async () => {
     if (shareCopyState === 'copying') return;
+    summaryCopyOperationId.current += 1;
+    setSummaryCopyState('idle');
     const operationId = shareCopyOperationId.current + 1;
     shareCopyOperationId.current = operationId;
     setShareCopyState('copying');
