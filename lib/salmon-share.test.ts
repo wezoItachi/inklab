@@ -98,6 +98,10 @@ void test('Salmon experiment summary preserves reproducible inputs and boundarie
     summary,
     /持续回墨、墨锁、地图、潮位、点位、玩家熟练度、自由匹配／固定队语境/,
   );
+  assert.match(
+    summary,
+    /八张卡只覆盖八种黑夜特殊事件，不含 EX WAVE 或白天普通 WAVE/,
+  );
   assert.doesNotMatch(summary, /情景代码|胜率|最优/);
 });
 
@@ -159,6 +163,11 @@ void test('every Salmon weapon produces a complete bounded AAAA experiment summa
       rotationContext: null,
     });
     assert.ok(summary.length < 6_000, weapon.id);
+    assert.match(
+      summary,
+      /八张卡只覆盖八种黑夜特殊事件，不含 EX WAVE 或白天普通 WAVE/,
+      weapon.id,
+    );
     assert.doesNotMatch(summary, /undefined|null|NaN/);
     let hasUnexpectedControl = false;
     for (let index = 0; index < summary.length; index += 1) {
