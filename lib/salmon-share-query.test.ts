@@ -134,6 +134,17 @@ void test('Salmon share query accepts older links without a rule-model version',
   });
 });
 
+void test('Salmon share query preserves a prior rule model for the stale-link warning', () => {
+  const url = new URL(buildSalmonShareUrl('https://inklab.example/', state));
+  url.searchParams.set('srm', 'draft-2026-12-05.1');
+  const parsed = parseSalmonShareQuery(url.searchParams);
+  assert.equal(parsed?.assessmentModelVersion, 'draft-2026-12-05.1');
+  assert.notEqual(
+    parsed?.assessmentModelVersion,
+    SALMON_ASSESSMENT_MODEL_VERSION,
+  );
+});
+
 void test('Salmon share query detection ignores unrelated parameter names', () => {
   assert.equal(hasSalmonShareQuery('?srv=1'), true);
   assert.equal(hasSalmonShareQuery('?keep=1&srw=x'), true);

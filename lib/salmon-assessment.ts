@@ -63,7 +63,7 @@ export type SalmonEventPreflightItem = {
   boundary: string;
 };
 
-export const SALMON_ASSESSMENT_MODEL_VERSION = 'draft-2026-12-05.1';
+export const SALMON_ASSESSMENT_MODEL_VERSION = 'draft-2026-12-05.2';
 
 export function countSalmonEventTones(
   events: readonly SalmonEventAssessment[],
