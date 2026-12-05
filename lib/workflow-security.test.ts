@@ -21,6 +21,14 @@ void test('every GitHub Actions workflow keeps the repository permission boundar
     );
     assert.doesNotMatch(source, /^\s*permissions:\s*write-all\s*$/m, file);
     assert.doesNotMatch(source, /^\s*contents:\s*write\s*$/m, file);
+    const writePermissions = [
+      ...source.matchAll(/^\s+([a-z-]+):\s*write\s*$/gm),
+    ].map((match) => match[1]);
+    assert.deepEqual(
+      writePermissions,
+      file === 'codeql.yml' ? ['security-events'] : [],
+      `${file}: unexpected write permission`,
+    );
     assert.doesNotMatch(source, /\bsecrets\.[A-Za-z_][A-Za-z\d_]*\b/, file);
     assert.doesNotMatch(
       source,
