@@ -381,14 +381,6 @@ export default function Home() {
     };
   }, []);
   useEffect(() => {
-    const anchorId = getNestedPageAnchorId(window.location.hash);
-    if (!anchorId) return undefined;
-    const frame = window.requestAnimationFrame(() => {
-      document.getElementById(anchorId)?.scrollIntoView({ block: 'start' });
-    });
-    return () => window.cancelAnimationFrame(frame);
-  }, [page]);
-  useEffect(() => {
     document.title = getPageTitle(page, labMode);
   }, [labMode, page]);
   useEffect(() => {

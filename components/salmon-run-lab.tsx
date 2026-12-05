@@ -69,6 +69,7 @@ import {
 import { copyTextToClipboard } from '@/lib/clipboard';
 import { DATA_VERSION } from '@/lib/data-release';
 import { buildSalmonExperimentSummary } from '@/lib/salmon-share';
+import { getNestedPageAnchorId } from '@/lib/page-navigation';
 
 const salmonWeaponPickerItems: readonly WeaponPickerItem[] = salmonWeapons.map(
   (weapon) => ({
@@ -120,7 +121,8 @@ export function SalmonRunLab() {
     ),
     [summaryCopyState, setSummaryCopyState] = useState<
       'idle' | 'copying' | 'copied' | 'failed'
-    >('idle');
+    >('idle'),
+    [anchoredEventId, setAnchoredEventId] = useState<string | null>(null);
   const manuallyEdited = useRef(false);
   const rotationRef = useRef<SalmonRotation | null>(null);
   const refreshSchedule = useRef<() => void>(() => {});
@@ -324,6 +326,27 @@ export function SalmonRunLab() {
   useEffect(() => {
     refreshSchedule.current = loadSchedule;
   });
+  useEffect(() => {
+    let frame: number | null = null;
+    const syncEventAnchor = () => {
+      if (frame !== null) window.cancelAnimationFrame(frame);
+      const anchorId = getNestedPageAnchorId(window.location.hash);
+      const eventId = anchorId?.startsWith('salmon-event-')
+        ? anchorId.slice('salmon-event-'.length)
+        : null;
+      setAnchoredEventId(eventId);
+      if (!anchorId || !eventId) return;
+      frame = window.requestAnimationFrame(() => {
+        document.getElementById(anchorId)?.scrollIntoView({ block: 'start' });
+      });
+    };
+    syncEventAnchor();
+    window.addEventListener('hashchange', syncEventAnchor);
+    return () => {
+      if (frame !== null) window.cancelAnimationFrame(frame);
+      window.removeEventListener('hashchange', syncEventAnchor);
+    };
+  }, []);
   useEffect(() => {
     const cacheRestoreTimer = window.setTimeout(() => {
       if (scheduleRequest.current && acceptCachedSchedule())
@@ -853,7 +876,9 @@ export function SalmonRunLab() {
         <div className="salmon-event-grid">
           {eventAssessments.map((event) => (
             <article
-              className={event.tone}
+              className={`${event.tone}${
+                anchoredEventId === event.id ? ' is-anchored' : ''
+              }`}
               id={`salmon-event-${event.id}`}
               key={event.id}
             >

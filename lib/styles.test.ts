@@ -460,11 +460,11 @@ void test('deep-linked Salmon events keep a visible non-color-only cue', () => {
   const stylesheet = readFileSync('app/globals.css', 'utf8');
   assert.match(
     stylesheet,
-    /\.salmon-event-grid article:target\s*\{[^}]*outline:\s*3px solid/,
+    /\.salmon-event-grid article\.is-anchored\s*\{[^}]*outline:\s*3px solid/,
   );
   assert.match(
     stylesheet,
-    /\.salmon-event-grid article:target\s*\{[^}]*outline-offset:\s*3px/,
+    /\.salmon-event-grid article\.is-anchored\s*\{[^}]*outline-offset:\s*3px/,
   );
 });
 

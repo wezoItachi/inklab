@@ -4064,7 +4064,7 @@ button {
 .salmon-event-grid article.hard {
   border-top-color: #e67468;
 }
-.salmon-event-grid article:target {
+.salmon-event-grid article.is-anchored {
   outline: 3px solid rgba(108, 75, 255, 0.34);
   outline-offset: 3px;
   box-shadow: 0 10px 24px rgba(74, 49, 142, 0.14);
