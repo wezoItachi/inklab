@@ -44,7 +44,7 @@
 
 ## 5. 自由匹配需要独立于固定队的事件说明
 
-- 来源：YouTube 公开视频（页面标题与发布日期待人工复核），[自由匹配烤架鱼教学](https://www.youtube.com/watch?v=AZg4fKlWzzg)，查看于 2026-12-05。
+- 来源：rachelskiiiiiii，[How to survive Grillers in Freelance in Salmon Run (Splatoon 3) PART ONE](https://www.youtube.com/watch?v=AZg4fKlWzzg)，标题与作者已于 2026-12-05 通过 YouTube 公开 oEmbed 元数据核对；发布日期仍待打开原页确认。
 - 来源语境：公开检索摘要明确把内容面向自由匹配并同时介绍烤架鱼机制与武器职责；具体地图、潮位、危险度、目标玩家层级、是否语音及作者对“自由匹配”的精确定义未确认。
 - 结论类型：组队语境与事件教学结构候选；不是可直接导入的评分或固定分工。
 - 转化问题：同一事件评价是否必须区分自由匹配与固定队，且在无法提前沟通时把职责写成候选补位而非强制岗位？

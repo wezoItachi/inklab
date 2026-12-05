@@ -26,7 +26,8 @@ void test('Salmon community sample log keeps every source bounded and reviewable
     assert.match(section, /是否语音/);
   }
   assert.match(log, /没有修改任何武器标签、事件分数或数值参数/);
-  assert.match(log, /页面标题与发布日期待人工复核/);
+  assert.match(log, /YouTube 公开 oEmbed 元数据核对/);
+  assert.match(log, /发布日期仍待打开原页确认/);
   assert.match(log, /纸面潜力与自由匹配执行门槛可能相反/);
   assert.match(log, /Ver\. 12\.0\.1/);
   assert.match(log, /Ver\. 12\.0\.0/);
