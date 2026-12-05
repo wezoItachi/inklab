@@ -115,7 +115,7 @@ import {
   encodeUniversalPlannerState,
   encodeUniversalPlannerViewKey,
   LOCAL_UNIVERSAL_PLANNER_KEY,
-  restoreUniversalPlannerState,
+  restoreUniversalPlannerStateSnapshot,
   UNIVERSAL_PLANNER_MODEL_VERSION,
   type UniversalPlannerViewState,
 } from '@/lib/universal-planner';
@@ -344,7 +344,13 @@ export default function Home() {
   const [syncShareUrl, setSyncShareUrl] = useState(false);
   const [syncPlannerShareUrl, setSyncPlannerShareUrl] = useState(false);
   const [restoreNotice, setRestoreNotice] = useState<
-    'url' | 'planner-url' | 'local' | 'invalid' | 'planner-invalid' | null
+    | 'url'
+    | 'planner-url'
+    | 'planner-local'
+    | 'local'
+    | 'invalid'
+    | 'planner-invalid'
+    | null
   >(null);
   const [importedShare, setImportedShare] = useState<
     ImportedBuildState & {
@@ -355,6 +361,7 @@ export default function Home() {
     dataVersion: string;
     modelVersion: string | null;
     stateKey: string;
+    source: 'link' | 'browser';
   }>();
   const [storageAreas, setStorageAreas] = useState(
     INITIAL_STORAGE_AVAILABILITY,
@@ -523,7 +530,7 @@ export default function Home() {
         weaponIds,
         abilityIds,
       });
-      const restoredPlanner = restoreUniversalPlannerState(
+      const restoredPlanner = restoreUniversalPlannerStateSnapshot(
         savedPlanner,
         weaponIds,
         DATA_VERSION,
@@ -545,9 +552,20 @@ export default function Home() {
           dataVersion: sharedPlanner.dataVersion,
           modelVersion: sharedPlanner.modelVersion,
           stateKey: encodeUniversalPlannerViewKey(sharedPlannerState),
+          source: 'link',
         });
         setSyncPlannerShareUrl(true);
-      } else if (restoredPlanner) setPlannerState(restoredPlanner);
+      } else if (restoredPlanner) {
+        setPlannerState(restoredPlanner.state);
+        if (restoredPlanner.modelVersion !== UNIVERSAL_PLANNER_MODEL_VERSION) {
+          setImportedPlannerShare({
+            dataVersion: restoredPlanner.dataVersion,
+            modelVersion: restoredPlanner.modelVersion,
+            stateKey: encodeUniversalPlannerViewKey(restoredPlanner.state),
+            source: 'browser',
+          });
+        }
+      }
       const invalidShare =
         hasLoadoutShareQuery(window.location.search) &&
         restored.source !== 'url';
@@ -576,6 +594,13 @@ export default function Home() {
         noticeTimer = window.setTimeout(() => setRestoreNotice(null), 5000);
       } else if (sharedPlanner) {
         setRestoreNotice('planner-url');
+        noticeTimer = window.setTimeout(() => setRestoreNotice(null), 5000);
+      } else if (
+        restoredPlanner &&
+        restoredPlanner.modelVersion !== UNIVERSAL_PLANNER_MODEL_VERSION &&
+        savedLabMode === 'planner'
+      ) {
+        setRestoreNotice('planner-local');
         noticeTimer = window.setTimeout(() => setRestoreNotice(null), 5000);
       } else if (invalidShare) {
         setRestoreNotice('invalid');
@@ -1010,16 +1035,18 @@ export default function Home() {
               UNIVERSAL_PLANNER_MODEL_VERSION)
           ? `已从数据 Ver. ${activeImportedPlannerShare.dataVersion}／规则 ${activeImportedPlannerShare.modelVersion ?? '未记录'} 的规划链接导入条件；当前按数据 Ver. ${DATA_VERSION}／规则 ${UNIVERSAL_PLANNER_MODEL_VERSION} 重新计算。`
           : '已从分享链接导入比较武器、排序目标与检查部位。'
-        : restoreNotice === 'local'
-          ? labMode === 'planner'
-            ? '已恢复此浏览器上次保存的通用规划条件。'
-            : (importedBuildWarning?.announcement ??
-              '已恢复此浏览器上次保存的配装与分析能力。')
-          : restoreNotice === 'invalid'
-            ? '分享链接无效，已使用安全回退配装；原地址保持不变。'
-            : restoreNotice === 'planner-invalid'
-              ? '通用规划链接无效或与单套配装链接冲突，已使用安全回退规划；原地址保持不变。'
-              : '';
+        : restoreNotice === 'planner-local'
+          ? `已恢复规则 ${activeImportedPlannerShare?.modelVersion ?? '未记录'} 的本机规划条件；当前按规则 ${UNIVERSAL_PLANNER_MODEL_VERSION} 重新计算。`
+          : restoreNotice === 'local'
+            ? labMode === 'planner'
+              ? '已恢复此浏览器上次保存的通用规划条件。'
+              : (importedBuildWarning?.announcement ??
+                '已恢复此浏览器上次保存的配装与分析能力。')
+            : restoreNotice === 'invalid'
+              ? '分享链接无效，已使用安全回退配装；原地址保持不变。'
+              : restoreNotice === 'planner-invalid'
+                ? '通用规划链接无效或与单套配装链接冲突，已使用安全回退规划；原地址保持不变。'
+                : '';
   const operationAnnouncement =
     exportStatus === 'saved'
       ? '配装图片已保存。'
@@ -1282,6 +1309,7 @@ export default function Home() {
                   importedModelVersion={
                     activeImportedPlannerShare?.modelVersion ?? null
                   }
+                  importedSource={activeImportedPlannerShare?.source ?? null}
                 />
               </Suspense>
             ) : (

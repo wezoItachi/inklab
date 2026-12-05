@@ -70,6 +70,7 @@ export function UniversalPlanner({
   persistenceStatus,
   importedDataVersion,
   importedModelVersion,
+  importedSource,
 }: {
   onOpenWeapon: (weaponId: string) => void;
   state: UniversalPlannerViewState;
@@ -77,6 +78,7 @@ export function UniversalPlanner({
   persistenceStatus: 'checking' | 'available' | 'unavailable';
   importedDataVersion: string | null;
   importedModelVersion: string | null;
+  importedSource: 'link' | 'browser' | null;
 }) {
   const { selectedIds, goal, selectedPartId } = state;
   const selectedWeapons = useMemo(
@@ -142,7 +144,8 @@ export function UniversalPlanner({
           (importedDataVersion !== DATA_VERSION ||
             importedModelVersion !== UNIVERSAL_PLANNER_MODEL_VERSION) ? (
             <output className="planner-version-warning">
-              此规划链接记录于数据 Ver. {importedDataVersion}／规则{' '}
+              此{importedSource === 'browser' ? '浏览器规划' : '规划链接'}
+              记录于数据 Ver. {importedDataVersion}／规则{' '}
               {importedModelVersion ?? '未记录'}；当前按数据 Ver. {DATA_VERSION}
               ／规则 {UNIVERSAL_PLANNER_MODEL_VERSION}{' '}
               的系统建议重新计算。首次修改武器、排序目标或检查部位后，此提示会消失。

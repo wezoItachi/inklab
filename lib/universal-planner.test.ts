@@ -8,6 +8,8 @@ import {
   encodeUniversalPlannerViewKey,
   isDefaultUniversalPlannerViewState,
   restoreUniversalPlannerState,
+  restoreUniversalPlannerStateSnapshot,
+  UNIVERSAL_PLANNER_MODEL_VERSION,
 } from './universal-planner.ts';
 import { getWeapon, weapons } from './weapon-catalog.ts';
 
@@ -79,9 +81,35 @@ void test('planner view state persists only for the active dataset', () => {
     restoreUniversalPlannerState(encoded, weaponIds, '12.0.0'),
     state,
   );
+  assert.deepEqual(
+    restoreUniversalPlannerStateSnapshot(encoded, weaponIds, '12.0.0'),
+    {
+      state,
+      dataVersion: '12.0.0',
+      modelVersion: UNIVERSAL_PLANNER_MODEL_VERSION,
+    },
+  );
   assert.equal(
     restoreUniversalPlannerState(encoded, weaponIds, '12.1.0'),
     null,
+  );
+});
+
+void test('planner persistence preserves legacy selections with an explicit unknown rules version', () => {
+  const weaponIds = new Set(weapons.map(({ id }) => id));
+  const state = {
+    selectedIds: [...DEFAULT_UNIVERSAL_PLANNER_WEAPON_IDS],
+    goal: 'shared-slots' as const,
+    selectedPartId: null,
+  };
+  const legacy = JSON.stringify({
+    schema: 1,
+    dataVersion: '12.0.0',
+    ...state,
+  });
+  assert.deepEqual(
+    restoreUniversalPlannerStateSnapshot(legacy, weaponIds, '12.0.0'),
+    { state, dataVersion: '12.0.0', modelVersion: null },
   );
 });
 
@@ -110,6 +138,7 @@ void test('planner persistence rejects malformed or stale selections', () => {
   );
   assert.equal(restore({ ...base, goal: 'fastest' }), null);
   assert.equal(restore({ ...base, selectedPartId: 'weapon' }), null);
+  assert.equal(restore({ ...base, modelVersion: 'invalid model' }), null);
   assert.equal(
     restoreUniversalPlannerState('{broken', weaponIds, '12.0.0'),
     null,

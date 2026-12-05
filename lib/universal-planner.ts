@@ -16,6 +16,12 @@ export type UniversalPlannerViewState = {
   selectedPartId: UniversalGearCandidate['partId'] | null;
 };
 
+export type RestoredUniversalPlannerState = {
+  state: UniversalPlannerViewState;
+  dataVersion: string;
+  modelVersion: string | null;
+};
+
 export const LOCAL_UNIVERSAL_PLANNER_KEY = 'inklab:universal-planner-state:v1';
 
 const plannerGoals: readonly PlannerGoal[] = [
@@ -31,7 +37,12 @@ export function encodeUniversalPlannerState(
   state: UniversalPlannerViewState,
   dataVersion: string,
 ) {
-  return JSON.stringify({ schema: 1, dataVersion, ...state });
+  return JSON.stringify({
+    schema: 1,
+    dataVersion,
+    modelVersion: UNIVERSAL_PLANNER_MODEL_VERSION,
+    ...state,
+  });
 }
 
 export function encodeUniversalPlannerViewKey(
@@ -49,6 +60,17 @@ export function restoreUniversalPlannerState(
   validWeaponIds: ReadonlySet<string>,
   dataVersion: string,
 ): UniversalPlannerViewState | null {
+  return (
+    restoreUniversalPlannerStateSnapshot(raw, validWeaponIds, dataVersion)
+      ?.state ?? null
+  );
+}
+
+export function restoreUniversalPlannerStateSnapshot(
+  raw: string | null,
+  validWeaponIds: ReadonlySet<string>,
+  dataVersion: string,
+): RestoredUniversalPlannerState | null {
   if (!raw || raw.length > 4096) return null;
   let value: unknown;
   try {
@@ -59,6 +81,12 @@ export function restoreUniversalPlannerState(
   if (!value || typeof value !== 'object' || Array.isArray(value)) return null;
   const candidate = value as Record<string, unknown>;
   if (candidate['schema'] !== 1 || candidate['dataVersion'] !== dataVersion)
+    return null;
+  if (
+    candidate['modelVersion'] !== undefined &&
+    (typeof candidate['modelVersion'] !== 'string' ||
+      !/^[a-z0-9][a-z0-9.-]{0,31}$/i.test(candidate['modelVersion']))
+  )
     return null;
   if (
     !Array.isArray(candidate['selectedIds']) ||
@@ -84,11 +112,18 @@ export function restoreUniversalPlannerState(
   )
     return null;
   return {
-    selectedIds: [...candidate['selectedIds']] as string[],
-    goal: candidate['goal'] as PlannerGoal,
-    selectedPartId: candidate['selectedPartId'] as
-      | (typeof plannerPartIds)[number]
-      | null,
+    state: {
+      selectedIds: [...candidate['selectedIds']] as string[],
+      goal: candidate['goal'] as PlannerGoal,
+      selectedPartId: candidate['selectedPartId'] as
+        | (typeof plannerPartIds)[number]
+        | null,
+    },
+    dataVersion,
+    modelVersion:
+      typeof candidate['modelVersion'] === 'string'
+        ? candidate['modelVersion']
+        : null,
   };
 }
 
