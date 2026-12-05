@@ -32,6 +32,15 @@ void test('community research counts source groups without claiming a player sur
   assert.equal(directionCounts.length, 7);
   for (const count of directionCounts)
     assert.ok(count <= (observations?.length ?? 0));
+  for (const status of [
+    'Public Alpha 已实现',
+    '证据门禁',
+    '已实现骨架，继续复核',
+    '等待维护者与样本',
+    'Public Alpha 延后',
+    '分享与证据入口已实现',
+  ])
+    assert.match(document, new RegExp(status));
 });
 
 void test('community research external references remain explicit HTTPS links', () => {
