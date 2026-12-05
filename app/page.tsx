@@ -119,6 +119,7 @@ import {
   type UniversalPlannerViewState,
 } from '@/lib/universal-planner';
 import {
+  buildUniversalPlannerShareUrl,
   hasUniversalPlannerShareQuery,
   parseUniversalPlannerShareQuery,
 } from '@/lib/universal-planner-share';
@@ -341,6 +342,7 @@ export default function Home() {
   >('idle');
   const [localReady, setLocalReady] = useState(false);
   const [syncShareUrl, setSyncShareUrl] = useState(false);
+  const [syncPlannerShareUrl, setSyncPlannerShareUrl] = useState(false);
   const [restoreNotice, setRestoreNotice] = useState<
     'url' | 'planner-url' | 'local' | 'invalid' | 'planner-invalid' | null
   >(null);
@@ -544,6 +546,7 @@ export default function Home() {
           dataVersion: sharedPlanner.dataVersion,
           stateKey: encodeUniversalPlannerViewKey(sharedPlannerState),
         });
+        setSyncPlannerShareUrl(true);
       } else if (restoredPlanner) setPlannerState(restoredPlanner);
       const invalidShare =
         hasLoadoutShareQuery(window.location.search) &&
@@ -632,6 +635,7 @@ export default function Home() {
   useEffect(() => {
     if (!localReady) return undefined;
     let storageWriteSucceeded: boolean;
+    let plannerUrlUpdateFailed = false;
     try {
       localStorage.setItem(
         LOCAL_UNIVERSAL_PLANNER_KEY,
@@ -641,15 +645,24 @@ export default function Home() {
     } catch {
       storageWriteSucceeded = false;
     }
-    const timer = window.setTimeout(
-      () =>
-        setStorageAreas((current) =>
-          recordStorageWrite(current, 'planner', storageWriteSucceeded),
-        ),
-      0,
-    );
+    if (
+      syncPlannerShareUrl &&
+      importedPlannerShare?.stateKey !==
+        encodeUniversalPlannerViewKey(plannerState)
+    ) {
+      plannerUrlUpdateFailed = !tryReplaceHistoryUrl(
+        window.history,
+        buildUniversalPlannerShareUrl(window.location.href, plannerState),
+      );
+    }
+    const timer = window.setTimeout(() => {
+      setStorageAreas((current) =>
+        recordStorageWrite(current, 'planner', storageWriteSucceeded),
+      );
+      if (plannerUrlUpdateFailed) setSyncPlannerShareUrl(false);
+    }, 0);
     return () => window.clearTimeout(timer);
-  }, [localReady, plannerState]);
+  }, [importedPlannerShare, localReady, plannerState, syncPlannerShareUrl]);
   useEffect(() => {
     if (!localReady) return undefined;
     let storageWriteSucceeded: boolean;
@@ -1246,7 +1259,10 @@ export default function Home() {
                 <UniversalPlanner
                   onOpenWeapon={openPlannerWeapon}
                   state={plannerState}
-                  onStateChange={setPlannerState}
+                  onStateChange={(nextState) => {
+                    setPlannerState(nextState);
+                    setImportedPlannerShare(undefined);
+                  }}
                   persistenceStatus={storageAreas.planner}
                   importedDataVersion={
                     activeImportedPlannerShare?.dataVersion ?? null
