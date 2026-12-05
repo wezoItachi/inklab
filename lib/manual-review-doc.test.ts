@@ -97,6 +97,15 @@ void test('dependency review headline stays aligned with current build patches',
   }
 });
 
+void test('public FAQ preserves the Salmon route-layer boundary', async () => {
+  const document = await readFile(
+    new URL('../docs/FAQ.md', import.meta.url),
+    'utf8',
+  );
+  assert.match(document, /路线层同样尚未接入/);
+  assert.match(document, /不计算寻找金鲑鱼开阀顺序、狂潮站位或烤架鱼引导路线/);
+});
+
 void test('manual review queue stays aligned with generated verification counts', async () => {
   const document = await readFile(
     new URL('../docs/MANUAL_REVIEW_QUEUE.md', import.meta.url),
