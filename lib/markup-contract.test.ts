@@ -288,6 +288,23 @@ void test('unsupported Salmon action profiles expose their exact blocker', () =>
   assert.match(source, /不使用其他武器的参数代算/);
 });
 
+void test('Salmon target results bind both action counts to named attack patterns', () => {
+  const source = readFileSync('components/salmon-run-lab.tsx', 'utf8');
+  assert.match(source, /极限手法 · \{solution\.performance\.limit\.label\}/);
+  assert.match(source, /日常手法\s*·/);
+  assert.match(source, /\{solution\.performance\.routine\.label\}/);
+  assert.match(
+    source,
+    /\{solution\.routine\.damageEquivalent\.toFixed\(2\)\}[\s\S]{0,40}次动作等价/,
+  );
+  assert.match(
+    source,
+    /实际 \{solution\.routine\.requiredActions\}[\s\S]{0,40}次/,
+  );
+  assert.match(source, /\{solution\.routine\.totalDamage\}/);
+  assert.match(source, /\{solution\.routine\.overkill\}/);
+});
+
 void test('global persistence warning stays accurate for partial failures', () => {
   const page = readFileSync('app/page.tsx', 'utf8');
   assert.match(page, /部分本地保存不可用/);

@@ -1418,20 +1418,28 @@ export function SalmonRunLab() {
                     </header>
                     <section>
                       <small className="salmon-action-labels">
-                        {solution.performance.limit.label} /{' '}
-                        {solution.performance.routine.label}
+                        极限手法 · {solution.performance.limit.label} / 日常手法
+                        · {solution.performance.routine.label}
                       </small>
                       <strong>
+                        {solution.performance.limit.label}：
                         {solution.limit.damageEquivalent.toFixed(2)} 确 → 实际{' '}
-                        {solution.limit.requiredActions} 次
+                        {solution.limit.requiredActions} 次动作
                       </strong>
                       <p>
-                        极限：{solution.performance.limit.damagePerAction} ×{' '}
+                        极限 {solution.performance.limit.label}：
+                        {solution.performance.limit.damagePerAction} ×{' '}
                         {solution.limit.requiredActions} ={' '}
                         {solution.limit.totalDamage}，溢出{' '}
-                        {solution.limit.overkill}；日常：
-                        {solution.routine.damageEquivalent.toFixed(2)} 组 →{' '}
-                        {solution.routine.requiredActions} 组。
+                        {solution.limit.overkill}；日常{' '}
+                        {solution.performance.routine.label}：
+                        {solution.routine.damageEquivalent.toFixed(2)}{' '}
+                        次动作等价 → 实际 {solution.routine.requiredActions}{' '}
+                        次，
+                        {solution.performance.routine.damagePerAction} ×{' '}
+                        {solution.routine.requiredActions} ={' '}
+                        {solution.routine.totalDamage}，溢出{' '}
+                        {solution.routine.overkill}。
                       </p>
                     </section>
                   </article>
