@@ -91,3 +91,29 @@ void test('Salmon share query detection ignores unrelated parameter names', () =
   assert.equal(hasSalmonShareQuery('?presrv=1&view=salmon'), false);
   assert.equal(hasSalmonShareQuery('?view=salmon'), false);
 });
+
+void test('Salmon share decoder contains arbitrary malformed query text', () => {
+  let seed = 0x5a1f00d;
+  const next = () => {
+    seed ^= seed << 13;
+    seed ^= seed >>> 17;
+    seed ^= seed << 5;
+    return seed >>> 0;
+  };
+  const alphabet =
+    'abcdefghijklmnopqrstuvwxyzABCDEFGHIJKLMNOPQRSTUVWXYZ0123456789%&=,+._- 　鲑鱼🦑\0';
+
+  for (let sample = 0; sample < 1_024; sample += 1) {
+    const length = next() % 513;
+    let query = '';
+    for (let index = 0; index < length; index += 1)
+      query += alphabet[next() % alphabet.length];
+
+    assert.doesNotThrow(() => parseSalmonShareQuery(query));
+    const decoded = parseSalmonShareQuery(query);
+    if (!decoded) continue;
+    assert.equal(decoded.weaponIds.length, 4);
+    assert.equal(decoded.targetHealth >= 1, true);
+    assert.equal(decoded.targetHealth <= 100_000, true);
+  }
+});
