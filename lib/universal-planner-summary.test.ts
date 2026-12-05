@@ -11,6 +11,7 @@ void test('universal planner summary preserves the comparison and boundaries', (
   );
   const summary = buildUniversalPlannerTextSummary({
     dataVersion: '12.0.0',
+    modelVersion: 'planner-2026-12-06.1',
     plan,
     goalLabel: '共通槽最多',
     isManualSelection: false,
@@ -19,6 +20,7 @@ void test('universal planner summary preserves the comparison and boundaries', (
 
   assert.match(summary, /^INKLAB 多武器通用装备规划摘要/m);
   assert.match(summary, /数据版本：Ver\. 12\.0\.0/);
+  assert.match(summary, /规划规则：planner-2026-12-06\.1/);
   assert.match(summary, /比较武器（3）：/);
   assert.match(summary, /排序目标：共通槽最多/);
   assert.match(summary, /当前结果：系统推荐.+ · 共通 \d+%/);
@@ -38,6 +40,7 @@ void test('universal planner summary distinguishes manual part inspection', () =
   );
   const summary = buildUniversalPlannerTextSummary({
     dataVersion: '12.0.0',
+    modelVersion: 'planner-2026-12-06.1',
     plan,
     goalLabel: '已核验优先',
     isManualSelection: true,
@@ -57,6 +60,7 @@ void test('every five-weapon planner goal produces a bounded summary', () => {
     const plan = buildUniversalGearPlan(weapons.slice(0, 5), goal);
     const summary = buildUniversalPlannerTextSummary({
       dataVersion: '12.0.0',
+      modelVersion: 'planner-2026-12-06.1',
       plan,
       goalLabel: goal,
       isManualSelection: false,

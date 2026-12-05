@@ -22,13 +22,14 @@ void test('universal planner share round-trips five weapons and a manual part', 
   );
   assert.equal(
     url,
-    `https://inklab.example/?upv=1&upd=12.0.0&upw=${state.selectedIds.join('.')}&upg=verified-first&upp=shoes#lab`,
+    `https://inklab.example/?upv=1&upd=12.0.0&upm=planner-2026-12-06.1&upw=${state.selectedIds.join('.')}&upg=verified-first&upp=shoes#lab`,
   );
   assert.deepEqual(
     parseUniversalPlannerShareQuery(new URL(url).search, weaponIds),
     {
       ...state,
       dataVersion: '12.0.0',
+      modelVersion: 'planner-2026-12-06.1',
     },
   );
 });
@@ -58,6 +59,24 @@ void test('planner share preserves an older data version for a stale-link warnin
     parseUniversalPlannerShareQuery(url.search, weaponIds)?.dataVersion,
     '11.3.0',
   );
+});
+
+void test('planner share preserves missing and stale rule versions for warnings', () => {
+  const url = new URL(
+    buildUniversalPlannerShareUrl('https://inklab.example/', state),
+  );
+  url.searchParams.delete('upm');
+  assert.equal(
+    parseUniversalPlannerShareQuery(url.search, weaponIds)?.modelVersion,
+    null,
+  );
+  url.searchParams.set('upm', 'planner-2026-01-01.1');
+  assert.equal(
+    parseUniversalPlannerShareQuery(url.search, weaponIds)?.modelVersion,
+    'planner-2026-01-01.1',
+  );
+  url.searchParams.append('upm', 'planner-duplicate');
+  assert.equal(parseUniversalPlannerShareQuery(url.search, weaponIds), null);
 });
 
 void test('every battle weapon survives a planner share round trip', () => {
@@ -108,6 +127,7 @@ void test('every planner goal, part and supported weapon count round-trips', () 
         assert.deepEqual(restored, {
           ...candidate,
           dataVersion: '12.0.0',
+          modelVersion: 'planner-2026-12-06.1',
         });
       }
     }
@@ -170,6 +190,7 @@ void test('planner share input resolves URL, conflict and fallback states', () =
 
 void test('planner share detection requires a complete parameter name', () => {
   assert.equal(hasUniversalPlannerShareQuery('?upw=one.two'), true);
+  assert.equal(hasUniversalPlannerShareQuery('?upm=planner-old'), true);
   assert.equal(hasUniversalPlannerShareQuery('?%75pw=one.two'), true);
   assert.equal(hasUniversalPlannerShareQuery('?backupw=one.two'), false);
   assert.equal(hasUniversalPlannerShareQuery('?upwards=one.two'), false);
@@ -218,6 +239,10 @@ void test('planner share rejects malformed versions, goals, parts and oversized 
   );
   assert.equal(
     parseUniversalPlannerShareQuery(mutate('upd', 'latest'), weaponIds),
+    null,
+  );
+  assert.equal(
+    parseUniversalPlannerShareQuery(mutate('upm', 'invalid model'), weaponIds),
     null,
   );
   assert.equal(

@@ -103,7 +103,10 @@ void test('public FAQ preserves the Salmon route-layer boundary', async () => {
     'utf8',
   );
   assert.match(document, /路线层同样尚未接入/);
-  assert.match(document, /通用装备规划可以单独复制版本化恢复链接/);
+  assert.match(
+    document,
+    /通用装备规划可以单独复制同时记录参数数据版本与规划规则版本/,
+  );
   assert.match(document, /不计算寻找金鲑鱼开阀顺序、狂潮站位或烤架鱼引导路线/);
   assert.match(document, /轮换起止时间和四武器/);
   assert.match(document, /固定班表但手动武器与该期不同/);
@@ -126,7 +129,7 @@ void test('manual review queue stays aligned with generated verification counts'
   assert.match(wakeUpChecklist, /复制配装摘要/);
   assert.match(wakeUpChecklist, /复制规划链接/);
   assert.match(wakeUpChecklist, /六区分析快照/);
-  assert.match(wakeUpChecklist, /544 项全量测试/);
+  assert.match(wakeUpChecklist, /545 项全量测试/);
   assert.match(wakeUpChecklist, /联网依赖审计没有发现已知漏洞/);
   assert.match(wakeUpChecklist, /7 个已经被主分支替代的 Dependabot PR/);
   assert.match(wakeUpChecklist, /没有替你关闭/);
@@ -461,6 +464,7 @@ void test('privacy notice discloses laboratory local storage and share precedenc
   assert.match(document, /上次使用的是单套分析还是通用规划/);
   assert.match(document, /分享网址始终优先打开单套分析/);
   assert.match(document, /旧数据集状态则会安全回退/);
+  assert.match(document, /另行记录规划规则版本/);
   assert.match(document, /当期与未来常规轮换/);
   assert.match(document, /日程集合会保存在浏览器本地存储中/);
 });

@@ -1,12 +1,17 @@
 import { DATA_VERSION } from './data-release.ts';
-import type {
-  PlannerGoal,
-  UniversalPlannerViewState,
+import {
+  UNIVERSAL_PLANNER_MODEL_VERSION,
+  type PlannerGoal,
+  type UniversalPlannerViewState,
 } from './universal-planner.ts';
 
 const PLANNER_SHARE_VERSION = '1';
 const MAX_PLANNER_SHARE_QUERY_LENGTH = 2_048;
 const PLANNER_SHARE_FIELDS = ['upv', 'upd', 'upw', 'upg', 'upp'] as const;
+const PLANNER_SHARE_DETECTION_FIELDS = [
+  ...PLANNER_SHARE_FIELDS,
+  'upm',
+] as const;
 const plannerGoals: readonly PlannerGoal[] = [
   'shared-slots',
   'main-conflict',
@@ -16,6 +21,7 @@ const plannerParts = ['head', 'clothes', 'shoes', 'auto'] as const;
 
 export type SharedUniversalPlannerState = UniversalPlannerViewState & {
   dataVersion: string;
+  modelVersion: string | null;
 };
 
 export type UniversalPlannerShareInput = {
@@ -26,11 +32,11 @@ export type UniversalPlannerShareInput = {
 
 export function hasUniversalPlannerShareQuery(search: string): boolean {
   if (search.length > MAX_PLANNER_SHARE_QUERY_LENGTH)
-    return /(?:^|[?&])up(?:v|d|w|g|p)(?:=|&|$)/.test(search);
+    return /(?:^|[?&])up(?:v|d|m|w|g|p)(?:=|&|$)/.test(search);
   const params = new URLSearchParams(
     search.startsWith('?') ? search.slice(1) : search,
   );
-  return PLANNER_SHARE_FIELDS.some((field) => params.has(field));
+  return PLANNER_SHARE_DETECTION_FIELDS.some((field) => params.has(field));
 }
 
 export function parseUniversalPlannerShareQuery(
@@ -45,9 +51,16 @@ export function parseUniversalPlannerShareQuery(
       : input;
   if (!PLANNER_SHARE_FIELDS.every((field) => params.getAll(field).length === 1))
     return null;
+  if (params.getAll('upm').length > 1) return null;
   if (params.get('upv') !== PLANNER_SHARE_VERSION) return null;
   const dataVersion = params.get('upd') ?? '';
   if (!/^\d+\.\d+\.\d+$/.test(dataVersion)) return null;
+  const modelVersion = params.get('upm');
+  if (
+    modelVersion !== null &&
+    !/^[a-z0-9][a-z0-9.-]{0,31}$/i.test(modelVersion)
+  )
+    return null;
   const selectedIds = params.get('upw')?.split('.') ?? [];
   if (
     selectedIds.length < 2 ||
@@ -63,6 +76,7 @@ export function parseUniversalPlannerShareQuery(
     return null;
   return {
     dataVersion,
+    modelVersion,
     selectedIds,
     goal: goal as PlannerGoal,
     selectedPartId:
@@ -97,6 +111,7 @@ export function buildUniversalPlannerShareUrl(
   const url = new URL(current.pathname, current.origin);
   url.searchParams.set('upv', PLANNER_SHARE_VERSION);
   url.searchParams.set('upd', DATA_VERSION);
+  url.searchParams.set('upm', UNIVERSAL_PLANNER_MODEL_VERSION);
   url.searchParams.set('upw', state.selectedIds.join('.'));
   url.searchParams.set('upg', state.goal);
   url.searchParams.set('upp', state.selectedPartId ?? 'auto');

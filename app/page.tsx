@@ -116,6 +116,7 @@ import {
   encodeUniversalPlannerViewKey,
   LOCAL_UNIVERSAL_PLANNER_KEY,
   restoreUniversalPlannerState,
+  UNIVERSAL_PLANNER_MODEL_VERSION,
   type UniversalPlannerViewState,
 } from '@/lib/universal-planner';
 import {
@@ -352,6 +353,7 @@ export default function Home() {
   >();
   const [importedPlannerShare, setImportedPlannerShare] = useState<{
     dataVersion: string;
+    modelVersion: string | null;
     stateKey: string;
   }>();
   const [storageAreas, setStorageAreas] = useState(
@@ -541,6 +543,7 @@ export default function Home() {
         setPlannerState(sharedPlannerState);
         setImportedPlannerShare({
           dataVersion: sharedPlanner.dataVersion,
+          modelVersion: sharedPlanner.modelVersion,
           stateKey: encodeUniversalPlannerViewKey(sharedPlannerState),
         });
         setSyncPlannerShareUrl(true);
@@ -1002,8 +1005,10 @@ export default function Home() {
         '已从分享链接导入武器、完整槽位状态与当前分析能力。')
       : restoreNotice === 'planner-url'
         ? activeImportedPlannerShare &&
-          activeImportedPlannerShare.dataVersion !== DATA_VERSION
-          ? `已从 Ver. ${activeImportedPlannerShare.dataVersion} 规划链接导入条件；当前正按 Ver. ${DATA_VERSION} 重新计算。`
+          (activeImportedPlannerShare.dataVersion !== DATA_VERSION ||
+            activeImportedPlannerShare.modelVersion !==
+              UNIVERSAL_PLANNER_MODEL_VERSION)
+          ? `已从数据 Ver. ${activeImportedPlannerShare.dataVersion}／规则 ${activeImportedPlannerShare.modelVersion ?? '未记录'} 的规划链接导入条件；当前按数据 Ver. ${DATA_VERSION}／规则 ${UNIVERSAL_PLANNER_MODEL_VERSION} 重新计算。`
           : '已从分享链接导入比较武器、排序目标与检查部位。'
         : restoreNotice === 'local'
           ? labMode === 'planner'
@@ -1273,6 +1278,9 @@ export default function Home() {
                   persistenceStatus={storageAreas.planner}
                   importedDataVersion={
                     activeImportedPlannerShare?.dataVersion ?? null
+                  }
+                  importedModelVersion={
+                    activeImportedPlannerShare?.modelVersion ?? null
                   }
                 />
               </Suspense>

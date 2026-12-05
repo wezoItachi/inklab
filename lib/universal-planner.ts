@@ -8,6 +8,8 @@ import type { Weapon } from './weapon-catalog.ts';
 
 export type PlannerGoal = 'shared-slots' | 'main-conflict' | 'verified-first';
 
+export const UNIVERSAL_PLANNER_MODEL_VERSION = 'planner-2026-12-06.1';
+
 export type UniversalPlannerViewState = {
   selectedIds: string[];
   goal: PlannerGoal;

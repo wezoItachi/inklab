@@ -9,12 +9,14 @@ const abilityShort = (id: string) => abilityShortById.get(id) ?? id;
 
 export function buildUniversalPlannerTextSummary({
   dataVersion,
+  modelVersion,
   plan,
   goalLabel,
   isManualSelection,
   shareUrl,
 }: {
   dataVersion: string;
+  modelVersion: string;
   plan: UniversalGearPlan;
   goalLabel: string;
   isManualSelection: boolean;
@@ -42,6 +44,7 @@ export function buildUniversalPlannerTextSummary({
   return [
     'INKLAB 多武器通用装备规划摘要',
     `数据版本：Ver. ${dataVersion}`,
+    `规划规则：${modelVersion}`,
     `比较武器（${plan.selectedCount}）：${selectedWeapons.join(' / ') || '不足两把'}`,
     `排序目标：${goalLabel}`,
     plan.candidate

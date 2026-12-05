@@ -19,6 +19,7 @@ import {
   buildUniversalGearPlan,
   createDefaultUniversalPlannerViewState,
   isDefaultUniversalPlannerViewState,
+  UNIVERSAL_PLANNER_MODEL_VERSION,
   type PlannerGoal,
   type UniversalPlannerViewState,
 } from '@/lib/universal-planner';
@@ -68,12 +69,14 @@ export function UniversalPlanner({
   onStateChange,
   persistenceStatus,
   importedDataVersion,
+  importedModelVersion,
 }: {
   onOpenWeapon: (weaponId: string) => void;
   state: UniversalPlannerViewState;
   onStateChange: (state: UniversalPlannerViewState) => void;
   persistenceStatus: 'checking' | 'available' | 'unavailable';
   importedDataVersion: string | null;
+  importedModelVersion: string | null;
 }) {
   const { selectedIds, goal, selectedPartId } = state;
   const selectedWeapons = useMemo(
@@ -135,10 +138,13 @@ export function UniversalPlanner({
       </div>
       <div className="planner-grid">
         <section className="planner-controls">
-          {importedDataVersion && importedDataVersion !== DATA_VERSION ? (
+          {importedDataVersion &&
+          (importedDataVersion !== DATA_VERSION ||
+            importedModelVersion !== UNIVERSAL_PLANNER_MODEL_VERSION) ? (
             <output className="planner-version-warning">
-              此规划链接记录于 Ver. {importedDataVersion}；当前按 Ver.{' '}
-              {DATA_VERSION}{' '}
+              此规划链接记录于数据 Ver. {importedDataVersion}／规则{' '}
+              {importedModelVersion ?? '未记录'}；当前按数据 Ver. {DATA_VERSION}
+              ／规则 {UNIVERSAL_PLANNER_MODEL_VERSION}{' '}
               的系统建议重新计算。首次修改武器、排序目标或检查部位后，此提示会消失。
             </output>
           ) : null}
@@ -405,6 +411,7 @@ function PlannerResult({
         ? shareUrl
         : buildUniversalPlannerTextSummary({
             dataVersion: DATA_VERSION,
+            modelVersion: UNIVERSAL_PLANNER_MODEL_VERSION,
             plan,
             goalLabel,
             isManualSelection,

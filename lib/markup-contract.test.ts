@@ -177,8 +177,9 @@ void test('planner exposes a reproducible local text summary', () => {
   );
   assert.match(source, /通用装备规划摘要复制失败，可以重试/);
   assert.match(source, /通用装备规划链接复制失败，可以重试/);
-  assert.match(source, /此规划链接记录于 Ver\./);
-  assert.match(source, /当前按 Ver\./);
+  assert.match(source, /此规划链接记录于数据 Ver\./);
+  assert.match(source, /当前按数据 Ver\./);
+  assert.match(source, /UNIVERSAL_PLANNER_MODEL_VERSION/);
   assert.match(source, /copyOperationId\.current \+= 1/);
   assert.match(source, /window\.clearTimeout\(copyResetTimer\.current\)/);
 });
