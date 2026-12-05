@@ -171,7 +171,7 @@ void test('manual review queue stays aligned with generated verification counts'
   assert.match(document, /普通 EVP 自由匹配/);
   assert.match(document, /排除 EX WAVE 与白天普通 WAVE/);
   assert.match(document, /自由匹配／固定队与是否语音/);
-  assert.match(document, /五条社区内容样本/);
+  assert.match(document, /六条社区内容样本/);
 });
 
 void test('database guide stays aligned with generated verification counts', async () => {
