@@ -1,4 +1,5 @@
 import { abilities } from './abilities.ts';
+import { buildLoadoutContextSections } from './loadout-context-analysis.ts';
 import { calculateAbilityTotals, totalAp } from './loadouts.ts';
 import type { EditableLoadoutSlot } from './loadouts.ts';
 import type { Weapon } from './weapon-catalog.ts';
@@ -9,6 +10,13 @@ const gearParts = [
   { label: '衣', start: 4 },
   { label: '鞋', start: 8 },
 ] as const;
+const metricStateLabels = {
+  verified: '已核对',
+  'weapon-specific': '武器专属',
+  equipped: '当前配装',
+  pending: '待核验',
+  empty: '未投入',
+} as const;
 
 export function buildLoadoutTextSummary({
   dataVersion,
@@ -39,6 +47,15 @@ export function buildLoadoutTextSummary({
           .map(({ id, ap }) => `${abilityById.get(id)?.short ?? id} ${ap}AP`)
           .join(' / ')
       : '无已装备能力';
+  const contextLines = buildLoadoutContextSections(weapon, totals).map(
+    (section) =>
+      `- ${section.title}：${section.metrics
+        .map(
+          (metric) =>
+            `${metric.label} ${metric.value}（${metricStateLabels[metric.state]}）`,
+        )
+        .join('；')}`,
+  );
 
   return [
     'INKLAB 对战配装摘要',
@@ -49,6 +66,8 @@ export function buildLoadoutTextSummary({
     ...gearLines,
     `能力合计：${totalLine}`,
     `当前分析：${focusedAbility?.name ?? focusAbilityId} · 配装内 ${focusedAp}AP`,
+    '分析快照：',
+    ...contextLines,
     `可恢复链接：${shareUrl}`,
     '边界：系统建议是按已核对武器字段生成的可编辑起点，不代表社区主流、胜率或最优配装。',
   ].join('\n');

@@ -1570,7 +1570,7 @@ export default function Home() {
                         <p className="share-scope-note">
                           分享链接包含参数 Ver. {DATA_VERSION}、当前武器、12
                           个槽位（当前 {equippedAp}
-                          AP）与正在查看的能力；配装摘要另含主副特、逐槽与能力合计。两者都不包含配装图作者、标签或备注。
+                          AP）与正在查看的能力；配装摘要另含主副特、逐槽、能力合计与完整配装分析快照。两者都不包含配装图作者、标签或备注。
                         </p>
                         {shareStatus === 'error' ? (
                           <p className="share-copy-feedback">

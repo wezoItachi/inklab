@@ -323,7 +323,7 @@ void test('battle laboratory exposes a reproducible text summary beside the raw 
   assert.match(source, /复制配装摘要/);
   assert.match(source, /summaryCopyStatus === 'copying'/);
   assert.match(source, /aria-busy=\{summaryCopyStatus === 'copying'\}/);
-  assert.match(source, /配装摘要另含主副特、逐槽与能力合计/);
+  assert.match(source, /配装摘要另含主副特、逐槽、能力合计与完整配装分析快照/);
 });
 
 void test('skip link preserves the active laboratory section', () => {

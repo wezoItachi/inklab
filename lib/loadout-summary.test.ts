@@ -30,6 +30,13 @@ void test('battle loadout summary preserves the complete editable build', () => 
   assert.equal(summary.match(/^- (?:帽|衣|鞋)：/gm)?.length, 3);
   assert.match(summary, /能力合计：/);
   assert.match(summary, /当前分析：提升墨汁效率（主要武器） · 配装内 \d+AP/);
+  assert.match(summary, /分析快照：/);
+  const contextSnapshot = summary
+    .split('分析快照：\n')[1]
+    ?.split('\n可恢复链接：')[0];
+  assert.equal(contextSnapshot?.match(/^- /gm)?.length, 6);
+  assert.match(summary, /主要武器与当前配装：主武省墨/);
+  assert.match(summary, /特殊武器循环：大招增加/);
   assert.match(summary, /可恢复链接：https:\/\/inklab\.example\/\?v=1#lab/);
   assert.match(summary, /不代表社区主流、胜率或最优配装/);
   assert.doesNotMatch(summary, /undefined|null|NaN/);
@@ -48,6 +55,7 @@ void test('battle loadout summary keeps empty slots and unequipped analysis hone
   assert.equal(summary.match(/空槽 (?:10|3)AP/g)?.length, 12);
   assert.match(summary, /能力合计：无已装备能力/);
   assert.match(summary, /当前分析：.+ · 配装内 0AP/);
+  assert.match(summary, /移动与返场：当前配装 未投入（未投入）/);
 });
 
 void test('every battle weapon produces a bounded shareable text summary', () => {
