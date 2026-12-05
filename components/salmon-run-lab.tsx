@@ -402,7 +402,9 @@ export function SalmonRunLab() {
       setAnchoredEventId(eventId);
       if (!anchorId || !eventId) return;
       frame = window.requestAnimationFrame(() => {
-        document.getElementById(anchorId)?.scrollIntoView({ block: 'start' });
+        const target = document.getElementById(anchorId);
+        target?.scrollIntoView({ block: 'start' });
+        target?.focus({ preventScroll: true });
       });
     };
     syncEventAnchor();
@@ -984,6 +986,7 @@ export function SalmonRunLab() {
               }`}
               id={`salmon-event-${event.id}`}
               key={event.id}
+              tabIndex={-1}
             >
               <header>
                 <div>
