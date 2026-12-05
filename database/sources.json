@@ -5,7 +5,7 @@
       "kind": "official-release-notes",
       "label": "Nintendo Ver. 12.0.1 更新公告",
       "url": "https://support.nintendo.com/jp/switch/software_support/av5ja/1201.html",
-      "checkedAt": "2026-12-02",
+      "checkedAt": "2026-12-05",
       "authorization": "public-reference",
       "scope": "客户端兼容版本；公告仅记载蛮颓比赛（挑战）的匹配修复，并说明可与 Ver. 12.0.0 共用对战回放"
     },
@@ -58,7 +58,7 @@
       "kind": "structured-upstream",
       "label": "Leanny/splat3",
       "url": "https://github.com/Leanny/splat3",
-      "checkedAt": "2026-12-02",
+      "checkedAt": "2026-12-05",
       "latestObservedVersion": "12.0.0",
       "sourceCommit": "b669d55e0eef1f1a7f18cb7468c636ed7746c189",
       "scope": "Ver. 12.0.0 weapon and Salmonid identities, localized names, categories, kit relationships, selected explicit battle parameter fields, source-backed partial parameters for all 63 regular Salmon Run weapon chassis plus eight Grizzco weapons, scoped ink-recovery/ink-lock evidence, and 207 selected battle weapon images used by the Web interface",
