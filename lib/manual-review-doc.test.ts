@@ -118,6 +118,14 @@ void test('public README stays aligned with the current catalogs and versions', 
   );
   assert.match(viteConfig, /port:\s*5173/);
   assert.match(viteConfig, /strictPort:\s*true/);
+  const publicReadinessCheck = await readFile(
+    new URL('../scripts/check-public-readiness.mjs', import.meta.url),
+    'utf8',
+  );
+  assert.ok(
+    publicReadinessCheck.includes('if (/^http:\\/\\//i.test(rawTarget))'),
+  );
+  assert.match(publicReadinessCheck, /外部链接必须使用 HTTPS/);
 });
 
 void test('dependency review headline stays aligned with current build patches', async () => {
@@ -183,7 +191,7 @@ void test('manual review queue stays aligned with generated verification counts'
   assert.match(wakeUpChecklist, /复制配装摘要/);
   assert.match(wakeUpChecklist, /复制规划链接/);
   assert.match(wakeUpChecklist, /六区分析快照/);
-  assert.match(wakeUpChecklist, /562 项全量测试/);
+  assert.match(wakeUpChecklist, /561 项全量测试/);
   assert.match(wakeUpChecklist, /全部 GitHub Actions 工作流另有统一安全门禁/);
   assert.match(wakeUpChecklist, /显式等待新版本发布满 1440 分钟/);
   assert.match(wakeUpChecklist, /没有修改锁文件或依赖版本/);

@@ -60,6 +60,12 @@ function scanLocalMarkdownLinks(file, content) {
   );
   for (const [, angleTarget, plainTarget] of links) {
     const rawTarget = angleTarget ?? plainTarget;
+    if (/^http:\/\//i.test(rawTarget)) {
+      failures.push(
+        `当前文档: ${file}（外部链接必须使用 HTTPS：${rawTarget}）`,
+      );
+      continue;
+    }
     if (
       !rawTarget ||
       rawTarget.startsWith('#') ||
