@@ -200,3 +200,57 @@ void test('every linked context metric routes to a known ability', () => {
     }
   }
 });
+
+void test('every battle weapon accepts every ability at its maximum legal AP without invalid output', () => {
+  const expectedSectionIds = [
+    'main',
+    'sub',
+    'special',
+    'mobility',
+    'survival',
+    'other',
+  ];
+
+  for (const weapon of weapons) {
+    for (const ability of abilities) {
+      const ap = ability.group.endsWith('限定') ? 10 : 57;
+      const sections = buildLoadoutContextSections(weapon, [
+        { id: ability.id, ap },
+      ]);
+      assert.deepEqual(
+        sections.map(({ id }) => id),
+        expectedSectionIds,
+        `${weapon.name} / ${ability.name}`,
+      );
+
+      const text = sections
+        .flatMap(({ title, summary, metrics }) => [
+          title,
+          summary,
+          ...metrics.flatMap(({ label, value, note }) => [label, value, note]),
+        ])
+        .join(' ');
+      assert.doesNotMatch(
+        text,
+        /NaN|Infinity|undefined|null/,
+        `${weapon.name} / ${ability.name}`,
+      );
+      assert.equal(
+        text.trim().length > 0,
+        true,
+        `${weapon.name} / ${ability.name}`,
+      );
+      assert.equal(
+        sections.some(({ metrics }) =>
+          metrics.some(
+            ({ abilityId, relatedAbilityIds }) =>
+              abilityId === ability.id ||
+              relatedAbilityIds?.includes(ability.id) === true,
+          ),
+        ),
+        true,
+        `${weapon.name} / ${ability.name} is not linked from the context analysis`,
+      );
+    }
+  }
+});
