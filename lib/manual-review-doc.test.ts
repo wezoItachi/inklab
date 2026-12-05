@@ -83,6 +83,9 @@ void test('public README stays aligned with the current catalogs and versions', 
   );
   assert.match(monitoringDocument, /Game Version Compatibility/);
   assert.match(monitoringDocument, /兼容性哨兵/);
+  assert.match(monitoringDocument, /POST／PUT／PATCH／DELETE 返回 `405/);
+  assert.match(monitoringDocument, /OPTIONS 的 `Allow` 不包含写入方法/);
+  assert.match(monitoringDocument, /不默认发送跨站读取许可/);
   const contributingDocument = await readFile(
     new URL('../CONTRIBUTING.md', import.meta.url),
     'utf8',
