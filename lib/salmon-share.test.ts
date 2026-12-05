@@ -162,7 +162,15 @@ void test('every Salmon weapon produces a complete bounded AAAA experiment summa
       weapon.id,
     );
     assert.ok(
-      summary.includes(`四武器：${Array(4).fill(weapon.name).join(' / ')}`),
+      summary.includes(
+        `四武器：${Array(4)
+          .fill(
+            weapon.profileSource === 'family-default'
+              ? `${weapon.name}（武器族默认）`
+              : weapon.name,
+          )
+          .join(' / ')}`,
+      ),
       weapon.id,
     );
     if (weapon.profileSource === 'family-default')

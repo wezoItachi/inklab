@@ -58,7 +58,11 @@ export function buildSalmonExperimentSummary({
   return [
     'INKLAB 鲑鱼跑编成实验摘要',
     `数据版本：Ver. ${dataVersion}`,
-    `四武器：${weapons.map(({ name }) => name).join(' / ')}`,
+    `四武器：${weapons
+      .map(({ name, profileSource }) =>
+        profileSource === 'family-default' ? `${name}（武器族默认）` : name,
+      )
+      .join(' / ')}`,
     rotationContext
       ? `参考${rotationContext.timingLabel}：${rotationContext.stage} · ${rotationContext.startTime} — ${rotationContext.endTime} · ${rotationContext.compositionMatches ? '采用该期四武器' : '手动编成，武器与该期不同'} · 日程来源 splatoon3.ink`
       : '参考轮换：未绑定实时班表',
