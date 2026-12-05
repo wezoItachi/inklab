@@ -20,14 +20,13 @@ function hasDuplicateLoadoutFields(query: URLSearchParams) {
   return ['v', 'd', 'w', 'g', 'a'].some((key) => query.getAll(key).length > 1);
 }
 
-export function encodeLoadoutQuery({
-  weaponId,
-  slots,
-  focusAbilityId,
-}: ShareableLoadout) {
+export function encodeLoadoutQuery(
+  { weaponId, slots, focusAbilityId }: ShareableLoadout,
+  dataVersion: string | null = DATA_VERSION,
+) {
   const query = new URLSearchParams();
   query.set('v', '1');
-  query.set('d', DATA_VERSION);
+  if (dataVersion) query.set('d', dataVersion);
   query.set('w', weaponId);
   query.set(
     'g',

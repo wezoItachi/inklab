@@ -75,9 +75,9 @@ import {
 import {
   describeImportedBuild,
   getFocusedAbilitySlotIndex,
+  getPersistedBuildDataVersion,
   getRestoredEditorDataVersion,
   resolveInitialEditorState,
-  shouldPersistRestoredBuild,
   type ImportedBuildState,
 } from '@/lib/editor-state';
 import { copyTextToClipboard } from '@/lib/clipboard';
@@ -628,17 +628,21 @@ export default function Home() {
     if (localReady) {
       let storageWriteSucceeded: boolean;
       let shareUrlUpdateFailed = false;
-      const shouldPersist = shouldPersistRestoredBuild({
+      const persistedDataVersion = getPersistedBuildDataVersion({
         restoredSource: importedShare?.source ?? null,
+        restoredDataVersion: importedShare?.dataVersion ?? null,
         restoredStateKey: importedShare?.stateKey ?? null,
         currentStateKey: currentBuildStateKey,
+        currentDataVersion: DATA_VERSION,
       });
       try {
-        if (shouldPersist)
-          localStorage.setItem(
-            LOCAL_LOADOUT_KEY,
-            encodeLoadoutQuery({ weaponId, slots, focusAbilityId: focus }),
-          );
+        localStorage.setItem(
+          LOCAL_LOADOUT_KEY,
+          encodeLoadoutQuery(
+            { weaponId, slots, focusAbilityId: focus },
+            persistedDataVersion,
+          ),
+        );
         storageWriteSucceeded = true;
       } catch {
         storageWriteSucceeded = false;

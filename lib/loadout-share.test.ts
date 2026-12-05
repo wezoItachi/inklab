@@ -24,6 +24,16 @@ void test('share query round-trips a complete loadout', () => {
   );
 });
 
+void test('local persistence can retain an earlier or unknown data version', () => {
+  const state = { weaponId: weapons[2].id, slots: clonePresetSlots(1) };
+  const earlier = encodeLoadoutQuery(state, '11.3.0');
+  const unknown = encodeLoadoutQuery(state, null);
+  assert.equal(getLoadoutShareDataVersion(earlier), '11.3.0');
+  assert.equal(getLoadoutShareDataVersion(unknown), undefined);
+  assert.deepEqual(decodeLoadoutQuery(earlier, weaponIds, abilityIds), state);
+  assert.deepEqual(decodeLoadoutQuery(unknown, weaponIds, abilityIds), state);
+});
+
 void test('every battle weapon survives a versioned share round trip', () => {
   const slots = clonePresetSlots(2);
   for (const weapon of weapons) {

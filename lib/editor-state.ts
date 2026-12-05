@@ -49,16 +49,22 @@ export function describeImportedBuild(
   };
 }
 
-export function shouldPersistRestoredBuild({
+export function getPersistedBuildDataVersion({
   restoredSource,
+  restoredDataVersion,
   restoredStateKey,
   currentStateKey,
+  currentDataVersion,
 }: {
   restoredSource: ImportedBuildState['source'] | null;
+  restoredDataVersion: string | null;
   restoredStateKey: string | null;
   currentStateKey: string;
-}): boolean {
-  return !(restoredSource === 'local' && restoredStateKey === currentStateKey);
+  currentDataVersion: string;
+}): string | null {
+  return restoredSource === 'local' && restoredStateKey === currentStateKey
+    ? restoredDataVersion
+    : currentDataVersion;
 }
 
 export function getRestoredEditorDataVersion({

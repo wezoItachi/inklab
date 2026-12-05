@@ -7,33 +7,49 @@ import {
   getFocusedAbilitySlotIndex,
   getRestoredEditorDataVersion,
   resolveInitialEditorState,
-  shouldPersistRestoredBuild,
+  getPersistedBuildDataVersion,
 } from './editor-state.ts';
 
 void test('stale local builds keep their source version until the loadout changes', () => {
   assert.equal(
-    shouldPersistRestoredBuild({
+    getPersistedBuildDataVersion({
       restoredSource: 'local',
+      restoredDataVersion: '11.3.0',
       restoredStateKey: 'weapon|slots',
       currentStateKey: 'weapon|slots',
+      currentDataVersion: '12.0.0',
     }),
-    false,
+    '11.3.0',
   );
   assert.equal(
-    shouldPersistRestoredBuild({
+    getPersistedBuildDataVersion({
       restoredSource: 'local',
+      restoredDataVersion: null,
+      restoredStateKey: 'weapon|slots',
+      currentStateKey: 'weapon|slots',
+      currentDataVersion: '12.0.0',
+    }),
+    null,
+  );
+  assert.equal(
+    getPersistedBuildDataVersion({
+      restoredSource: 'local',
+      restoredDataVersion: '11.3.0',
       restoredStateKey: 'weapon|slots',
       currentStateKey: 'weapon|edited-slots',
+      currentDataVersion: '12.0.0',
     }),
-    true,
+    '12.0.0',
   );
   assert.equal(
-    shouldPersistRestoredBuild({
+    getPersistedBuildDataVersion({
       restoredSource: 'url',
+      restoredDataVersion: '11.3.0',
       restoredStateKey: 'weapon|slots',
       currentStateKey: 'weapon|slots',
+      currentDataVersion: '12.0.0',
     }),
-    true,
+    '12.0.0',
   );
 });
 import { encodeLoadoutQuery } from './loadout-share.ts';
