@@ -33,6 +33,7 @@ void test('public README stays aligned with the current catalogs and versions', 
     new RegExp(`${weapons.length} 把 Ver\\. ${DATA_VERSION}`),
   );
   assert.match(document, new RegExp(`${salmonWeapons.length} 把武器选择`));
+  assert.match(document, /八关范围不包含 EX WAVE 或白天普通 WAVE/);
   assert.match(
     document,
     new RegExp(`${salmonWeaponPerformance.length} 把动作边界明确武器`),
