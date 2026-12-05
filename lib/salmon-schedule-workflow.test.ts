@@ -33,5 +33,9 @@ void test('live Salmon schedule monitor binds copied output to the rule model', 
   assert.match(liveCheck, /评价规则：\$\{SALMON_ASSESSMENT_MODEL_VERSION\}/);
   assert.match(liveCheck, /getSalmonActionProfileBlock/);
   assert.match(liveCheck, /getSalmonWeaponPerformance/);
+  assert.match(liveCheck, /missingEventLines/);
+  assert.match(liveCheck, /missingTaskLines/);
+  assert.match(liveCheck, /缺少事件/);
+  assert.match(liveCheck, /缺少任务/);
   assert.match(liveCheck, /八关评价、动作缺口与复制摘要/);
 });

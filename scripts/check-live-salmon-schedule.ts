@@ -83,10 +83,24 @@ async function checkLiveSchedule() {
         compositionMatches: true,
       },
     });
+    const summaryLines = summary.split('\n');
+    const missingEventLines = events.filter(
+      ({ name, label }) =>
+        !summaryLines.some(
+          (item) =>
+            item.startsWith(`- ${name}`) && item.includes(`：${label} ·`),
+        ),
+    );
+    const missingTaskLines = taskCoverage.filter(
+      ({ label }) =>
+        !summaryLines.some((item) => item.startsWith(`- ${label}：`)),
+    );
     if (
       events.length !== 8 ||
       preflight.length !== 3 ||
       taskCoverage.length !== 5 ||
+      missingEventLines.length > 0 ||
+      missingTaskLines.length > 0 ||
       !summary.includes('黑夜特殊事件：') ||
       !summary.includes(`评价规则：${SALMON_ASSESSMENT_MODEL_VERSION}`) ||
       blockedWeapons.some(
@@ -94,7 +108,15 @@ async function checkLiveSchedule() {
           !summary.includes(`0${slot} ${name}（${reason}）`),
       )
     )
-      throw new Error(`轮换 ${rotation.startTime} 的公开分析输出不完整。`);
+      throw new Error(
+        `轮换 ${rotation.startTime} 的公开分析输出不完整。` +
+          (missingEventLines.length
+            ? ` 缺少事件：${missingEventLines.map(({ name }) => name).join('、')}。`
+            : '') +
+          (missingTaskLines.length
+            ? ` 缺少任务：${missingTaskLines.map(({ label }) => label).join('、')}。`
+            : ''),
+      );
     assessedRotations += 1;
   }
 
