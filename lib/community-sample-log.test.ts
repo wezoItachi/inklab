@@ -22,6 +22,8 @@ void test('Salmon community sample log keeps every source bounded and reviewable
     assert.match(section, /- 当前处理：/);
     assert.match(section, /- 许可状态：/);
     assert.match(section, /- 版本状态：版本待复核。/);
+    assert.match(section, /自由匹配／固定队/);
+    assert.match(section, /是否语音/);
   }
   assert.match(log, /没有修改任何武器标签、事件分数或数值参数/);
   assert.match(log, /Ver\. 12\.0\.1/);
@@ -31,7 +33,11 @@ void test('Salmon community sample log keeps every source bounded and reviewable
 void test('Salmon community permission request stays source-specific', () => {
   assert.match(permissionTemplate, /本模板不会自动发送/);
   assert.match(permissionTemplate, /作品标题、公开链接与发布日期/);
-  assert.match(permissionTemplate, /游戏版本、地图、潮位、事件和目标玩家层/);
+  assert.match(
+    permissionTemplate,
+    /游戏版本、地图、潮位、事件、目标玩家层、自由匹配／固定队及是否语音/,
+  );
+  assert.match(permissionTemplate, /自由匹配或固定队／是否语音/);
   assert.match(permissionTemplate, /不自动覆盖其他作品或未来更新/);
   assert.match(permissionTemplate, /同意转述结论不等于同意复制截图/);
   assert.match(
