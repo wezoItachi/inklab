@@ -166,7 +166,7 @@ void test('manual review queue stays aligned with generated verification counts'
       `当前 ${salmonWeapons.length} 把打工武器中有 ${reviewedSalmonProfiles} 把具备逐武器草案标签，${defaultSalmonProfiles} 把仍沿用武器族默认值`,
     ),
   );
-  assert.match(document, /展开后的多职责提示和复制实验摘要/);
+  assert.match(document, /展开后的多职责提示、复制实验摘要和复制可复现链接/);
 });
 
 void test('database guide stays aligned with generated verification counts', async () => {

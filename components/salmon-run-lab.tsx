@@ -69,6 +69,10 @@ import {
 import { copyTextToClipboard } from '@/lib/clipboard';
 import { DATA_VERSION } from '@/lib/data-release';
 import { buildSalmonExperimentSummary } from '@/lib/salmon-share';
+import {
+  buildSalmonShareUrl,
+  parseSalmonShareQuery,
+} from '@/lib/salmon-share-query';
 import { getNestedPageAnchorId } from '@/lib/page-navigation';
 
 const salmonWeaponPickerItems: readonly WeaponPickerItem[] = salmonWeapons.map(
@@ -122,12 +126,17 @@ export function SalmonRunLab() {
     [summaryCopyState, setSummaryCopyState] = useState<
       'idle' | 'copying' | 'copied' | 'failed'
     >('idle'),
+    [shareCopyState, setShareCopyState] = useState<
+      'idle' | 'copying' | 'copied' | 'failed'
+    >('idle'),
+    [sharedDataVersion, setSharedDataVersion] = useState<string | null>(null),
     [anchoredEventId, setAnchoredEventId] = useState<string | null>(null);
   const manuallyEdited = useRef(false);
   const rotationRef = useRef<SalmonRotation | null>(null);
   const refreshSchedule = useRef<() => void>(() => {});
   const scheduleRequest = useRef<AbortController | null>(null);
   const summaryCopyOperationId = useRef(0);
+  const shareCopyOperationId = useRef(0);
   const selected = selectedIds.map(
     (id) => salmonWeapons.find((item) => item.id === id) ?? salmonWeapons[0],
   );
@@ -228,6 +237,8 @@ export function SalmonRunLab() {
   const invalidateSummaryCopy = () => {
     summaryCopyOperationId.current += 1;
     setSummaryCopyState('idle');
+    shareCopyOperationId.current += 1;
+    setShareCopyState('idle');
   };
 
   const acceptSchedule = (
@@ -336,9 +347,24 @@ export function SalmonRunLab() {
   useEffect(
     () => () => {
       summaryCopyOperationId.current += 1;
+      shareCopyOperationId.current += 1;
     },
     [],
   );
+  useEffect(() => {
+    const shared = parseSalmonShareQuery(window.location.search);
+    if (!shared) return;
+    const timer = window.setTimeout(() => {
+      manuallyEdited.current = true;
+      setSharedDataVersion(shared.dataVersion);
+      setSelectedIds([...shared.weaponIds]);
+      setTargetId(shared.targetId);
+      setCustomTargetHealth(shared.targetHealth);
+      setTargetHealthInput(String(shared.targetHealth));
+      setTargetHealthMessage(null);
+    }, 0);
+    return () => window.clearTimeout(timer);
+  }, []);
   useEffect(() => {
     let frame: number | null = null;
     const syncEventAnchor = () => {
@@ -432,6 +458,22 @@ export function SalmonRunLab() {
     if (summaryCopyOperationId.current !== operationId) return;
     setSummaryCopyState(copied ? 'copied' : 'failed');
   };
+  const copyShareLink = async () => {
+    if (shareCopyState === 'copying') return;
+    const operationId = shareCopyOperationId.current + 1;
+    shareCopyOperationId.current = operationId;
+    setShareCopyState('copying');
+    const copied = await copyTextToClipboard(
+      buildSalmonShareUrl(window.location.href, {
+        dataVersion: DATA_VERSION,
+        weaponIds: selectedIds as [string, string, string, string],
+        targetId,
+        targetHealth: customTargetHealth,
+      }),
+    );
+    if (shareCopyOperationId.current !== operationId) return;
+    setShareCopyState(copied ? 'copied' : 'failed');
+  };
   const selectTarget = (id: string) => {
     const target = salmonTargets.find((item) => item.id === id);
     if (!target) return;
@@ -478,6 +520,12 @@ export function SalmonRunLab() {
         className="salmon-live-card lab-instrument"
         data-instrument="LIVE ROTATION / INPUT"
       >
+        {sharedDataVersion && sharedDataVersion !== DATA_VERSION ? (
+          <output className="salmon-share-version-note">
+            此实验链接记录于 Ver. {sharedDataVersion}；当前按 Ver.{' '}
+            {DATA_VERSION} 重新计算，链接不会保留旧版评价结论。
+          </output>
+        ) : null}
         <div className="salmon-live-head">
           <div>
             <span className="salmon-kicker">
@@ -984,6 +1032,20 @@ export function SalmonRunLab() {
                   ? '复制失败，请重试'
                   : '复制实验摘要'}
           </button>
+          <button
+            type="button"
+            onClick={() => void copyShareLink()}
+            disabled={shareCopyState === 'copying'}
+          >
+            <ClipboardCopy size={12} aria-hidden="true" />
+            {shareCopyState === 'copying'
+              ? '正在复制链接'
+              : shareCopyState === 'copied'
+                ? '已复制可复现链接'
+                : shareCopyState === 'failed'
+                  ? '链接复制失败，请重试'
+                  : '复制可复现链接'}
+          </button>
           <a
             href={salmonEventAssessmentProtocolUrl}
             target="_blank"
@@ -1006,7 +1068,11 @@ export function SalmonRunLab() {
             ? '鲑鱼跑实验摘要已复制。'
             : summaryCopyState === 'failed'
               ? '鲑鱼跑实验摘要复制失败。'
-              : ''}
+              : shareCopyState === 'copied'
+                ? '鲑鱼跑可复现链接已复制。'
+                : shareCopyState === 'failed'
+                  ? '鲑鱼跑可复现链接复制失败。'
+                  : ''}
         </p>
       </section>
 

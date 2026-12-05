@@ -3339,6 +3339,15 @@ button {
   box-shadow: 0 14px 34px #3a31500d;
   overflow: hidden;
 }
+.salmon-share-version-note {
+  margin: 0;
+  padding: 10px 22px;
+  border-bottom: 1px solid #cfc4ff;
+  background: #f2eeff;
+  color: #4f4176;
+  font-size: 12px;
+  line-height: 1.55;
+}
 .salmon-live-head {
   display: flex;
   align-items: center;

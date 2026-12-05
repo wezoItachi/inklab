@@ -1,0 +1,68 @@
+import assert from 'node:assert/strict';
+import test from 'node:test';
+import {
+  buildSalmonShareUrl,
+  parseSalmonShareQuery,
+} from './salmon-share-query.ts';
+
+const state = {
+  dataVersion: '12.0.0',
+  weaponIds: [
+    'splat-roller',
+    'splattershot',
+    'heavy-splatling',
+    'splat-charger',
+  ] as const,
+  targetId: 'rush-goldie',
+  targetHealth: 500,
+};
+
+void test('Salmon share query round-trips four weapons and target input', () => {
+  const url = buildSalmonShareUrl(
+    'https://inklab.example/?keep=1#page-lab',
+    state,
+  );
+  const parsedUrl = new URL(url);
+  assert.equal(parsedUrl.searchParams.get('keep'), null);
+  assert.equal(parsedUrl.hash, '#salmon');
+  assert.deepEqual(parseSalmonShareQuery(parsedUrl.searchParams), state);
+});
+
+void test('Salmon share query preserves repeated weapons for AAAA tests', () => {
+  const repeated = {
+    ...state,
+    weaponIds: [
+      'splat-roller',
+      'splat-roller',
+      'splat-roller',
+      'splat-roller',
+    ] as const,
+  };
+  const url = buildSalmonShareUrl('https://inklab.example/', repeated);
+  assert.deepEqual(parseSalmonShareQuery(new URL(url).searchParams), repeated);
+});
+
+void test('Salmon share query rejects partial, duplicate, and unknown fields', () => {
+  const valid = new URL(buildSalmonShareUrl('https://inklab.example/', state))
+    .searchParams;
+  for (const field of ['srv', 'srd', 'srw', 'srt', 'srh']) {
+    const missing = new URLSearchParams(valid);
+    missing.delete(field);
+    assert.equal(parseSalmonShareQuery(missing), null);
+  }
+  const duplicate = new URLSearchParams(valid);
+  duplicate.append('srh', '500');
+  assert.equal(parseSalmonShareQuery(duplicate), null);
+  const unknownWeapon = new URLSearchParams(valid);
+  unknownWeapon.set(
+    'srw',
+    'unknown.splattershot.heavy-splatling.splat-charger',
+  );
+  assert.equal(parseSalmonShareQuery(unknownWeapon), null);
+  const invalidHealth = new URLSearchParams(valid);
+  invalidHealth.set('srh', '0');
+  assert.equal(parseSalmonShareQuery(invalidHealth), null);
+  const invalidDataVersion = new URLSearchParams(valid);
+  invalidDataVersion.set('srd', 'latest');
+  assert.equal(parseSalmonShareQuery(invalidDataVersion), null);
+});
