@@ -66,6 +66,21 @@ void test('public README stays aligned with the current catalogs and versions', 
     ),
   );
   assert.match(document, /减轻对手墨汁影响、减轻次要武器影响/);
+  assert.match(document, /两个独立的每日只读任务/);
+  assert.match(document, /它们不等同于网站在线率/);
+  const monitoringDocument = await readFile(
+    new URL('../docs/RUNTIME_MONITORING.md', import.meta.url),
+    'utf8',
+  );
+  assert.match(monitoringDocument, /网站运行健康/);
+  assert.match(monitoringDocument, /上游兼容监测/);
+  assert.match(monitoringDocument, /不代表 INKLAB 网站宕机/);
+  assert.match(
+    monitoringDocument,
+    /不会自动更新数据库、迁移版本或改写站内内容/,
+  );
+  assert.match(monitoringDocument, /Game Version Compatibility/);
+  assert.match(monitoringDocument, /兼容性哨兵/);
   assert.match(document, /http:\/\/localhost:5173\//);
   assert.doesNotMatch(document, /http:\/\/localhost:3000\//);
   const viteConfig = await readFile(
