@@ -195,6 +195,11 @@ void test('planner exposes a reproducible local text summary', () => {
 
 void test('Salmon schedule restores usable cache before live refresh', () => {
   const source = readFileSync('components/salmon-run-lab.tsx', 'utf8');
+  const scheduleRequest = source.match(
+    /fetch\('\/api\/salmon-schedule',[\s\S]*?\n    \}\);/,
+  )?.[0];
+  assert.match(scheduleRequest ?? '', /referrerPolicy: 'no-referrer'/);
+  assert.doesNotMatch(scheduleRequest ?? '', /cache: 'no-store'/);
   assert.match(
     source,
     /if \(scheduleRequest\.current && acceptCachedSchedule\(\)\)\s*setStatus\('refreshing'\)/,

@@ -337,7 +337,6 @@ export function SalmonRunLab() {
   };
   const fetchSchedule = async (signal?: AbortSignal) => {
     const response = await fetch('/api/salmon-schedule', {
-      cache: 'no-store',
       referrerPolicy: 'no-referrer',
       signal,
     });

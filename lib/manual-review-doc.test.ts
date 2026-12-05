@@ -86,6 +86,10 @@ void test('public README stays aligned with the current catalogs and versions', 
   assert.match(monitoringDocument, /POST／PUT／PATCH／DELETE 返回 `405/);
   assert.match(monitoringDocument, /OPTIONS 的 `Allow` 不包含写入方法/);
   assert.match(monitoringDocument, /不默认发送跨站读取许可/);
+  assert.match(
+    monitoringDocument,
+    /浏览器请求不会用 `no-store` 绕过这层共享缓存/,
+  );
   const contributingDocument = await readFile(
     new URL('../CONTRIBUTING.md', import.meta.url),
     'utf8',
