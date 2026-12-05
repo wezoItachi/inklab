@@ -6,7 +6,10 @@ import {
 } from '../lib/salmon-assessment.ts';
 import { DATA_VERSION } from '../lib/data-release.ts';
 import { getSalmonActionProfileBlock } from '../lib/salmon-action-profile-blocks.ts';
-import { getSalmonWeaponPerformance } from '../lib/salmon-pressure.ts';
+import {
+  getSalmonWeaponPerformance,
+  salmonTargets,
+} from '../lib/salmon-pressure.ts';
 import { buildSalmonExperimentSummary } from '../lib/salmon-share.ts';
 import { auditSalmonScheduleCompatibility } from '../lib/salmon-schedule-compatibility.ts';
 import { localizeSalmonStageName } from '../lib/salmon-schedule.ts';
@@ -19,6 +22,9 @@ import {
 import { fetchSalmonSchedule } from '../app/api/salmon-schedule/route.ts';
 
 async function checkLiveSchedule() {
+  const pressureTarget = salmonTargets.find(({ id }) => id === 'rush-goldie');
+  if (!pressureTarget)
+    throw new Error('联网班表检查缺少默认的狂潮金鲑鱼目标。');
   const { rotations } = await fetchSalmonScheduleWithSingleRetry(
     () => fetchSalmonSchedule(),
     undefined,
@@ -80,8 +86,12 @@ async function checkLiveSchedule() {
       preflight,
       taskCoverage,
       pressureTarget: {
-        name: '狂潮金鲑鱼',
-        health: 500,
+        name: pressureTarget.name,
+        category: pressureTarget.category,
+        health: pressureTarget.health,
+        referenceHealth: pressureTarget.health,
+        healthExpression: pressureTarget.healthExpression,
+        note: pressureTarget.note,
         readyWeapons: fixedWeapons.length - blockedWeapons.length,
         blockedWeapons,
       },
@@ -114,6 +124,7 @@ async function checkLiveSchedule() {
       missingTaskLines.length > 0 ||
       !summary.includes('黑夜特殊事件：') ||
       !summary.includes(`评价规则：${SALMON_ASSESSMENT_MODEL_VERSION}`) ||
+      !summary.includes(`目标边界：${pressureTarget.note}`) ||
       blockedWeapons.some(
         ({ slot, name, reason }) =>
           !summary.includes(`0${slot} ${name}（${reason}）`),

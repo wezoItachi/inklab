@@ -18,7 +18,11 @@ type SalmonExperimentSummaryInput = {
   taskCoverage: readonly SalmonTaskCoverage[];
   pressureTarget: {
     name: string;
+    category: string;
     health: number;
+    referenceHealth: number;
+    healthExpression: string;
+    note: string;
     readyWeapons: number;
     blockedWeapons?: readonly {
       slot: number;
@@ -118,7 +122,14 @@ export function buildSalmonExperimentSummary({
     '',
     '开工前确认：',
     ...preflightLines,
-    `光蝇输出目标：${pressureTarget.name} ${pressureTarget.health} HP · 动作模型 ${pressureTarget.readyWeapons}/${weapons.length} 把就绪`,
+    `试算目标：${pressureTarget.name} ${pressureTarget.health} HP${pressureTarget.health === pressureTarget.referenceHealth ? '' : `（手动覆盖；参考生命值 ${pressureTarget.referenceHealth} HP）`} · 分类 ${pressureTarget.category} · 动作模型 ${pressureTarget.readyWeapons}/${weapons.length} 把就绪`,
+    ...(pressureTarget.healthExpression !==
+    String(pressureTarget.referenceHealth)
+      ? [
+          `参考构成：${pressureTarget.healthExpression} = ${pressureTarget.referenceHealth} HP；动作次数按当前武器手法计算，不代表可跨分体或无敌机制直接合并命中。`,
+        ]
+      : []),
+    `目标边界：${pressureTarget.note}`,
     ...(pressureTarget.actionResults?.length
       ? [
           '目标动作明细：',

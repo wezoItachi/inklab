@@ -290,6 +290,8 @@ void test('unsupported Salmon action profiles expose their exact blocker', () =>
 
 void test('Salmon target results bind both action counts to named attack patterns', () => {
   const source = readFileSync('components/salmon-run-lab.tsx', 'utf8');
+  assert.match(source, /selectedTarget\.healthExpression/);
+  assert.match(source, /参考构成/);
   assert.match(source, /极限手法 · \{solution\.performance\.limit\.label\}/);
   assert.match(source, /日常手法\s*·/);
   assert.match(source, /\{solution\.performance\.routine\.label\}/);

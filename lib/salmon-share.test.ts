@@ -28,7 +28,11 @@ void test('Salmon experiment summary preserves reproducible inputs and boundarie
     taskCoverage: getSalmonTaskCoverage(weapons),
     pressureTarget: {
       name: '狂潮金鲑鱼',
+      category: '狂潮',
       health: 500,
+      referenceHealth: 500,
+      healthExpression: '500',
+      note: '仅限狂潮；雾与寻找金鲑鱼事件使用不同语境',
       readyWeapons: 2,
       blockedWeapons: [
         {
@@ -90,8 +94,9 @@ void test('Salmon experiment summary preserves reproducible inputs and boundarie
   );
   assert.match(
     summary,
-    /光蝇输出目标：狂潮金鲑鱼 500 HP · 动作模型 2\/4 把就绪/,
+    /试算目标：狂潮金鲑鱼 500 HP · 分类 狂潮 · 动作模型 2\/4 把就绪/,
   );
+  assert.match(summary, /目标边界：仅限狂潮；雾与寻找金鲑鱼事件使用不同语境/);
   assert.match(summary, /动作缺口：01 斯普拉滚筒（完整动作周期待核验）/);
   assert.match(summary, /目标动作明细：/);
   assert.match(
@@ -110,7 +115,7 @@ void test('Salmon experiment summary preserves reproducible inputs and boundarie
     /开工前确认：\n- .+（(?:较低压力|中等压力|需要留意|高压倾向)）：/,
   );
   assert.equal(
-    summary.split('开工前确认：')[1]?.split('光蝇输出目标：')[0].match(/^- /gm)
+    summary.split('开工前确认：')[1]?.split('试算目标：')[0].match(/^- /gm)
       ?.length,
     3,
   );
@@ -151,7 +156,15 @@ void test('Salmon experiment summary marks family-default task candidates', () =
     events,
     preflight: getSalmonEventPreflight(events),
     taskCoverage: getSalmonTaskCoverage(fallbackWeapons),
-    pressureTarget: { name: '狂潮金鲑鱼', health: 500, readyWeapons: 0 },
+    pressureTarget: {
+      name: '狂潮金鲑鱼',
+      category: '狂潮',
+      health: 500,
+      referenceHealth: 500,
+      healthExpression: '500',
+      note: '仅限狂潮',
+      readyWeapons: 0,
+    },
     rotationContext: null,
   });
   assert.match(summary, /（武器族默认）/);
@@ -167,7 +180,15 @@ void test('Salmon experiment summary distinguishes a hypothetical manual lineup'
     events,
     preflight: getSalmonEventPreflight(events),
     taskCoverage: getSalmonTaskCoverage(weapons),
-    pressureTarget: { name: '狂潮金鲑鱼', health: 500, readyWeapons: 2 },
+    pressureTarget: {
+      name: '铁板鱼本体',
+      category: '大鲑鱼',
+      health: 888,
+      referenceHealth: 500,
+      healthExpression: '500',
+      note: '驾驶员本体；正面装甲另有 600 HP',
+      readyWeapons: 2,
+    },
     rotationContext: {
       timingLabel: '下期轮换',
       stage: '鲑坝',
@@ -179,6 +200,11 @@ void test('Salmon experiment summary distinguishes a hypothetical manual lineup'
   });
   assert.match(summary, /参考下期轮换：鲑坝/);
   assert.match(summary, /手动编成，武器与该期不同/);
+  assert.match(
+    summary,
+    /试算目标：铁板鱼本体 888 HP（手动覆盖；参考生命值 500 HP） · 分类 大鲑鱼/,
+  );
+  assert.match(summary, /目标边界：驾驶员本体；正面装甲另有 600 HP/);
 });
 
 void test('Salmon experiment summary distinguishes a random-weapon rotation', () => {
@@ -190,7 +216,15 @@ void test('Salmon experiment summary distinguishes a random-weapon rotation', ()
     events,
     preflight: getSalmonEventPreflight(events),
     taskCoverage: getSalmonTaskCoverage(weapons),
-    pressureTarget: { name: '狂潮金鲑鱼', health: 500, readyWeapons: 2 },
+    pressureTarget: {
+      name: '塔鱼整座',
+      category: '大鲑鱼',
+      health: 420,
+      referenceHealth: 420,
+      healthExpression: '60 × 7',
+      note: '本体无敌；7 个锅分别为 60 HP',
+      readyWeapons: 2,
+    },
     rotationContext: {
       timingLabel: '后续轮换',
       stage: '新卷堡',
@@ -202,6 +236,11 @@ void test('Salmon experiment summary distinguishes a random-weapon rotation', ()
   });
   assert.match(summary, /参考后续轮换：新卷堡/);
   assert.match(summary, /手动四武器，该期含随机武器/);
+  assert.match(
+    summary,
+    /参考构成：60 × 7 = 420 HP；动作次数按当前武器手法计算，不代表可跨分体或无敌机制直接合并命中。/,
+  );
+  assert.match(summary, /目标边界：本体无敌；7 个锅分别为 60 HP/);
   assert.doesNotMatch(summary, /手动编成，武器与该期不同/);
 });
 
@@ -216,7 +255,15 @@ void test('every Salmon weapon produces a complete bounded AAAA experiment summa
       events,
       preflight: getSalmonEventPreflight(events),
       taskCoverage: getSalmonTaskCoverage(repeated),
-      pressureTarget: { name: '狂潮金鲑鱼', health: 500, readyWeapons: 0 },
+      pressureTarget: {
+        name: '狂潮金鲑鱼',
+        category: '狂潮',
+        health: 500,
+        referenceHealth: 500,
+        healthExpression: '500',
+        note: '仅限狂潮',
+        readyWeapons: 0,
+      },
       rotationContext: null,
     });
     assert.ok(summary.length < 6_000, weapon.id);
@@ -249,10 +296,8 @@ void test('every Salmon weapon produces a complete bounded AAAA experiment summa
       weapon.id,
     );
     assert.equal(
-      summary
-        .split('开工前确认：')[1]
-        ?.split('光蝇输出目标：')[0]
-        .match(/^- /gm)?.length,
+      summary.split('开工前确认：')[1]?.split('试算目标：')[0].match(/^- /gm)
+        ?.length,
       3,
       weapon.id,
     );

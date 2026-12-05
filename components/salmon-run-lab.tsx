@@ -221,7 +221,11 @@ export function SalmonRunLab() {
     taskCoverage,
     pressureTarget: {
       name: selectedTarget.name,
+      category: selectedTarget.category,
       health: customTargetHealth,
+      referenceHealth: selectedTarget.health,
+      healthExpression: selectedTarget.healthExpression,
+      note: selectedTarget.note,
       readyWeapons: verifiedDps,
       actionResults: targetSolutions.flatMap((solution, index) =>
         solution
@@ -1433,6 +1437,13 @@ export function SalmonRunLab() {
                 <small>TARGET / 当前目标</small>
                 <strong>{selectedTarget.name}</strong>
                 <b>{customTargetHealth} HP</b>
+                {selectedTarget.healthExpression !==
+                String(selectedTarget.health) ? (
+                  <small>
+                    参考构成 / {selectedTarget.healthExpression} ={' '}
+                    {selectedTarget.health} HP
+                  </small>
+                ) : null}
                 <p>
                   {selectedTarget.note}；手动修改 HP 后仍保留此目标的机制说明。
                 </p>
