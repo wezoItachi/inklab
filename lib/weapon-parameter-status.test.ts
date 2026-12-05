@@ -1,5 +1,6 @@
 import assert from 'node:assert/strict';
 import test from 'node:test';
+import sourceIndex from '../database/sources.json' with { type: 'json' };
 import { weapons } from './weapons.ts';
 import {
   getWeaponParameterSnapshot,
@@ -115,4 +116,32 @@ void test('parameter evidence sources stay reviewable and version-pinned', () =>
       }
     }
   }
+});
+
+void test('parameter evidence links match the registered release sources', () => {
+  const nintendoSource = sourceIndex.sources.find(
+    ({ id }) => id === 'nintendo-12.0.0-notes',
+  );
+  const leannySource = sourceIndex.sources.find(
+    ({ id }) => id === 'leanny-splat3',
+  );
+  assert.ok(nintendoSource?.url);
+  assert.equal(parameterSources.nintendo1200.url, nintendoSource.url);
+  assert.ok(leannySource?.sourceCommit);
+  const parameterPath = leannySource.upstreamPaths?.find((path) =>
+    path.startsWith('data/parameter/'),
+  );
+  assert.ok(parameterPath);
+  const parameterRoot = parameterPath.slice(
+    0,
+    parameterPath.indexOf('/weapon/'),
+  );
+  assert.equal(
+    parameterSources.leanny1200.url,
+    `https://github.com/Leanny/splat3/tree/${leannySource.sourceCommit}/${parameterRoot}`,
+  );
+  assert.match(
+    parameterSources.leanny1200.label,
+    new RegExp(leannySource.latestObservedVersion ?? 'version-missing'),
+  );
 });
