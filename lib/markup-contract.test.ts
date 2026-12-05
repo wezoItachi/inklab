@@ -165,6 +165,7 @@ void test('planner exposes a reproducible local text summary', () => {
   const source = readFileSync('components/universal-planner.tsx', 'utf8');
   assert.match(source, /buildUniversalPlannerTextSummary/);
   assert.match(source, /复制规划摘要/);
+  assert.match(source, /buildUniversalPlannerShareUrl/);
   assert.match(source, /aria-busy=\{copyStatus === 'copying'\}/);
   assert.match(source, /通用装备规划摘要复制失败，可以重试/);
   assert.match(source, /copyOperationId\.current \+= 1/);
@@ -320,6 +321,8 @@ void test('Salmon target results bind both action counts to named attack pattern
 void test('global persistence warning stays accurate for partial failures', () => {
   const page = readFileSync('app/page.tsx', 'utf8');
   assert.match(page, /部分本地保存不可用/);
+  assert.match(page, /已从分享链接导入比较武器、排序目标与检查部位/);
+  assert.match(page, /通用规划链接无效或与单套配装链接冲突/);
   assert.doesNotMatch(
     page,
     /storageStatus === 'unavailable'[\s\S]{0,160}本次编辑不会自动保存/,

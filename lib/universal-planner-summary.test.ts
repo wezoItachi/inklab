@@ -14,6 +14,7 @@ void test('universal planner summary preserves the comparison and boundaries', (
     plan,
     goalLabel: '共通槽最多',
     isManualSelection: false,
+    shareUrl: 'https://inklab.example/?upv=1#lab',
   });
 
   assert.match(summary, /^INKLAB 多武器通用装备规划摘要/m);
@@ -23,6 +24,7 @@ void test('universal planner summary preserves the comparison and boundaries', (
   assert.match(summary, /当前结果：系统推荐.+ · 共通 \d+%/);
   assert.equal(summary.match(/^- (?:头部|服装|鞋子)：/gm)?.length, 3);
   assert.equal(summary.match(/^- .+：.+整套 57AP/gm)?.length, 3);
+  assert.match(summary, /可恢复链接：https:\/\/inklab\.example\/\?upv=1#lab/);
   assert.match(summary, /不读取玩家库存、装备品牌或真实碎片数量/);
   assert.match(summary, /不代表社区主流、胜率或最优配装/);
   assert.doesNotMatch(summary, /undefined|null|NaN/);
@@ -39,6 +41,7 @@ void test('universal planner summary distinguishes manual part inspection', () =
     plan,
     goalLabel: '已核验优先',
     isManualSelection: true,
+    shareUrl: 'https://inklab.example/?upv=1#lab',
   });
 
   assert.match(summary, /当前结果：手动检查鞋子/);
@@ -57,6 +60,7 @@ void test('every five-weapon planner goal produces a bounded summary', () => {
       plan,
       goalLabel: goal,
       isManualSelection: false,
+      shareUrl: 'https://inklab.example/?upv=1#lab',
     });
     assert.ok(summary.length < 3_500, goal);
     assert.doesNotMatch(summary, /undefined|null|NaN/, goal);

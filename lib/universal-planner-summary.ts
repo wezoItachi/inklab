@@ -12,11 +12,13 @@ export function buildUniversalPlannerTextSummary({
   plan,
   goalLabel,
   isManualSelection,
+  shareUrl,
 }: {
   dataVersion: string;
   plan: UniversalGearPlan;
   goalLabel: string;
   isManualSelection: boolean;
+  shareUrl: string;
 }) {
   const selectedWeapons = plan.weaponRequirements.map(
     ({ weaponName }) => weaponName,
@@ -51,6 +53,7 @@ export function buildUniversalPlannerTextSummary({
     ...(requirementLines.length > 0
       ? requirementLines
       : ['- 选择至少两把武器后生成']),
+    `可恢复链接：${shareUrl}`,
     '边界：比较依据是每把武器当前的“主武基础型”系统建议，不读取玩家库存、装备品牌或真实碎片数量，也不代表社区主流、胜率或最优配装。',
   ].join('\n');
 }

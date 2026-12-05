@@ -117,6 +117,10 @@ import {
   restoreUniversalPlannerState,
   type UniversalPlannerViewState,
 } from '@/lib/universal-planner';
+import {
+  hasUniversalPlannerShareQuery,
+  parseUniversalPlannerShareQuery,
+} from '@/lib/universal-planner-share';
 import type { SchemeFilters } from '@/lib/schemes';
 import {
   INITIAL_STORAGE_AVAILABILITY,
@@ -337,7 +341,7 @@ export default function Home() {
   const [localReady, setLocalReady] = useState(false);
   const [syncShareUrl, setSyncShareUrl] = useState(false);
   const [restoreNotice, setRestoreNotice] = useState<
-    'url' | 'local' | 'invalid' | null
+    'url' | 'planner-url' | 'local' | 'invalid' | 'planner-invalid' | null
   >(null);
   const [importedShare, setImportedShare] = useState<
     ImportedBuildState & {
@@ -511,7 +515,21 @@ export default function Home() {
         weaponIds,
         DATA_VERSION,
       );
-      if (restoredPlanner) setPlannerState(restoredPlanner);
+      const hasPlannerShare = hasUniversalPlannerShareQuery(
+        window.location.search,
+      );
+      const sharedPlanner = hasPlannerShare
+        ? parseUniversalPlannerShareQuery(window.location.search, weaponIds)
+        : null;
+      const plannerShareIsAmbiguous =
+        hasPlannerShare && hasLoadoutShareQuery(window.location.search);
+      if (sharedPlanner && !plannerShareIsAmbiguous) {
+        setPlannerState({
+          selectedIds: sharedPlanner.selectedIds,
+          goal: sharedPlanner.goal,
+          selectedPartId: sharedPlanner.selectedPartId,
+        });
+      } else if (restoredPlanner) setPlannerState(restoredPlanner);
       const invalidShare =
         hasLoadoutShareQuery(window.location.search) &&
         restored.source !== 'url';
@@ -535,7 +553,13 @@ export default function Home() {
             }),
           });
       }
-      if (invalidShare) {
+      if (hasPlannerShare && (!sharedPlanner || plannerShareIsAmbiguous)) {
+        setRestoreNotice('planner-invalid');
+        noticeTimer = window.setTimeout(() => setRestoreNotice(null), 5000);
+      } else if (sharedPlanner) {
+        setRestoreNotice('planner-url');
+        noticeTimer = window.setTimeout(() => setRestoreNotice(null), 5000);
+      } else if (invalidShare) {
         setRestoreNotice('invalid');
         noticeTimer = window.setTimeout(() => setRestoreNotice(null), 5000);
       } else if (restored.source !== 'default') {
@@ -543,7 +567,9 @@ export default function Home() {
         noticeTimer = window.setTimeout(() => setRestoreNotice(null), 5000);
       }
       setLabMode(
-        resolveInitialLabMode(savedLabMode, restored.source === 'url'),
+        sharedPlanner && !plannerShareIsAmbiguous
+          ? 'planner'
+          : resolveInitialLabMode(savedLabMode, restored.source === 'url'),
       );
       if (restored.source === 'url') setSyncShareUrl(true);
       setLocalReady(true);
@@ -967,20 +993,24 @@ export default function Home() {
                       : restoreNotice === 'url'
                         ? (importedBuildWarning?.announcement ??
                           '已从分享链接导入武器、完整槽位状态与当前分析能力。')
-                        : restoreNotice === 'local'
-                          ? labMode === 'planner'
-                            ? '已恢复此浏览器上次保存的通用规划条件。'
-                            : (importedBuildWarning?.announcement ??
-                              '已恢复此浏览器上次保存的配装与分析能力。')
-                          : restoreNotice === 'invalid'
-                            ? '分享链接无效，已使用安全回退配装；原地址保持不变。'
-                            : clearNotice === 'cleared'
-                              ? '配装已清空，五秒内可以撤销。'
-                              : clearNotice === 'restored'
-                                ? '已撤销清空并恢复原配装。'
-                                : storageStatus === 'unavailable'
-                                  ? '部分本地保存不可用，请查看当前配装或通用规划中的具体提示。'
-                                  : '';
+                        : restoreNotice === 'planner-url'
+                          ? '已从分享链接导入比较武器、排序目标与检查部位。'
+                          : restoreNotice === 'local'
+                            ? labMode === 'planner'
+                              ? '已恢复此浏览器上次保存的通用规划条件。'
+                              : (importedBuildWarning?.announcement ??
+                                '已恢复此浏览器上次保存的配装与分析能力。')
+                            : restoreNotice === 'invalid'
+                              ? '分享链接无效，已使用安全回退配装；原地址保持不变。'
+                              : restoreNotice === 'planner-invalid'
+                                ? '通用规划链接无效或与单套配装链接冲突，已使用安全回退规划；原地址保持不变。'
+                                : clearNotice === 'cleared'
+                                  ? '配装已清空，五秒内可以撤销。'
+                                  : clearNotice === 'restored'
+                                    ? '已撤销清空并恢复原配装。'
+                                    : storageStatus === 'unavailable'
+                                      ? '部分本地保存不可用，请查看当前配装或通用规划中的具体提示。'
+                                      : '';
   return (
     <main className={`lab-surface zone-${pageMeta.zone}`}>
       <a

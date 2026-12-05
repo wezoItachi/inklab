@@ -22,6 +22,7 @@ import {
   type UniversalPlannerViewState,
 } from '@/lib/universal-planner';
 import { buildUniversalPlannerTextSummary } from '@/lib/universal-planner-summary';
+import { buildUniversalPlannerShareUrl } from '@/lib/universal-planner-share';
 import { getWeapon, weapons, type Weapon } from '@/lib/weapon-catalog';
 import type { WeaponPickerItem } from '@/lib/weapon-picker';
 
@@ -277,6 +278,7 @@ export function UniversalPlanner({
               candidate={plan.candidate}
               goal={goal}
               isManualSelection={selectedPartId !== null}
+              shareState={state}
               onOpenWeapon={onOpenWeapon}
             />
           ) : (
@@ -346,6 +348,7 @@ function PlannerResult({
   candidate,
   goal,
   isManualSelection,
+  shareState,
   onOpenWeapon,
 }: {
   plan: ReturnType<typeof buildUniversalGearPlan>;
@@ -354,6 +357,7 @@ function PlannerResult({
   >;
   goal: PlannerGoal;
   isManualSelection: boolean;
+  shareState: UniversalPlannerViewState;
   onOpenWeapon: (weaponId: string) => void;
 }) {
   const [copyStatus, setCopyStatus] = useState<
@@ -386,6 +390,10 @@ function PlannerResult({
         plan,
         goalLabel,
         isManualSelection,
+        shareUrl: buildUniversalPlannerShareUrl(
+          window.location.href,
+          shareState,
+        ),
       }),
     );
     if (operationId !== copyOperationId.current) return;
