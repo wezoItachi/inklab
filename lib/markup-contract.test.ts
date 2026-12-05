@@ -316,6 +316,16 @@ void test('global persistence warning stays accurate for partial failures', () =
   );
 });
 
+void test('battle laboratory exposes a reproducible text summary beside the raw link', () => {
+  const source = readFileSync('app/page.tsx', 'utf8');
+  assert.match(source, /buildLoadoutTextSummary/);
+  assert.match(source, /copyLoadoutSummary/);
+  assert.match(source, /复制配装摘要/);
+  assert.match(source, /summaryCopyStatus === 'copying'/);
+  assert.match(source, /aria-busy=\{summaryCopyStatus === 'copying'\}/);
+  assert.match(source, /配装摘要另含主副特、逐槽与能力合计/);
+});
+
 void test('skip link preserves the active laboratory section', () => {
   const page = readFileSync('app/page.tsx', 'utf8');
   assert.match(

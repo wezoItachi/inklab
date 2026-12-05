@@ -401,6 +401,18 @@ void test('compact public controls preserve a practical touch target', () => {
   }
 });
 
+void test('loadout share actions wrap before overflowing narrow layouts', () => {
+  const stylesheet = readFileSync('app/globals.css', 'utf8');
+  assert.match(
+    stylesheet,
+    /\.loadout-actions\s*\{[\s\S]*?display:\s*flex;[\s\S]*?flex-wrap:\s*wrap;[\s\S]*?justify-content:\s*flex-end;/,
+  );
+  assert.match(
+    stylesheet,
+    /@media \(max-width:\s*680px\)[\s\S]*?\.loadout-actions\s*\{[^}]*flex-direction:\s*column-reverse;/,
+  );
+});
+
 void test('field audit statuses do not share one misleading badge color', () => {
   const stylesheet = readFileSync('app/globals.css', 'utf8');
   for (const status of ['verified', 'not-applicable', 'demo']) {

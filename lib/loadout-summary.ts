@@ -1,0 +1,55 @@
+import { abilities } from './abilities.ts';
+import { calculateAbilityTotals, totalAp } from './loadouts.ts';
+import type { EditableLoadoutSlot } from './loadouts.ts';
+import type { Weapon } from './weapon-catalog.ts';
+
+const abilityById = new Map(abilities.map((ability) => [ability.id, ability]));
+const gearParts = [
+  { label: '帽', start: 0 },
+  { label: '衣', start: 4 },
+  { label: '鞋', start: 8 },
+] as const;
+
+export function buildLoadoutTextSummary({
+  dataVersion,
+  weapon,
+  slots,
+  focusAbilityId,
+  shareUrl,
+}: {
+  dataVersion: string;
+  weapon: Weapon;
+  slots: readonly EditableLoadoutSlot[];
+  focusAbilityId: string;
+  shareUrl: string;
+}) {
+  const totals = calculateAbilityTotals(slots);
+  const focusedAbility = abilityById.get(focusAbilityId);
+  const focusedAp = totals.find(({ id }) => id === focusAbilityId)?.ap ?? 0;
+  const gearLines = gearParts.map(({ label, start }) => {
+    const part = slots.slice(start, start + 4).map(([abilityId, ap]) => {
+      const ability = abilityId ? abilityById.get(abilityId) : null;
+      return ability ? `${ability.name} ${ap}AP` : `空槽 ${ap}AP`;
+    });
+    return `- ${label}：${part.join(' / ')}`;
+  });
+  const totalLine =
+    totals.length > 0
+      ? totals
+          .map(({ id, ap }) => `${abilityById.get(id)?.short ?? id} ${ap}AP`)
+          .join(' / ')
+      : '无已装备能力';
+
+  return [
+    'INKLAB 对战配装摘要',
+    `数据版本：Ver. ${dataVersion}`,
+    `武器：${weapon.name} · ${weapon.family} · ${weapon.role}`,
+    `套装：${weapon.sub.name} / ${weapon.special}`,
+    `装备能力：${totalAp(slots)} / 57 AP`,
+    ...gearLines,
+    `能力合计：${totalLine}`,
+    `当前分析：${focusedAbility?.name ?? focusAbilityId} · 配装内 ${focusedAp}AP`,
+    `可恢复链接：${shareUrl}`,
+    '边界：系统建议是按已核对武器字段生成的可编辑起点，不代表社区主流、胜率或最优配装。',
+  ].join('\n');
+}

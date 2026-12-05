@@ -10,6 +10,7 @@ import {
 } from 'react';
 import {
   Check,
+  ClipboardCopy,
   Copy,
   Download,
   Eraser,
@@ -79,6 +80,7 @@ import {
   type ImportedBuildState,
 } from '@/lib/editor-state';
 import { copyTextToClipboard } from '@/lib/clipboard';
+import { buildLoadoutTextSummary } from '@/lib/loadout-summary';
 import { tryReplaceHistoryUrl } from '@/lib/browser-history';
 import { withTimeout } from '@/lib/promise-timeout';
 import { WeaponPicker } from '@/components/weapon-picker';
@@ -330,6 +332,9 @@ export default function Home() {
   const [shareStatus, setShareStatus] = useState<
     'idle' | 'copying' | 'copied' | 'error' | 'unavailable'
   >('idle');
+  const [summaryCopyStatus, setSummaryCopyStatus] = useState<
+    'idle' | 'copying' | 'copied' | 'error'
+  >('idle');
   const [localReady, setLocalReady] = useState(false);
   const [syncShareUrl, setSyncShareUrl] = useState(false);
   const [restoreNotice, setRestoreNotice] = useState<
@@ -345,8 +350,10 @@ export default function Home() {
   );
   const storageStatus = summarizeStorageAvailability(storageAreas);
   const shareResetTimer = useRef<number | null>(null);
+  const summaryCopyResetTimer = useRef<number | null>(null);
   const exportResetTimer = useRef<number | null>(null);
   const shareOperationId = useRef(0);
+  const summaryCopyOperationId = useRef(0);
   const exportOperationId = useRef(0);
   const abilitySearchRef = useRef<HTMLInputElement>(null);
   const clearLoadoutButtonRef = useRef<HTMLButtonElement>(null);
@@ -355,10 +362,13 @@ export default function Home() {
   useEffect(
     () => () => {
       shareOperationId.current += 1;
+      summaryCopyOperationId.current += 1;
       exportOperationId.current += 1;
       exportInFlight.current = false;
       if (shareResetTimer.current !== null)
         window.clearTimeout(shareResetTimer.current);
+      if (summaryCopyResetTimer.current !== null)
+        window.clearTimeout(summaryCopyResetTimer.current);
       if (exportResetTimer.current !== null)
         window.clearTimeout(exportResetTimer.current);
     },
@@ -640,11 +650,19 @@ export default function Home() {
   useEffect(() => {
     if (!localReady) return undefined;
     shareOperationId.current += 1;
+    summaryCopyOperationId.current += 1;
     if (shareResetTimer.current !== null) {
       window.clearTimeout(shareResetTimer.current);
       shareResetTimer.current = null;
     }
-    const timer = window.setTimeout(() => setShareStatus('idle'), 0);
+    if (summaryCopyResetTimer.current !== null) {
+      window.clearTimeout(summaryCopyResetTimer.current);
+      summaryCopyResetTimer.current = null;
+    }
+    const timer = window.setTimeout(() => {
+      setShareStatus('idle');
+      setSummaryCopyStatus('idle');
+    }, 0);
     return () => window.clearTimeout(timer);
   }, [focus, localReady, slots, weaponId]);
   const applyRecommendation = (i: number) => {
@@ -809,6 +827,41 @@ export default function Home() {
       setShareStatus(addressUpdated ? 'error' : 'unavailable');
     }
   };
+  const copyLoadoutSummary = async () => {
+    const operationId = ++summaryCopyOperationId.current;
+    if (summaryCopyResetTimer.current !== null) {
+      window.clearTimeout(summaryCopyResetTimer.current);
+      summaryCopyResetTimer.current = null;
+    }
+    setSummaryCopyStatus('copying');
+    const url = buildLoadoutShareUrl(
+      window.location.origin,
+      window.location.pathname,
+      {
+        weaponId,
+        slots,
+        focusAbilityId: focus,
+      },
+    );
+    const addressUpdated = tryReplaceHistoryUrl(window.history, url);
+    setSyncShareUrl(addressUpdated);
+    const copied = await copyTextToClipboard(
+      buildLoadoutTextSummary({
+        dataVersion: DATA_VERSION,
+        weapon,
+        slots,
+        focusAbilityId: focus,
+        shareUrl: url,
+      }),
+    );
+    if (operationId !== summaryCopyOperationId.current) return;
+    setSummaryCopyStatus(copied ? 'copied' : 'error');
+    if (copied)
+      summaryCopyResetTimer.current = window.setTimeout(() => {
+        setSummaryCopyStatus('idle');
+        summaryCopyResetTimer.current = null;
+      }, 1800);
+  };
   const savePng = async () => {
     if (exportInFlight.current) return;
     exportInFlight.current = true;
@@ -895,23 +948,29 @@ export default function Home() {
               ? '分享链接复制失败，链接已写入浏览器地址栏。'
               : shareStatus === 'unavailable'
                 ? '分享链接复制失败，浏览器也拒绝更新地址栏。'
-                : restoreNotice === 'url'
-                  ? (importedBuildWarning?.announcement ??
-                    '已从分享链接导入武器、完整槽位状态与当前分析能力。')
-                  : restoreNotice === 'local'
-                    ? labMode === 'planner'
-                      ? '已恢复此浏览器上次保存的通用规划条件。'
-                      : (importedBuildWarning?.announcement ??
-                        '已恢复此浏览器上次保存的配装与分析能力。')
-                    : restoreNotice === 'invalid'
-                      ? '分享链接无效，已使用安全回退配装；原地址保持不变。'
-                      : clearNotice === 'cleared'
-                        ? '配装已清空，五秒内可以撤销。'
-                        : clearNotice === 'restored'
-                          ? '已撤销清空并恢复原配装。'
-                          : storageStatus === 'unavailable'
-                            ? '部分本地保存不可用，请查看当前配装或通用规划中的具体提示。'
-                            : '';
+                : summaryCopyStatus === 'copied'
+                  ? '配装摘要已复制。'
+                  : summaryCopyStatus === 'copying'
+                    ? '正在复制配装摘要。'
+                    : summaryCopyStatus === 'error'
+                      ? '配装摘要复制失败，可以重试。'
+                      : restoreNotice === 'url'
+                        ? (importedBuildWarning?.announcement ??
+                          '已从分享链接导入武器、完整槽位状态与当前分析能力。')
+                        : restoreNotice === 'local'
+                          ? labMode === 'planner'
+                            ? '已恢复此浏览器上次保存的通用规划条件。'
+                            : (importedBuildWarning?.announcement ??
+                              '已恢复此浏览器上次保存的配装与分析能力。')
+                          : restoreNotice === 'invalid'
+                            ? '分享链接无效，已使用安全回退配装；原地址保持不变。'
+                            : clearNotice === 'cleared'
+                              ? '配装已清空，五秒内可以撤销。'
+                              : clearNotice === 'restored'
+                                ? '已撤销清空并恢复原配装。'
+                                : storageStatus === 'unavailable'
+                                  ? '部分本地保存不可用，请查看当前配装或通用规划中的具体提示。'
+                                  : '';
   return (
     <main className={`lab-surface zone-${pageMeta.zone}`}>
       <a
@@ -1511,7 +1570,7 @@ export default function Home() {
                         <p className="share-scope-note">
                           分享链接包含参数 Ver. {DATA_VERSION}、当前武器、12
                           个槽位（当前 {equippedAp}
-                          AP）与正在查看的能力；不包含配装图作者、标签或备注。
+                          AP）与正在查看的能力；配装摘要另含主副特、逐槽与能力合计。两者都不包含配装图作者、标签或备注。
                         </p>
                         {shareStatus === 'error' ? (
                           <p className="share-copy-feedback">
@@ -1520,6 +1579,11 @@ export default function Home() {
                         ) : shareStatus === 'unavailable' ? (
                           <p className="share-copy-feedback error">
                             浏览器阻止了剪贴板与地址更新，请检查权限后重试。
+                          </p>
+                        ) : null}
+                        {summaryCopyStatus === 'error' ? (
+                          <p className="share-copy-feedback error">
+                            配装摘要复制失败，请检查剪贴板权限后重试。
                           </p>
                         ) : null}
                       </div>
@@ -1543,6 +1607,21 @@ export default function Home() {
                             撤销清空
                           </button>
                         ) : null}
+                        <button
+                          type="button"
+                          disabled={summaryCopyStatus === 'copying'}
+                          aria-busy={summaryCopyStatus === 'copying'}
+                          onClick={copyLoadoutSummary}
+                        >
+                          <ClipboardCopy size={13} />
+                          {summaryCopyStatus === 'copied'
+                            ? '摘要已复制'
+                            : summaryCopyStatus === 'copying'
+                              ? '正在复制摘要'
+                              : summaryCopyStatus === 'error'
+                                ? '摘要复制失败'
+                                : '复制配装摘要'}
+                        </button>
                         <button
                           type="button"
                           disabled={shareStatus === 'copying'}

@@ -1,0 +1,67 @@
+import assert from 'node:assert/strict';
+import test from 'node:test';
+import { abilities } from './abilities.ts';
+import { clearLoadout, clonePresetSlots } from './loadouts.ts';
+import { buildLoadoutTextSummary } from './loadout-summary.ts';
+import { weapons } from './weapons.ts';
+
+void test('battle loadout summary preserves the complete editable build', () => {
+  const weapon = weapons[2];
+  const slots = clonePresetSlots(1);
+  const summary = buildLoadoutTextSummary({
+    dataVersion: '12.0.0',
+    weapon,
+    slots,
+    focusAbilityId: 'ism',
+    shareUrl: 'https://inklab.example/?v=1#lab',
+  });
+
+  assert.match(summary, /^INKLAB 对战配装摘要/m);
+  assert.match(summary, /数据版本：Ver\. 12\.0\.0/);
+  assert.match(
+    summary,
+    new RegExp(`武器：${weapon.name} · ${weapon.family} · ${weapon.role}`),
+  );
+  assert.match(
+    summary,
+    new RegExp(`套装：${weapon.sub.name} / ${weapon.special}`),
+  );
+  assert.match(summary, /装备能力：57 \/ 57 AP/);
+  assert.equal(summary.match(/^- (?:帽|衣|鞋)：/gm)?.length, 3);
+  assert.match(summary, /能力合计：/);
+  assert.match(summary, /当前分析：提升墨汁效率（主要武器） · 配装内 \d+AP/);
+  assert.match(summary, /可恢复链接：https:\/\/inklab\.example\/\?v=1#lab/);
+  assert.match(summary, /不代表社区主流、胜率或最优配装/);
+  assert.doesNotMatch(summary, /undefined|null|NaN/);
+});
+
+void test('battle loadout summary keeps empty slots and unequipped analysis honest', () => {
+  const summary = buildLoadoutTextSummary({
+    dataVersion: '12.0.0',
+    weapon: weapons[0],
+    slots: clearLoadout(clonePresetSlots(0)),
+    focusAbilityId: abilities[0].id,
+    shareUrl: 'https://inklab.example/#lab',
+  });
+
+  assert.match(summary, /装备能力：0 \/ 57 AP/);
+  assert.equal(summary.match(/空槽 (?:10|3)AP/g)?.length, 12);
+  assert.match(summary, /能力合计：无已装备能力/);
+  assert.match(summary, /当前分析：.+ · 配装内 0AP/);
+});
+
+void test('every battle weapon produces a bounded shareable text summary', () => {
+  const slots = clonePresetSlots(2);
+  for (const weapon of weapons) {
+    const summary = buildLoadoutTextSummary({
+      dataVersion: '12.0.0',
+      weapon,
+      slots,
+      focusAbilityId: 'qsj',
+      shareUrl: `https://inklab.example/?w=${weapon.id}#lab`,
+    });
+    assert.ok(summary.length < 3_500, weapon.id);
+    assert.match(summary, new RegExp(`武器：${weapon.name}`), weapon.id);
+    assert.doesNotMatch(summary, /undefined|null|NaN/, weapon.id);
+  }
+});
