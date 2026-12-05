@@ -98,6 +98,11 @@ void test('public README stays aligned with the current catalogs and versions', 
   );
   assert.match(securityDocument, /security-events: write/);
   assert.match(securityDocument, /安装脚本只允许已经复核的三个构建依赖/);
+  assert.match(securityDocument, /页面级来源策略只发送站点来源/);
+  assert.match(
+    securityDocument,
+    /不会把分享网址的路径或查询参数作为 `Referer`/,
+  );
   const pullRequestTemplate = await readFile(
     new URL('../.github/pull_request_template.md', import.meta.url),
     'utf8',
@@ -553,6 +558,11 @@ void test('privacy notice discloses laboratory local storage and share precedenc
   assert.match(document, /分享网址始终优先打开单套分析/);
   assert.match(document, /附加配装分享参数前后的服务端 HTML 完全一致/);
   assert.match(document, /武器、槽位和分析焦点继续只在浏览器中恢复/);
+  assert.match(
+    document,
+    /页面级 `Referrer-Policy` 只允许后续资源请求携带站点来源/,
+  );
+  assert.match(document, /不携带分享网址的路径与查询参数/);
   assert.match(document, /避开 `\/api\/` 和所有带 `\?` 的分享网址/);
   assert.match(document, /不是访问控制或保密机制/);
   assert.match(document, /敏感信息仍不得放入分享链接/);
