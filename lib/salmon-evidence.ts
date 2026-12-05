@@ -15,7 +15,7 @@ export const salmonPressureEvidenceTarget =
 export const salmonEventEvidenceTarget =
   '鲑鱼跑黑夜特殊事件 / 地图 / 潮位 / 点位';
 export const salmonEventEvidenceConditions =
-  '特殊事件：\n地图：\n潮位：\n危险度 / EVP 层级：\n站位、路线或分工：';
+  '特殊事件：\n地图：\n潮位：\n危险度 / EVP 层级：\n组队语境（自由匹配 / 固定队 / 是否语音）：\n站位、路线或分工：';
 
 export type SalmonEventEvidenceContext = {
   stage?: string | null;
@@ -63,6 +63,6 @@ export function getSalmonEventEvidenceSubmissionUrl(
     .slice(0, 4);
   return buildEventEvidenceSubmissionUrl(
     `鲑鱼跑黑夜特殊事件 / ${normalized} / 地图 / 潮位 / 点位`,
-    `特殊事件：${normalized}\n地图：${stage}\n潮位：\n危险度 / EVP 层级：\n当前四武器：${weapons.join(' / ')}\n站位、路线或分工：`,
+    `特殊事件：${normalized}\n地图：${stage}\n潮位：\n危险度 / EVP 层级：\n组队语境（自由匹配 / 固定队 / 是否语音）：\n当前四武器：${weapons.join(' / ')}\n站位、路线或分工：`,
   );
 }

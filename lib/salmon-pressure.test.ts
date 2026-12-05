@@ -242,6 +242,10 @@ void test('Salmon event evidence links separate scene strategy from pressure evi
   );
   assert.match(salmonEventEvidenceConditions, /特殊事件：/);
   assert.match(salmonEventEvidenceConditions, /危险度 \/ EVP 层级：/);
+  assert.match(
+    salmonEventEvidenceConditions,
+    /组队语境（自由匹配 \/ 固定队 \/ 是否语音）：/,
+  );
   assert.notEqual(
     salmonEventEvidenceSubmissionUrl,
     salmonPressureEvidenceSubmissionUrl,
@@ -264,6 +268,10 @@ void test('Salmon event evidence links separate scene strategy from pressure evi
   assert.match(
     eventSubmission.searchParams.get('conditions') ?? '',
     /当前四武器：工作刮水刀 \/ 熊先生印章爆破枪 \/ 三发猎鱼弓 \/ 宽滚筒/,
+  );
+  assert.match(
+    eventSubmission.searchParams.get('conditions') ?? '',
+    /组队语境（自由匹配 \/ 固定队 \/ 是否语音）：/,
   );
   const sanitizedSubmission = new URL(
     getSalmonEventEvidenceSubmissionUrl('雾', {
