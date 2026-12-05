@@ -46,8 +46,18 @@ export function buildSalmonExperimentSummary({
 }: SalmonExperimentSummaryInput): string {
   const eventBriefing = getSalmonEventBriefing(events);
   const eventLines = events.map(
-    ({ name, alias, label, influence, confidence }) =>
-      `- ${name}${alias ? `（${alias}）` : ''}：${label} · ${influence} · 武器层${confidence === 'medium' ? '中置信' : '低置信'}`,
+    ({ name, alias, label, influence, confidence, factors }) => {
+      const advantages = factors
+        .filter(({ status }) => status === 'advantage')
+        .map(({ label: factorLabel }) => factorLabel);
+      const risks = factors
+        .filter(({ status }) => status === 'risk')
+        .map(({ label: factorLabel }) => factorLabel);
+      const boundaries = factors
+        .filter(({ status }) => status === 'context')
+        .map(({ label: factorLabel }) => factorLabel);
+      return `- ${name}${alias ? `（${alias}）` : ''}：${label} · ${influence} · 武器层${confidence === 'medium' ? '中置信' : '低置信'}；有利：${advantages.join('、') || '武器层暂无明显优势'}；风险：${risks.join('、') || '武器层暂无明显短板'}；场景：${boundaries.join('、') || '场景层仍待接入'}`;
+    },
   );
   const preflightLines = preflight.map(
     ({ eventName, label, attention, boundary }) =>

@@ -83,7 +83,12 @@ void test('Salmon experiment summary preserves reproducible inputs and boundarie
       ?.length,
     3,
   );
-  assert.equal(summary.match(/^- .+：.+ · .+ · 武器层.+置信$/gm)?.length, 8);
+  assert.equal(
+    summary.match(
+      /^- .+：.+ · .+ · 武器层.+置信；有利：.+；风险：.+；场景：.+$/gm,
+    )?.length,
+    8,
+  );
   assert.match(summary, /大胖鱼大量出现：.+ · 炮台分工主导 ·/);
   assert.match(
     summary,
@@ -165,7 +170,9 @@ void test('every Salmon weapon produces a complete bounded AAAA experiment summa
     }
     assert.equal(hasUnexpectedControl, false, weapon.id);
     assert.equal(
-      summary.match(/^- .+：.+ · .+ · 武器层.+置信$/gm)?.length,
+      summary.match(
+        /^- .+：.+ · .+ · 武器层.+置信；有利：.+；风险：.+；场景：.+$/gm,
+      )?.length,
       8,
       weapon.id,
     );
