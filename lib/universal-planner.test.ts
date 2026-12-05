@@ -5,6 +5,7 @@ import {
   createDefaultUniversalPlannerViewState,
   DEFAULT_UNIVERSAL_PLANNER_WEAPON_IDS,
   encodeUniversalPlannerState,
+  encodeUniversalPlannerViewKey,
   isDefaultUniversalPlannerViewState,
   restoreUniversalPlannerState,
 } from './universal-planner.ts';
@@ -43,6 +44,26 @@ void test('planner view state starts from a fresh editable copy', () => {
       goal: 'verified-first',
     }),
     false,
+  );
+});
+
+void test('planner view key changes with every shareable planning input', () => {
+  const state = createDefaultUniversalPlannerViewState();
+  const original = encodeUniversalPlannerViewKey(state);
+  assert.notEqual(
+    encodeUniversalPlannerViewKey({
+      ...state,
+      selectedIds: [...state.selectedIds].reverse(),
+    }),
+    original,
+  );
+  assert.notEqual(
+    encodeUniversalPlannerViewKey({ ...state, goal: 'verified-first' }),
+    original,
+  );
+  assert.notEqual(
+    encodeUniversalPlannerViewKey({ ...state, selectedPartId: 'head' }),
+    original,
   );
 });
 

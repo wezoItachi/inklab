@@ -1705,6 +1705,17 @@ button {
 .planner-controls .title:first-child {
   margin-top: 0;
 }
+.planner-version-warning {
+  display: block;
+  margin-bottom: 14px;
+  border-left: 3px solid var(--purple);
+  background: #f1edff;
+  padding: 10px 12px;
+  color: #493b79;
+  font-size: 8px;
+  font-weight: 700;
+  line-height: 1.55;
+}
 .weapon-list {
   display: flex;
   flex-direction: column;

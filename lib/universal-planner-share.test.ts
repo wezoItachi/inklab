@@ -48,6 +48,17 @@ void test('universal planner share preserves automatic part selection', () => {
   );
 });
 
+void test('planner share preserves an older data version for a stale-link warning', () => {
+  const url = new URL(
+    buildUniversalPlannerShareUrl('https://inklab.example/', state),
+  );
+  url.searchParams.set('upd', '11.3.0');
+  assert.equal(
+    parseUniversalPlannerShareQuery(url.search, weaponIds)?.dataVersion,
+    '11.3.0',
+  );
+});
+
 void test('planner share detection requires a complete parameter name', () => {
   assert.equal(hasUniversalPlannerShareQuery('?upw=one.two'), true);
   assert.equal(hasUniversalPlannerShareQuery('?backupw=one.two'), false);

@@ -113,6 +113,7 @@ import {
 import {
   createDefaultUniversalPlannerViewState,
   encodeUniversalPlannerState,
+  encodeUniversalPlannerViewKey,
   LOCAL_UNIVERSAL_PLANNER_KEY,
   restoreUniversalPlannerState,
   type UniversalPlannerViewState,
@@ -348,6 +349,10 @@ export default function Home() {
       stateKey: string;
     }
   >();
+  const [importedPlannerShare, setImportedPlannerShare] = useState<{
+    dataVersion: string;
+    stateKey: string;
+  }>();
   const [storageAreas, setStorageAreas] = useState(
     INITIAL_STORAGE_AVAILABILITY,
   );
@@ -487,6 +492,11 @@ export default function Home() {
   const importedBuildWarning = activeImportedShare
     ? describeImportedBuild(activeImportedShare, DATA_VERSION)
     : null;
+  const activeImportedPlannerShare =
+    importedPlannerShare?.stateKey ===
+    encodeUniversalPlannerViewKey(plannerState)
+      ? importedPlannerShare
+      : null;
   useEffect(() => {
     let noticeTimer: number | undefined;
     const timer = window.setTimeout(() => {
@@ -524,10 +534,15 @@ export default function Home() {
       const plannerShareIsAmbiguous =
         hasPlannerShare && hasLoadoutShareQuery(window.location.search);
       if (sharedPlanner && !plannerShareIsAmbiguous) {
-        setPlannerState({
+        const sharedPlannerState = {
           selectedIds: sharedPlanner.selectedIds,
           goal: sharedPlanner.goal,
           selectedPartId: sharedPlanner.selectedPartId,
+        };
+        setPlannerState(sharedPlannerState);
+        setImportedPlannerShare({
+          dataVersion: sharedPlanner.dataVersion,
+          stateKey: encodeUniversalPlannerViewKey(sharedPlannerState),
         });
       } else if (restoredPlanner) setPlannerState(restoredPlanner);
       const invalidShare =
@@ -994,7 +1009,11 @@ export default function Home() {
                         ? (importedBuildWarning?.announcement ??
                           '已从分享链接导入武器、完整槽位状态与当前分析能力。')
                         : restoreNotice === 'planner-url'
-                          ? '已从分享链接导入比较武器、排序目标与检查部位。'
+                          ? activeImportedPlannerShare &&
+                            activeImportedPlannerShare.dataVersion !==
+                              DATA_VERSION
+                            ? `已从 Ver. ${activeImportedPlannerShare?.dataVersion} 规划链接导入条件；当前正按 Ver. ${DATA_VERSION} 重新计算。`
+                            : '已从分享链接导入比较武器、排序目标与检查部位。'
                           : restoreNotice === 'local'
                             ? labMode === 'planner'
                               ? '已恢复此浏览器上次保存的通用规划条件。'
@@ -1229,6 +1248,9 @@ export default function Home() {
                   state={plannerState}
                   onStateChange={setPlannerState}
                   persistenceStatus={storageAreas.planner}
+                  importedDataVersion={
+                    activeImportedPlannerShare?.dataVersion ?? null
+                  }
                 />
               </Suspense>
             ) : (

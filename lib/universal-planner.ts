@@ -32,6 +32,16 @@ export function encodeUniversalPlannerState(
   return JSON.stringify({ schema: 1, dataVersion, ...state });
 }
 
+export function encodeUniversalPlannerViewKey(
+  state: UniversalPlannerViewState,
+): string {
+  return [
+    state.selectedIds.join(','),
+    state.goal,
+    state.selectedPartId ?? 'auto',
+  ].join('|');
+}
+
 export function restoreUniversalPlannerState(
   raw: string | null,
   validWeaponIds: ReadonlySet<string>,

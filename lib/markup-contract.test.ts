@@ -168,6 +168,8 @@ void test('planner exposes a reproducible local text summary', () => {
   assert.match(source, /buildUniversalPlannerShareUrl/);
   assert.match(source, /aria-busy=\{copyStatus === 'copying'\}/);
   assert.match(source, /通用装备规划摘要复制失败，可以重试/);
+  assert.match(source, /此规划链接记录于 Ver\./);
+  assert.match(source, /当前按 Ver\./);
   assert.match(source, /copyOperationId\.current \+= 1/);
   assert.match(source, /window\.clearTimeout\(copyResetTimer\.current\)/);
 });

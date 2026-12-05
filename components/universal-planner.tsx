@@ -66,11 +66,13 @@ export function UniversalPlanner({
   state,
   onStateChange,
   persistenceStatus,
+  importedDataVersion,
 }: {
   onOpenWeapon: (weaponId: string) => void;
   state: UniversalPlannerViewState;
   onStateChange: (state: UniversalPlannerViewState) => void;
   persistenceStatus: 'checking' | 'available' | 'unavailable';
+  importedDataVersion: string | null;
 }) {
   const { selectedIds, goal, selectedPartId } = state;
   const selectedWeapons = useMemo(
@@ -132,6 +134,13 @@ export function UniversalPlanner({
       </div>
       <div className="planner-grid">
         <section className="planner-controls">
+          {importedDataVersion && importedDataVersion !== DATA_VERSION ? (
+            <output className="planner-version-warning">
+              此规划链接记录于 Ver. {importedDataVersion}；当前按 Ver.{' '}
+              {DATA_VERSION}{' '}
+              的系统建议重新计算。首次修改武器、排序目标或检查部位后，此提示会消失。
+            </output>
+          ) : null}
           <Title n="01" text="选择要比较的武器">
             <WeaponPicker
               items={availablePickerItems}
