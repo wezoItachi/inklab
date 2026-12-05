@@ -31,6 +31,12 @@ const sourceIndex = JSON.parse(
     'utf8',
   ),
 );
+const expectedRobotsPolicy = readFileSync(
+  join(root, 'public', 'robots.txt'),
+  'utf8',
+)
+  .replaceAll('\r\n', '\n')
+  .trim();
 const leannySource = sourceIndex.sources?.find(
   (source) => source.id === 'leanny-splat3',
 );
@@ -483,16 +489,13 @@ try {
   const robots = await waitForResponse('/robots.txt');
   assertNoApplicationCookies(robots, '搜索引擎规则');
   assertStaticAssetSecurityHeaders(robots, '搜索引擎规则');
-  const robotsBody = await robots.text();
-  if (
-    !robots.ok ||
-    !robotsBody.includes('User-agent: *') ||
-    !robotsBody.includes('Allow: /') ||
-    !robotsBody.includes('Disallow: /api/') ||
-    !robotsBody.includes('Disallow: /*?*')
-  ) {
-    throw new Error(`搜索引擎规则无效：${robots.status} ${robotsBody}`);
-  }
+  const robotsBody = (await robots.text()).replaceAll('\r\n', '\n').trim();
+  if (!robots.ok)
+    throw new Error(`搜索引擎规则响应无效：${robots.status} ${robotsBody}`);
+  if (robotsBody !== expectedRobotsPolicy)
+    throw new Error(
+      '生产产物中的 robots.txt 与当前源码不一致；请先运行 pnpm build，再执行生产预览检查。',
+    );
 
   const favicon = await waitForResponse('/favicon.svg');
   assertNoApplicationCookies(favicon, '站点图标');
