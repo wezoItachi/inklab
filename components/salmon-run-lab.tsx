@@ -1028,6 +1028,10 @@ export function SalmonRunLab() {
             <strong>地图／潮位待接入</strong>
           </p>
           <p className="pending">
+            <small>路线层</small>
+            <strong>逐图策略未接入</strong>
+          </p>
+          <p className="pending">
             <small>玩家层</small>
             <strong>熟练度待校准</strong>
           </p>

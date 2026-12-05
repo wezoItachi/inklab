@@ -200,6 +200,8 @@ void test('Salmon special-event UI keeps evidence and profile-source boundaries 
   assert.match(source, /有利线索/);
   assert.match(source, /风险线索/);
   assert.match(source, /场景待接入/);
+  assert.match(source, /路线层/);
+  assert.match(source, /逐图策略未接入/);
   assert.match(source, /结论以文字与置信度为准/);
   assert.match(source, /不映射胜率或其他工具分数/);
   assert.match(source, /八种特殊事件压力分布/);
