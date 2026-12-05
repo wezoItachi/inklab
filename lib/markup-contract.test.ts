@@ -239,6 +239,7 @@ void test('Salmon special-event UI keeps evidence and profile-source boundaries 
     /查看仍沿用武器族默认的 \{fallbackSalmonProfiles\.length\} 把武器/,
   );
   assert.match(source, /fallbackSalmonProfiles\.map/);
+  assert.match(source, /<small>\{weapon\.family\}<\/small>/);
   assert.match(source, /提交此关场景证据/);
   assert.match(source, /aria-live="polite"/);
 });

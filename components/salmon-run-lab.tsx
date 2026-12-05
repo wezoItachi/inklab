@@ -712,7 +712,10 @@ export function SalmonRunLab() {
             <p>名单只表示逐武器标签尚未复核，不表示这些武器较弱或缺少参数。</p>
             <ul>
               {fallbackSalmonProfiles.map((weapon) => (
-                <li key={weapon.id}>{weapon.name}</li>
+                <li key={weapon.id}>
+                  <small>{weapon.family}</small>
+                  <span>{weapon.name}</span>
+                </li>
               ))}
             </ul>
           </details>
