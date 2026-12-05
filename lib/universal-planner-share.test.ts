@@ -78,6 +78,57 @@ void test('every battle weapon survives a planner share round trip', () => {
   }
 });
 
+void test('every planner goal, part and supported weapon count round-trips', () => {
+  for (const count of [2, 3, 4, 5]) {
+    for (const goal of [
+      'shared-slots',
+      'main-conflict',
+      'verified-first',
+    ] as const) {
+      for (const selectedPartId of [
+        null,
+        'head',
+        'clothes',
+        'shoes',
+      ] as const) {
+        const candidate = {
+          selectedIds: weapons.slice(0, count).map(({ id }) => id),
+          goal,
+          selectedPartId,
+        };
+        const url = buildUniversalPlannerShareUrl(
+          'https://inklab.example/',
+          candidate,
+        );
+        const restored = parseUniversalPlannerShareQuery(
+          new URL(url).search,
+          weaponIds,
+        );
+        assert.deepEqual(restored, {
+          ...candidate,
+          dataVersion: '12.0.0',
+        });
+      }
+    }
+  }
+});
+
+void test('planner share decoder contains arbitrary malformed query text', () => {
+  for (const input of [
+    '',
+    '?',
+    '?%E0%A4%A',
+    '?upv=%',
+    '?upv=1&upd=12.0.0&upw=..&upg=shared-slots&upp=auto',
+    `?${'upw=x&'.repeat(300)}`,
+    '?upv=1&upd=12.0.0&upw=%00&upg=shared-slots&upp=auto',
+  ]) {
+    assert.doesNotThrow(() =>
+      parseUniversalPlannerShareQuery(input, weaponIds),
+    );
+  }
+});
+
 void test('planner share detection requires a complete parameter name', () => {
   assert.equal(hasUniversalPlannerShareQuery('?upw=one.two'), true);
   assert.equal(hasUniversalPlannerShareQuery('?%75pw=one.two'), true);
