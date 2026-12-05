@@ -3,6 +3,7 @@ import test from 'node:test';
 import sourcesDocument from '../database/sources.json' with { type: 'json' };
 import {
   auditLiveGameVersions,
+  isTransientVersionFetchStatus,
   LEANNY_VERSIONS_URL,
   NINTENDO_UPDATE_HISTORY_URL,
   parseLatestLeannySnapshot,
@@ -50,6 +51,9 @@ void test('Leanny version monitor validates and orders the upstream index', () =
     /unexpected schema/,
   );
   assert.throws(() => parseLatestLeannySnapshot('not json'), /not valid JSON/);
+  assert.equal(isTransientVersionFetchStatus(404), false);
+  assert.equal(isTransientVersionFetchStatus(429), true);
+  assert.equal(isTransientVersionFetchStatus(503), true);
 });
 
 void test('game versions map to the immutable Leanny directory code', () => {

@@ -13,6 +13,10 @@ export const LEANNY_VERSIONS_URL =
 const VERSION_PATTERN = /^\d+\.\d+\.\d+$/;
 const LEANNY_VERSION_PATTERN = /^\d{3,4}$/;
 
+export function isTransientVersionFetchStatus(status: number) {
+  return status === 408 || status === 425 || status === 429 || status >= 500;
+}
+
 export function toLeannyVersionCode(version: string) {
   if (!VERSION_PATTERN.test(version))
     throw new Error(`invalid game version: ${version}`);

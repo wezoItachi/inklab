@@ -31,6 +31,9 @@ void test('game version monitor pins actions and bounds external responses', () 
   assert.match(liveCheck, /AbortSignal\.timeout/);
   assert.match(liveCheck, /redirect: 'error'/);
   assert.match(liveCheck, /for \(let attempt = 0; attempt < 2;/);
+  assert.match(liveCheck, /isTransientVersionFetchStatus/);
+  assert.match(liveCheck, /INKLAB-version-monitor\/0\.1/);
+  assert.match(liveCheck, /new TextDecoder\('utf-8', \{ fatal: true \}\)/);
   assert.match(liveCheck, /COMPATIBLE_CLIENT_VERSION/);
   assert.match(liveCheck, /DATA_VERSION/);
 });

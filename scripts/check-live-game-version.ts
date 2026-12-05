@@ -4,12 +4,15 @@ import {
 } from '../lib/data-release.ts';
 import {
   auditLiveGameVersions,
+  isTransientVersionFetchStatus,
   LEANNY_VERSIONS_URL,
   NINTENDO_UPDATE_HISTORY_URL,
   parseLatestLeannySnapshot,
   parseLatestNintendoVersion,
 } from '../lib/game-version-monitor.ts';
 const MAX_RESPONSE_BYTES = 2 * 1024 * 1024;
+const VERSION_MONITOR_USER_AGENT =
+  'INKLAB-version-monitor/0.1 (+https://github.com/wezoItachi/inklab)';
 
 async function readBoundedText(response: Response, label: string) {
   const declaredLength = Number(response.headers.get('content-length'));
@@ -18,7 +21,7 @@ async function readBoundedText(response: Response, label: string) {
   if (!response.body) return '';
 
   const reader = response.body.getReader();
-  const decoder = new TextDecoder();
+  const decoder = new TextDecoder('utf-8', { fatal: true });
   let size = 0;
   let result = '';
   try {
@@ -44,19 +47,34 @@ async function readBoundedText(response: Response, label: string) {
 async function fetchText(url: string, label: string) {
   let lastError: unknown;
   for (let attempt = 0; attempt < 2; attempt += 1) {
+    let response: Response | undefined;
     try {
-      const response = await fetch(url, {
-        headers: { accept: 'text/html, application/json;q=0.9' },
+      response = await fetch(url, {
+        headers: {
+          accept: 'text/html, application/json;q=0.9, text/plain;q=0.8',
+          'user-agent': VERSION_MONITOR_USER_AGENT,
+        },
         redirect: 'error',
         signal: AbortSignal.timeout(15_000),
       });
-      if (!response.ok) throw new Error(`${label} upstream ${response.status}`);
-      return await readBoundedText(response, label);
     } catch (error) {
       lastError = error;
-      if (attempt === 0)
-        await new Promise((resolve) => setTimeout(resolve, 1_000));
     }
+    if (response) {
+      if (!response.ok) {
+        const error = new Error(`${label} upstream ${response.status}`);
+        if (!isTransientVersionFetchStatus(response.status)) throw error;
+        lastError = error;
+      } else {
+        try {
+          return await readBoundedText(response, label);
+        } catch (error) {
+          lastError = error;
+        }
+      }
+    }
+    if (attempt === 0)
+      await new Promise((resolve) => setTimeout(resolve, 1_000));
   }
   throw lastError;
 }
