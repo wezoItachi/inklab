@@ -319,6 +319,12 @@ void test('global persistence warning stays accurate for partial failures', () =
 void test('battle laboratory exposes a reproducible text summary beside the raw link', () => {
   const source = readFileSync('app/page.tsx', 'utf8');
   assert.match(source, /buildLoadoutTextSummary/);
+  assert.match(source, /import\('@\/lib\/loadout-summary'\)/);
+  assert.match(source, /loadout summary module timeout/);
+  assert.doesNotMatch(
+    source,
+    /import \{ buildLoadoutTextSummary \} from '@\/lib\/loadout-summary'/,
+  );
   assert.match(source, /copyLoadoutSummary/);
   assert.match(source, /复制配装摘要/);
   assert.match(source, /summaryCopyStatus === 'copying'/);

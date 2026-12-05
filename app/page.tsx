@@ -80,7 +80,6 @@ import {
   type ImportedBuildState,
 } from '@/lib/editor-state';
 import { copyTextToClipboard } from '@/lib/clipboard';
-import { buildLoadoutTextSummary } from '@/lib/loadout-summary';
 import { tryReplaceHistoryUrl } from '@/lib/browser-history';
 import { withTimeout } from '@/lib/promise-timeout';
 import { WeaponPicker } from '@/components/weapon-picker';
@@ -845,22 +844,33 @@ export default function Home() {
     );
     const addressUpdated = tryReplaceHistoryUrl(window.history, url);
     setSyncShareUrl(addressUpdated);
-    const copied = await copyTextToClipboard(
-      buildLoadoutTextSummary({
-        dataVersion: DATA_VERSION,
-        weapon,
-        slots,
-        focusAbilityId: focus,
-        shareUrl: url,
-      }),
-    );
-    if (operationId !== summaryCopyOperationId.current) return;
-    setSummaryCopyStatus(copied ? 'copied' : 'error');
-    if (copied)
-      summaryCopyResetTimer.current = window.setTimeout(() => {
-        setSummaryCopyStatus('idle');
-        summaryCopyResetTimer.current = null;
-      }, 1800);
+    try {
+      const { buildLoadoutTextSummary } = await withTimeout(
+        import('@/lib/loadout-summary'),
+        10_000,
+        'loadout summary module timeout',
+      );
+      if (operationId !== summaryCopyOperationId.current) return;
+      const copied = await copyTextToClipboard(
+        buildLoadoutTextSummary({
+          dataVersion: DATA_VERSION,
+          weapon,
+          slots,
+          focusAbilityId: focus,
+          shareUrl: url,
+        }),
+      );
+      if (operationId !== summaryCopyOperationId.current) return;
+      setSummaryCopyStatus(copied ? 'copied' : 'error');
+      if (copied)
+        summaryCopyResetTimer.current = window.setTimeout(() => {
+          setSummaryCopyStatus('idle');
+          summaryCopyResetTimer.current = null;
+        }, 1800);
+    } catch {
+      if (operationId === summaryCopyOperationId.current)
+        setSummaryCopyStatus('error');
+    }
   };
   const savePng = async () => {
     if (exportInFlight.current) return;

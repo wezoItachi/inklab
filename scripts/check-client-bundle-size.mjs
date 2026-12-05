@@ -170,6 +170,7 @@ const lazySections = [
   ['sub-resistance-panel', '次要武器影响分析'],
   ['fixed-ability-panel', '固定主能力配装联动'],
   ['loadout-context-analysis', '当前配装上下文分析'],
+  ['loadout-summary', '纯文本配装摘要'],
   ['export-loadout-png', '配装图片生成器'],
 ];
 
@@ -210,6 +211,9 @@ const pageImportedNames = [...collectImportedNames(pageChunkEntry[0])].map(
 );
 if (pageImportedNames.includes('export-loadout-png')) {
   throw new Error('首页重新静态加载了配装图片生成器。');
+}
+if (pageImportedNames.includes('loadout-summary')) {
+  throw new Error('首页重新静态加载了纯文本配装摘要及其完整分析引擎。');
 }
 
 const parameterChunkEntry = manifestEntryByName('weapons');
