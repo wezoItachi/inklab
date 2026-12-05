@@ -14,10 +14,28 @@ const MAX_RESPONSE_BYTES = 2 * 1024 * 1024;
 const VERSION_MONITOR_USER_AGENT =
   'INKLAB-version-monitor/0.1 (+https://github.com/wezoItachi/inklab)';
 
+class NonRetryableVersionResponseError extends Error {}
+
+function decodeVersionResponse(
+  decoder: TextDecoder,
+  value?: Uint8Array,
+  stream = false,
+) {
+  try {
+    return value ? decoder.decode(value, { stream }) : decoder.decode();
+  } catch {
+    throw new NonRetryableVersionResponseError(
+      'version response is not valid UTF-8',
+    );
+  }
+}
+
 async function readBoundedText(response: Response, label: string) {
   const declaredLength = Number(response.headers.get('content-length'));
   if (Number.isFinite(declaredLength) && declaredLength > MAX_RESPONSE_BYTES)
-    throw new Error(`${label} response is too large`);
+    throw new NonRetryableVersionResponseError(
+      `${label} response is too large`,
+    );
   if (!response.body) return '';
 
   const reader = response.body.getReader();
@@ -30,10 +48,12 @@ async function readBoundedText(response: Response, label: string) {
       if (done) break;
       size += value.byteLength;
       if (size > MAX_RESPONSE_BYTES)
-        throw new Error(`${label} response is too large`);
-      result += decoder.decode(value, { stream: true });
+        throw new NonRetryableVersionResponseError(
+          `${label} response is too large`,
+        );
+      result += decodeVersionResponse(decoder, value, true);
     }
-    return result + decoder.decode();
+    return result + decodeVersionResponse(decoder);
   } catch (error) {
     try {
       await reader.cancel();
@@ -69,6 +89,7 @@ async function fetchText(url: string, label: string) {
         try {
           return await readBoundedText(response, label);
         } catch (error) {
+          if (error instanceof NonRetryableVersionResponseError) throw error;
           lastError = error;
         }
       }
