@@ -366,6 +366,9 @@ void test('event-specific tone ceilings preserve scene-model honesty', () => {
   assert.match(protocol, /不是固定岗位或实战指令/);
   assert.match(protocol, /EX WAVE 与白天普通 WAVE 不在本协议范围内/);
   assert.match(protocol, /所有鲑鱼跑波次均已评价/);
+  assert.match(protocol, /当前标签层回答“编成是否具备某项能力”/);
+  assert.match(protocol, /连点频率、蓄力节奏、瞄准要求、走位容错/);
+  assert.match(protocol, /当前改动只补充公开边界，不改变四档阈值/);
 });
 
 void test('every catalog tag distribution produces a complete bounded assessment', () => {
