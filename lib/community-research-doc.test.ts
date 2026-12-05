@@ -56,6 +56,8 @@ void test('community research keeps permission and evidence boundaries explicit'
   assert.match(document, /不在 Public Alpha 内暗示已经读取游戏回放/);
   assert.match(document, /旧攻略只能作为待复核问题/);
   assert.match(document, /非固定岗位/);
+  assert.match(document, /当前 Web-only Public Alpha 不实现提醒/);
+  assert.match(document, /不请求通知权限或在后台追踪用户偏好/);
   assert.match(reviewProtocol, /版本待复核/);
   assert.match(reviewProtocol, /参数数据集版本/);
   assert.match(reviewProtocol, /不能把 `family-default` 升为 `weapon-draft`/);
