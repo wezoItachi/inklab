@@ -62,6 +62,9 @@ void test('community research keeps permission and evidence boundaries explicit'
   assert.match(document, /不因“工具聚合”诉求提前接管 Nintendo 登录或玩家历史/);
   assert.match(document, /把武器标签潜力与执行门槛分开/);
   assert.match(document, /纸面标签完整而声称普通玩家能稳定兑现理论潜力/);
+  assert.match(document, /寻找金鲑鱼路线求解/);
+  assert.match(document, /不移植旧作地图逻辑/);
+  assert.match(document, /每张地图、潮位和版本建立自有可复核规则与测试/);
   assert.match(reviewProtocol, /版本待复核/);
   assert.match(reviewProtocol, /参数数据集版本/);
   assert.match(reviewProtocol, /不能把 `family-default` 升为 `weapon-draft`/);
