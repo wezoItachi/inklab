@@ -1098,6 +1098,9 @@ export function SalmonRunLab() {
             提交场景证据 <ExternalLink size={12} aria-hidden="true" />
           </a>
         </nav>
+        <p className="salmon-share-boundary">
+          可复现链接只恢复四武器、目标、生命值与事件位置；轮换时间、地图和八关结论请以复制的实验摘要为准。
+        </p>
         <p className="visually-hidden" aria-live="polite">
           {summaryCopyState === 'copied'
             ? '鲑鱼跑实验摘要已复制。'
