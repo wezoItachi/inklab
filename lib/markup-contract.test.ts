@@ -93,6 +93,44 @@ void test('static accessibility ids remain unique across the application tree', 
   );
 });
 
+void test('static accessibility relationships resolve to registered ids', () => {
+  const ids = new Set<string>();
+  const references: Array<{ file: string; attribute: string; id: string }> = [];
+  const relationshipAttributes = [
+    'aria-controls',
+    'aria-describedby',
+    'aria-labelledby',
+  ];
+
+  for (const file of roots.flatMap(collectTsxFiles)) {
+    const source = ts.createSourceFile(
+      file,
+      readFileSync(file, 'utf8'),
+      ts.ScriptTarget.Latest,
+      true,
+      ts.ScriptKind.TSX,
+    );
+    const visit = (node: ts.Node) => {
+      if (ts.isJsxOpeningElement(node) || ts.isJsxSelfClosingElement(node)) {
+        const id = getLiteralAttributeValue(getAttribute(node, 'id'));
+        if (id) ids.add(id);
+        for (const attribute of relationshipAttributes) {
+          const value = getLiteralAttributeValue(getAttribute(node, attribute));
+          for (const reference of value?.split(/\s+/).filter(Boolean) ?? [])
+            references.push({ file, attribute, id: reference });
+        }
+      }
+      ts.forEachChild(node, visit);
+    };
+    visit(source);
+  }
+
+  assert.deepEqual(
+    references.filter(({ id }) => !ids.has(id)),
+    [],
+  );
+});
+
 function hasLabelAncestor(node: ts.Node) {
   for (let parent = node.parent; parent; parent = parent.parent) {
     if (
