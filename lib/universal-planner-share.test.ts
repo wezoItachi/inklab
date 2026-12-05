@@ -61,6 +61,7 @@ void test('planner share preserves an older data version for a stale-link warnin
 
 void test('planner share detection requires a complete parameter name', () => {
   assert.equal(hasUniversalPlannerShareQuery('?upw=one.two'), true);
+  assert.equal(hasUniversalPlannerShareQuery('?%75pw=one.two'), true);
   assert.equal(hasUniversalPlannerShareQuery('?backupw=one.two'), false);
   assert.equal(hasUniversalPlannerShareQuery('?upwards=one.two'), false);
 });

@@ -19,7 +19,12 @@ export type SharedUniversalPlannerState = UniversalPlannerViewState & {
 };
 
 export function hasUniversalPlannerShareQuery(search: string): boolean {
-  return /(?:^|[?&])up(?:v|d|w|g|p)(?:=|&|$)/.test(search);
+  if (search.length > MAX_PLANNER_SHARE_QUERY_LENGTH)
+    return /(?:^|[?&])up(?:v|d|w|g|p)(?:=|&|$)/.test(search);
+  const params = new URLSearchParams(
+    search.startsWith('?') ? search.slice(1) : search,
+  );
+  return PLANNER_SHARE_FIELDS.some((field) => params.has(field));
 }
 
 export function parseUniversalPlannerShareQuery(
