@@ -7,9 +7,11 @@ import {
 } from './salmon-share-query.ts';
 import { salmonWeapons } from './salmon-run.ts';
 import { salmonTargets } from './salmon-pressure.ts';
+import { SALMON_ASSESSMENT_MODEL_VERSION } from './salmon-assessment.ts';
 
 const state = {
   dataVersion: '12.0.0',
+  assessmentModelVersion: SALMON_ASSESSMENT_MODEL_VERSION,
   weaponIds: [
     'splat-roller',
     'splattershot',
@@ -28,6 +30,10 @@ void test('Salmon share query round-trips four weapons and target input', () => 
   const parsedUrl = new URL(url);
   assert.equal(parsedUrl.searchParams.get('keep'), null);
   assert.equal(parsedUrl.hash, '#salmon');
+  assert.equal(
+    parsedUrl.searchParams.get('srm'),
+    SALMON_ASSESSMENT_MODEL_VERSION,
+  );
   assert.deepEqual(parseSalmonShareQuery(parsedUrl.searchParams), state);
 });
 
@@ -107,10 +113,25 @@ void test('Salmon share query rejects partial, duplicate, and unknown fields', (
   const invalidDataVersion = new URLSearchParams(valid);
   invalidDataVersion.set('srd', 'latest');
   assert.equal(parseSalmonShareQuery(invalidDataVersion), null);
+  const duplicateModelVersion = new URLSearchParams(valid);
+  duplicateModelVersion.append('srm', SALMON_ASSESSMENT_MODEL_VERSION);
+  assert.equal(parseSalmonShareQuery(duplicateModelVersion), null);
+  const invalidModelVersion = new URLSearchParams(valid);
+  invalidModelVersion.set('srm', '规则版本');
+  assert.equal(parseSalmonShareQuery(invalidModelVersion), null);
   assert.equal(
     parseSalmonShareQuery(`?${'padding=x&'.repeat(300)}${valid.toString()}`),
     null,
   );
+});
+
+void test('Salmon share query accepts older links without a rule-model version', () => {
+  const url = new URL(buildSalmonShareUrl('https://inklab.example/', state));
+  url.searchParams.delete('srm');
+  assert.deepEqual(parseSalmonShareQuery(url.searchParams), {
+    ...state,
+    assessmentModelVersion: null,
+  });
 });
 
 void test('Salmon share query detection ignores unrelated parameter names', () => {

@@ -59,6 +59,7 @@ import {
   countSalmonEventTones,
   getSalmonEventBriefing,
   getSalmonEventPreflight,
+  SALMON_ASSESSMENT_MODEL_VERSION,
 } from '@/lib/salmon-assessment';
 import {
   getSalmonEventEvidenceSubmissionUrl,
@@ -133,6 +134,9 @@ export function SalmonRunLab() {
       'idle' | 'copying' | 'copied' | 'failed'
     >('idle'),
     [sharedDataVersion, setSharedDataVersion] = useState<string | null>(null),
+    [sharedAssessmentModelVersion, setSharedAssessmentModelVersion] = useState<
+      string | null | undefined
+    >(undefined),
     [shareInputInvalid, setShareInputInvalid] = useState(false),
     [anchoredEventId, setAnchoredEventId] = useState<string | null>(null);
   const manuallyEdited = useRef(false);
@@ -378,6 +382,7 @@ export function SalmonRunLab() {
       importedShareSignature.current = `${shared.weaponIds.join('.')}:${shared.targetId}:${shared.targetHealth}`;
       setShareInputInvalid(false);
       setSharedDataVersion(shared.dataVersion);
+      setSharedAssessmentModelVersion(shared.assessmentModelVersion);
       setSelectedIds([...shared.weaponIds]);
       setTargetId(shared.targetId);
       setCustomTargetHealth(shared.targetHealth);
@@ -394,6 +399,7 @@ export function SalmonRunLab() {
       window.history,
       buildSalmonShareUrl(window.location.href, {
         dataVersion: DATA_VERSION,
+        assessmentModelVersion: SALMON_ASSESSMENT_MODEL_VERSION,
         weaponIds: selectedIds as [string, string, string, string],
         targetId,
         targetHealth: customTargetHealth,
@@ -508,6 +514,7 @@ export function SalmonRunLab() {
     const copied = await copyTextToClipboard(
       buildSalmonShareUrl(window.location.href, {
         dataVersion: DATA_VERSION,
+        assessmentModelVersion: SALMON_ASSESSMENT_MODEL_VERSION,
         weaponIds: selectedIds as [string, string, string, string],
         targetId,
         targetHealth: customTargetHealth,
@@ -571,6 +578,18 @@ export function SalmonRunLab() {
           <output className="salmon-share-version-note">
             此实验链接记录于 Ver. {sharedDataVersion}；当前按 Ver.{' '}
             {DATA_VERSION} 重新计算，链接不会保留旧版评价结论。
+          </output>
+        ) : null}
+        {sharedAssessmentModelVersion === null ? (
+          <output className="salmon-share-version-note">
+            此早期实验链接未记录评价规则版本；当前按规则{' '}
+            {SALMON_ASSESSMENT_MODEL_VERSION} 重新计算，不保留旧版评级。
+          </output>
+        ) : sharedAssessmentModelVersion &&
+          sharedAssessmentModelVersion !== SALMON_ASSESSMENT_MODEL_VERSION ? (
+          <output className="salmon-share-version-note">
+            此实验链接记录于评价规则 {sharedAssessmentModelVersion}；当前按规则{' '}
+            {SALMON_ASSESSMENT_MODEL_VERSION} 重新计算，不保留旧版评级。
           </output>
         ) : null}
         <div className="salmon-live-head">
@@ -973,6 +992,10 @@ export function SalmonRunLab() {
           </span>
         </div>
         <div className="salmon-event-scope" aria-label="特殊事件评价范围">
+          <p>
+            <small>评价规则</small>
+            <strong>{SALMON_ASSESSMENT_MODEL_VERSION}</strong>
+          </p>
           <p>
             <small>当前输入</small>
             <strong>四武器职能标签</strong>

@@ -4,6 +4,7 @@ import {
   assessSalmonComposition,
   assessSalmonEvents,
   getSalmonEventPreflight,
+  SALMON_ASSESSMENT_MODEL_VERSION,
 } from './salmon-assessment.ts';
 import { DEFAULT_SALMON_COMPOSITION_IDS, salmonWeapons } from './salmon-run.ts';
 import { getSalmonTaskCoverage } from './salmon-run.ts';
@@ -35,6 +36,12 @@ void test('Salmon experiment summary preserves reproducible inputs and boundarie
   });
   assert.match(summary, /^INKLAB 鲑鱼跑编成实验摘要/m);
   assert.match(summary, /数据版本：Ver\. 12\.0\.0/);
+  assert.match(
+    summary,
+    new RegExp(
+      `评价规则：${SALMON_ASSESSMENT_MODEL_VERSION.replaceAll('.', '\\.')}`,
+    ),
+  );
   assert.match(summary, /四武器：斯普拉滚筒 \/ 斯普拉射击枪/);
   assert.match(
     summary,

@@ -4,6 +4,7 @@ import type {
   SalmonEventPreflightItem,
 } from './salmon-assessment.ts';
 import { getSalmonEventBriefing } from './salmon-assessment.ts';
+import { SALMON_ASSESSMENT_MODEL_VERSION } from './salmon-assessment.ts';
 import type { SalmonWeapon } from './salmon-run.ts';
 import type { SalmonTaskCoverage } from './salmon-run.ts';
 
@@ -58,6 +59,7 @@ export function buildSalmonExperimentSummary({
   return [
     'INKLAB 鲑鱼跑编成实验摘要',
     `数据版本：Ver. ${dataVersion}`,
+    `评价规则：${SALMON_ASSESSMENT_MODEL_VERSION}`,
     `四武器：${weapons
       .map(({ name, profileSource }) =>
         profileSource === 'family-default' ? `${name}（武器族默认）` : name,

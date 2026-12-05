@@ -7,6 +7,7 @@ import {
   countSalmonEventTones,
   getSalmonEventBriefing,
   getSalmonEventPreflight,
+  SALMON_ASSESSMENT_MODEL_VERSION,
 } from './salmon-assessment.ts';
 import { salmonWeapons } from './salmon-run.ts';
 
@@ -344,6 +345,12 @@ void test('event-specific tone ceilings preserve scene-model honesty', () => {
   const protocol = readFileSync(
     'docs/verification/Salmon-special-event-assessment-v12.0.0.md',
     'utf8',
+  );
+  assert.match(
+    protocol,
+    new RegExp(
+      `评价规则版本：\`${SALMON_ASSESSMENT_MODEL_VERSION.replaceAll('.', '\\.')}\``,
+    ),
   );
   assert.match(protocol, /不得为了让四种颜色平均出现而调阈值/);
   for (const task of [
