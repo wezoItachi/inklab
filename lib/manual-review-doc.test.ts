@@ -178,6 +178,8 @@ void test('manual review queue stays aligned with generated verification counts'
   assert.match(wakeUpChecklist, /六区分析快照/);
   assert.match(wakeUpChecklist, /560 项全量测试/);
   assert.match(wakeUpChecklist, /全部 GitHub Actions 工作流另有统一安全门禁/);
+  assert.match(wakeUpChecklist, /显式等待新版本发布满 1440 分钟/);
+  assert.match(wakeUpChecklist, /没有修改锁文件或依赖版本/);
   assert.match(wakeUpChecklist, /联网依赖审计没有发现已知漏洞/);
   assert.match(wakeUpChecklist, /7 个已经被主分支替代的 Dependabot PR/);
   assert.match(wakeUpChecklist, /没有替你关闭/);
