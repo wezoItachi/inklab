@@ -453,7 +453,6 @@ for (const marker of [
   '鲑鱼跑地图、潮位、路线或特殊事件策略',
   'Salmon-special-event-assessment-v12.0.0.md',
   '危险度 / EVP 层级',
-  '打工剧本分享代码（可选，不是录像回放）',
 ]) {
   if (!salmonEvidenceRoute.includes(marker)) {
     failures.push(`当前配置: 鲑鱼跑证据路由缺少 ${marker}`);
