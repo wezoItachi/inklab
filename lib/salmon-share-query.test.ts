@@ -42,6 +42,19 @@ void test('Salmon share query preserves repeated weapons for AAAA tests', () => 
   assert.deepEqual(parseSalmonShareQuery(new URL(url).searchParams), repeated);
 });
 
+void test('Salmon share URL preserves only known special-event anchors', () => {
+  const eventUrl = buildSalmonShareUrl(
+    'https://inklab.example/#salmon-event-mudmouth',
+    state,
+  );
+  assert.equal(new URL(eventUrl).hash, '#salmon-event-mudmouth');
+  const unrelatedUrl = buildSalmonShareUrl(
+    'https://inklab.example/#unexpected',
+    state,
+  );
+  assert.equal(new URL(unrelatedUrl).hash, '#salmon');
+});
+
 void test('Salmon share query rejects partial, duplicate, and unknown fields', () => {
   const valid = new URL(buildSalmonShareUrl('https://inklab.example/', state))
     .searchParams;

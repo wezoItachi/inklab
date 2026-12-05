@@ -4,6 +4,16 @@ import { DATA_VERSION } from './data-release.ts';
 
 const SALMON_SHARE_VERSION = '1';
 const SALMON_SHARE_FIELDS = ['srv', 'srd', 'srw', 'srt', 'srh'] as const;
+const SALMON_EVENT_ANCHORS = new Set([
+  'salmon-event-rush',
+  'salmon-event-griller',
+  'salmon-event-goldie-seeking',
+  'salmon-event-mothership',
+  'salmon-event-cohock-charge',
+  'salmon-event-fog',
+  'salmon-event-mudmouth',
+  'salmon-event-tornado',
+]);
 
 export type SalmonShareState = {
   dataVersion: string;
@@ -57,6 +67,7 @@ export function buildSalmonShareUrl(
   url.searchParams.set('srw', state.weaponIds.join('.'));
   url.searchParams.set('srt', state.targetId);
   url.searchParams.set('srh', String(state.targetHealth));
-  url.hash = 'salmon';
+  const currentAnchor = current.hash.slice(1);
+  url.hash = SALMON_EVENT_ANCHORS.has(currentAnchor) ? currentAnchor : 'salmon';
   return url.toString();
 }
