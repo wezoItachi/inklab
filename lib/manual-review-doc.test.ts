@@ -33,6 +33,8 @@ void test('public README stays aligned with the current catalogs and versions', 
     document,
     new RegExp(`${weapons.length} 把 Ver\\. ${DATA_VERSION}`),
   );
+  assert.match(document, /非官方对战配装与鲑鱼跑研究工具/);
+  assert.match(packageMetadata.description, /对战配装与鲑鱼跑研究工具/);
   assert.match(document, new RegExp(`${salmonWeapons.length} 把武器选择`));
   assert.match(document, /八关范围不包含 EX WAVE 或白天普通 WAVE/);
   assert.match(

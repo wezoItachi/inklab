@@ -1,7 +1,7 @@
 {
   "name": "INKLAB · Splatoon 3 配装实验室",
   "short_name": "INKLAB",
-  "description": "面向 Splatoon 3 玩家的非官方配装研究工具。",
+  "description": "面向 Splatoon 3 玩家的非官方配装与鲑鱼跑研究工具。",
   "lang": "zh-CN",
   "start_url": "/",
   "scope": "/",

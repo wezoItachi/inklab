@@ -6,7 +6,7 @@ export const metadata: Metadata = {
   manifest: '/site.webmanifest',
   title: 'INKLAB · Splatoon 3 配装实验室',
   description:
-    '面向 Splatoon 3 玩家的非官方配装研究工具：比较装备能力收益、关键 AP 档位与武器参数。',
+    '面向 Splatoon 3 玩家的非官方配装与鲑鱼跑研究工具：比较装备能力收益、关键 AP 档位、武器参数与轮换编成。',
   icons: { icon: '/favicon.svg' },
   openGraph: {
     type: 'website',
@@ -14,13 +14,13 @@ export const metadata: Metadata = {
     siteName: 'INKLAB',
     title: 'INKLAB · Splatoon 3 配装实验室',
     description:
-      '非官方 Splatoon 3 玩家研究工具：比较装备能力收益、关键 AP 档位与来源可追溯的武器参数。',
+      '非官方 Splatoon 3 玩家研究工具：比较装备能力收益、关键 AP 档位、来源可追溯的武器参数与鲑鱼跑轮换编成。',
   },
   twitter: {
     card: 'summary',
     title: 'INKLAB · Splatoon 3 配装实验室',
     description:
-      '非官方 Splatoon 3 玩家研究工具：比较装备能力收益、关键 AP 档位与来源可追溯的武器参数。',
+      '非官方 Splatoon 3 玩家研究工具：比较装备能力收益、关键 AP 档位、来源可追溯的武器参数与鲑鱼跑轮换编成。',
   },
   formatDetection: {
     telephone: false,

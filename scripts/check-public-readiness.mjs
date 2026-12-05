@@ -195,7 +195,7 @@ const packageMetadataRequirements = [
   [
     'description',
     packageMetadata.description,
-    'Splatoon 3 配装研究与操作实验工具',
+    'Splatoon 3 对战配装与鲑鱼跑研究工具',
   ],
   ['license', packageMetadata.license, 'AGPL-3.0-only'],
   [

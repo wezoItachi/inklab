@@ -1,7 +1,7 @@
 {
   "name": "inklab",
   "version": "0.1.0",
-  "description": "Splatoon 3 配装研究与操作实验工具",
+  "description": "Splatoon 3 对战配装与鲑鱼跑研究工具",
   "license": "AGPL-3.0-only",
   "private": true,
   "packageManager": "pnpm@11.29.0",

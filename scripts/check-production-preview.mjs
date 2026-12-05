@@ -266,6 +266,7 @@ try {
     'DATASET / VER.',
     'name="description"',
     '非官方 Splatoon 3 玩家研究工具',
+    '鲑鱼跑轮换编成',
     'name="viewport"',
     'name="theme-color"',
     'name="format-detection"',
@@ -421,6 +422,9 @@ try {
     !manifestResponse.ok ||
     manifest.name !== 'INKLAB · Splatoon 3 配装实验室' ||
     manifest.short_name !== 'INKLAB' ||
+    typeof manifest.description !== 'string' ||
+    !manifest.description.includes('配装') ||
+    !manifest.description.includes('鲑鱼跑') ||
     manifest.start_url !== '/' ||
     manifest.scope !== '/' ||
     manifest.display !== 'browser' ||

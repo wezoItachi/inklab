@@ -22,6 +22,10 @@ void test('mobile web metadata keeps the browser-only product boundary explicit'
     descriptions.every((text) => text.includes('非官方')),
     true,
   );
+  assert.equal(
+    descriptions.every((text) => text.includes('鲑鱼跑')),
+    true,
+  );
   assert.match(layout, /manifest: '\/site\.webmanifest'/);
   assert.match(
     layout,
@@ -37,6 +41,7 @@ void test('mobile web metadata keeps the browser-only product boundary explicit'
     start_url: string;
     scope: string;
     display: string;
+    description: string;
     prefer_related_applications: boolean;
     lang: string;
     theme_color: string;
@@ -47,6 +52,9 @@ void test('mobile web metadata keeps the browser-only product boundary explicit'
   assert.equal(manifest.start_url, '/');
   assert.equal(manifest.scope, '/');
   assert.equal(manifest.display, 'browser');
+  assert.match(manifest.description, /非官方/);
+  assert.match(manifest.description, /配装/);
+  assert.match(manifest.description, /鲑鱼跑/);
   assert.equal(manifest.prefer_related_applications, false);
   assert.equal(manifest.lang, 'zh-CN');
   assert.equal(manifest.theme_color.toLowerCase(), purple.toLowerCase());
