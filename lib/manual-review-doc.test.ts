@@ -81,6 +81,16 @@ void test('public README stays aligned with the current catalogs and versions', 
   );
   assert.match(monitoringDocument, /Game Version Compatibility/);
   assert.match(monitoringDocument, /兼容性哨兵/);
+  assert.match(
+    monitoringDocument,
+    new RegExp(`"parameterVersion": "${DATA_VERSION.replaceAll('.', '\\.')}"`),
+  );
+  assert.match(
+    monitoringDocument,
+    new RegExp(
+      `"compatibleClientVersion": "${COMPATIBLE_CLIENT_VERSION.replaceAll('.', '\\.')}"`,
+    ),
+  );
   assert.match(document, /http:\/\/localhost:5173\//);
   assert.doesNotMatch(document, /http:\/\/localhost:3000\//);
   const viteConfig = await readFile(
