@@ -60,3 +60,12 @@ void test('community research keeps permission and evidence boundaries explicit'
   assert.match(reviewProtocol, /参数数据集版本/);
   assert.match(reviewProtocol, /不能把 `family-default` 升为 `weapon-draft`/);
 });
+
+void test('future stat.ink calibration stays offline, aggregate, and review-gated', () => {
+  assert.match(document, /Splatoon 3 Salmon Run results CSV/);
+  assert.match(document, /不接入玩家账号、会话、投稿凭据或个人战绩上传工具/);
+  assert.match(document, /原始快照不直接进入前端包/);
+  assert.match(document, /不得保留玩家名、外部账号标识或可回溯个人的自由文本/);
+  assert.match(document, /样本数、时间范围、目标玩家层、版本和缺失偏差/);
+  assert.match(document, /不对 stat\.ink 建立浏览器直连或并发任务/);
+});
