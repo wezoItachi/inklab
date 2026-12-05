@@ -45,6 +45,17 @@ function scanNames(entries, scope) {
   );
 }
 
+function scanPortableNameCollisions(entries, scope) {
+  const grouped = Map.groupBy(entries, (entry) =>
+    entry.replaceAll('\\', '/').normalize('NFC').toLocaleLowerCase('en-US'),
+  );
+  return [...grouped.values()].flatMap((files) =>
+    new Set(files).size > 1
+      ? [`${scope}: 跨平台文件名冲突（${files.join('、')}）`]
+      : [],
+  );
+}
+
 function scanContent(file, content, scope) {
   if (content.includes('\0')) return [];
   return privateContentPatterns.flatMap(({ label, pattern }) =>
@@ -162,6 +173,7 @@ function scanJsonCalendarDates(file, content) {
 
 const trackedFiles = git('ls-files', '-z').split('\0').filter(Boolean);
 const failures = scanNames(trackedFiles, '当前文件名');
+failures.push(...scanPortableNameCollisions(trackedFiles, '当前索引'));
 const trackedIndexEntries = git('ls-files', '-s', '-z')
   .split('\0')
   .filter(Boolean);
