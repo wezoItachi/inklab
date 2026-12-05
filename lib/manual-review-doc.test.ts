@@ -93,6 +93,13 @@ void test('public README stays aligned with the current catalogs and versions', 
   );
   assert.match(securityDocument, /security-events: write/);
   assert.match(securityDocument, /安装脚本只允许已经复核的三个构建依赖/);
+  const pullRequestTemplate = await readFile(
+    new URL('../.github/pull_request_template.md', import.meta.url),
+    'utf8',
+  );
+  assert.match(pullRequestTemplate, /pnpm check:version-live/);
+  assert.match(pullRequestTemplate, /未绕过 1440 分钟冷静期/);
+  assert.match(pullRequestTemplate, /最小权限、任务超时或第三方动作提交固定/);
   assert.match(
     monitoringDocument,
     new RegExp(`"parameterVersion": "${DATA_VERSION.replaceAll('.', '\\.')}"`),
