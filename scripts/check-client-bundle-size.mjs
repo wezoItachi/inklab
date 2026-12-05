@@ -244,3 +244,23 @@ for (const [featureName, label] of [
   }
   console.log(`${label}未加载完整主武参数数据库。`);
 }
+
+const salmonLabEntry = manifestEntryByName('salmon-run-lab');
+if (!salmonLabEntry) throw new Error('鲑鱼跑实验室缺少构建清单记录。');
+const salmonLabSources = [...collectImportedNames(salmonLabEntry[0])]
+  .map((key) => manifest[key])
+  .filter(Boolean)
+  .map((entry) => readManifestFile(entry).toString('utf8'))
+  .join('\n');
+for (const forbiddenMarker of [
+  'unresolvedParameterKeys',
+  'damageFalloffStartFrames',
+  'postDodgeSpreadDegrees',
+]) {
+  if (salmonLabSources.includes(forbiddenMarker)) {
+    throw new Error(
+      `鲑鱼跑实验室误加载完整打工参数记录：${forbiddenMarker}。请把用户可见摘要与维护审计拆分。`,
+    );
+  }
+}
+console.log('鲑鱼跑实验室未加载完整打工参数记录。');

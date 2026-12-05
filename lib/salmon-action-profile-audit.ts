@@ -3,12 +3,7 @@ import {
   salmonWeaponParameterRecords,
   type SalmonWeaponParameterRecord,
 } from './salmon-weapon-parameters.ts';
-
-export type SalmonActionProfileBlockReason =
-  | 'burst-cycle-incomplete'
-  | 'firing-mode-cycle-incomplete'
-  | 'post-dodge-damage-not-explicit'
-  | 'unclassified';
+import type { SalmonActionProfileBlockReason } from './salmon-action-profile-blocks.ts';
 
 export type SalmonActionProfileCandidate = {
   recordId: string;
@@ -16,16 +11,6 @@ export type SalmonActionProfileCandidate = {
   family: string;
   reason: SalmonActionProfileBlockReason;
   evidenceKeys: readonly string[];
-};
-
-export const salmonActionProfileBlockLabels: Record<
-  SalmonActionProfileBlockReason,
-  string
-> = {
-  'burst-cycle-incomplete': '三连发完整动作周期待核验',
-  'firing-mode-cycle-incomplete': '点射／持续射击动作边界待核验',
-  'post-dodge-damage-not-explicit': '翻滚后伤害未显式给出',
-  unclassified: '动作语义待归类',
 };
 
 const primitiveKeys = [
@@ -85,15 +70,3 @@ export const salmonActionProfileCandidates: readonly SalmonActionProfileCandidat
           ].includes(key),
         ),
     }));
-
-export function getSalmonActionProfileBlock(name: string) {
-  const candidate = salmonActionProfileCandidates.find(
-    (item) => item.name === name,
-  );
-  return candidate
-    ? {
-        ...candidate,
-        label: salmonActionProfileBlockLabels[candidate.reason],
-      }
-    : null;
-}

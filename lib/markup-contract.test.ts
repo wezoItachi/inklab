@@ -253,6 +253,8 @@ void test('Salmon special-event UI keeps evidence and profile-source boundaries 
 
 void test('unsupported Salmon action profiles expose their exact blocker', () => {
   const source = readFileSync('components/salmon-run-lab.tsx', 'utf8');
+  assert.match(source, /@\/lib\/salmon-action-profile-blocks/);
+  assert.doesNotMatch(source, /@\/lib\/salmon-action-profile-audit/);
   assert.match(source, /getSalmonActionProfileBlock\(weapon\.name\)/);
   assert.match(
     source,

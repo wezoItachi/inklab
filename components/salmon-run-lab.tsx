@@ -78,7 +78,7 @@ import {
 } from '@/lib/salmon-share-query';
 import { getNestedPageAnchorId } from '@/lib/page-navigation';
 import { tryReplaceHistoryUrl } from '@/lib/browser-history';
-import { getSalmonActionProfileBlock } from '@/lib/salmon-action-profile-audit';
+import { getSalmonActionProfileBlock } from '@/lib/salmon-action-profile-blocks';
 
 const salmonWeaponPickerItems: readonly WeaponPickerItem[] = salmonWeapons.map(
   (weapon) => ({

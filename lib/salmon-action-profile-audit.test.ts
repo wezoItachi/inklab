@@ -1,9 +1,10 @@
 import assert from 'node:assert/strict';
 import test from 'node:test';
+import { salmonActionProfileCandidates } from './salmon-action-profile-audit.ts';
 import {
   getSalmonActionProfileBlock,
-  salmonActionProfileCandidates,
-} from './salmon-action-profile-audit.ts';
+  salmonActionProfileKnownBlocks,
+} from './salmon-action-profile-blocks.ts';
 
 void test('single-shot candidates cannot silently bypass complete action semantics', () => {
   assert.deepEqual(
@@ -38,6 +39,16 @@ void test('single-shot candidates cannot silently bypass complete action semanti
       ({ reason }) => reason === 'unclassified',
     ),
     false,
+  );
+  assert.deepEqual(
+    salmonActionProfileKnownBlocks.map(({ name, reason }) => ({
+      name,
+      reason,
+    })),
+    salmonActionProfileCandidates.map(({ name, reason }) => ({
+      name,
+      reason,
+    })),
   );
 });
 
