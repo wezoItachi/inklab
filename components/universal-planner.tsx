@@ -134,8 +134,12 @@ export function UniversalPlanner({
           <h1>多武器通用装备规划</h1>
           <p>比较现有系统建议，找出可以共用的装备槽与主能力冲突。</p>
         </div>
-        <span className="version-pill">
-          实时比较 · {selectedWeapons.length} 把武器
+        <span
+          className="version-pill"
+          aria-label={`实时比较 ${selectedWeapons.length} 把武器，规划规则 ${UNIVERSAL_PLANNER_MODEL_VERSION}`}
+        >
+          实时比较 · {selectedWeapons.length} 把武器 · 规则{' '}
+          {UNIVERSAL_PLANNER_MODEL_VERSION}
         </span>
       </div>
       <div className="planner-grid">

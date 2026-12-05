@@ -181,6 +181,7 @@ void test('planner exposes a reproducible local text summary', () => {
   assert.match(source, /'浏览器规划' : '规划链接'/);
   assert.match(source, /当前按数据 Ver\./);
   assert.match(source, /UNIVERSAL_PLANNER_MODEL_VERSION/);
+  assert.match(source, /规划规则 \$\{UNIVERSAL_PLANNER_MODEL_VERSION\}/);
   assert.match(source, /copyOperationId\.current \+= 1/);
   assert.match(source, /window\.clearTimeout\(copyResetTimer\.current\)/);
 });
