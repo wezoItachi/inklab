@@ -325,9 +325,12 @@ const robotsPolicy = readFileSync('public/robots.txt', 'utf8');
 if (
   !robotsPolicy.includes('User-agent: *') ||
   !robotsPolicy.includes('Allow: /') ||
-  !robotsPolicy.includes('Disallow: /api/')
+  !robotsPolicy.includes('Disallow: /api/') ||
+  !robotsPolicy.includes('Disallow: /*?*')
 ) {
-  failures.push('当前配置: robots.txt 必须允许公开页面并排除 /api/ 机器接口');
+  failures.push(
+    '当前配置: robots.txt 必须允许公开页面，并排除 /api/ 机器接口与包含分享状态的查询网址',
+  );
 }
 
 const qualityWorkflow = readFileSync('.github/workflows/quality.yml', 'utf8');

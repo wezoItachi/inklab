@@ -488,7 +488,8 @@ try {
     !robots.ok ||
     !robotsBody.includes('User-agent: *') ||
     !robotsBody.includes('Allow: /') ||
-    !robotsBody.includes('Disallow: /api/')
+    !robotsBody.includes('Disallow: /api/') ||
+    !robotsBody.includes('Disallow: /*?*')
   ) {
     throw new Error(`搜索引擎规则无效：${robots.status} ${robotsBody}`);
   }

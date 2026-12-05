@@ -546,6 +546,9 @@ void test('privacy notice discloses laboratory local storage and share precedenc
   assert.match(document, /分享网址始终优先打开单套分析/);
   assert.match(document, /附加配装分享参数前后的服务端 HTML 完全一致/);
   assert.match(document, /武器、槽位和分析焦点继续只在浏览器中恢复/);
+  assert.match(document, /避开 `\/api\/` 和所有带 `\?` 的分享网址/);
+  assert.match(document, /不是访问控制或保密机制/);
+  assert.match(document, /敏感信息仍不得放入分享链接/);
   assert.match(document, /查询参数仍会作为请求网址发送给未来托管基础设施/);
   assert.match(document, /是否记录完整查询、保存期限与删除渠道/);
   assert.match(document, /通用规划的旧数据集状态会安全回退/);
