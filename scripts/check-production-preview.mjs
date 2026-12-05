@@ -282,6 +282,23 @@ try {
     );
   }
   console.log(`首页服务端 HTML：${(pageBytes / 1000).toFixed(1)} kB。`);
+
+  const browserStateProbe = 'inklab-browser-state-probe';
+  const sharedPage = await waitForResponse(
+    `/?w=${browserStateProbe}&g=${browserStateProbe}`,
+  );
+  assertSecurityHeaders(sharedPage, '配装分享网址');
+  assertNoApplicationCookies(sharedPage, '配装分享网址');
+  const sharedPageBody = await sharedPage.text();
+  if (
+    !sharedPage.ok ||
+    sharedPageBody.includes(browserStateProbe) ||
+    sharedPageBody !== pageBody
+  ) {
+    throw new Error(
+      '配装分享参数不应进入服务端 HTML；武器、槽位与分析焦点必须继续只在浏览器中恢复。',
+    );
+  }
   for (const marker of [
     '<html lang="zh-CN"',
     'INKLAB · Splatoon 3 配装实验室',
@@ -572,7 +589,7 @@ try {
   }
 
   console.log(
-    '生产预览检查通过：首页服务端内容、参数纠错与待验证证据入口、法律与来源入口、移动站点清单、搜索引擎规则、无应用 Cookie 边界、元数据、标题层级、安全响应头、同源资源边界、能力与武器图片产物、字体隐私、只读接口边界、健康接口与 404 页面均正常。',
+    '生产预览检查通过：首页服务端内容、配装分享的浏览器本地边界、参数纠错与待验证证据入口、法律与来源入口、移动站点清单、搜索引擎规则、无应用 Cookie 边界、元数据、标题层级、安全响应头、同源资源边界、能力与武器图片产物、字体隐私、只读接口边界、健康接口与 404 页面均正常。',
   );
 } finally {
   if (preview.exitCode === null) preview.kill('SIGTERM');

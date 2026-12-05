@@ -541,6 +541,10 @@ void test('privacy notice discloses laboratory local storage and share precedenc
   assert.match(document, /所选 2–5 把武器/);
   assert.match(document, /上次使用的是单套分析还是通用规划/);
   assert.match(document, /分享网址始终优先打开单套分析/);
+  assert.match(document, /附加配装分享参数前后的服务端 HTML 完全一致/);
+  assert.match(document, /武器、槽位和分析焦点继续只在浏览器中恢复/);
+  assert.match(document, /查询参数仍会作为请求网址发送给未来托管基础设施/);
+  assert.match(document, /是否记录完整查询、保存期限与删除渠道/);
   assert.match(document, /通用规划的旧数据集状态会安全回退/);
   assert.match(document, /规则版本不同或早期未记录规则版本的本机规划/);
   assert.match(document, /另行记录规划规则版本/);
