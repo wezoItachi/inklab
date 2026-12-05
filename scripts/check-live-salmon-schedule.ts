@@ -5,6 +5,8 @@ import {
   SALMON_ASSESSMENT_MODEL_VERSION,
 } from '../lib/salmon-assessment.ts';
 import { DATA_VERSION } from '../lib/data-release.ts';
+import { getSalmonActionProfileBlock } from '../lib/salmon-action-profile-blocks.ts';
+import { getSalmonWeaponPerformance } from '../lib/salmon-pressure.ts';
 import { buildSalmonExperimentSummary } from '../lib/salmon-share.ts';
 import { auditSalmonScheduleCompatibility } from '../lib/salmon-schedule-compatibility.ts';
 import { localizeSalmonStageName } from '../lib/salmon-schedule.ts';
@@ -48,6 +50,18 @@ async function checkLiveSchedule() {
     const events = assessSalmonEvents(fixedWeapons);
     const preflight = getSalmonEventPreflight(events);
     const taskCoverage = getSalmonTaskCoverage(fixedWeapons);
+    const blockedWeapons = fixedWeapons.flatMap((weapon, index) => {
+      if (getSalmonWeaponPerformance(weapon.id)) return [];
+      return [
+        {
+          slot: index + 1,
+          name: weapon.name,
+          reason:
+            getSalmonActionProfileBlock(weapon.name)?.label ??
+            '完整动作周期待核验',
+        },
+      ];
+    });
     const summary = buildSalmonExperimentSummary({
       dataVersion: DATA_VERSION,
       weapons: fixedWeapons,
@@ -58,7 +72,8 @@ async function checkLiveSchedule() {
       pressureTarget: {
         name: '狂潮金鲑鱼',
         health: 500,
-        readyWeapons: 0,
+        readyWeapons: fixedWeapons.length - blockedWeapons.length,
+        blockedWeapons,
       },
       rotationContext: {
         timingLabel: '联网核对',
@@ -73,14 +88,18 @@ async function checkLiveSchedule() {
       preflight.length !== 3 ||
       taskCoverage.length !== 5 ||
       !summary.includes('黑夜特殊事件：') ||
-      !summary.includes(`评价规则：${SALMON_ASSESSMENT_MODEL_VERSION}`)
+      !summary.includes(`评价规则：${SALMON_ASSESSMENT_MODEL_VERSION}`) ||
+      blockedWeapons.some(
+        ({ slot, name, reason }) =>
+          !summary.includes(`0${slot} ${name}（${reason}）`),
+      )
     )
       throw new Error(`轮换 ${rotation.startTime} 的公开分析输出不完整。`);
     assessedRotations += 1;
   }
 
   console.log(
-    `实时鲑鱼跑日程兼容：${rotations.length} 期轮换、${fixedWeaponCount} 个固定武器名称、${randomWeaponCount} 个随机武器标记、${stageCount} 张地图全部可识别；${assessedRotations} 期固定编成已按评价规则 ${SALMON_ASSESSMENT_MODEL_VERSION} 生成完整总评、任务、开工确认、八关评价与复制摘要。`,
+    `实时鲑鱼跑日程兼容：${rotations.length} 期轮换、${fixedWeaponCount} 个固定武器名称、${randomWeaponCount} 个随机武器标记、${stageCount} 张地图全部可识别；${assessedRotations} 期固定编成已按评价规则 ${SALMON_ASSESSMENT_MODEL_VERSION} 生成完整总评、任务、开工确认、八关评价、动作缺口与复制摘要。`,
   );
 }
 
