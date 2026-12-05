@@ -59,6 +59,25 @@ void test('planner share preserves an older data version for a stale-link warnin
   );
 });
 
+void test('every battle weapon survives a planner share round trip', () => {
+  for (const weapon of weapons) {
+    const companion = weapons.find(({ id }) => id !== weapon.id);
+    assert.ok(companion);
+    const selectedIds = [weapon.id, companion.id];
+    const url = buildUniversalPlannerShareUrl('https://inklab.example/', {
+      selectedIds,
+      goal: 'shared-slots',
+      selectedPartId: null,
+    });
+    assert.deepEqual(
+      parseUniversalPlannerShareQuery(new URL(url).search, weaponIds)
+        ?.selectedIds,
+      selectedIds,
+      weapon.id,
+    );
+  }
+});
+
 void test('planner share detection requires a complete parameter name', () => {
   assert.equal(hasUniversalPlannerShareQuery('?upw=one.two'), true);
   assert.equal(hasUniversalPlannerShareQuery('?%75pw=one.two'), true);
