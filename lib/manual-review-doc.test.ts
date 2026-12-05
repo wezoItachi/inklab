@@ -105,7 +105,7 @@ void test('public FAQ preserves the Salmon route-layer boundary', async () => {
   assert.match(document, /路线层同样尚未接入/);
   assert.match(document, /不计算寻找金鲑鱼开阀顺序、狂潮站位或烤架鱼引导路线/);
   assert.match(document, /游戏内打工场景代码/);
-  assert.match(document, /场景代码不是原局录像/);
+  assert.match(document, /场景代码[^。]*不是原局录像/);
 });
 
 void test('manual review queue stays aligned with generated verification counts', async () => {
