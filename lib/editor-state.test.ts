@@ -7,7 +7,35 @@ import {
   getFocusedAbilitySlotIndex,
   getRestoredEditorDataVersion,
   resolveInitialEditorState,
+  shouldPersistRestoredBuild,
 } from './editor-state.ts';
+
+void test('stale local builds keep their source version until the loadout changes', () => {
+  assert.equal(
+    shouldPersistRestoredBuild({
+      restoredSource: 'local',
+      restoredStateKey: 'weapon|slots',
+      currentStateKey: 'weapon|slots',
+    }),
+    false,
+  );
+  assert.equal(
+    shouldPersistRestoredBuild({
+      restoredSource: 'local',
+      restoredStateKey: 'weapon|slots',
+      currentStateKey: 'weapon|edited-slots',
+    }),
+    true,
+  );
+  assert.equal(
+    shouldPersistRestoredBuild({
+      restoredSource: 'url',
+      restoredStateKey: 'weapon|slots',
+      currentStateKey: 'weapon|slots',
+    }),
+    true,
+  );
+});
 import { encodeLoadoutQuery } from './loadout-share.ts';
 import { clonePresetSlots } from './loadouts.ts';
 import { weapons } from './weapons.ts';

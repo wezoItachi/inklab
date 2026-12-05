@@ -49,6 +49,18 @@ export function describeImportedBuild(
   };
 }
 
+export function shouldPersistRestoredBuild({
+  restoredSource,
+  restoredStateKey,
+  currentStateKey,
+}: {
+  restoredSource: ImportedBuildState['source'] | null;
+  restoredStateKey: string | null;
+  currentStateKey: string;
+}): boolean {
+  return !(restoredSource === 'local' && restoredStateKey === currentStateKey);
+}
+
 export function getRestoredEditorDataVersion({
   source,
   urlSearch,

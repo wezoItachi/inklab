@@ -77,6 +77,7 @@ import {
   getFocusedAbilitySlotIndex,
   getRestoredEditorDataVersion,
   resolveInitialEditorState,
+  shouldPersistRestoredBuild,
   type ImportedBuildState,
 } from '@/lib/editor-state';
 import { copyTextToClipboard } from '@/lib/clipboard';
@@ -627,11 +628,17 @@ export default function Home() {
     if (localReady) {
       let storageWriteSucceeded: boolean;
       let shareUrlUpdateFailed = false;
+      const shouldPersist = shouldPersistRestoredBuild({
+        restoredSource: importedShare?.source ?? null,
+        restoredStateKey: importedShare?.stateKey ?? null,
+        currentStateKey: currentBuildStateKey,
+      });
       try {
-        localStorage.setItem(
-          LOCAL_LOADOUT_KEY,
-          encodeLoadoutQuery({ weaponId, slots, focusAbilityId: focus }),
-        );
+        if (shouldPersist)
+          localStorage.setItem(
+            LOCAL_LOADOUT_KEY,
+            encodeLoadoutQuery({ weaponId, slots, focusAbilityId: focus }),
+          );
         storageWriteSucceeded = true;
       } catch {
         storageWriteSucceeded = false;
@@ -657,7 +664,15 @@ export default function Home() {
       return () => window.clearTimeout(timer);
     }
     return undefined;
-  }, [focus, localReady, slots, syncShareUrl, weaponId]);
+  }, [
+    currentBuildStateKey,
+    focus,
+    importedShare,
+    localReady,
+    slots,
+    syncShareUrl,
+    weaponId,
+  ]);
   useEffect(() => {
     if (!localReady) return undefined;
     let storageWriteSucceeded: boolean;
