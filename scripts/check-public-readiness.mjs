@@ -421,6 +421,8 @@ const issueTemplateRequirements = [
       'label: 原始录像、截图或逐帧记录',
       'label: 重复次数与逐次结果',
       '仍未排除的变量',
+      '打工场景代码',
+      '不是原局录像',
       '密码、令牌、个人数据或未修复漏洞的完整利用步骤',
     ],
   },
@@ -449,6 +451,7 @@ for (const marker of [
   '鲑鱼跑地图、潮位、路线或特殊事件策略',
   'Salmon-special-event-assessment-v12.0.0.md',
   '危险度 / EVP 层级',
+  '打工场景代码（可选，不是录像回放）',
 ]) {
   if (!salmonEvidenceRoute.includes(marker)) {
     failures.push(`当前配置: 鲑鱼跑证据路由缺少 ${marker}`);
@@ -462,7 +465,9 @@ for (const marker of [
   '查看验证边界',
   '提交实机证据',
   '查看评价协议',
-  '提交场景证据',
+  '提交场景／路线证据',
+  '游戏内打工场景代码',
+  '不是原局录像',
   '查看四武器职责线索',
   '开工前确认',
   '复制实验摘要',
