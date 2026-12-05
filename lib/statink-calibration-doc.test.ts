@@ -6,6 +6,8 @@ const plan = readFileSync(
   'docs/verification/Statink-salmon-calibration-plan.md',
   'utf8',
 );
+const faq = readFileSync('docs/FAQ.md', 'utf8');
+const privacy = readFileSync('docs/PRIVACY.md', 'utf8');
 
 void test('stat.ink calibration plan remains review-gated and offline', () => {
   assert.match(plan, /尚未获准导入，也不参与当前页面计算/);
@@ -33,4 +35,16 @@ void test('stat.ink calibration plan minimizes personal data and discloses bias'
   assert.match(plan, /可用于回溯单次作业的标识/);
   assert.match(plan, /排除私密作业与存在断线玩家的作业/);
   assert.match(plan, /不能用自愿投稿样本代表全部玩家/);
+});
+
+void test('public privacy copy keeps stat.ink and account access disabled', () => {
+  for (const document of [faq, privacy]) {
+    assert.ok(document.includes('stat.ink'));
+    assert.ok(document.includes('Nintendo 账号'));
+    assert.ok(document.includes('令牌'));
+    assert.ok(document.includes('UUID'));
+    assert.match(document, /不导入个人(?:战绩|打工记录)/);
+    assert.match(document, /离线(?:环境中)?人工/);
+    assert.match(document, /不(?:会让|得在未更新本说明前增加)浏览器直连/);
+  }
 });
