@@ -460,6 +460,7 @@ void test('laboratory mode switch waits for local state restoration', () => {
   );
   assert.match(stylesheet, /\.analyzer-workspace\[inert\]\s*\{/);
   assert.match(page, /已恢复此浏览器上次保存的通用规划条件/);
+  assert.match(page, /restoredPlanner && savedLabMode === 'planner'/);
 });
 
 void test('native controls and images preserve baseline markup contracts', () => {

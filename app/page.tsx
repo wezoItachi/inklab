@@ -607,6 +607,9 @@ export default function Home() {
       } else if (invalidShare) {
         setRestoreNotice('invalid');
         noticeTimer = window.setTimeout(() => setRestoreNotice(null), 5000);
+      } else if (restoredPlanner && savedLabMode === 'planner') {
+        setRestoreNotice('local');
+        noticeTimer = window.setTimeout(() => setRestoreNotice(null), 5000);
       } else if (restored.source !== 'default') {
         setRestoreNotice(restored.source);
         noticeTimer = window.setTimeout(() => setRestoreNotice(null), 5000);
