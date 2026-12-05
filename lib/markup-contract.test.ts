@@ -279,6 +279,24 @@ void test('nested Salmon anchors keep their section and restore their target', (
   assert.match(salmonSource, /anchoredEventId === event\.id/);
 });
 
+void test('enabling Salmon pressure strategies also upgrades reproducible sharing', () => {
+  const salmonSource = readFileSync('components/salmon-run-lab.tsx', 'utf8');
+  const shareQuerySource = readFileSync('lib/salmon-share-query.ts', 'utf8');
+  const pressureProtocol = readFileSync(
+    'docs/verification/Salmon-pressure-v12.0.0.md',
+    'utf8',
+  );
+  const disabledStrategyButtons = [
+    ...salmonSource.matchAll(
+      /disabled\s+className=\{pressureStrategy === '(?:synchronized|staggered)'/g,
+    ),
+  ].length;
+  if (disabledStrategyButtons < 2) assert.match(shareQuerySource, /srs/);
+  else assert.equal(disabledStrategyButtons, 2);
+  assert.match(pressureProtocol, /可复现实验链接编码所选压力手法/);
+  assert.match(pressureProtocol, /既有链接按明确的默认手法兼容/);
+});
+
 void test('motion practice leaves modified shortcuts to the browser', () => {
   const source = readFileSync('components/motion-lab.tsx', 'utf8');
   assert.match(source, /e\.defaultPrevented/);
