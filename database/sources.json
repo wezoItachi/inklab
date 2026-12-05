@@ -1,6 +1,15 @@
 {
   "sources": [
     {
+      "id": "nintendo-splatoon-update-history",
+      "kind": "official-version-index",
+      "label": "Nintendo Splatoon 3 更新履历",
+      "url": "https://en-americas-support.nintendo.com/app/answers/detail/a_id/59461/",
+      "checkedAt": "2026-12-06",
+      "authorization": "public-reference",
+      "scope": "每日只读监测最新兼容客户端版本；不从公告页面自动导入参数或改写站内数据"
+    },
+    {
       "id": "nintendo-12.0.1-notes",
       "kind": "official-release-notes",
       "label": "Nintendo Ver. 12.0.1 更新公告",
@@ -63,6 +72,7 @@
       "sourceCommit": "b669d55e0eef1f1a7f18cb7468c636ed7746c189",
       "scope": "Ver. 12.0.0 weapon and Salmonid identities, localized names, categories, kit relationships, selected explicit battle parameter fields, source-backed partial parameters for all 63 regular Salmon Run weapon chassis plus eight Grizzco weapons, scoped ink-recovery/ink-lock evidence, and 207 selected battle weapon images used by the Web interface",
       "upstreamPaths": [
+        "versions.json",
         "data/mush/1200/WeaponInfoMain.json",
         "data/mush/1200/CoopEnemyInfo.json",
         "data/language/CNzh.json",

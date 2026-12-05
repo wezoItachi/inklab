@@ -1,11 +1,35 @@
 import assert from 'node:assert/strict';
 import test from 'node:test';
+import sourcesDocument from '../database/sources.json' with { type: 'json' };
 import {
   auditLiveGameVersions,
+  LEANNY_VERSIONS_URL,
+  NINTENDO_UPDATE_HISTORY_URL,
   parseLatestLeannySnapshot,
   parseLatestNintendoVersion,
   toLeannyVersionCode,
 } from './game-version-monitor.ts';
+
+void test('live version endpoints stay registered in the public source index', () => {
+  const nintendoSource = sourcesDocument.sources.find(
+    (source) => source.id === 'nintendo-splatoon-update-history',
+  );
+  const leannySource = sourcesDocument.sources.find(
+    (source) => source.id === 'leanny-splat3',
+  );
+  assert.equal(nintendoSource?.url, NINTENDO_UPDATE_HISTORY_URL);
+  assert.ok(leannySource);
+  const leannyUrl = leannySource.url;
+  const upstreamPaths =
+    'upstreamPaths' in leannySource ? leannySource.upstreamPaths : undefined;
+  assert.ok(typeof leannyUrl === 'string');
+  assert.ok(Array.isArray(upstreamPaths));
+  assert.ok(upstreamPaths.includes('versions.json'));
+  assert.equal(
+    LEANNY_VERSIONS_URL,
+    `${leannyUrl.replace('github.com', 'raw.githubusercontent.com')}/main/versions.json`,
+  );
+});
 
 void test('Nintendo version monitor reads only the latest update heading', () => {
   const document = `

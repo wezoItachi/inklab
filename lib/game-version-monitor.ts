@@ -5,6 +5,11 @@ export type LiveVersionAudit = {
   latestLeannySnapshot: string;
 };
 
+export const NINTENDO_UPDATE_HISTORY_URL =
+  'https://en-americas-support.nintendo.com/app/answers/detail/a_id/59461/';
+export const LEANNY_VERSIONS_URL =
+  'https://raw.githubusercontent.com/Leanny/splat3/main/versions.json';
+
 const VERSION_PATTERN = /^\d+\.\d+\.\d+$/;
 const LEANNY_VERSION_PATTERN = /^\d{3,4}$/;
 

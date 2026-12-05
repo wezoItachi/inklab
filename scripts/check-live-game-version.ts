@@ -4,14 +4,11 @@ import {
 } from '../lib/data-release.ts';
 import {
   auditLiveGameVersions,
+  LEANNY_VERSIONS_URL,
+  NINTENDO_UPDATE_HISTORY_URL,
   parseLatestLeannySnapshot,
   parseLatestNintendoVersion,
 } from '../lib/game-version-monitor.ts';
-
-const NINTENDO_UPDATE_URL =
-  'https://en-americas-support.nintendo.com/app/answers/detail/a_id/59461/';
-const LEANNY_VERSIONS_URL =
-  'https://raw.githubusercontent.com/Leanny/splat3/main/versions.json';
 const MAX_RESPONSE_BYTES = 2 * 1024 * 1024;
 
 async function readBoundedText(response: Response, label: string) {
@@ -66,7 +63,7 @@ async function fetchText(url: string, label: string) {
 
 try {
   const [nintendoDocument, leannyDocument] = await Promise.all([
-    fetchText(NINTENDO_UPDATE_URL, 'Nintendo update page'),
+    fetchText(NINTENDO_UPDATE_HISTORY_URL, 'Nintendo update page'),
     fetchText(LEANNY_VERSIONS_URL, 'Leanny versions index'),
   ]);
   const latestNintendoVersion = parseLatestNintendoVersion(nintendoDocument);
