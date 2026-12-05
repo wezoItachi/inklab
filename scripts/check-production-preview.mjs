@@ -261,7 +261,7 @@ try {
     '不代表整把武器研究完成度',
     '报告数据问题',
     'template=data-report.yml',
-    'dataset_version=Ver.%2012.0.0',
+    `dataset_version=Ver.%20${databaseManifest.gameVersion}`,
     '提交证据记录',
     'template=evidence-report.yml',
     'evidence_type=',
@@ -274,6 +274,17 @@ try {
   ]) {
     if (!pageBody.includes(marker)) {
       throw new Error(`首页缺少服务端渲染标记：${marker}`);
+    }
+  }
+  const visiblePageText = pageBody
+    .replace(/<!--[\s\S]*?-->/g, '')
+    .replace(/<[^>]+>/g, '');
+  for (const marker of [
+    `GAME CLIENT / VER.${databaseManifest.compatibleClientVersion}`,
+    `DATASET / VER.${databaseManifest.gameVersion}`,
+  ]) {
+    if (!visiblePageText.includes(marker)) {
+      throw new Error(`首页可见状态缺少当前版本：${marker}`);
     }
   }
   const headingLevels = [...pageBody.matchAll(/<h([1-6])\b/gi)].map((match) =>
