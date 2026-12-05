@@ -108,6 +108,6 @@ export function buildSalmonExperimentSummary({
     `事件简报：${eventBriefing.headline}；${eventBriefing.detail}`,
     ...eventLines,
     '',
-    '边界：八张卡只覆盖八种黑夜特殊事件，不含 EX WAVE 或白天普通 WAVE。当前只比较 INKLAB 武器标签与已核对动作窗口；持续回墨、墨锁、地图、潮位、点位、玩家熟练度、自由匹配／固定队语境与未核验机制未计入，不代表通关保证或社区共识。',
+    '边界：八张卡只覆盖八种黑夜特殊事件，不含 EX WAVE 或白天普通 WAVE。当前只比较 INKLAB 武器标签与已核对动作窗口；持续回墨、墨锁、地图、潮位、点位、逐武器操作门槛、玩家熟练度、自由匹配／固定队语境与未核验机制未计入，不代表通关保证或社区共识。',
   ].join('\n');
 }

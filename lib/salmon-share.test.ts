@@ -96,7 +96,7 @@ void test('Salmon experiment summary preserves reproducible inputs and boundarie
   );
   assert.match(
     summary,
-    /持续回墨、墨锁、地图、潮位、点位、玩家熟练度、自由匹配／固定队语境/,
+    /持续回墨、墨锁、地图、潮位、点位、逐武器操作门槛、玩家熟练度、自由匹配／固定队语境/,
   );
   assert.match(
     summary,

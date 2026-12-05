@@ -977,7 +977,7 @@ export function SalmonRunLab() {
           <div>
             <h2>特殊事件适配度</h2>
             <p>
-              根据当前四把武器的职能标签给出难度倾向；地图、潮位、点位和玩家熟练度尚未计入。
+              根据当前四把武器的职能标签给出难度倾向；地图、潮位、点位、操作门槛和玩家熟练度尚未计入。
             </p>
           </div>
         </div>
@@ -1030,6 +1030,10 @@ export function SalmonRunLab() {
           <p className="pending">
             <small>玩家层</small>
             <strong>熟练度待校准</strong>
+          </p>
+          <p className="pending">
+            <small>执行层</small>
+            <strong>连点／蓄力等门槛未量化</strong>
           </p>
           <p className="pending">
             <small>组队语境</small>
@@ -1115,6 +1119,7 @@ export function SalmonRunLab() {
           这是 INKLAB
           的可解释武器标签初评，不是社区共识或通关保证；四档只用于本站同一标签模型内比较，不映射胜率或其他工具分数。卡片会把武器线索与尚未计入的场景因素分开。狂潮会继续以下方独立
           DPS 压力实验为准；其余事件将在地图与经许可的社区样本接入后分层校准。
+          连点、蓄力、瞄准与走位等操作门槛尚未量化，标签层潜力不等于普通玩家可稳定兑现的表现。
           EX WAVE 与白天普通 WAVE
           不属于这八种黑夜特殊事件，当前没有被这些卡片评价。
         </p>
