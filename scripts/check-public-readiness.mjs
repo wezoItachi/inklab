@@ -417,6 +417,8 @@ const issueTemplateRequirements = [
       'id: evidence_type',
       'id: target',
       'id: conditions',
+      'id: salmon_scenario_code',
+      'label: 游戏内打工场景代码（仅鲑鱼跑，可选）',
       'label: 操作与计时方法',
       'label: 原始录像、截图或逐帧记录',
       'label: 重复次数与逐次结果',

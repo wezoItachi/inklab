@@ -63,6 +63,12 @@ body:
       description: 说明对战或鲑鱼跑模式、地图／训练场目标、潮位、危险度或 EVP 层级、自由匹配／固定队及是否语音沟通、装备 AP、墨水状态和其他会影响结果的条件；如有游戏内打工场景代码也可附上，但它用于重现作业条件，不是原局录像，跨游戏版本可能失效。不适用的项目写“不适用”。
     validations:
       required: true
+  - type: input
+    id: salmon_scenario_code
+    attributes:
+      label: 游戏内打工场景代码（仅鲑鱼跑，可选）
+      description: 如该证据来自可重现的打工作业，可填写游戏内场景代码；它不是原局录像，不能替代原始记录、操作步骤或重复次数，并可能在游戏更新后失效。其他模式留空。
+      placeholder: 例如 XXXX-XXXX-XXXX-XXXX
   - type: textarea
     attributes:
       label: 操作与计时方法
