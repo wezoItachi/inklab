@@ -1673,6 +1673,23 @@ button {
   color: var(--acid);
   border-color: var(--ink);
 }
+.lab-restore-notice {
+  display: block;
+  max-width: 1260px;
+  margin: 0 auto 12px;
+  border-left: 3px solid var(--purple);
+  background: #f1edff;
+  padding: 9px 12px;
+  color: #493b79;
+  font-size: 9px;
+  font-weight: 700;
+  line-height: 1.5;
+}
+.lab-restore-notice.error {
+  border-left-color: #9d3f38;
+  background: #fff0ee;
+  color: #7f302a;
+}
 .lab-switch[disabled] button {
   cursor: wait;
   opacity: 0.62;

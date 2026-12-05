@@ -999,6 +999,25 @@ export default function Home() {
     library: { code: 'ARCHIVE-04', label: '玩家样本档案', zone: 'city' },
     motion: { code: 'RIG-05', label: '操作校准区', zone: 'field' },
   }[page];
+  const restoreStatusText =
+    restoreNotice === 'url'
+      ? (importedBuildWarning?.announcement ??
+        '已从分享链接导入武器、完整槽位状态与当前分析能力。')
+      : restoreNotice === 'planner-url'
+        ? activeImportedPlannerShare &&
+          activeImportedPlannerShare.dataVersion !== DATA_VERSION
+          ? `已从 Ver. ${activeImportedPlannerShare.dataVersion} 规划链接导入条件；当前正按 Ver. ${DATA_VERSION} 重新计算。`
+          : '已从分享链接导入比较武器、排序目标与检查部位。'
+        : restoreNotice === 'local'
+          ? labMode === 'planner'
+            ? '已恢复此浏览器上次保存的通用规划条件。'
+            : (importedBuildWarning?.announcement ??
+              '已恢复此浏览器上次保存的配装与分析能力。')
+          : restoreNotice === 'invalid'
+            ? '分享链接无效，已使用安全回退配装；原地址保持不变。'
+            : restoreNotice === 'planner-invalid'
+              ? '通用规划链接无效或与单套配装链接冲突，已使用安全回退规划；原地址保持不变。'
+              : '';
   const operationAnnouncement =
     exportStatus === 'saved'
       ? '配装图片已保存。'
@@ -1018,31 +1037,15 @@ export default function Home() {
                     ? '正在复制配装摘要。'
                     : summaryCopyStatus === 'error'
                       ? '配装摘要复制失败，可以重试。'
-                      : restoreNotice === 'url'
-                        ? (importedBuildWarning?.announcement ??
-                          '已从分享链接导入武器、完整槽位状态与当前分析能力。')
-                        : restoreNotice === 'planner-url'
-                          ? activeImportedPlannerShare &&
-                            activeImportedPlannerShare.dataVersion !==
-                              DATA_VERSION
-                            ? `已从 Ver. ${activeImportedPlannerShare?.dataVersion} 规划链接导入条件；当前正按 Ver. ${DATA_VERSION} 重新计算。`
-                            : '已从分享链接导入比较武器、排序目标与检查部位。'
-                          : restoreNotice === 'local'
-                            ? labMode === 'planner'
-                              ? '已恢复此浏览器上次保存的通用规划条件。'
-                              : (importedBuildWarning?.announcement ??
-                                '已恢复此浏览器上次保存的配装与分析能力。')
-                            : restoreNotice === 'invalid'
-                              ? '分享链接无效，已使用安全回退配装；原地址保持不变。'
-                              : restoreNotice === 'planner-invalid'
-                                ? '通用规划链接无效或与单套配装链接冲突，已使用安全回退规划；原地址保持不变。'
-                                : clearNotice === 'cleared'
-                                  ? '配装已清空，五秒内可以撤销。'
-                                  : clearNotice === 'restored'
-                                    ? '已撤销清空并恢复原配装。'
-                                    : storageStatus === 'unavailable'
-                                      ? '部分本地保存不可用，请查看当前配装或通用规划中的具体提示。'
-                                      : '';
+                      : restoreStatusText
+                        ? restoreStatusText
+                        : clearNotice === 'cleared'
+                          ? '配装已清空，五秒内可以撤销。'
+                          : clearNotice === 'restored'
+                            ? '已撤销清空并恢复原配装。'
+                            : storageStatus === 'unavailable'
+                              ? '部分本地保存不可用，请查看当前配装或通用规划中的具体提示。'
+                              : '';
   return (
     <main className={`lab-surface zone-${pageMeta.zone}`}>
       <a
@@ -1243,6 +1246,13 @@ export default function Home() {
                 <Layers size={15} /> 通用装备规划
               </button>
             </fieldset>
+            {restoreStatusText ? (
+              <output
+                className={`lab-restore-notice${restoreNotice?.includes('invalid') ? ' error' : ''}`}
+              >
+                {restoreStatusText}
+              </output>
+            ) : null}
             {labMode === 'planner' ? (
               <Suspense
                 fallback={

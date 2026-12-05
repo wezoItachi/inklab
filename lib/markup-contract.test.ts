@@ -334,6 +334,8 @@ void test('global persistence warning stays accurate for partial failures', () =
   assert.match(page, /部分本地保存不可用/);
   assert.match(page, /已从分享链接导入比较武器、排序目标与检查部位/);
   assert.match(page, /通用规划链接无效或与单套配装链接冲突/);
+  assert.match(page, /className={`lab-restore-notice/);
+  assert.match(page, /restoreNotice\?\.includes\('invalid'\)/);
   assert.match(page, /setSyncPlannerShareUrl\(true\)/);
   assert.match(page, /buildUniversalPlannerShareUrl\(window\.location\.href/);
   assert.match(page, /setImportedPlannerShare\(undefined\)/);
