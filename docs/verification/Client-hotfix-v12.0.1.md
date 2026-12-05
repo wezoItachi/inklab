@@ -1,6 +1,6 @@
 # Ver. 12.0.1 客户端热修复核对
 
-最近核对：2026-12-05（首次记录：2026-11-29）
+最近核对：2026-12-06（首次记录：2026-11-29）
 
 ## 结论
 
@@ -12,7 +12,7 @@
 
 Nintendo 的 [Ver. 12.0.1 更新公告](https://support.nintendo.com/jp/switch/software_support/av5ja/1201.html)只记载蛮颓比赛（挑战）的匹配可能无法完成问题，并说明 Ver. 12.0.1 可与 Ver. 12.0.0 共用对战回放。公告没有列出武器、装备能力或鲑鱼跑平衡调整。
 
-2026-12-05 再次检查 [`Leanny/splat3` 的版本索引](https://github.com/Leanny/splat3/blob/main/versions.json)，最新参数目录仍为 `1200`，没有可供导入的 `1201` 参数快照；Nintendo 的[当前更新入口](https://en-americas-support.nintendo.com/app/answers/detail/a_id/59461/)仍把 Ver. 12.0.1 列为 2026-11-26 发布的最新版，并只记载同一项匹配修复。
+2026-12-06 再次检查 [`Leanny/splat3` 的版本索引](https://github.com/Leanny/splat3/blob/main/versions.json)（当次文件 blob `ff8dc9328bb9d144585e3126833f7bc90fe72c09`），最新参数目录仍为 `1200`，没有可供导入的 `1201` 参数快照。同日检查 Nintendo 的[当前更新入口](https://en-americas-support.nintendo.com/app/answers/detail/a_id/59461/)与[日文官方公告](https://support.nintendo.com/jp/switch/software_support/av5ja/1201.html)，两处仍把 Ver. 12.0.1 列为最新版，并只记载同一项匹配修复。
 
 ## 边界
 
