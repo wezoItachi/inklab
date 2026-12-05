@@ -270,7 +270,10 @@ void test('nested Salmon anchors keep their section and restore their target', (
   );
   assert.match(salmonSource, /anchorId\?\.startsWith\('salmon-event-'\)/);
   assert.match(salmonSource, /document\.getElementById\(anchorId\)/);
-  assert.match(salmonSource, /target\?\.scrollIntoView\(\{ block: 'start' \}\)/);
+  assert.match(
+    salmonSource,
+    /target\?\.scrollIntoView\(\{ block: 'start' \}\)/,
+  );
   assert.match(salmonSource, /target\?\.focus\(\{ preventScroll: true \}\)/);
   assert.match(salmonSource, /window\.addEventListener\('hashchange'/);
   assert.match(salmonSource, /anchoredEventId === event\.id/);
