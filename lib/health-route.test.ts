@@ -1,4 +1,5 @@
 import assert from 'node:assert/strict';
+import { readFileSync } from 'node:fs';
 import test from 'node:test';
 import { GET } from '../app/api/health/route.ts';
 
@@ -18,4 +19,11 @@ void test('health route exposes only stable public service metadata', async () =
       updatedAt: '2026-11-22',
     },
   });
+
+  const previewCheck = readFileSync(
+    'scripts/check-production-preview.mjs',
+    'utf8',
+  );
+  assert.match(previewCheck, /READ_ONLY_PROBE_TIMEOUT_MS = 10_000/);
+  assert.match(previewCheck, /\$\{apiPath\} 只读边界请求失败/);
 });

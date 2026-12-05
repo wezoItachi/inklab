@@ -74,7 +74,10 @@ const expectedHeaders = {
   'x-permitted-cross-domain-policies': 'none',
 };
 const forbiddenFontHosts = ['fonts.googleapis.com', 'fonts.gstatic.com'];
-const READ_ONLY_PROBE_TIMEOUT_MS = 3000;
+// The full release gate performs CPU-heavy coverage and bundling immediately
+// before this preview. Keep mutation probes bounded, but leave enough room for
+// a cold Windows worker to return the framework-generated 405 response.
+const READ_ONLY_PROBE_TIMEOUT_MS = 10_000;
 
 async function assertPortReleased(retries = 20) {
   for (let attempt = 0; attempt < retries; attempt += 1) {
@@ -495,12 +498,20 @@ try {
   }
 
   for (const apiPath of ['/api/health', '/api/salmon-schedule']) {
-    const mutationAttempt = await fetch(`${origin}${apiPath}`, {
-      method: 'POST',
-      headers: { 'Content-Type': 'application/json' },
-      body: '{}',
-      signal: AbortSignal.timeout(READ_ONLY_PROBE_TIMEOUT_MS),
-    });
+    let mutationAttempt;
+    try {
+      mutationAttempt = await fetch(`${origin}${apiPath}`, {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: '{}',
+        signal: AbortSignal.timeout(READ_ONLY_PROBE_TIMEOUT_MS),
+      });
+    } catch (error) {
+      throw new Error(
+        `${apiPath} 只读边界请求失败：${error instanceof Error ? error.message : String(error)}`,
+        { cause: error },
+      );
+    }
     assertSecurityHeaders(mutationAttempt, `${apiPath} 只读边界`);
     assertNoApplicationCookies(mutationAttempt, `${apiPath} 只读边界`);
     if (mutationAttempt.status !== 405) {
