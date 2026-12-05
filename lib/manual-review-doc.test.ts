@@ -126,7 +126,7 @@ void test('manual review queue stays aligned with generated verification counts'
   assert.match(wakeUpChecklist, /复制配装摘要/);
   assert.match(wakeUpChecklist, /复制规划链接/);
   assert.match(wakeUpChecklist, /六区分析快照/);
-  assert.match(wakeUpChecklist, /543 项全量测试/);
+  assert.match(wakeUpChecklist, /544 项全量测试/);
   assert.match(wakeUpChecklist, /联网依赖审计没有发现已知漏洞/);
   assert.match(wakeUpChecklist, /7 个已经被主分支替代的 Dependabot PR/);
   assert.match(wakeUpChecklist, /没有替你关闭/);
@@ -382,6 +382,16 @@ void test('development handoff stays aligned with the active release', async () 
   assert.match(document, /Omitted-field-semantics-audit-v12[.]0[.]0[.]md/);
   assert.match(document, /打工剧本分享代码可作为独立可选复现语境/);
   assert.match(document, /不是原局录像/);
+});
+
+void test('roadmap records the reproducible shared gear workflow', async () => {
+  const roadmap = await readFile(
+    new URL('../docs/ROADMAP.md', import.meta.url),
+    'utf8',
+  );
+  assert.match(roadmap, /可独立复制的版本化规划链接/);
+  assert.match(roadmap, /旧版本重算警示、编辑后地址同步/);
+  assert.match(roadmap, /不含库存、品牌和真实碎片数量/);
 });
 
 void test('omitted-field audit preserves the evidence boundary', async () => {
