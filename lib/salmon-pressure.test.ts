@@ -258,6 +258,7 @@ void test('Salmon event evidence links separate scene strategy from pressure evi
   );
   assert.match(salmonEventEvidenceConditions, /危险度 \/ EVP 层级：/);
   assert.match(salmonEventEvidenceConditions, /参考轮换：/);
+  assert.match(salmonEventEvidenceConditions, /编成：/);
   assert.doesNotMatch(salmonEventEvidenceConditions, /剧本分享代码/);
   assert.match(
     salmonEventEvidenceConditions,
@@ -276,16 +277,17 @@ void test('Salmon event evidence links separate scene strategy from pressure evi
         startTime: '2026-12-04T16:00:00Z',
         endTime: '2026-12-06T08:00:00Z',
       },
+      compositionMatchesRotation: true,
     }),
   );
   assert.equal(
     eventSubmission.searchParams.get('target'),
-    '鲑鱼跑黑夜特殊事件 / 泥鲑鱼喷发 / 地图 / 潮位 / 点位 / 路线',
+    '鲑鱼跑 / 泥鲑鱼喷发 / 场景与路线',
   );
   assert.match(
     eventSubmission.searchParams.get('conditions') ?? '',
     new RegExp(
-      `^评价规则：${SALMON_ASSESSMENT_MODEL_VERSION.replaceAll('.', '\\.')}\\n特殊事件：泥鲑鱼喷发\\n地图：鲑坝\\n参考轮换：2026-12-04T16:00:00Z — 2026-12-06T08:00:00Z\\n潮位：`,
+      `^评价规则：${SALMON_ASSESSMENT_MODEL_VERSION.replaceAll('.', '\\.')}\\n特殊事件：泥鲑鱼喷发\\n地图：鲑坝\\n参考轮换：2026-12-04T16:00:00Z — 2026-12-06T08:00:00Z\\n编成：采用该期四武器\\n潮位：`,
     ),
   );
   assert.match(
@@ -308,7 +310,7 @@ void test('Salmon event evidence links separate scene strategy from pressure evi
   );
   assert.match(
     sanitizedSubmission.searchParams.get('conditions') ?? '',
-    /地图：麦年海洋发电所\n参考轮换：未绑定实时班表\n[\s\S]*当前四武器：武器一 \/ 武器二 \/ 武器三/,
+    /地图：麦年海洋发电所\n参考轮换：未绑定实时班表\n编成：未绑定实时班表\n[\s\S]*当前四武器：武器一 \/ 武器二 \/ 武器三/,
   );
   assert.equal(
     getSalmonEventEvidenceSubmissionUrl('   '),
@@ -318,7 +320,11 @@ void test('Salmon event evidence links separate scene strategy from pressure evi
 
 void test('all eight assessed events produce bounded prefilled evidence links', () => {
   const selected = salmonWeapons
-    .toSorted((left, right) => right.name.length - left.name.length)
+    .toSorted(
+      (left, right) =>
+        encodeURIComponent(right.name).length -
+        encodeURIComponent(left.name).length,
+    )
     .slice(0, 4);
   assert.equal(selected.length, 4);
   const selectedNames = selected.map(({ name }) => name);
@@ -327,12 +333,13 @@ void test('all eight assessed events produce bounded prefilled evidence links', 
   for (const event of events) {
     const submission = new URL(
       getSalmonEventEvidenceSubmissionUrl(event.name, {
-        stage: '测试地图',
+        stage: '生筋子系统交流道遗址',
         weapons: selectedNames,
         rotationWindow: {
           startTime: '2026-12-04T16:00:00Z',
           endTime: '2026-12-06T08:00:00Z',
         },
+        compositionMatchesRotation: false,
       }),
     );
     assert.equal(
@@ -341,7 +348,7 @@ void test('all eight assessed events produce bounded prefilled evidence links', 
     );
     assert.equal(
       submission.searchParams.get('target'),
-      `鲑鱼跑黑夜特殊事件 / ${event.name} / 地图 / 潮位 / 点位 / 路线`,
+      `鲑鱼跑 / ${event.name} / 场景与路线`,
     );
     assert.equal(
       submission.searchParams.get('assessment_model_version'),
@@ -355,7 +362,7 @@ void test('all eight assessed events produce bounded prefilled evidence links', 
     assert.match(
       conditions,
       new RegExp(
-        `^评价规则：${SALMON_ASSESSMENT_MODEL_VERSION.replaceAll('.', '\\.')}\\n特殊事件：${event.name}\\n地图：测试地图`,
+        `^评价规则：${SALMON_ASSESSMENT_MODEL_VERSION.replaceAll('.', '\\.')}\\n特殊事件：${event.name}\\n地图：生筋子系统交流道遗址`,
       ),
     );
     assert.match(conditions, /危险度 \/ EVP 层级：/);
@@ -363,6 +370,7 @@ void test('all eight assessed events produce bounded prefilled evidence links', 
       conditions,
       /参考轮换：2026-12-04T16:00:00Z — 2026-12-06T08:00:00Z/,
     );
+    assert.match(conditions, /编成：手动四武器，与该期不同/);
     assert.match(conditions, /组队语境（自由匹配 \/ 固定队 \/ 是否语音）：/);
     assert.match(conditions, /站位、路线或分工：$/);
     for (const weaponName of selectedNames)

@@ -1109,6 +1109,7 @@ export function SalmonRunLab() {
                           endTime: rotation.endTime,
                         }
                       : null,
+                    compositionMatchesRotation: rotationCompositionMatches,
                   })}
                   target="_blank"
                   rel="noreferrer"

@@ -246,6 +246,10 @@ void test('Salmon special-event UI keeps evidence and profile-source boundaries 
     /getSalmonEventEvidenceSubmissionUrl\(event\.name,\s*\{/,
   );
   assert.match(source, /rotationWindow:\s*rotation/);
+  assert.match(
+    source,
+    /compositionMatchesRotation:\s*rotationCompositionMatches/,
+  );
   assert.match(source, /weapons:\s*selected\.map/);
   assert.match(source, /href=\{`#salmon-event-\$\{item\.eventId\}`\}/);
   assert.match(source, /id=\{`salmon-event-\$\{event\.id\}`\}/);

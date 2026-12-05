@@ -105,6 +105,7 @@ void test('public FAQ preserves the Salmon route-layer boundary', async () => {
   assert.match(document, /路线层同样尚未接入/);
   assert.match(document, /不计算寻找金鲑鱼开阀顺序、狂潮站位或烤架鱼引导路线/);
   assert.match(document, /轮换起止时间和四武器/);
+  assert.match(document, /绑定班表但手动武器与该期不同/);
   assert.match(document, /未绑定实时班表/);
   assert.match(document, /游戏内打工剧本分享代码/);
   assert.match(document, /分享代码[^。]*不是原局录像/);
@@ -201,7 +202,7 @@ void test('manual review queue stays aligned with generated verification counts'
   assert.match(document, /排除 EX WAVE 与白天普通 WAVE/);
   assert.match(document, /自由匹配／固定队与是否语音/);
   assert.match(document, /轮换起止时间与四把武器/);
-  assert.match(document, /手动编成会标记为未绑定实时班表/);
+  assert.match(document, /绑定班表但手动武器与该期不同或未绑定实时班表/);
   assert.match(document, /六组社区内容样本/);
   assert.match(document, /第五组两段公开视频/);
 });
