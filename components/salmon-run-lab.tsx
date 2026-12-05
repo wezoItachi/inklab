@@ -241,6 +241,7 @@ export function SalmonRunLab() {
     setScheduleRotations(options);
     rotationRef.current = active;
     setRotation(active);
+    setSummaryCopyState('idle');
     setStatus(mode);
     setScheduleFetchedAt(envelope.fetchedAt);
     const matches = active.weapons.map((item) => matchSalmonWeapon(item.name));
@@ -403,6 +404,7 @@ export function SalmonRunLab() {
     if (!next) return;
     rotationRef.current = next;
     setRotation(next);
+    setSummaryCopyState('idle');
   };
   const applyPressurePreset = (weaponIds: readonly string[]) => {
     manuallyEdited.current = true;

@@ -180,6 +180,18 @@ void test('Salmon schedule restores usable cache before live refresh', () => {
   assert.match(source, /不会自动覆盖手动编成/);
 });
 
+void test('Salmon summary copy status follows the selected rotation', () => {
+  const source = readFileSync('components/salmon-run-lab.tsx', 'utf8');
+  const acceptSchedule = source.match(
+    /const acceptSchedule = \([\s\S]*?\n  };\n  const getScheduleStorage/,
+  )?.[0];
+  const selectRotation = source.match(
+    /const selectScheduleRotation = \([\s\S]*?\n  };\n  const applyPressurePreset/,
+  )?.[0];
+  assert.match(acceptSchedule ?? '', /setSummaryCopyState\('idle'\)/);
+  assert.match(selectRotation ?? '', /setSummaryCopyState\('idle'\)/);
+});
+
 void test('Salmon special-event UI keeps evidence and profile-source boundaries visible', () => {
   const source = readFileSync('components/salmon-run-lab.tsx', 'utf8');
   assert.match(source, /逐武器草案/);
