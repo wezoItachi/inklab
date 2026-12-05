@@ -30,7 +30,7 @@ void test('composition assessment replaces role letters with a player-facing ver
   assert.doesNotMatch(result.recommendation, /冲分|胜率|保证/);
   assert.equal(result.profileBasis, '逐武器标签 4/4');
   assert.equal(result.confidence, 'medium');
-  assert.equal(result.boundary, '未计入地图、潮位与玩家熟练度');
+  assert.equal(result.boundary, '未计入地图、潮位、玩家熟练度与组队语境');
 });
 
 void test('composition assessment lowers the verdict when key coverage is missing', () => {
@@ -293,7 +293,7 @@ void test('event briefing turns the eight ratings into a bounded quick read', ()
   const lowerBriefing = getSalmonEventBriefing(lowerPressure);
   assert.equal(lowerBriefing.headline, '标签层暂无高压事件');
   assert.equal(lowerBriefing.tone, 'steady');
-  assert.match(lowerBriefing.detail, /地图、潮位与个人熟练度/);
+  assert.match(lowerBriefing.detail, /地图、潮位、个人熟练度与组队语境/);
 });
 
 void test('preflight keeps the three highest-pressure event checks explainable', () => {
@@ -382,7 +382,10 @@ void test('every catalog tag distribution produces a complete bounded assessment
       assert.ok(assessment.recommendation.length > 0);
       assert.doesNotMatch(assessment.recommendation, /冲分|胜率|保证/);
       assert.ok(assessment.summary.length > 0);
-      assert.equal(assessment.boundary, '未计入地图、潮位与玩家熟练度');
+      assert.equal(
+        assessment.boundary,
+        '未计入地图、潮位、玩家熟练度与组队语境',
+      );
 
       const events = assessSalmonEvents(composition);
       assert.equal(events.length, 8);

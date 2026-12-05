@@ -60,7 +60,7 @@ void test('Salmon experiment summary preserves reproducible inputs and boundarie
   );
   assert.match(
     summary,
-    /系统初评：.+同标签模型相对判断 · 未计入地图、潮位与玩家熟练度/,
+    /系统初评：.+同标签模型相对判断 · 未计入地图、潮位、玩家熟练度与组队语境/,
   );
   assert.match(
     summary,
@@ -89,7 +89,10 @@ void test('Salmon experiment summary preserves reproducible inputs and boundarie
     summary,
     /事件简报：.+；.+高压 \d+ · 留意 \d+ · 中等 \d+ · 较低 \d+/,
   );
-  assert.match(summary, /持续回墨、墨锁、地图、潮位、点位、玩家熟练度/);
+  assert.match(
+    summary,
+    /持续回墨、墨锁、地图、潮位、点位、玩家熟练度、自由匹配／固定队语境/,
+  );
   assert.doesNotMatch(summary, /情景代码|胜率|最优/);
 });
 

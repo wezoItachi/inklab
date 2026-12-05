@@ -98,6 +98,6 @@ export function buildSalmonExperimentSummary({
     `事件简报：${eventBriefing.headline}；${eventBriefing.detail}`,
     ...eventLines,
     '',
-    '边界：当前只比较 INKLAB 武器标签与已核对动作窗口；持续回墨、墨锁、地图、潮位、点位、玩家熟练度与未核验机制未计入，不代表通关保证或社区共识。',
+    '边界：当前只比较 INKLAB 武器标签与已核对动作窗口；持续回墨、墨锁、地图、潮位、点位、玩家熟练度、自由匹配／固定队语境与未核验机制未计入，不代表通关保证或社区共识。',
   ].join('\n');
 }

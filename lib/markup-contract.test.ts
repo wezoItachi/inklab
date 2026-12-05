@@ -205,6 +205,8 @@ void test('Salmon special-event UI keeps evidence and profile-source boundaries 
   assert.match(source, /八种特殊事件压力分布/);
   assert.match(source, /本期特殊事件标签简报/);
   assert.match(source, /SALMON_ASSESSMENT_MODEL_VERSION/);
+  assert.match(source, /组队语境/);
+  assert.match(source, /自由匹配／固定队待确认/);
   assert.match(source, /eventBriefing\.headline/);
   assert.match(source, /eventBriefing\.detail/);
   assert.match(source, /任务候选/);

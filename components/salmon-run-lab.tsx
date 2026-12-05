@@ -1031,6 +1031,10 @@ export function SalmonRunLab() {
             <small>玩家层</small>
             <strong>熟练度待校准</strong>
           </p>
+          <p className="pending">
+            <small>组队语境</small>
+            <strong>自由匹配／固定队待确认</strong>
+          </p>
         </div>
         <div className="salmon-event-legend" aria-label="特殊事件评估线索图例">
           <span className="advantage">有利线索</span>

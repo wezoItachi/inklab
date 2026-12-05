@@ -109,7 +109,7 @@ export function getSalmonEventBriefing(
   const priorityDetail =
     priority.length > 0
       ? `优先查看：${priority.map(({ name }) => name).join('、')}。`
-      : '仍需按地图、潮位与个人熟练度复核。';
+      : '仍需按地图、潮位、个人熟练度与组队语境复核。';
   return {
     tone,
     headline,
@@ -289,7 +289,7 @@ function getCompositionEvidence(
 > {
   return {
     ...getEventEvidence(items, 'medium'),
-    boundary: '未计入地图、潮位与玩家熟练度',
+    boundary: '未计入地图、潮位、玩家熟练度与组队语境',
   };
 }
 
