@@ -1,4 +1,5 @@
 import assert from 'node:assert/strict';
+import { readFileSync } from 'node:fs';
 import test from 'node:test';
 import { salmonActionProfileCandidates } from './salmon-action-profile-audit.ts';
 import {
@@ -62,4 +63,18 @@ void test('known action blockers have player-facing explanations', () => {
     '翻滚后伤害未显式给出',
   );
   assert.equal(getSalmonActionProfileBlock('斯普拉滚筒'), null);
+});
+
+void test('every action-profile blocker has a human evidence route', () => {
+  const manualQueue = readFileSync('docs/MANUAL_REVIEW_QUEUE.md', 'utf8');
+  const protocol = readFileSync(
+    'docs/verification/Action-cycle-capture-protocol-v12.0.0.md',
+    'utf8',
+  );
+  for (const { name } of salmonActionProfileKnownBlocks)
+    assert.match(manualQueue, new RegExp(name), name);
+  assert.match(protocol, /L3／H3卷管枪完整三连发/);
+  assert.match(protocol, /开瓶喷泉枪两种手法/);
+  assert.match(protocol, /双枪翻滚后伤害不属于纯周期字段/);
+  assert.match(protocol, /不能由本协议的逐帧周期单独关闭/);
 });
