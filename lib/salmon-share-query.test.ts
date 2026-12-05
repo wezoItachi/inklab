@@ -5,6 +5,8 @@ import {
   hasSalmonShareQuery,
   parseSalmonShareQuery,
 } from './salmon-share-query.ts';
+import { salmonWeapons } from './salmon-run.ts';
+import { salmonTargets } from './salmon-pressure.ts';
 
 const state = {
   dataVersion: '12.0.0',
@@ -41,6 +43,32 @@ void test('Salmon share query preserves repeated weapons for AAAA tests', () => 
   };
   const url = buildSalmonShareUrl('https://inklab.example/', repeated);
   assert.deepEqual(parseSalmonShareQuery(new URL(url).searchParams), repeated);
+});
+
+void test('every Salmon weapon and target remains shareable', () => {
+  for (const weapon of salmonWeapons) {
+    const repeated = {
+      ...state,
+      weaponIds: [weapon.id, weapon.id, weapon.id, weapon.id] as const,
+    };
+    const parsed = parseSalmonShareQuery(
+      new URL(buildSalmonShareUrl('https://inklab.example/', repeated))
+        .searchParams,
+    );
+    assert.deepEqual(parsed, repeated);
+  }
+  for (const target of salmonTargets) {
+    const targetState = {
+      ...state,
+      targetId: target.id,
+      targetHealth: target.health,
+    };
+    const parsed = parseSalmonShareQuery(
+      new URL(buildSalmonShareUrl('https://inklab.example/', targetState))
+        .searchParams,
+    );
+    assert.deepEqual(parsed, targetState);
+  }
 });
 
 void test('Salmon share URL preserves only known special-event anchors', () => {
