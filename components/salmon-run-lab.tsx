@@ -75,6 +75,7 @@ import {
   parseSalmonShareQuery,
 } from '@/lib/salmon-share-query';
 import { getNestedPageAnchorId } from '@/lib/page-navigation';
+import { tryReplaceHistoryUrl } from '@/lib/browser-history';
 
 const salmonWeaponPickerItems: readonly WeaponPickerItem[] = salmonWeapons.map(
   (weapon) => ({
@@ -139,6 +140,7 @@ export function SalmonRunLab() {
   const scheduleRequest = useRef<AbortController | null>(null);
   const summaryCopyOperationId = useRef(0);
   const shareCopyOperationId = useRef(0);
+  const importedShareSignature = useRef<string | null>(null);
   const selected = selectedIds.map(
     (id) => salmonWeapons.find((item) => item.id === id) ?? salmonWeapons[0],
   );
@@ -363,6 +365,7 @@ export function SalmonRunLab() {
     }
     const timer = window.setTimeout(() => {
       manuallyEdited.current = true;
+      importedShareSignature.current = `${shared.weaponIds.join('.')}:${shared.targetId}:${shared.targetHealth}`;
       setShareInputInvalid(false);
       setSharedDataVersion(shared.dataVersion);
       setSelectedIds([...shared.weaponIds]);
@@ -373,6 +376,21 @@ export function SalmonRunLab() {
     }, 0);
     return () => window.clearTimeout(timer);
   }, []);
+  useEffect(() => {
+    if (!importedShareSignature.current) return;
+    const signature = `${selectedIds.join('.')}:${targetId}:${customTargetHealth}`;
+    if (signature === importedShareSignature.current) return;
+    importedShareSignature.current = signature;
+    tryReplaceHistoryUrl(
+      window.history,
+      buildSalmonShareUrl(window.location.href, {
+        dataVersion: DATA_VERSION,
+        weaponIds: selectedIds as [string, string, string, string],
+        targetId,
+        targetHealth: customTargetHealth,
+      }),
+    );
+  }, [customTargetHealth, selectedIds, targetId]);
   useEffect(() => {
     let frame: number | null = null;
     const syncEventAnchor = () => {
