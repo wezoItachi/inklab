@@ -123,7 +123,8 @@ void test('manual review queue stays aligned with generated verification counts'
   assert.match(wakeUpChecklist, /普通 EVP 自由匹配/);
   assert.match(wakeUpChecklist, /46 把仍沿用武器族默认标签/);
   assert.match(wakeUpChecklist, /打工剧本分享代码/);
-  assert.match(wakeUpChecklist, /512 项自动测试/);
+  assert.match(wakeUpChecklist, /500 余项自动测试/);
+  assert.match(wakeUpChecklist, /精确数量以当次质量门禁输出为准/);
   assert.match(
     document,
     /简体中文词干已按固定 Leanny 本地化快照核对为“打工剧本”/,
