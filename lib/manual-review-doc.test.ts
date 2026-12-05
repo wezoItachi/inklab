@@ -352,6 +352,8 @@ void test('development handoff stays aligned with the active release', async () 
   assert.match(document, /pnpm check:release/);
   assert.match(document, /pnpm check:public -- --history/);
   assert.match(document, /Omitted-field-semantics-audit-v12[.]0[.]0[.]md/);
+  assert.match(document, /游戏内打工场景代码可作为独立可选复现语境/);
+  assert.match(document, /不是原局录像/);
 });
 
 void test('omitted-field audit preserves the evidence boundary', async () => {
