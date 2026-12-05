@@ -106,6 +106,13 @@ void test('dependency review headline stays aligned with current build patches',
     new URL('../docs/DEPENDENCY_REVIEW.md', import.meta.url),
     'utf8',
   );
+  const workspaceConfig = await readFile(
+    new URL('../pnpm-workspace.yaml', import.meta.url),
+    'utf8',
+  );
+  assert.match(workspaceConfig, /^minimumReleaseAge:\s*1440\s*$/m);
+  assert.match(document, /显式设置.*minimumReleaseAge: 1440/);
+  assert.match(document, /不依赖不同 pnpm 发行版的默认值/);
   const currentReview = document.split('## 已处理', 1)[0];
   for (const name of [
     '@cloudflare/workers-types',
