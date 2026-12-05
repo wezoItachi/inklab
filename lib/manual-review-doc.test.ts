@@ -126,6 +126,8 @@ void test('manual review queue stays aligned with generated verification counts'
   assert.match(wakeUpChecklist, /六区分析快照/);
   assert.match(wakeUpChecklist, /526 项全量测试/);
   assert.match(wakeUpChecklist, /联网依赖审计没有发现已知漏洞/);
+  assert.match(wakeUpChecklist, /7 个已经被主分支替代的 Dependabot PR/);
+  assert.match(wakeUpChecklist, /没有替你关闭/);
   assert.match(wakeUpChecklist, /普通 EVP 自由匹配/);
   assert.match(wakeUpChecklist, /46 把仍沿用武器族默认标签/);
   assert.match(

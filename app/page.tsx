@@ -1593,7 +1593,7 @@ export default function Home() {
                         ) : null}
                         {summaryCopyStatus === 'error' ? (
                           <p className="share-copy-feedback error">
-                            配装摘要复制失败，请检查剪贴板权限后重试。
+                            配装摘要复制失败，请检查网络或剪贴板权限后重试。
                           </p>
                         ) : null}
                       </div>

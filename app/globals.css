@@ -1904,9 +1904,33 @@ button {
   text-underline-offset: 3px;
 }
 .result-kicker {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
   font: 800 9px monospace;
   color: var(--purple);
   letter-spacing: 0.13em;
+}
+.result-kicker button {
+  display: inline-flex;
+  align-items: center;
+  min-height: 32px;
+  gap: 5px;
+  border: 1px solid currentColor;
+  border-radius: var(--radius-control);
+  background: transparent;
+  padding: 6px 9px;
+  color: var(--purple);
+  font-family: inherit;
+  font-size: 9px;
+  font-weight: 800;
+  letter-spacing: 0;
+}
+.result-kicker button:disabled {
+  cursor: not-allowed;
+  opacity: 0.55;
 }
 .recommend-title {
   display: grid;

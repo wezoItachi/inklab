@@ -1,9 +1,18 @@
 'use client';
 
-import { useMemo, type ReactNode } from 'react';
-import { ArrowRight, Check, Layers, Plus, X } from 'lucide-react';
+import { useEffect, useMemo, useRef, useState, type ReactNode } from 'react';
+import {
+  ArrowRight,
+  Check,
+  ClipboardCopy,
+  Layers,
+  Plus,
+  X,
+} from 'lucide-react';
 import { WeaponPicker } from '@/components/weapon-picker';
 import { abilities } from '@/lib/abilities';
+import { copyTextToClipboard } from '@/lib/clipboard';
+import { DATA_VERSION } from '@/lib/data-release';
 import { getMainWeaponAssetUrl } from '@/lib/weapon-assets';
 import {
   buildUniversalGearPlan,
@@ -12,6 +21,7 @@ import {
   type PlannerGoal,
   type UniversalPlannerViewState,
 } from '@/lib/universal-planner';
+import { buildUniversalPlannerTextSummary } from '@/lib/universal-planner-summary';
 import { getWeapon, weapons, type Weapon } from '@/lib/weapon-catalog';
 import type { WeaponPickerItem } from '@/lib/weapon-picker';
 
@@ -262,6 +272,7 @@ export function UniversalPlanner({
           </output>
           {plan.candidate ? (
             <PlannerResult
+              key={`${goal}:${selectedPartId ?? 'auto'}:${selectedIds.join(',')}`}
               plan={plan}
               candidate={plan.candidate}
               goal={goal}
@@ -345,16 +356,65 @@ function PlannerResult({
   isManualSelection: boolean;
   onOpenWeapon: (weaponId: string) => void;
 }) {
+  const [copyStatus, setCopyStatus] = useState<
+    'idle' | 'copying' | 'copied' | 'error'
+  >('idle');
+  const copyOperationId = useRef(0);
   const commonMain = candidate.commonMainAbilityId
     ? abilityShort(candidate.commonMainAbilityId)
     : null;
+  const goalLabel = goals.find((item) => item.id === goal)?.label ?? goal;
+  useEffect(
+    () => () => {
+      copyOperationId.current += 1;
+    },
+    [],
+  );
+  const copySummary = async () => {
+    const operationId = ++copyOperationId.current;
+    setCopyStatus('copying');
+    const copied = await copyTextToClipboard(
+      buildUniversalPlannerTextSummary({
+        dataVersion: DATA_VERSION,
+        plan,
+        goalLabel,
+        isManualSelection,
+      }),
+    );
+    if (operationId !== copyOperationId.current) return;
+    setCopyStatus(copied ? 'copied' : 'error');
+  };
   return (
     <>
       <div className="result-kicker">
-        {isManualSelection
-          ? 'INSPECTION / 手动检查'
-          : `RECOMMENDATION / ${goals.find((item) => item.id === goal)?.label}`}
+        <span>
+          {isManualSelection
+            ? 'INSPECTION / 手动检查'
+            : `RECOMMENDATION / ${goalLabel}`}
+        </span>
+        <button
+          type="button"
+          disabled={copyStatus === 'copying'}
+          aria-busy={copyStatus === 'copying'}
+          onClick={copySummary}
+        >
+          <ClipboardCopy size={13} />
+          {copyStatus === 'copied'
+            ? '规划摘要已复制'
+            : copyStatus === 'copying'
+              ? '正在复制摘要'
+              : copyStatus === 'error'
+                ? '复制失败，重试'
+                : '复制规划摘要'}
+        </button>
       </div>
+      <output className="visually-hidden" aria-live="polite">
+        {copyStatus === 'copied'
+          ? '通用装备规划摘要已复制。'
+          : copyStatus === 'error'
+            ? '通用装备规划摘要复制失败，可以重试。'
+            : ''}
+      </output>
       <div className="recommend-title">
         <div className="gear-symbol">
           <Layers />

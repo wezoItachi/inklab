@@ -161,6 +161,15 @@ void test('planner persistence does not claim success unconditionally', () => {
   assert.match(source, /整套 57AP：/);
 });
 
+void test('planner exposes a reproducible local text summary', () => {
+  const source = readFileSync('components/universal-planner.tsx', 'utf8');
+  assert.match(source, /buildUniversalPlannerTextSummary/);
+  assert.match(source, /复制规划摘要/);
+  assert.match(source, /aria-busy=\{copyStatus === 'copying'\}/);
+  assert.match(source, /通用装备规划摘要复制失败，可以重试/);
+  assert.match(source, /copyOperationId\.current \+= 1/);
+});
+
 void test('Salmon schedule restores usable cache before live refresh', () => {
   const source = readFileSync('components/salmon-run-lab.tsx', 'utf8');
   assert.match(
@@ -321,6 +330,7 @@ void test('battle laboratory exposes a reproducible text summary beside the raw 
   assert.match(source, /buildLoadoutTextSummary/);
   assert.match(source, /import\('@\/lib\/loadout-summary'\)/);
   assert.match(source, /loadout summary module timeout/);
+  assert.match(source, /请检查网络或剪贴板权限后重试/);
   assert.doesNotMatch(
     source,
     /import \{ buildLoadoutTextSummary \} from '@\/lib\/loadout-summary'/,

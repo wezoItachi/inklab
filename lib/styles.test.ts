@@ -66,6 +66,10 @@ void test('planner add control does not squeeze its section heading', () => {
     stylesheet,
     /\.weapon-picker-trigger\.planner-add-weapon\s*\{[^}]*flex:\s*none[^}]*width:\s*auto/,
   );
+  assert.match(
+    stylesheet,
+    /\.result-kicker button\s*\{[^}]*min-height:\s*32px[^}]*font-size:\s*9px/,
+  );
 });
 
 void test('laboratory motion respects the browser reduction preference', () => {
