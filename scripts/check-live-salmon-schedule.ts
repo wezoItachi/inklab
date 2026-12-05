@@ -91,6 +91,7 @@ async function checkLiveSchedule() {
         startTime: rotation.startTime,
         endTime: rotation.endTime,
         compositionMatches: true,
+        hasRandomWeapons: false,
       },
     });
     const summaryLines = summary.split('\n');

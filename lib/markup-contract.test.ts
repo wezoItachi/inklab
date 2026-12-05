@@ -250,6 +250,8 @@ void test('Salmon special-event UI keeps evidence and profile-source boundaries 
     source,
     /compositionMatchesRotation:\s*rotationCompositionMatches/,
   );
+  assert.match(source, /rotationHasRandomWeapons:\s*hasRandomLiveWeapons/);
+  assert.match(source, /hasRandomWeapons:\s*hasRandomLiveWeapons/);
   assert.match(source, /weapons:\s*selected\.map/);
   assert.match(source, /href=\{`#salmon-event-\$\{item\.eventId\}`\}/);
   assert.match(source, /id=\{`salmon-event-\$\{event\.id\}`\}/);

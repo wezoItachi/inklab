@@ -24,6 +24,7 @@ export type SalmonEventEvidenceContext = {
     endTime?: string | null;
   } | null;
   compositionMatchesRotation?: boolean | null;
+  rotationHasRandomWeapons?: boolean | null;
 };
 
 function buildEventEvidenceSubmissionUrl(target: string, conditions: string) {
@@ -78,7 +79,9 @@ export function getSalmonEventEvidenceSubmissionUrl(
     rotationStart && rotationEnd
       ? context.compositionMatchesRotation
         ? '采用该期四武器'
-        : '手动四武器，与该期不同'
+        : context.rotationHasRandomWeapons
+          ? '手动四武器，该期含随机武器'
+          : '手动四武器，与该期不同'
       : '未绑定实时班表';
   const weapons = (context.weapons ?? [])
     .map((weapon) => normalizeEvidenceText(weapon, 40))

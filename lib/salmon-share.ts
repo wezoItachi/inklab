@@ -31,6 +31,7 @@ type SalmonExperimentSummaryInput = {
     startTime: string;
     endTime: string;
     compositionMatches: boolean;
+    hasRandomWeapons: boolean;
   } | null;
 };
 
@@ -85,7 +86,7 @@ export function buildSalmonExperimentSummary({
       )
       .join(' / ')}`,
     rotationContext
-      ? `参考${rotationContext.timingLabel}：${rotationContext.stage} · ${rotationContext.startTime} — ${rotationContext.endTime} · ${rotationContext.compositionMatches ? '采用该期四武器' : '手动编成，武器与该期不同'} · 日程来源 splatoon3.ink`
+      ? `参考${rotationContext.timingLabel}：${rotationContext.stage} · ${rotationContext.startTime} — ${rotationContext.endTime} · ${rotationContext.compositionMatches ? '采用该期四武器' : rotationContext.hasRandomWeapons ? '手动四武器，该期含随机武器' : '手动编成，武器与该期不同'} · 日程来源 splatoon3.ink`
       : '参考轮换：未绑定实时班表',
     `系统初评：${composition.label} · ${composition.profileBasis} · 武器层${composition.confidence === 'medium' ? '中置信' : '低置信'} · 同标签模型相对判断 · ${composition.boundary}`,
     `建议：${composition.recommendation}`,

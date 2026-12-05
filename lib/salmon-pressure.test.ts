@@ -378,6 +378,24 @@ void test('all eight assessed events produce bounded prefilled evidence links', 
   }
 });
 
+void test('random-weapon rotation evidence does not imply a fixed lineup mismatch', () => {
+  const submission = new URL(
+    getSalmonEventEvidenceSubmissionUrl('雾', {
+      stage: '新卷堡',
+      weapons: ['斯普拉射击枪', '斯普拉滚筒', '三发猎鱼弓', '工作刮水刀'],
+      rotationWindow: {
+        startTime: '2026-12-09T00:00:00Z',
+        endTime: '2026-12-10T16:00:00Z',
+      },
+      compositionMatchesRotation: false,
+      rotationHasRandomWeapons: true,
+    }),
+  );
+  const conditions = submission.searchParams.get('conditions') ?? '';
+  assert.match(conditions, /编成：手动四武器，该期含随机武器/);
+  assert.doesNotMatch(conditions, /编成：手动四武器，与该期不同/);
+});
+
 void test('target solver reports fractional equivalents and real action count', () => {
   const result = analyzeTargetActions(
     {

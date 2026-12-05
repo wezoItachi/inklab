@@ -43,6 +43,7 @@ void test('Salmon experiment summary preserves reproducible inputs and boundarie
       startTime: '2026-12-05T00:00:00Z',
       endTime: '2026-12-06T16:00:00Z',
       compositionMatches: true,
+      hasRandomWeapons: false,
     },
   });
   assert.match(summary, /^INKLAB 鲑鱼跑编成实验摘要/m);
@@ -143,10 +144,35 @@ void test('Salmon experiment summary distinguishes a hypothetical manual lineup'
       startTime: '2026-12-07T00:00:00Z',
       endTime: '2026-12-08T16:00:00Z',
       compositionMatches: false,
+      hasRandomWeapons: false,
     },
   });
   assert.match(summary, /参考下期轮换：鲑坝/);
   assert.match(summary, /手动编成，武器与该期不同/);
+});
+
+void test('Salmon experiment summary distinguishes a random-weapon rotation', () => {
+  const events = assessSalmonEvents(weapons);
+  const summary = buildSalmonExperimentSummary({
+    dataVersion: '12.0.0',
+    weapons,
+    composition: assessSalmonComposition(weapons),
+    events,
+    preflight: getSalmonEventPreflight(events),
+    taskCoverage: getSalmonTaskCoverage(weapons),
+    pressureTarget: { name: '狂潮金鲑鱼', health: 500, readyWeapons: 2 },
+    rotationContext: {
+      timingLabel: '后续轮换',
+      stage: '新卷堡',
+      startTime: '2026-12-09T00:00:00Z',
+      endTime: '2026-12-10T16:00:00Z',
+      compositionMatches: false,
+      hasRandomWeapons: true,
+    },
+  });
+  assert.match(summary, /参考后续轮换：新卷堡/);
+  assert.match(summary, /手动四武器，该期含随机武器/);
+  assert.doesNotMatch(summary, /手动编成，武器与该期不同/);
 });
 
 void test('every Salmon weapon produces a complete bounded AAAA experiment summary', () => {

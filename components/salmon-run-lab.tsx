@@ -225,6 +225,7 @@ export function SalmonRunLab() {
           startTime: rotation.startTime,
           endTime: rotation.endTime,
           compositionMatches: rotationCompositionMatches,
+          hasRandomWeapons: hasRandomLiveWeapons,
         }
       : null,
   });
@@ -1110,6 +1111,7 @@ export function SalmonRunLab() {
                         }
                       : null,
                     compositionMatchesRotation: rotationCompositionMatches,
+                    rotationHasRandomWeapons: hasRandomLiveWeapons,
                   })}
                   target="_blank"
                   rel="noreferrer"
