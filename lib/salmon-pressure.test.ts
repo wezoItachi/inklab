@@ -26,7 +26,10 @@ import {
   salmonWeaponPerformance,
 } from './salmon-pressure.ts';
 import { getSalmonParametersByName } from './salmon-weapon-parameters.ts';
-import { assessSalmonEvents } from './salmon-assessment.ts';
+import {
+  assessSalmonEvents,
+  SALMON_ASSESSMENT_MODEL_VERSION,
+} from './salmon-assessment.ts';
 import { salmonWeapons } from './salmon-run.ts';
 
 void test('first Salmon Run pressure samples retain traceable weapon values', () => {
@@ -243,6 +246,12 @@ void test('Salmon event evidence links separate scene strategy from pressure evi
     salmonEventEvidenceConditions,
   );
   assert.match(salmonEventEvidenceConditions, /特殊事件：/);
+  assert.match(
+    salmonEventEvidenceConditions,
+    new RegExp(
+      `评价规则：${SALMON_ASSESSMENT_MODEL_VERSION.replaceAll('.', '\\.')}`,
+    ),
+  );
   assert.match(salmonEventEvidenceConditions, /危险度 \/ EVP 层级：/);
   assert.match(
     salmonEventEvidenceConditions,
@@ -265,7 +274,9 @@ void test('Salmon event evidence links separate scene strategy from pressure evi
   );
   assert.match(
     eventSubmission.searchParams.get('conditions') ?? '',
-    /^特殊事件：泥鲑鱼喷发\n地图：鲑坝\n潮位：/,
+    new RegExp(
+      `^评价规则：${SALMON_ASSESSMENT_MODEL_VERSION.replaceAll('.', '\\.')}\\n特殊事件：泥鲑鱼喷发\\n地图：鲑坝\\n潮位：`,
+    ),
   );
   assert.match(
     eventSubmission.searchParams.get('conditions') ?? '',
@@ -315,7 +326,9 @@ void test('all eight assessed events produce bounded prefilled evidence links', 
     const conditions = submission.searchParams.get('conditions') ?? '';
     assert.match(
       conditions,
-      new RegExp(`^特殊事件：${event.name}\\n地图：测试地图`),
+      new RegExp(
+        `^评价规则：${SALMON_ASSESSMENT_MODEL_VERSION.replaceAll('.', '\\.')}\\n特殊事件：${event.name}\\n地图：测试地图`,
+      ),
     );
     assert.match(conditions, /危险度 \/ EVP 层级：/);
     assert.match(conditions, /组队语境（自由匹配 \/ 固定队 \/ 是否语音）：/);
