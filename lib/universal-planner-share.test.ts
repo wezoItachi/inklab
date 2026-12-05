@@ -5,6 +5,7 @@ import {
   buildUniversalPlannerShareUrl,
   hasUniversalPlannerShareQuery,
   parseUniversalPlannerShareQuery,
+  resolveUniversalPlannerShareInput,
 } from './universal-planner-share.ts';
 
 const weaponIds = new Set(weapons.map(({ id }) => id));
@@ -127,6 +128,44 @@ void test('planner share decoder contains arbitrary malformed query text', () =>
       parseUniversalPlannerShareQuery(input, weaponIds),
     );
   }
+});
+
+void test('planner share input resolves URL, conflict and fallback states', () => {
+  const validSearch = new URL(
+    buildUniversalPlannerShareUrl('https://inklab.example/', state),
+  ).search;
+  const valid = resolveUniversalPlannerShareInput({
+    search: validSearch,
+    validWeaponIds: weaponIds,
+    conflictsWithLoadout: false,
+  });
+  assert.deepEqual(valid.shared?.selectedIds, state.selectedIds);
+  assert.equal(valid.invalid, false);
+
+  const conflict = resolveUniversalPlannerShareInput({
+    search: validSearch,
+    validWeaponIds: weaponIds,
+    conflictsWithLoadout: true,
+  });
+  assert.equal(conflict.shared, null);
+  assert.equal(conflict.invalid, true);
+
+  assert.deepEqual(
+    resolveUniversalPlannerShareInput({
+      search: '',
+      validWeaponIds: weaponIds,
+      conflictsWithLoadout: false,
+    }),
+    { shared: null, hasShare: false, invalid: false },
+  );
+  assert.deepEqual(
+    resolveUniversalPlannerShareInput({
+      search: '?upv=2',
+      validWeaponIds: weaponIds,
+      conflictsWithLoadout: false,
+    }),
+    { shared: null, hasShare: true, invalid: true },
+  );
 });
 
 void test('planner share detection requires a complete parameter name', () => {

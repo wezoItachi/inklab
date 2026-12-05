@@ -120,8 +120,7 @@ import {
 } from '@/lib/universal-planner';
 import {
   buildUniversalPlannerShareUrl,
-  hasUniversalPlannerShareQuery,
-  parseUniversalPlannerShareQuery,
+  resolveUniversalPlannerShareInput,
 } from '@/lib/universal-planner-share';
 import type { SchemeFilters } from '@/lib/schemes';
 import {
@@ -527,15 +526,13 @@ export default function Home() {
         weaponIds,
         DATA_VERSION,
       );
-      const hasPlannerShare = hasUniversalPlannerShareQuery(
-        window.location.search,
-      );
-      const sharedPlanner = hasPlannerShare
-        ? parseUniversalPlannerShareQuery(window.location.search, weaponIds)
-        : null;
-      const plannerShareIsAmbiguous =
-        hasPlannerShare && hasLoadoutShareQuery(window.location.search);
-      if (sharedPlanner && !plannerShareIsAmbiguous) {
+      const plannerShareInput = resolveUniversalPlannerShareInput({
+        search: window.location.search,
+        validWeaponIds: weaponIds,
+        conflictsWithLoadout: hasLoadoutShareQuery(window.location.search),
+      });
+      const sharedPlanner = plannerShareInput.shared;
+      if (sharedPlanner) {
         const sharedPlannerState = {
           selectedIds: sharedPlanner.selectedIds,
           goal: sharedPlanner.goal,
@@ -571,7 +568,7 @@ export default function Home() {
             }),
           });
       }
-      if (hasPlannerShare && (!sharedPlanner || plannerShareIsAmbiguous)) {
+      if (plannerShareInput.invalid) {
         setRestoreNotice('planner-invalid');
         noticeTimer = window.setTimeout(() => setRestoreNotice(null), 5000);
       } else if (sharedPlanner) {
@@ -585,7 +582,7 @@ export default function Home() {
         noticeTimer = window.setTimeout(() => setRestoreNotice(null), 5000);
       }
       setLabMode(
-        sharedPlanner && !plannerShareIsAmbiguous
+        sharedPlanner
           ? 'planner'
           : resolveInitialLabMode(savedLabMode, restored.source === 'url'),
       );

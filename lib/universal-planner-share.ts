@@ -18,6 +18,12 @@ export type SharedUniversalPlannerState = UniversalPlannerViewState & {
   dataVersion: string;
 };
 
+export type UniversalPlannerShareInput = {
+  shared: SharedUniversalPlannerState | null;
+  hasShare: boolean;
+  invalid: boolean;
+};
+
 export function hasUniversalPlannerShareQuery(search: string): boolean {
   if (search.length > MAX_PLANNER_SHARE_QUERY_LENGTH)
     return /(?:^|[?&])up(?:v|d|w|g|p)(?:=|&|$)/.test(search);
@@ -64,6 +70,23 @@ export function parseUniversalPlannerShareQuery(
         ? null
         : (part as NonNullable<UniversalPlannerViewState['selectedPartId']>),
   };
+}
+
+export function resolveUniversalPlannerShareInput({
+  search,
+  validWeaponIds,
+  conflictsWithLoadout,
+}: {
+  search: string;
+  validWeaponIds: ReadonlySet<string>;
+  conflictsWithLoadout: boolean;
+}): UniversalPlannerShareInput {
+  const hasShare = hasUniversalPlannerShareQuery(search);
+  if (!hasShare) return { shared: null, hasShare: false, invalid: false };
+  const shared = parseUniversalPlannerShareQuery(search, validWeaponIds);
+  if (!shared || conflictsWithLoadout)
+    return { shared: null, hasShare: true, invalid: true };
+  return { shared, hasShare: true, invalid: false };
 }
 
 export function buildUniversalPlannerShareUrl(
