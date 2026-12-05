@@ -116,3 +116,56 @@ void test('Salmon experiment summary distinguishes a hypothetical manual lineup'
   assert.match(summary, /参考下期轮换：鲑坝/);
   assert.match(summary, /手动编成，武器与该期不同/);
 });
+
+void test('every Salmon weapon produces a complete bounded AAAA experiment summary', () => {
+  for (const weapon of salmonWeapons) {
+    const repeated = [weapon, weapon, weapon, weapon];
+    const events = assessSalmonEvents(repeated);
+    const summary = buildSalmonExperimentSummary({
+      dataVersion: '12.0.0',
+      weapons: repeated,
+      composition: assessSalmonComposition(repeated),
+      events,
+      preflight: getSalmonEventPreflight(events),
+      taskCoverage: getSalmonTaskCoverage(repeated),
+      pressureTarget: { name: '狂潮金鲑鱼', health: 500, readyWeapons: 0 },
+      rotationContext: null,
+    });
+    assert.ok(summary.length < 6_000, weapon.id);
+    assert.doesNotMatch(summary, /undefined|null|NaN/);
+    let hasUnexpectedControl = false;
+    for (let index = 0; index < summary.length; index += 1) {
+      const point = summary.charCodeAt(index);
+      if (point < 32 && point !== 9 && point !== 10) {
+        hasUnexpectedControl = true;
+        break;
+      }
+    }
+    assert.equal(hasUnexpectedControl, false, weapon.id);
+    assert.equal(
+      summary.match(/^- .+：.+ · .+ · 武器层.+置信$/gm)?.length,
+      8,
+      weapon.id,
+    );
+    assert.equal(
+      summary.split('任务候选：')[1]?.split('开工前确认：')[0].match(/^- /gm)
+        ?.length,
+      5,
+      weapon.id,
+    );
+    assert.equal(
+      summary
+        .split('开工前确认：')[1]
+        ?.split('光蝇输出目标：')[0]
+        .match(/^- /gm)?.length,
+      3,
+      weapon.id,
+    );
+    assert.ok(
+      summary.includes(`四武器：${Array(4).fill(weapon.name).join(' / ')}`),
+      weapon.id,
+    );
+    if (weapon.profileSource === 'family-default')
+      assert.match(summary, /（武器族默认）/, weapon.id);
+  }
+});
