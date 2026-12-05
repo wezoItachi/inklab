@@ -81,6 +81,18 @@ void test('public README stays aligned with the current catalogs and versions', 
   );
   assert.match(monitoringDocument, /Game Version Compatibility/);
   assert.match(monitoringDocument, /兼容性哨兵/);
+  const contributingDocument = await readFile(
+    new URL('../CONTRIBUTING.md', import.meta.url),
+    'utf8',
+  );
+  assert.match(contributingDocument, /发布时间不足 1440 分钟/);
+  assert.match(contributingDocument, /pnpm check:version-live/);
+  const securityDocument = await readFile(
+    new URL('../SECURITY.md', import.meta.url),
+    'utf8',
+  );
+  assert.match(securityDocument, /security-events: write/);
+  assert.match(securityDocument, /安装脚本只允许已经复核的三个构建依赖/);
   assert.match(
     monitoringDocument,
     new RegExp(`"parameterVersion": "${DATA_VERSION.replaceAll('.', '\\.')}"`),
