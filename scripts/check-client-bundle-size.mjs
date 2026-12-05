@@ -183,6 +183,29 @@ for (const [prefix, label] of lazySections) {
   console.log(`按需模块检查通过：${chunkEntry[1].file}（${prefix}）。`);
 }
 
+const plannerChunkEntry = manifestEntryByName('universal-planner');
+const plannerChunkSource = readManifestFile(plannerChunkEntry[1]).toString(
+  'utf8',
+);
+const plannerModelSource = readFileSync(
+  join('lib', 'universal-planner.ts'),
+  'utf8',
+);
+const plannerModelVersion = plannerModelSource.match(
+  /UNIVERSAL_PLANNER_MODEL_VERSION = '([^']+)'/,
+)?.[1];
+if (!plannerModelVersion) {
+  throw new Error('无法从通用装备规划源码读取当前规则版本。');
+}
+if (
+  !plannerChunkSource.includes(plannerModelVersion) ||
+  !plannerChunkSource.includes('实时比较') ||
+  !plannerChunkSource.includes('规划规则')
+) {
+  throw new Error('通用装备规划生产脚本未公开当前规则版本。');
+}
+console.log(`通用装备规划规则标识检查通过：${plannerModelVersion}。`);
+
 const verificationChunkEntry = manifestEntryByName('main-weapon-verification');
 const verificationSource = readManifestFile(verificationChunkEntry[1]);
 const verificationRawBytes = verificationSource.byteLength;
