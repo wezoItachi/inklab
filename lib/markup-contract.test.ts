@@ -238,7 +238,11 @@ void test('Salmon special-event UI keeps evidence and profile-source boundaries 
     source,
     /查看仍沿用武器族默认的 \{fallbackSalmonProfiles\.length\} 把武器/,
   );
-  assert.match(source, /fallbackSalmonProfiles\.map/);
+  assert.match(source, /prioritizeSalmonProfileBacklog/);
+  assert.match(source, /orderedFallbackProfiles\.map/);
+  assert.match(source, /selectedFallbackIds\.has\(weapon\.id\)/);
+  assert.match(source, /当前编成内的缺口会优先置顶/);
+  assert.match(source, /<b>当前编成<\/b>/);
   assert.match(source, /<small>\{weapon\.family\}<\/small>/);
   assert.match(source, /提交此关场景证据/);
   assert.match(source, /aria-live="polite"/);

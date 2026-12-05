@@ -3678,6 +3678,19 @@ button {
 .salmon-profile-backlog li span {
   font-weight: 800;
 }
+.salmon-profile-backlog li.is-current {
+  border-color: var(--accent);
+  background: #f4f0ff;
+}
+.salmon-profile-backlog li b {
+  width: fit-content;
+  border-radius: 999px;
+  background: #e5dcff;
+  padding: 1px 5px;
+  color: #4f29c7;
+  font-size: 8px;
+  line-height: 1.4;
+}
 .salmon-draft-note svg {
   flex: none;
 }

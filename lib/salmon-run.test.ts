@@ -5,6 +5,7 @@ import {
   getCompositionAnalysis,
   getCompositionPattern,
   getSalmonTaskCoverage,
+  prioritizeSalmonProfileBacklog,
   GRIZZCO_FAMILY,
   grizzcoWeapons,
   hasSameSalmonComposition,
@@ -121,6 +122,30 @@ void test('salmon weapon draft has unique ids and explicit tags', () => {
       '熊先生印章泼桶',
       '熊先生印章猎鱼弓',
     ],
+  );
+});
+
+void test('profile backlog prioritizes selected fallback weapons without mutating it', () => {
+  const backlog = salmonWeapons.filter(
+    ({ profileSource }) => profileSource === 'family-default',
+  );
+  const originalIds = backlog.map(({ id }) => id);
+  const selectedIds = new Set([backlog[2].id, backlog[0].id]);
+  const prioritized = prioritizeSalmonProfileBacklog(backlog, selectedIds);
+  assert.deepEqual(
+    prioritized.slice(0, 2).map(({ id }) => id),
+    [backlog[0].id, backlog[2].id],
+  );
+  assert.deepEqual(
+    prioritized.slice(2).map(({ id }) => id),
+    backlog
+      .slice(1)
+      .filter(({ id }) => id !== backlog[2].id)
+      .map(({ id }) => id),
+  );
+  assert.deepEqual(
+    backlog.map(({ id }) => id),
+    originalIds,
   );
 });
 

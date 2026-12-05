@@ -19,6 +19,7 @@ import {
   grizzcoWeapons,
   isRandomSalmonWeaponName,
   matchSalmonWeapon,
+  prioritizeSalmonProfileBacklog,
   regularSalmonWeapons,
   salmonWeapons,
   selectActiveRotation,
@@ -154,6 +155,15 @@ export function SalmonRunLab() {
   const reviewedProfileCount = selected.filter(
     ({ profileSource }) => profileSource === 'weapon-draft',
   ).length;
+  const selectedFallbackIds = new Set(
+    selected
+      .filter(({ profileSource }) => profileSource === 'family-default')
+      .map(({ id }) => id),
+  );
+  const orderedFallbackProfiles = prioritizeSalmonProfileBacklog(
+    fallbackSalmonProfiles,
+    selectedFallbackIds,
+  );
   const liveMatches =
     rotation?.weapons.map((item) => matchSalmonWeapon(item.name)) ?? [];
   const canApplyLive = liveMatches.length === 4 && liveMatches.every(Boolean);
@@ -794,12 +804,20 @@ export function SalmonRunLab() {
             <summary>
               查看仍沿用武器族默认的 {fallbackSalmonProfiles.length} 把武器
             </summary>
-            <p>名单只表示逐武器标签尚未复核，不表示这些武器较弱或缺少参数。</p>
+            <p>
+              名单只表示逐武器标签尚未复核，不表示这些武器较弱或缺少参数；当前编成内的缺口会优先置顶。
+            </p>
             <ul>
-              {fallbackSalmonProfiles.map((weapon) => (
-                <li key={weapon.id}>
+              {orderedFallbackProfiles.map((weapon) => (
+                <li
+                  className={
+                    selectedFallbackIds.has(weapon.id) ? 'is-current' : ''
+                  }
+                  key={weapon.id}
+                >
                   <small>{weapon.family}</small>
                   <span>{weapon.name}</span>
+                  {selectedFallbackIds.has(weapon.id) && <b>当前编成</b>}
                 </li>
               ))}
             </ul>

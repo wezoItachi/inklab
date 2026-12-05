@@ -533,6 +533,16 @@ export function matchSalmonWeapon(name: string) {
   );
 }
 
+export function prioritizeSalmonProfileBacklog(
+  backlog: readonly SalmonWeapon[],
+  selectedIds: ReadonlySet<string>,
+) {
+  return [...backlog].sort(
+    (left, right) =>
+      Number(selectedIds.has(right.id)) - Number(selectedIds.has(left.id)),
+  );
+}
+
 export function hasSameSalmonComposition(
   left: readonly string[],
   right: readonly string[],
