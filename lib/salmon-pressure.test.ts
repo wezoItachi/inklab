@@ -259,6 +259,10 @@ void test('Salmon event evidence links separate scene strategy from pressure evi
   assert.match(salmonEventEvidenceConditions, /危险度 \/ EVP 层级：/);
   assert.match(
     salmonEventEvidenceConditions,
+    /打工场景代码（可选，不是录像回放）：/,
+  );
+  assert.match(
+    salmonEventEvidenceConditions,
     /组队语境（自由匹配 \/ 固定队 \/ 是否语音）：/,
   );
   assert.notEqual(

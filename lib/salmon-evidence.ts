@@ -15,7 +15,7 @@ export const salmonPressureEvidenceTarget =
   '鲑鱼跑通用回墨 / 三角雷墨锁 / 鱿鱼滚行回墨';
 export const salmonEventEvidenceTarget =
   '鲑鱼跑黑夜特殊事件 / 地图 / 潮位 / 点位 / 路线';
-export const salmonEventEvidenceConditions = `评价规则：${SALMON_ASSESSMENT_MODEL_VERSION}\n特殊事件：\n地图：\n潮位：\n危险度 / EVP 层级：\n组队语境（自由匹配 / 固定队 / 是否语音）：\n站位、路线或分工：`;
+export const salmonEventEvidenceConditions = `评价规则：${SALMON_ASSESSMENT_MODEL_VERSION}\n特殊事件：\n地图：\n潮位：\n打工场景代码（可选，不是录像回放）：\n危险度 / EVP 层级：\n组队语境（自由匹配 / 固定队 / 是否语音）：\n站位、路线或分工：`;
 
 export type SalmonEventEvidenceContext = {
   stage?: string | null;
@@ -64,6 +64,6 @@ export function getSalmonEventEvidenceSubmissionUrl(
     .slice(0, 4);
   return buildEventEvidenceSubmissionUrl(
     `鲑鱼跑黑夜特殊事件 / ${normalized} / 地图 / 潮位 / 点位 / 路线`,
-    `评价规则：${SALMON_ASSESSMENT_MODEL_VERSION}\n特殊事件：${normalized}\n地图：${stage}\n潮位：\n危险度 / EVP 层级：\n组队语境（自由匹配 / 固定队 / 是否语音）：\n当前四武器：${weapons.join(' / ')}\n站位、路线或分工：`,
+    `评价规则：${SALMON_ASSESSMENT_MODEL_VERSION}\n特殊事件：${normalized}\n地图：${stage}\n潮位：\n打工场景代码（可选，不是录像回放）：\n危险度 / EVP 层级：\n组队语境（自由匹配 / 固定队 / 是否语音）：\n当前四武器：${weapons.join(' / ')}\n站位、路线或分工：`,
   );
 }
