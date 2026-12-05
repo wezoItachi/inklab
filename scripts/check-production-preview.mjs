@@ -25,6 +25,26 @@ const weaponAssetManifest = JSON.parse(
     'utf8',
   ),
 );
+const sourceIndex = JSON.parse(
+  readFileSync(
+    join(root, 'database', databaseManifest.records.sources),
+    'utf8',
+  ),
+);
+const leannySource = sourceIndex.sources?.find(
+  (source) => source.id === 'leanny-splat3',
+);
+const leannyParameterPath = leannySource?.upstreamPaths?.find((path) =>
+  path.startsWith('data/parameter/'),
+);
+if (!leannySource?.sourceCommit || !leannyParameterPath) {
+  throw new Error('数据库来源索引缺少 Leanny 参数提交或路径。');
+}
+const leannyParameterDirectory = leannyParameterPath.slice(
+  0,
+  leannyParameterPath.lastIndexOf('/') + 1,
+);
+const leannyParameterUrlMarker = `github.com/Leanny/splat3/blob/${leannySource.sourceCommit}/${leannyParameterDirectory}`;
 const port = await new Promise((resolvePort, rejectPort) => {
   const server = createServer();
   server.once('error', rejectPort);
@@ -265,7 +285,7 @@ try {
     '提交证据记录',
     'template=evidence-report.yml',
     'evidence_type=',
-    'github.com/Leanny/splat3/blob/b669d55e0eef1f1a7f18cb7468c636ed7746c189/data/parameter/1200/weapon/',
+    leannyParameterUrlMarker,
     'AGPL-3.0 · 不提供担保',
     'INKLAB 贡献者（在新窗口打开）',
     'github.com/wezoItachi/inklab/graphs/contributors',
