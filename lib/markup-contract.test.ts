@@ -210,6 +210,11 @@ void test('Salmon special-event UI keeps evidence and profile-source boundaries 
   assert.match(source, /执行层/);
   assert.match(source, /连点／蓄力等门槛未量化/);
   assert.match(source, /标签层潜力不等于普通玩家可稳定兑现的表现/);
+  assert.match(
+    source,
+    /当前不计算寻找金鲑鱼开阀顺序、狂潮站位或烤架鱼引导路线/,
+  );
+  assert.match(source, /这些结论必须绑定地图、潮位与版本/);
   assert.match(source, /EX WAVE 与白天普通 WAVE\s+不属于这八种黑夜特殊事件/);
   assert.match(source, /eventBriefing\.headline/);
   assert.match(source, /eventBriefing\.detail/);
