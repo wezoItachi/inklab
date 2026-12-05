@@ -68,6 +68,10 @@ void test('planner add control does not squeeze its section heading', () => {
   );
   assert.match(
     stylesheet,
+    /\.planner-controls > \.title:first-of-type\s*\{[^}]*margin-top:\s*0/,
+  );
+  assert.match(
+    stylesheet,
     /\.result-kicker button\s*\{[^}]*min-height:\s*32px[^}]*font-size:\s*9px/,
   );
 });

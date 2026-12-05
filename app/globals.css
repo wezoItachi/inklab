@@ -1702,7 +1702,7 @@ button {
   border: 1px solid var(--line);
   padding: 22px;
 }
-.planner-controls .title:first-child {
+.planner-controls > .title:first-of-type {
   margin-top: 0;
 }
 .planner-version-warning {
