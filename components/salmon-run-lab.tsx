@@ -1179,7 +1179,7 @@ export function SalmonRunLab() {
         </nav>
         <p className="salmon-share-boundary">
           可复现链接只恢复四武器、目标、生命值与事件位置；轮换时间、地图和八关结论请以复制的实验摘要为准。
-          如有游戏内打工场景代码，可附在证据表单中帮助重现作业条件；它不是原局录像，并可能在游戏更新后失效。
+          如有游戏内打工剧本分享代码，可附在证据表单中帮助重现作业条件；它不是原局录像，并可能在游戏更新后失效。
         </p>
         <p className="visually-hidden" aria-live="polite">
           {summaryCopyState === 'copied'

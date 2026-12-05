@@ -103,7 +103,7 @@ void test('Salmon experiment summary preserves reproducible inputs and boundarie
     /八张卡只覆盖八种黑夜特殊事件，不含 EX WAVE 或白天普通 WAVE/,
   );
   assert.match(summary, /不计算寻找金鲑鱼开阀顺序、狂潮站位或烤架鱼引导路线/);
-  assert.doesNotMatch(summary, /情景代码|胜率|最优/);
+  assert.doesNotMatch(summary, /场景代码|情景代码|胜率|最优/);
 });
 
 void test('Salmon experiment summary marks family-default task candidates', () => {

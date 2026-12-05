@@ -61,7 +61,7 @@ void test('community research keeps permission and evidence boundaries explicit'
   assert.match(document, /不进入当前无账号、无上传的 Public Alpha/);
   assert.match(document, /Salmon-community-analysis-review\.md/);
   assert.match(document, /不建立脱离版本、地图和玩家层级的“全武器绝对梯度榜”/);
-  assert.match(document, /不声称生成或导入游戏内情景代码/);
+  assert.match(document, /不声称生成或导入游戏内打工剧本分享代码/);
   assert.match(document, /不在 Public Alpha 内暗示已经读取游戏回放/);
   assert.match(document, /旧攻略只能作为待复核问题/);
   assert.match(document, /非固定岗位/);
@@ -76,8 +76,11 @@ void test('community research keeps permission and evidence boundaries explicit'
   assert.match(document, /每张地图、潮位和版本建立自有可复核规则与测试/);
   assert.match(document, /Nintendo 的\[官方更新记录\]/);
   assert.match(document, /Salmon Run\.ink 的场景代码提交页/);
-  assert.match(document, /场景代码只作为可选复现语境/);
-  assert.match(reviewProtocol, /场景代码不能代替原始录像、重复次数或结论边界/);
+  assert.match(document, /剧本分享代码只作为可选复现语境/);
+  assert.match(
+    reviewProtocol,
+    /剧本分享代码不能代替原始录像、重复次数或结论边界/,
+  );
   assert.match(reviewProtocol, /版本待复核/);
   assert.match(reviewProtocol, /参数数据集版本/);
   assert.match(reviewProtocol, /不能把 `family-default` 升为 `weapon-draft`/);

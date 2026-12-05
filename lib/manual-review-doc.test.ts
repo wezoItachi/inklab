@@ -104,8 +104,8 @@ void test('public FAQ preserves the Salmon route-layer boundary', async () => {
   );
   assert.match(document, /路线层同样尚未接入/);
   assert.match(document, /不计算寻找金鲑鱼开阀顺序、狂潮站位或烤架鱼引导路线/);
-  assert.match(document, /游戏内打工场景代码/);
-  assert.match(document, /场景代码[^。]*不是原局录像/);
+  assert.match(document, /游戏内打工剧本分享代码/);
+  assert.match(document, /分享代码[^。]*不是原局录像/);
 });
 
 void test('manual review queue stays aligned with generated verification counts', async () => {
@@ -113,8 +113,12 @@ void test('manual review queue stays aligned with generated verification counts'
     new URL('../docs/MANUAL_REVIEW_QUEUE.md', import.meta.url),
     'utf8',
   );
-  assert.match(document, /尚未取得游戏内简体中文菜单截图/);
-  assert.match(document, /确认前不把当前标签写成官方译名/);
+  assert.match(
+    document,
+    /简体中文词干已按固定 Leanny 本地化快照核对为“打工剧本”/,
+  );
+  assert.match(document, /不再要求维护者补菜单截图才能关闭该术语项/);
+  assert.match(document, /“分享代码”不冒充上游独立本地化键/);
   assert.match(
     document,
     new RegExp(
@@ -352,7 +356,7 @@ void test('development handoff stays aligned with the active release', async () 
   assert.match(document, /pnpm check:release/);
   assert.match(document, /pnpm check:public -- --history/);
   assert.match(document, /Omitted-field-semantics-audit-v12[.]0[.]0[.]md/);
-  assert.match(document, /游戏内打工场景代码可作为独立可选复现语境/);
+  assert.match(document, /打工剧本分享代码可作为独立可选复现语境/);
   assert.match(document, /不是原局录像/);
 });
 

@@ -260,7 +260,10 @@ void test('Salmon special-event UI keeps evidence and profile-source boundaries 
   assert.match(source, /<small>\{weapon\.family\}<\/small>/);
   assert.match(source, /提交此关场景／路线证据/);
   assert.match(source, /提交场景／路线证据/);
-  assert.match(source, /游戏内打工场景代码，可附在证据表单中帮助重现作业条件/);
+  assert.match(
+    source,
+    /游戏内打工剧本分享代码，可附在证据表单中帮助重现作业条件/,
+  );
   assert.match(source, /aria-live="polite"/);
 });
 
