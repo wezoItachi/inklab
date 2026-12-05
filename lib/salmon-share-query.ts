@@ -3,6 +3,7 @@ import { salmonWeapons } from './salmon-run.ts';
 import { DATA_VERSION } from './data-release.ts';
 
 const SALMON_SHARE_VERSION = '1';
+const MAX_SALMON_SHARE_QUERY_LENGTH = 2_048;
 const SALMON_SHARE_FIELDS = ['srv', 'srd', 'srw', 'srt', 'srh'] as const;
 const SALMON_EVENT_ANCHORS = new Set([
   'salmon-event-rush',
@@ -29,6 +30,8 @@ function hasOneValue(params: URLSearchParams, name: string): boolean {
 export function parseSalmonShareQuery(
   input: string | URLSearchParams,
 ): SalmonShareState | null {
+  const raw = typeof input === 'string' ? input : input.toString();
+  if (raw.length > MAX_SALMON_SHARE_QUERY_LENGTH) return null;
   const params =
     typeof input === 'string'
       ? new URLSearchParams(input.startsWith('?') ? input.slice(1) : input)

@@ -78,4 +78,8 @@ void test('Salmon share query rejects partial, duplicate, and unknown fields', (
   const invalidDataVersion = new URLSearchParams(valid);
   invalidDataVersion.set('srd', 'latest');
   assert.equal(parseSalmonShareQuery(invalidDataVersion), null);
+  assert.equal(
+    parseSalmonShareQuery(`?${'padding=x&'.repeat(300)}${valid.toString()}`),
+    null,
+  );
 });
