@@ -36,6 +36,7 @@ void test('game version monitor pins actions and bounds external responses', () 
   assert.match(liveCheck, /new TextDecoder\('utf-8', \{ fatal: true \}\)/);
   assert.match(liveCheck, /NonRetryableVersionResponseError/);
   assert.match(liveCheck, /version response is not valid UTF-8/);
+  assert.match(liveCheck, /\$\{label\} request failed: \$\{detail\}/);
   assert.match(liveCheck, /COMPATIBLE_CLIENT_VERSION/);
   assert.match(liveCheck, /DATA_VERSION/);
 });

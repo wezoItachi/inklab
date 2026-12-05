@@ -16,6 +16,11 @@ const VERSION_MONITOR_USER_AGENT =
 
 class NonRetryableVersionResponseError extends Error {}
 
+function labelVersionFetchError(label: string, error: unknown) {
+  const detail = error instanceof Error ? error.message : String(error);
+  return new Error(`${label} request failed: ${detail}`, { cause: error });
+}
+
 function decodeVersionResponse(
   decoder: TextDecoder,
   value?: Uint8Array,
@@ -78,7 +83,7 @@ async function fetchText(url: string, label: string) {
         signal: AbortSignal.timeout(15_000),
       });
     } catch (error) {
-      lastError = error;
+      lastError = labelVersionFetchError(label, error);
     }
     if (response) {
       if (!response.ok) {
@@ -90,7 +95,7 @@ async function fetchText(url: string, label: string) {
           return await readBoundedText(response, label);
         } catch (error) {
           if (error instanceof NonRetryableVersionResponseError) throw error;
-          lastError = error;
+          lastError = labelVersionFetchError(label, error);
         }
       }
     }
