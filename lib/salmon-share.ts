@@ -15,7 +15,16 @@ type SalmonExperimentSummaryInput = {
   events: readonly SalmonEventAssessment[];
   preflight: readonly SalmonEventPreflightItem[];
   taskCoverage: readonly SalmonTaskCoverage[];
-  pressureTarget: { name: string; health: number; readyWeapons: number };
+  pressureTarget: {
+    name: string;
+    health: number;
+    readyWeapons: number;
+    blockedWeapons?: readonly {
+      slot: number;
+      name: string;
+      reason: string;
+    }[];
+  };
   rotationContext: {
     timingLabel: string;
     stage: string;
@@ -77,6 +86,13 @@ export function buildSalmonExperimentSummary({
     '开工前确认：',
     ...preflightLines,
     `光蝇输出目标：${pressureTarget.name} ${pressureTarget.health} HP · 动作模型 ${pressureTarget.readyWeapons}/${weapons.length} 把就绪`,
+    ...(pressureTarget.blockedWeapons?.length
+      ? [
+          `动作缺口：${pressureTarget.blockedWeapons
+            .map(({ slot, name, reason }) => `0${slot} ${name}（${reason}）`)
+            .join(' / ')}`,
+        ]
+      : []),
     '',
     '黑夜特殊事件：',
     `事件简报：${eventBriefing.headline}；${eventBriefing.detail}`,

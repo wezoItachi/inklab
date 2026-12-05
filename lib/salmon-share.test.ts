@@ -25,7 +25,18 @@ void test('Salmon experiment summary preserves reproducible inputs and boundarie
     events,
     preflight: getSalmonEventPreflight(events),
     taskCoverage: getSalmonTaskCoverage(weapons),
-    pressureTarget: { name: '狂潮金鲑鱼', health: 500, readyWeapons: 2 },
+    pressureTarget: {
+      name: '狂潮金鲑鱼',
+      health: 500,
+      readyWeapons: 2,
+      blockedWeapons: [
+        {
+          slot: 1,
+          name: '斯普拉滚筒',
+          reason: '完整动作周期待核验',
+        },
+      ],
+    },
     rotationContext: {
       timingLabel: '当期轮换',
       stage: '新卷堡',
@@ -55,6 +66,7 @@ void test('Salmon experiment summary preserves reproducible inputs and boundarie
     summary,
     /光蝇输出目标：狂潮金鲑鱼 500 HP · 动作模型 2\/4 把就绪/,
   );
+  assert.match(summary, /动作缺口：01 斯普拉滚筒（完整动作周期待核验）/);
   assert.match(summary, /开工前确认：\n- /);
   assert.match(summary, /任务候选：\n- 远程威胁：/);
   assert.equal(

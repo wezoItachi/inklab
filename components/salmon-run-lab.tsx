@@ -78,6 +78,7 @@ import {
 } from '@/lib/salmon-share-query';
 import { getNestedPageAnchorId } from '@/lib/page-navigation';
 import { tryReplaceHistoryUrl } from '@/lib/browser-history';
+import { getSalmonActionProfileBlock } from '@/lib/salmon-action-profile-audit';
 
 const salmonWeaponPickerItems: readonly WeaponPickerItem[] = salmonWeapons.map(
   (weapon) => ({
@@ -204,6 +205,18 @@ export function SalmonRunLab() {
       name: selectedTarget.name,
       health: customTargetHealth,
       readyWeapons: verifiedDps,
+      blockedWeapons: selected.flatMap((weapon, index) => {
+        if (getSalmonWeaponPerformance(weapon.id)) return [];
+        return [
+          {
+            slot: index + 1,
+            name: weapon.name,
+            reason:
+              getSalmonActionProfileBlock(weapon.name)?.label ??
+              '完整动作周期待核验',
+          },
+        ];
+      }),
     },
     rotationContext: rotation
       ? {
@@ -1228,6 +1241,7 @@ export function SalmonRunLab() {
           <div className="glowfly-weapons">
             {selected.map((weapon, index) => {
               const performance = getSalmonWeaponPerformance(weapon.id);
+              const actionBlock = getSalmonActionProfileBlock(weapon.name);
               return (
                 <span key={index}>
                   <b>{weapon.name}</b>
@@ -1254,7 +1268,12 @@ export function SalmonRunLab() {
                       ) : null}
                     </>
                   ) : (
-                    <em>两种手法均待核验</em>
+                    <>
+                      <em>两种手法均待核验</em>
+                      <small>
+                        {actionBlock?.label ?? '完整动作周期待核验'}
+                      </small>
+                    </>
                   )}
                 </span>
               );
@@ -1398,7 +1417,11 @@ export function SalmonRunLab() {
                     </header>
                     <section>
                       <strong>动作参数待核验</strong>
-                      <p>不使用其他武器的参数代算。</p>
+                      <p>
+                        {getSalmonActionProfileBlock(selected[index].name)
+                          ?.label ?? '完整动作周期待核验'}
+                        ；不使用其他武器的参数代算。
+                      </p>
                     </section>
                   </article>
                 ),

@@ -249,6 +249,18 @@ void test('Salmon special-event UI keeps evidence and profile-source boundaries 
   assert.match(source, /aria-live="polite"/);
 });
 
+void test('unsupported Salmon action profiles expose their exact blocker', () => {
+  const source = readFileSync('components/salmon-run-lab.tsx', 'utf8');
+  assert.match(source, /getSalmonActionProfileBlock\(weapon\.name\)/);
+  assert.match(
+    source,
+    /getSalmonActionProfileBlock\(selected\[index\]\.name\)/,
+  );
+  assert.match(source, /blockedWeapons: selected\.flatMap/);
+  assert.match(source, /完整动作周期待核验/);
+  assert.match(source, /不使用其他武器的参数代算/);
+});
+
 void test('global persistence warning stays accurate for partial failures', () => {
   const page = readFileSync('app/page.tsx', 'utf8');
   assert.match(page, /部分本地保存不可用/);
