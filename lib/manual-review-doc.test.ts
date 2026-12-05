@@ -193,7 +193,8 @@ void test('public FAQ preserves the Salmon route-layer boundary', async () => {
     /完整查询参数仍会作为请求网址发送给未来的托管基础设施/,
   );
   assert.match(document, /分享链接不是保密容器/);
-  assert.match(document, /刷新本站日程接口时也会关闭 `Referer`/);
+  assert.match(document, /页面后续加载资源时只发送站点来源/);
+  assert.match(document, /刷新本站日程接口时则完全关闭 `Referer`/);
   assert.doesNotMatch(document, /这些操作都不会上传到服务器/);
 });
 
