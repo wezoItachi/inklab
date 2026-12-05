@@ -1,6 +1,6 @@
 import { execFileSync } from 'node:child_process';
 import { existsSync, readFileSync } from 'node:fs';
-import { dirname, resolve } from 'node:path';
+import { dirname, isAbsolute, relative, resolve, sep } from 'node:path';
 import { readAuditableTrackedContent } from './auditable-tracked-content.mjs';
 import { privateCredentialPatterns } from './private-content-patterns.mjs';
 import {
@@ -60,7 +60,7 @@ function scanLocalMarkdownLinks(file, content) {
   );
   for (const [, angleTarget, plainTarget] of links) {
     const rawTarget = angleTarget ?? plainTarget;
-    if (/^http:\/\//i.test(rawTarget)) {
+    if (/^http:\/\//i.test(rawTarget) || rawTarget.startsWith('//')) {
       failures.push(
         `当前文档: ${file}（外部链接必须使用 HTTPS：${rawTarget}）`,
       );
@@ -83,7 +83,17 @@ function scanLocalMarkdownLinks(file, content) {
       failures.push(`当前文档: ${file}（链接编码无效：${rawTarget}）`);
       continue;
     }
-    if (!existsSync(resolve(dirname(file), decodedPath))) {
+    const resolvedTarget = resolve(dirname(file), decodedPath);
+    const repositoryTarget = relative(process.cwd(), resolvedTarget);
+    if (
+      repositoryTarget === '..' ||
+      repositoryTarget.startsWith(`..${sep}`) ||
+      isAbsolute(repositoryTarget)
+    ) {
+      failures.push(`当前文档: ${file}（本地链接越出仓库：${rawTarget}）`);
+      continue;
+    }
+    if (!existsSync(resolvedTarget)) {
       failures.push(`当前文档: ${file}（本地链接不存在：${rawTarget}）`);
     }
   }

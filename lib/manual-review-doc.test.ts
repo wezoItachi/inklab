@@ -123,9 +123,11 @@ void test('public README stays aligned with the current catalogs and versions', 
     'utf8',
   );
   assert.ok(
-    publicReadinessCheck.includes('if (/^http:\\/\\//i.test(rawTarget))'),
+    publicReadinessCheck.includes('if (/^http:\\/\\//i.test(rawTarget) ||'),
   );
+  assert.match(publicReadinessCheck, /rawTarget[.]startsWith\('\/\/'\)/);
   assert.match(publicReadinessCheck, /外部链接必须使用 HTTPS/);
+  assert.match(publicReadinessCheck, /本地链接越出仓库/);
 });
 
 void test('dependency review headline stays aligned with current build patches', async () => {
