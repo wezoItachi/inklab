@@ -167,6 +167,9 @@ void test('manual review queue stays aligned with generated verification counts'
     ),
   );
   assert.match(document, /展开后的多职责提示、复制实验摘要和复制可复现链接/);
+  assert.match(document, /普通 EVP 自由匹配/);
+  assert.match(document, /排除 EX WAVE 与白天普通 WAVE/);
+  assert.match(document, /自由匹配／固定队与是否语音/);
 });
 
 void test('database guide stays aligned with generated verification counts', async () => {
