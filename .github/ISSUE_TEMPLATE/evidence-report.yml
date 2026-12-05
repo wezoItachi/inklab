@@ -44,7 +44,7 @@ body:
         - 完整动作周期
         - 省略能力开关
         - 鲑鱼跑回墨、墨锁或持续输出
-        - 鲑鱼跑地图、潮位或特殊事件策略
+        - 鲑鱼跑地图、潮位、路线或特殊事件策略
         - 其他参数语义
     validations:
       required: true
@@ -53,7 +53,7 @@ body:
     attributes:
       label: 对象与字段
       description: 请填写游戏内武器、特殊事件或地图名称；若页面已显示内部字段名，也请一并抄写。
-      placeholder: 例如 桶装旋转枪 / canRecharge，或狂潮 / 鲑坝 / 普通潮
+      placeholder: 例如 桶装旋转枪 / canRecharge，或狂潮 / 鲑坝 / 普通潮 / 站位路线
     validations:
       required: true
   - type: textarea

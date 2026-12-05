@@ -446,7 +446,7 @@ for (const marker of [
   'assessment_model_version=',
   'evidence_type=',
   '鲑鱼跑回墨、墨锁或持续输出',
-  '鲑鱼跑地图、潮位或特殊事件策略',
+  '鲑鱼跑地图、潮位、路线或特殊事件策略',
   'Salmon-special-event-assessment-v12.0.0.md',
   '危险度 / EVP 层级',
 ]) {

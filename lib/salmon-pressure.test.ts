@@ -243,7 +243,7 @@ void test('Salmon event evidence links separate scene strategy from pressure evi
   );
   assert.equal(
     submission.searchParams.get('evidence_type'),
-    '鲑鱼跑地图、潮位或特殊事件策略',
+    '鲑鱼跑地图、潮位、路线或特殊事件策略',
   );
   assert.equal(
     submission.searchParams.get('conditions'),
