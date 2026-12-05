@@ -74,6 +74,8 @@ void test('community research keeps permission and evidence boundaries explicit'
   assert.match(document, /寻找金鲑鱼路线分析工具/);
   assert.match(document, /不移植旧作地图逻辑/);
   assert.match(document, /每张地图、潮位和版本建立自有可复核规则与测试/);
+  assert.match(document, /目标生命值对应几次攻击/);
+  assert.match(document, /不把所有武器压成一个持续 DPS/);
   assert.match(document, /Nintendo 的\[官方更新记录\]/);
   assert.match(document, /Salmon Run\.ink 的场景代码提交页/);
   assert.match(document, /剧本分享代码只作为可选复现语境/);

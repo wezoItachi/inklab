@@ -13,7 +13,7 @@ const permissionTemplate = readFileSync(
 
 void test('Salmon community sample log keeps every source bounded and reviewable', () => {
   const sections = log.split(/^## \d+\. /m).slice(1);
-  assert.equal(sections.length, 6);
+  assert.equal(sections.length, 7);
   for (const section of sections) {
     assert.match(section, /https:\/\//);
     assert.match(section, /- 来源语境：/);
@@ -32,6 +32,9 @@ void test('Salmon community sample log keeps every source bounded and reviewable
   assert.match(log, /第二集另行讨论特殊武器与七张地图/);
   assert.doesNotMatch(log, /发布日期仍待/);
   assert.match(log, /纸面潜力与自由匹配执行门槛可能相反/);
+  assert.match(log, /目标动作次数与持续输出需要分开/);
+  assert.match(log, /等价次数、真实次数、总伤害和溢出伤害/);
+  assert.match(log, /发布于 2026-11-20/);
   assert.match(log, /Ver\. 12\.0\.1/);
   assert.match(log, /Ver\. 12\.0\.0/);
 });
