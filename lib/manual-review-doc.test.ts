@@ -440,6 +440,14 @@ void test('development handoff stays aligned with the active release', async () 
   assert.match(document, new RegExp(UNIVERSAL_PLANNER_MODEL_VERSION));
   assert.match(document, /pnpm check:release/);
   assert.match(document, /pnpm check:public -- --history/);
+  assert.match(document, /minimumReleaseAge: 1440/);
+  assert.match(document, /`esbuild`、`sharp` 和 `workerd`/);
+  assert.match(document, /固定 40 位提交哈希/);
+  assert.match(
+    document,
+    /只有 CodeQL 工作流允许额外的 `security-events: write`/,
+  );
+  assert.match(document, /不能代替下述由 CI 固定运行环境给出的发布结果/);
   assert.match(document, /Omitted-field-semantics-audit-v12[.]0[.]0[.]md/);
   assert.match(document, /打工剧本分享代码可作为独立可选复现语境/);
   assert.match(document, /不是原局录像/);

@@ -46,6 +46,10 @@
 
 使用 `.node-version` 声明的 Node.js 22.13.0 最低版本和 `package.json` 声明的 pnpm 11.29.0；CI 在 Node 22 主版本的最新可用补丁上复核。
 
+依赖安装默认执行 24 小时冷静期：`pnpm-workspace.yaml` 必须保持 `minimumReleaseAge: 1440`。允许执行安装脚本的包只能是 `esbuild`、`sharp` 和 `workerd`；新增或替换条目必须先复核发布者、固定版本、安装钩子及其网络／文件权限，再同时更新安全文档和回归测试。本机较新的 Node.js 或不同 pnpm 版本只能用于补充检查，不能代替下述由 CI 固定运行环境给出的发布结果。
+
+所有 GitHub Actions 工作流都必须保持只读 `contents` 权限、固定 40 位提交哈希、关闭 checkout 凭据持久化并设置任务超时；只有 CodeQL 工作流允许额外的 `security-events: write`。任何新增工作流都必须先通过仓库内的工作流安全回归测试。
+
 ```bash
 pnpm install --frozen-lockfile
 pnpm check
