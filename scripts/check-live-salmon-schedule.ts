@@ -19,8 +19,15 @@ import {
 import { fetchSalmonSchedule } from '../app/api/salmon-schedule/route.ts';
 
 async function checkLiveSchedule() {
-  const { rotations } = await fetchSalmonScheduleWithSingleRetry(() =>
-    fetchSalmonSchedule(),
+  const { rotations } = await fetchSalmonScheduleWithSingleRetry(
+    () => fetchSalmonSchedule(),
+    undefined,
+    (error) =>
+      console.warn(
+        `实时班表首次请求遇到临时故障，1 秒后重试：${
+          error instanceof Error ? error.message : String(error)
+        }`,
+      ),
   );
   const {
     fixedWeaponCount,

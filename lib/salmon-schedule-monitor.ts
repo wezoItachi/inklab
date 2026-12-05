@@ -13,11 +13,13 @@ export async function fetchSalmonScheduleWithSingleRetry<T>(
   operation: () => Promise<T>,
   wait: () => Promise<void> = () =>
     new Promise((resolve) => setTimeout(resolve, 1_000)),
+  onRetry: (error: unknown) => void = () => {},
 ) {
   try {
     return await operation();
   } catch (error) {
     if (!isTransientSalmonScheduleError(error)) throw error;
+    onRetry(error);
     await wait();
     return operation();
   }

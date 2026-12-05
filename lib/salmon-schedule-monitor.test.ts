@@ -8,6 +8,7 @@ import {
 void test('schedule monitor retries one transient fetch failure', async () => {
   let attempts = 0;
   let waits = 0;
+  const retried: unknown[] = [];
   const result = await fetchSalmonScheduleWithSingleRetry(
     async () => {
       attempts += 1;
@@ -17,10 +18,13 @@ void test('schedule monitor retries one transient fetch failure', async () => {
     async () => {
       waits += 1;
     },
+    (error) => retried.push(error),
   );
   assert.equal(result, 'ok');
   assert.equal(attempts, 2);
   assert.equal(waits, 1);
+  assert.equal(retried.length, 1);
+  assert.match(String(retried[0]), /fetch failed/);
 });
 
 void test('schedule monitor preserves a repeated transient failure', async () => {
@@ -42,6 +46,7 @@ void test('schedule monitor preserves a repeated transient failure', async () =>
 
 void test('schedule monitor does not retry deterministic validation failures', async () => {
   let attempts = 0;
+  let retryNotices = 0;
   const failure = new Error('unexpected upstream content type');
   await assert.rejects(
     fetchSalmonScheduleWithSingleRetry(
@@ -50,10 +55,14 @@ void test('schedule monitor does not retry deterministic validation failures', a
         throw failure;
       },
       async () => assert.fail('validation errors must not wait for a retry'),
+      () => {
+        retryNotices += 1;
+      },
     ),
     (error) => error === failure,
   );
   assert.equal(attempts, 1);
+  assert.equal(retryNotices, 0);
 });
 
 void test('schedule monitor classifies only bounded transient failures', () => {
