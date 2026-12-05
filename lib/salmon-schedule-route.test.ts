@@ -39,8 +39,6 @@ void test('schedule proxy validates upstream data before publishing it', async (
   let userAgent = '';
   let cachePolicy:
     | {
-        cacheEverything: boolean;
-        cacheTtl: number;
         cacheTtlByStatus: Readonly<Record<string, number>>;
       }
     | undefined;
@@ -62,8 +60,6 @@ void test('schedule proxy validates upstream data before publishing it', async (
   assert.equal(redirectMode, 'error');
   assert.equal(userAgent, SALMON_SCHEDULE_USER_AGENT);
   assert.deepEqual(cachePolicy, {
-    cacheEverything: true,
-    cacheTtl: 3600,
     cacheTtlByStatus: { '200-299': 3600, '300-599': -1 },
   });
   assert.match(

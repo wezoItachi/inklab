@@ -18,8 +18,6 @@ const cacheHeaders = {
 
 type ScheduleRequestInit = RequestInit & {
   cf?: {
-    cacheEverything: boolean;
-    cacheTtl: number;
     cacheTtlByStatus: Readonly<Record<string, number>>;
   };
 };
@@ -64,8 +62,6 @@ export async function fetchSalmonSchedule(fetcher: ScheduleFetcher = fetch) {
     redirect: 'error',
     signal: AbortSignal.timeout(UPSTREAM_TIMEOUT_MS),
     cf: {
-      cacheEverything: true,
-      cacheTtl: 3600,
       cacheTtlByStatus: { '200-299': 3600, '300-599': -1 },
     },
   });
