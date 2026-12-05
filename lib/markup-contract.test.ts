@@ -684,6 +684,18 @@ void test('native controls and images preserve baseline markup contracts', () =>
           problems.push(
             `${label}:${line} 浏览器 fetch 必须使用可静态审计的同源接口`,
           );
+        const init = node.arguments[1];
+        const referrerPolicy = ts.isObjectLiteralExpression(init)
+          ? init.properties.find(
+              (property): property is ts.PropertyAssignment =>
+                ts.isPropertyAssignment(property) &&
+                property.name.getText(sourceFile) === 'referrerPolicy',
+            )
+          : undefined;
+        if (getStaticText(referrerPolicy?.initializer) !== 'no-referrer')
+          problems.push(
+            `${label}:${line} 浏览器 fetch 必须关闭 referrer，避免分享参数进入接口日志`,
+          );
       }
       if (
         ts.isCallExpression(node) &&
