@@ -364,6 +364,8 @@ void test('event-specific tone ceilings preserve scene-model honesty', () => {
   assert.match(protocol, /重复武器也按槽位分别显示/);
   assert.match(protocol, /当前标签无明确候选/);
   assert.match(protocol, /不是固定岗位或实战指令/);
+  assert.match(protocol, /EX WAVE 与白天普通 WAVE 不在本协议范围内/);
+  assert.match(protocol, /所有鲑鱼跑波次均已评价/);
 });
 
 void test('every catalog tag distribution produces a complete bounded assessment', () => {

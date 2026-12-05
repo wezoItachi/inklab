@@ -1115,6 +1115,8 @@ export function SalmonRunLab() {
           这是 INKLAB
           的可解释武器标签初评，不是社区共识或通关保证；四档只用于本站同一标签模型内比较，不映射胜率或其他工具分数。卡片会把武器线索与尚未计入的场景因素分开。狂潮会继续以下方独立
           DPS 压力实验为准；其余事件将在地图与经许可的社区样本接入后分层校准。
+          EX WAVE 与白天普通 WAVE
+          不属于这八种黑夜特殊事件，当前没有被这些卡片评价。
         </p>
         <nav
           className="salmon-evidence-actions"

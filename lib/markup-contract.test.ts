@@ -207,6 +207,7 @@ void test('Salmon special-event UI keeps evidence and profile-source boundaries 
   assert.match(source, /SALMON_ASSESSMENT_MODEL_VERSION/);
   assert.match(source, /组队语境/);
   assert.match(source, /自由匹配／固定队待确认/);
+  assert.match(source, /EX WAVE 与白天普通 WAVE\s+不属于这八种黑夜特殊事件/);
   assert.match(source, /eventBriefing\.headline/);
   assert.match(source, /eventBriefing\.detail/);
   assert.match(source, /任务候选/);
