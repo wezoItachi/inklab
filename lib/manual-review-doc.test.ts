@@ -124,6 +124,7 @@ void test('manual review queue stays aligned with generated verification counts'
   );
   assert.match(document, /WAKE_UP_CHECKLIST_2026-12-06\.md/);
   assert.match(wakeUpChecklist, /复制配装摘要/);
+  assert.match(wakeUpChecklist, /复制规划链接/);
   assert.match(wakeUpChecklist, /六区分析快照/);
   assert.match(wakeUpChecklist, /542 项全量测试/);
   assert.match(wakeUpChecklist, /联网依赖审计没有发现已知漏洞/);
