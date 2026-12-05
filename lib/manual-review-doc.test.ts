@@ -247,6 +247,9 @@ void test('public verification summaries stay aligned with generated counts', as
     dataGuide,
     new RegExp(`${salmonWeapons.length} 把打工武器的来源参数`),
   );
+  assert.match(dataGuide, /splatoon3\.ink\/wiki\/Data-Access/);
+  assert.match(dataGuide, /避免高于每小时一次取数/);
+  assert.match(dataGuide, /使用数据的产品免费提供/);
   assert.match(
     dataGuide,
     new RegExp(
