@@ -7,6 +7,7 @@ import { getSalmonEventBriefing } from './salmon-assessment.ts';
 import { SALMON_ASSESSMENT_MODEL_VERSION } from './salmon-assessment.ts';
 import type { SalmonWeapon } from './salmon-run.ts';
 import type { SalmonTaskCoverage } from './salmon-run.ts';
+import { SALMON_MODEL_VERSION } from './salmon-pressure.ts';
 
 type SalmonExperimentSummaryInput = {
   dataVersion: string;
@@ -24,6 +25,12 @@ type SalmonExperimentSummaryInput = {
       name: string;
       reason: string;
     }[];
+    actionResults?: readonly {
+      slot: number;
+      name: string;
+      limit: SalmonTargetActionSummary;
+      routine: SalmonTargetActionSummary;
+    }[];
   };
   rotationContext: {
     timingLabel: string;
@@ -34,6 +41,20 @@ type SalmonExperimentSummaryInput = {
     hasRandomWeapons: boolean;
   } | null;
 };
+
+type SalmonTargetActionSummary = {
+  label: string;
+  damageEquivalent: number;
+  requiredActions: number;
+  totalDamage: number;
+  overkill: number;
+};
+
+const formatTargetAction = (
+  profile: '极限' | '日常',
+  result: SalmonTargetActionSummary,
+) =>
+  `${profile}「${result.label}」${result.damageEquivalent.toFixed(2)} 次动作等价 → ${result.requiredActions} 次 / ${result.totalDamage} 伤害 / 溢出 ${result.overkill}`;
 
 export function buildSalmonExperimentSummary({
   dataVersion,
@@ -80,6 +101,7 @@ export function buildSalmonExperimentSummary({
     'INKLAB 鲑鱼跑编成实验摘要',
     `数据版本：Ver. ${dataVersion}`,
     `评价规则：${SALMON_ASSESSMENT_MODEL_VERSION}`,
+    `动作模型：${SALMON_MODEL_VERSION}`,
     `四武器：${weapons
       .map(({ name, profileSource }) =>
         profileSource === 'family-default' ? `${name}（武器族默认）` : name,
@@ -97,6 +119,15 @@ export function buildSalmonExperimentSummary({
     '开工前确认：',
     ...preflightLines,
     `光蝇输出目标：${pressureTarget.name} ${pressureTarget.health} HP · 动作模型 ${pressureTarget.readyWeapons}/${weapons.length} 把就绪`,
+    ...(pressureTarget.actionResults?.length
+      ? [
+          '目标动作明细：',
+          ...pressureTarget.actionResults.map(
+            ({ slot, name, limit, routine }) =>
+              `- 0${slot} ${name}：${formatTargetAction('极限', limit)}；${formatTargetAction('日常', routine)}`,
+          ),
+        ]
+      : []),
     ...(pressureTarget.blockedWeapons?.length
       ? [
           `动作缺口：${pressureTarget.blockedWeapons

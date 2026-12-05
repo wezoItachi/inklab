@@ -369,6 +369,10 @@ void test('editing an imported Salmon experiment clears stale version warnings',
     synchronization ?? '',
     /setSharedAssessmentModelVersion\(SALMON_ASSESSMENT_MODEL_VERSION\)/,
   );
+  assert.match(
+    synchronization ?? '',
+    /setSharedPressureModelVersion\(SALMON_MODEL_VERSION\)/,
+  );
 });
 
 void test('motion practice leaves modified shortcuts to the browser', () => {

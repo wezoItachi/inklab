@@ -10,11 +10,12 @@ import {
   SALMON_EVENT_IDS,
 } from './salmon-assessment.ts';
 import { salmonWeapons } from './salmon-run.ts';
-import { salmonTargets } from './salmon-pressure.ts';
+import { SALMON_MODEL_VERSION, salmonTargets } from './salmon-pressure.ts';
 
 const state = {
   dataVersion: '12.0.0',
   assessmentModelVersion: SALMON_ASSESSMENT_MODEL_VERSION,
+  pressureModelVersion: SALMON_MODEL_VERSION,
   weaponIds: [
     'splat-roller',
     'splattershot',
@@ -37,6 +38,7 @@ void test('Salmon share query round-trips four weapons and target input', () => 
     parsedUrl.searchParams.get('srm'),
     SALMON_ASSESSMENT_MODEL_VERSION,
   );
+  assert.equal(parsedUrl.searchParams.get('srp'), SALMON_MODEL_VERSION);
   assert.deepEqual(parseSalmonShareQuery(parsedUrl.searchParams), state);
 });
 
@@ -132,6 +134,12 @@ void test('Salmon share query rejects partial, duplicate, and unknown fields', (
   const invalidModelVersion = new URLSearchParams(valid);
   invalidModelVersion.set('srm', '规则版本');
   assert.equal(parseSalmonShareQuery(invalidModelVersion), null);
+  const duplicatePressureModelVersion = new URLSearchParams(valid);
+  duplicatePressureModelVersion.append('srp', SALMON_MODEL_VERSION);
+  assert.equal(parseSalmonShareQuery(duplicatePressureModelVersion), null);
+  const invalidPressureModelVersion = new URLSearchParams(valid);
+  invalidPressureModelVersion.set('srp', '动作版本');
+  assert.equal(parseSalmonShareQuery(invalidPressureModelVersion), null);
   assert.equal(
     parseSalmonShareQuery(`?${'padding=x&'.repeat(300)}${valid.toString()}`),
     null,
@@ -145,6 +153,23 @@ void test('Salmon share query accepts older links without a rule-model version',
     ...state,
     assessmentModelVersion: null,
   });
+});
+
+void test('Salmon share query accepts older links without an action-model version', () => {
+  const url = new URL(buildSalmonShareUrl('https://inklab.example/', state));
+  url.searchParams.delete('srp');
+  assert.deepEqual(parseSalmonShareQuery(url.searchParams), {
+    ...state,
+    pressureModelVersion: null,
+  });
+});
+
+void test('Salmon share query preserves a prior action model for the stale-link warning', () => {
+  const url = new URL(buildSalmonShareUrl('https://inklab.example/', state));
+  url.searchParams.set('srp', 'draft-2026-11-01');
+  const parsed = parseSalmonShareQuery(url.searchParams);
+  assert.equal(parsed?.pressureModelVersion, 'draft-2026-11-01');
+  assert.notEqual(parsed?.pressureModelVersion, SALMON_MODEL_VERSION);
 });
 
 void test('Salmon share query preserves a prior rule model for the stale-link warning', () => {

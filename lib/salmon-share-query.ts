@@ -1,4 +1,8 @@
-import { salmonTargets, parseSalmonTargetHealth } from './salmon-pressure.ts';
+import {
+  SALMON_MODEL_VERSION,
+  salmonTargets,
+  parseSalmonTargetHealth,
+} from './salmon-pressure.ts';
 import { salmonWeapons } from './salmon-run.ts';
 import { DATA_VERSION } from './data-release.ts';
 import {
@@ -16,13 +20,14 @@ const SALMON_EVENT_ANCHORS = new Set(
 export type SalmonShareState = {
   dataVersion: string;
   assessmentModelVersion: string | null;
+  pressureModelVersion: string | null;
   weaponIds: readonly [string, string, string, string];
   targetId: string;
   targetHealth: number;
 };
 
 export function hasSalmonShareQuery(search: string): boolean {
-  return /(?:^|[?&])sr(?:v|d|m|w|t|h)(?:=|&|$)/.test(search);
+  return /(?:^|[?&])sr(?:v|d|m|p|w|t|h)(?:=|&|$)/.test(search);
 }
 
 function hasOneValue(params: URLSearchParams, name: string): boolean {
@@ -41,6 +46,7 @@ export function parseSalmonShareQuery(
   if (!SALMON_SHARE_FIELDS.every((name) => hasOneValue(params, name)))
     return null;
   if (params.getAll('srm').length > 1) return null;
+  if (params.getAll('srp').length > 1) return null;
   if (params.get('srv') !== SALMON_SHARE_VERSION) return null;
   const dataVersion = params.get('srd') ?? '';
   if (!/^\d+\.\d+\.\d+$/.test(dataVersion)) return null;
@@ -48,6 +54,12 @@ export function parseSalmonShareQuery(
   if (
     assessmentModelVersion !== null &&
     !/^[a-z0-9][a-z0-9.-]{0,31}$/i.test(assessmentModelVersion)
+  )
+    return null;
+  const pressureModelVersion = params.get('srp');
+  if (
+    pressureModelVersion !== null &&
+    !/^[a-z0-9][a-z0-9.-]{0,31}$/i.test(pressureModelVersion)
   )
     return null;
   const weaponIds = params.get('srw')?.split('.') ?? [];
@@ -63,6 +75,7 @@ export function parseSalmonShareQuery(
   return {
     dataVersion,
     assessmentModelVersion,
+    pressureModelVersion,
     weaponIds: weaponIds as [string, string, string, string],
     targetId,
     targetHealth: targetHealth.value,
@@ -80,6 +93,10 @@ export function buildSalmonShareUrl(
   url.searchParams.set(
     'srm',
     state.assessmentModelVersion || SALMON_ASSESSMENT_MODEL_VERSION,
+  );
+  url.searchParams.set(
+    'srp',
+    state.pressureModelVersion || SALMON_MODEL_VERSION,
   );
   url.searchParams.set('srw', state.weaponIds.join('.'));
   url.searchParams.set('srt', state.targetId);

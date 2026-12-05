@@ -9,6 +9,7 @@ import {
 import { DEFAULT_SALMON_COMPOSITION_IDS, salmonWeapons } from './salmon-run.ts';
 import { getSalmonTaskCoverage } from './salmon-run.ts';
 import { buildSalmonExperimentSummary } from './salmon-share.ts';
+import { SALMON_MODEL_VERSION } from './salmon-pressure.ts';
 
 const weapons = DEFAULT_SALMON_COMPOSITION_IDS.map((id) => {
   const weapon = salmonWeapons.find((item) => item.id === id);
@@ -36,6 +37,26 @@ void test('Salmon experiment summary preserves reproducible inputs and boundarie
           reason: '完整动作周期待核验',
         },
       ],
+      actionResults: [
+        {
+          slot: 2,
+          name: '斯普拉射击枪',
+          limit: {
+            label: '连续射击',
+            damageEquivalent: 10,
+            requiredActions: 10,
+            totalDamage: 500,
+            overkill: 0,
+          },
+          routine: {
+            label: '连续射击',
+            damageEquivalent: 10,
+            requiredActions: 10,
+            totalDamage: 500,
+            overkill: 0,
+          },
+        },
+      ],
     },
     rotationContext: {
       timingLabel: '当期轮换',
@@ -54,6 +75,10 @@ void test('Salmon experiment summary preserves reproducible inputs and boundarie
       `评价规则：${SALMON_ASSESSMENT_MODEL_VERSION.replaceAll('.', '\\.')}`,
     ),
   );
+  assert.match(
+    summary,
+    new RegExp(`动作模型：${SALMON_MODEL_VERSION.replaceAll('.', '\\.')}`),
+  );
   assert.match(summary, /四武器：斯普拉滚筒 \/ 斯普拉射击枪/);
   assert.match(
     summary,
@@ -68,6 +93,11 @@ void test('Salmon experiment summary preserves reproducible inputs and boundarie
     /光蝇输出目标：狂潮金鲑鱼 500 HP · 动作模型 2\/4 把就绪/,
   );
   assert.match(summary, /动作缺口：01 斯普拉滚筒（完整动作周期待核验）/);
+  assert.match(summary, /目标动作明细：/);
+  assert.match(
+    summary,
+    /- 02 斯普拉射击枪：极限「连续射击」10\.00 次动作等价 → 10 次 \/ 500 伤害 \/ 溢出 0；日常「连续射击」10\.00 次动作等价 → 10 次 \/ 500 伤害 \/ 溢出 0/,
+  );
   assert.match(summary, /开工前确认：\n- /);
   assert.match(summary, /任务候选：\n- 远程威胁：/);
   assert.equal(

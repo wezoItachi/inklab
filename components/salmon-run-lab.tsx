@@ -51,6 +51,7 @@ import {
   salmonPressurePresets,
   salmonTargets,
   salmonWeaponPerformance,
+  SALMON_MODEL_VERSION,
   type SalmonPressureStrategy,
 } from '@/lib/salmon-pressure';
 import {
@@ -138,6 +139,9 @@ export function SalmonRunLab() {
     [sharedAssessmentModelVersion, setSharedAssessmentModelVersion] = useState<
       string | null | undefined
     >(undefined),
+    [sharedPressureModelVersion, setSharedPressureModelVersion] = useState<
+      string | null | undefined
+    >(undefined),
     [shareInputInvalid, setShareInputInvalid] = useState(false),
     [anchoredEventId, setAnchoredEventId] = useState<string | null>(null);
   const manuallyEdited = useRef(false);
@@ -194,6 +198,20 @@ export function SalmonRunLab() {
   const rotationTimingLabel = rotation
     ? getSalmonRotationTimingLabel(rotation, scheduleRotations)
     : '当期轮换';
+  const targetSolutions = selected.map((weapon) => {
+    const performance = getSalmonWeaponPerformance(weapon.id);
+    return performance
+      ? {
+          weapon,
+          limit: analyzeTargetActions(performance.limit, customTargetHealth),
+          routine: analyzeTargetActions(
+            performance.routine,
+            customTargetHealth,
+          ),
+          performance,
+        }
+      : null;
+  });
   const experimentSummary = buildSalmonExperimentSummary({
     dataVersion: DATA_VERSION,
     weapons: selected,
@@ -205,6 +223,24 @@ export function SalmonRunLab() {
       name: selectedTarget.name,
       health: customTargetHealth,
       readyWeapons: verifiedDps,
+      actionResults: targetSolutions.flatMap((solution, index) =>
+        solution
+          ? [
+              {
+                slot: index + 1,
+                name: solution.weapon.name,
+                limit: {
+                  label: solution.performance.limit.label,
+                  ...solution.limit,
+                },
+                routine: {
+                  label: solution.performance.routine.label,
+                  ...solution.routine,
+                },
+              },
+            ]
+          : [],
+      ),
       blockedWeapons: selected.flatMap((weapon, index) => {
         if (getSalmonWeaponPerformance(weapon.id)) return [];
         return [
@@ -228,20 +264,6 @@ export function SalmonRunLab() {
           hasRandomWeapons: hasRandomLiveWeapons,
         }
       : null,
-  });
-  const targetSolutions = selected.map((weapon) => {
-    const performance = getSalmonWeaponPerformance(weapon.id);
-    return performance
-      ? {
-          weapon,
-          limit: analyzeTargetActions(performance.limit, customTargetHealth),
-          routine: analyzeTargetActions(
-            performance.routine,
-            customTargetHealth,
-          ),
-          performance,
-        }
-      : null;
   });
   const targetCategories = [
     ...new Set(salmonTargets.map((target) => target.category)),
@@ -397,6 +419,7 @@ export function SalmonRunLab() {
       setShareInputInvalid(false);
       setSharedDataVersion(shared.dataVersion);
       setSharedAssessmentModelVersion(shared.assessmentModelVersion);
+      setSharedPressureModelVersion(shared.pressureModelVersion);
       setSelectedIds([...shared.weaponIds]);
       setTargetId(shared.targetId);
       setCustomTargetHealth(shared.targetHealth);
@@ -414,6 +437,7 @@ export function SalmonRunLab() {
       buildSalmonShareUrl(window.location.href, {
         dataVersion: DATA_VERSION,
         assessmentModelVersion: SALMON_ASSESSMENT_MODEL_VERSION,
+        pressureModelVersion: SALMON_MODEL_VERSION,
         weaponIds: selectedIds as [string, string, string, string],
         targetId,
         targetHealth: customTargetHealth,
@@ -424,6 +448,7 @@ export function SalmonRunLab() {
       window.queueMicrotask(() => {
         setSharedDataVersion(DATA_VERSION);
         setSharedAssessmentModelVersion(SALMON_ASSESSMENT_MODEL_VERSION);
+        setSharedPressureModelVersion(SALMON_MODEL_VERSION);
       });
     }
   }, [customTargetHealth, selectedIds, targetId]);
@@ -535,6 +560,7 @@ export function SalmonRunLab() {
       buildSalmonShareUrl(window.location.href, {
         dataVersion: DATA_VERSION,
         assessmentModelVersion: SALMON_ASSESSMENT_MODEL_VERSION,
+        pressureModelVersion: SALMON_MODEL_VERSION,
         weaponIds: selectedIds as [string, string, string, string],
         targetId,
         targetHealth: customTargetHealth,
@@ -610,6 +636,18 @@ export function SalmonRunLab() {
           <output className="salmon-share-version-note">
             此实验链接记录于评价规则 {sharedAssessmentModelVersion}；当前按规则{' '}
             {SALMON_ASSESSMENT_MODEL_VERSION} 重新计算，不保留旧版评级。
+          </output>
+        ) : null}
+        {sharedPressureModelVersion === null ? (
+          <output className="salmon-share-version-note">
+            此早期实验链接未记录动作模型版本；当前按模型 {SALMON_MODEL_VERSION}{' '}
+            重新计算，不保留旧版动作结果。
+          </output>
+        ) : sharedPressureModelVersion &&
+          sharedPressureModelVersion !== SALMON_MODEL_VERSION ? (
+          <output className="salmon-share-version-note">
+            此实验链接记录于动作模型 {sharedPressureModelVersion}；当前按模型{' '}
+            {SALMON_MODEL_VERSION} 重新计算，不保留旧版动作结果。
           </output>
         ) : null}
         <div className="salmon-live-head">
