@@ -405,7 +405,13 @@ export function SalmonRunLab() {
         targetHealth: customTargetHealth,
       }),
     );
-    if (replaced) importedShareSignature.current = signature;
+    if (replaced) {
+      importedShareSignature.current = signature;
+      window.queueMicrotask(() => {
+        setSharedDataVersion(DATA_VERSION);
+        setSharedAssessmentModelVersion(SALMON_ASSESSMENT_MODEL_VERSION);
+      });
+    }
   }, [customTargetHealth, selectedIds, targetId]);
   useEffect(() => {
     let frame: number | null = null;

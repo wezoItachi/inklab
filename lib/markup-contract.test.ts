@@ -302,6 +302,19 @@ void test('enabling Salmon pressure strategies also upgrades reproducible sharin
   assert.match(pressureProtocol, /既有链接按明确的默认手法兼容/);
 });
 
+void test('editing an imported Salmon experiment clears stale version warnings', () => {
+  const source = readFileSync('components/salmon-run-lab.tsx', 'utf8');
+  const synchronization = source.match(
+    /if \(!importedShareSignature\.current\)[\s\S]*?\n  }, \[customTargetHealth, selectedIds, targetId\]\);/,
+  )?.[0];
+  assert.match(synchronization ?? '', /tryReplaceHistoryUrl/);
+  assert.match(synchronization ?? '', /setSharedDataVersion\(DATA_VERSION\)/);
+  assert.match(
+    synchronization ?? '',
+    /setSharedAssessmentModelVersion\(SALMON_ASSESSMENT_MODEL_VERSION\)/,
+  );
+});
+
 void test('motion practice leaves modified shortcuts to the browser', () => {
   const source = readFileSync('components/motion-lab.tsx', 'utf8');
   assert.match(source, /e\.defaultPrevented/);
