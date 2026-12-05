@@ -3679,7 +3679,7 @@ button {
   font-weight: 800;
 }
 .salmon-profile-backlog li.is-current {
-  border-color: var(--accent);
+  border-color: var(--purple);
   background: #f4f0ff;
 }
 .salmon-profile-backlog li b {
