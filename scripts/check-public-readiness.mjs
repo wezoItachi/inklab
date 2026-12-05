@@ -419,6 +419,8 @@ const issueTemplateRequirements = [
       'id: conditions',
       'id: salmon_scenario_code',
       'label: 打工剧本分享代码（仅鲑鱼跑，可选）',
+      '打工剧本分享代码请使用下方独立可选字段',
+      '不要在这里重复填写',
       'label: 操作与计时方法',
       'label: 原始录像、截图或逐帧记录',
       'label: 重复次数与逐次结果',
