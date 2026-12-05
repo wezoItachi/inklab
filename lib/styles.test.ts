@@ -58,6 +58,29 @@ void test('loaded weapon artwork hides its fallback badge', () => {
   ]) {
     assert.match(stylesheet, pattern);
   }
+  const adjacencyContracts = [
+    {
+      file: 'app/page.tsx',
+      pattern:
+        /src=\{getMainWeaponAssetUrl\(weapon\.id\)\}[\s\S]{0,600}?\/>\s*<strong aria-hidden="true">/,
+    },
+    {
+      file: 'components/scheme-library.tsx',
+      pattern:
+        /className="build-main-image"[\s\S]{0,700}?\/>\s*<span aria-hidden="true">/,
+    },
+    {
+      file: 'components/universal-planner.tsx',
+      pattern:
+        /src=\{getMainWeaponAssetUrl\(weapon\.id\)\}[\s\S]{0,600}?\/>\s*<b>/,
+    },
+  ] as const;
+  for (const { file, pattern } of adjacencyContracts)
+    assert.match(
+      readFileSync(file, 'utf8'),
+      pattern,
+      `${file}: loaded image must remain adjacent to its fallback`,
+    );
 });
 
 void test('planner add control does not squeeze its section heading', () => {
