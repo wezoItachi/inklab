@@ -1,4 +1,17 @@
+import {
+  assessSalmonComposition,
+  assessSalmonEvents,
+  getSalmonEventPreflight,
+} from '../lib/salmon-assessment.ts';
+import { DATA_VERSION } from '../lib/data-release.ts';
+import { buildSalmonExperimentSummary } from '../lib/salmon-share.ts';
 import { auditSalmonScheduleCompatibility } from '../lib/salmon-schedule-compatibility.ts';
+import { localizeSalmonStageName } from '../lib/salmon-schedule.ts';
+import {
+  getSalmonTaskCoverage,
+  isRandomSalmonWeaponName,
+  matchSalmonWeapon,
+} from '../lib/salmon-run.ts';
 import { fetchSalmonSchedule } from '../app/api/salmon-schedule/route.ts';
 
 async function checkLiveSchedule() {
@@ -21,8 +34,51 @@ async function checkLiveSchedule() {
   ];
   if (failures.length) throw new Error(failures.join('\n'));
 
+  let assessedRotations = 0;
+  for (const rotation of rotations) {
+    if (rotation.weapons.some(({ name }) => isRandomSalmonWeaponName(name)))
+      continue;
+    const weapons = rotation.weapons.map(({ name }) => matchSalmonWeapon(name));
+    if (weapons.some((weapon) => !weapon))
+      throw new Error(`轮换 ${rotation.startTime} 无法建立完整四武器分析。`);
+    const fixedWeapons = weapons.filter((weapon) => weapon !== undefined);
+    if (fixedWeapons.length !== 4)
+      throw new Error(`轮换 ${rotation.startTime} 不是四武器固定编成。`);
+    const events = assessSalmonEvents(fixedWeapons);
+    const preflight = getSalmonEventPreflight(events);
+    const taskCoverage = getSalmonTaskCoverage(fixedWeapons);
+    const summary = buildSalmonExperimentSummary({
+      dataVersion: DATA_VERSION,
+      weapons: fixedWeapons,
+      composition: assessSalmonComposition(fixedWeapons),
+      events,
+      preflight,
+      taskCoverage,
+      pressureTarget: {
+        name: '狂潮金鲑鱼',
+        health: 500,
+        readyWeapons: 0,
+      },
+      rotationContext: {
+        timingLabel: '联网核对',
+        stage: localizeSalmonStageName(rotation.stage),
+        startTime: rotation.startTime,
+        endTime: rotation.endTime,
+        compositionMatches: true,
+      },
+    });
+    if (
+      events.length !== 8 ||
+      preflight.length !== 3 ||
+      taskCoverage.length !== 5 ||
+      !summary.includes('黑夜特殊事件：')
+    )
+      throw new Error(`轮换 ${rotation.startTime} 的公开分析输出不完整。`);
+    assessedRotations += 1;
+  }
+
   console.log(
-    `实时鲑鱼跑日程兼容：${rotations.length} 期轮换、${fixedWeaponCount} 个固定武器名称、${randomWeaponCount} 个随机武器标记、${stageCount} 张地图全部可识别。`,
+    `实时鲑鱼跑日程兼容：${rotations.length} 期轮换、${fixedWeaponCount} 个固定武器名称、${randomWeaponCount} 个随机武器标记、${stageCount} 张地图全部可识别；${assessedRotations} 期固定编成已生成完整总评、任务、开工确认、八关评价与复制摘要。`,
   );
 }
 
