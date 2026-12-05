@@ -23,6 +23,10 @@ export type SalmonShareState = {
   targetHealth: number;
 };
 
+export function hasSalmonShareQuery(search: string): boolean {
+  return /(?:^|[?&])sr(?:v|d|w|t|h)(?:=|&|$)/.test(search);
+}
+
 function hasOneValue(params: URLSearchParams, name: string): boolean {
   return params.getAll(name).length === 1;
 }

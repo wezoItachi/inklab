@@ -2,6 +2,7 @@ import assert from 'node:assert/strict';
 import test from 'node:test';
 import {
   buildSalmonShareUrl,
+  hasSalmonShareQuery,
   parseSalmonShareQuery,
 } from './salmon-share-query.ts';
 
@@ -82,4 +83,11 @@ void test('Salmon share query rejects partial, duplicate, and unknown fields', (
     parseSalmonShareQuery(`?${'padding=x&'.repeat(300)}${valid.toString()}`),
     null,
   );
+});
+
+void test('Salmon share query detection ignores unrelated parameter names', () => {
+  assert.equal(hasSalmonShareQuery('?srv=1'), true);
+  assert.equal(hasSalmonShareQuery('?keep=1&srw=x'), true);
+  assert.equal(hasSalmonShareQuery('?presrv=1&view=salmon'), false);
+  assert.equal(hasSalmonShareQuery('?view=salmon'), false);
 });

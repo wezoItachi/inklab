@@ -71,6 +71,7 @@ import { DATA_VERSION } from '@/lib/data-release';
 import { buildSalmonExperimentSummary } from '@/lib/salmon-share';
 import {
   buildSalmonShareUrl,
+  hasSalmonShareQuery,
   parseSalmonShareQuery,
 } from '@/lib/salmon-share-query';
 import { getNestedPageAnchorId } from '@/lib/page-navigation';
@@ -130,6 +131,7 @@ export function SalmonRunLab() {
       'idle' | 'copying' | 'copied' | 'failed'
     >('idle'),
     [sharedDataVersion, setSharedDataVersion] = useState<string | null>(null),
+    [shareInputInvalid, setShareInputInvalid] = useState(false),
     [anchoredEventId, setAnchoredEventId] = useState<string | null>(null);
   const manuallyEdited = useRef(false);
   const rotationRef = useRef<SalmonRotation | null>(null);
@@ -352,10 +354,16 @@ export function SalmonRunLab() {
     [],
   );
   useEffect(() => {
-    const shared = parseSalmonShareQuery(window.location.search);
-    if (!shared) return;
+    const search = window.location.search;
+    const shared = parseSalmonShareQuery(search);
+    if (!shared) {
+      if (!hasSalmonShareQuery(search)) return;
+      const timer = window.setTimeout(() => setShareInputInvalid(true), 0);
+      return () => window.clearTimeout(timer);
+    }
     const timer = window.setTimeout(() => {
       manuallyEdited.current = true;
+      setShareInputInvalid(false);
       setSharedDataVersion(shared.dataVersion);
       setSelectedIds([...shared.weaponIds]);
       setTargetId(shared.targetId);
@@ -520,6 +528,11 @@ export function SalmonRunLab() {
         className="salmon-live-card lab-instrument"
         data-instrument="LIVE ROTATION / INPUT"
       >
+        {shareInputInvalid ? (
+          <output className="salmon-share-version-note error">
+            此鲑鱼跑实验链接缺少必要字段或包含未知输入，链接参数已忽略；页面继续使用当前轮换或安全默认编成。
+          </output>
+        ) : null}
         {sharedDataVersion && sharedDataVersion !== DATA_VERSION ? (
           <output className="salmon-share-version-note">
             此实验链接记录于 Ver. {sharedDataVersion}；当前按 Ver.{' '}
