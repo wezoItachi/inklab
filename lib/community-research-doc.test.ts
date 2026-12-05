@@ -58,6 +58,8 @@ void test('community research keeps permission and evidence boundaries explicit'
   assert.match(document, /非固定岗位/);
   assert.match(document, /当前 Web-only Public Alpha 不实现提醒/);
   assert.match(document, /不请求通知权限或在后台追踪用户偏好/);
+  assert.match(document, /账号系统、安全与服务重量会显著增加/);
+  assert.match(document, /不因“工具聚合”诉求提前接管 Nintendo 登录或玩家历史/);
   assert.match(reviewProtocol, /版本待复核/);
   assert.match(reviewProtocol, /参数数据集版本/);
   assert.match(reviewProtocol, /不能把 `family-default` 升为 `weapon-draft`/);
