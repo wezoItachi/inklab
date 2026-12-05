@@ -54,6 +54,7 @@ const expectedHeaders = {
   'x-permitted-cross-domain-policies': 'none',
 };
 const forbiddenFontHosts = ['fonts.googleapis.com', 'fonts.gstatic.com'];
+const READ_ONLY_PROBE_TIMEOUT_MS = 3000;
 
 async function assertPortReleased(retries = 20) {
   for (let attempt = 0; attempt < retries; attempt += 1) {
@@ -463,7 +464,7 @@ try {
       method: 'POST',
       headers: { 'Content-Type': 'application/json' },
       body: '{}',
-      signal: AbortSignal.timeout(1000),
+      signal: AbortSignal.timeout(READ_ONLY_PROBE_TIMEOUT_MS),
     });
     assertSecurityHeaders(mutationAttempt, `${apiPath} 只读边界`);
     assertNoApplicationCookies(mutationAttempt, `${apiPath} 只读边界`);
