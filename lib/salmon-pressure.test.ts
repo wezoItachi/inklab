@@ -26,6 +26,8 @@ import {
   salmonWeaponPerformance,
 } from './salmon-pressure.ts';
 import { getSalmonParametersByName } from './salmon-weapon-parameters.ts';
+import { assessSalmonEvents } from './salmon-assessment.ts';
+import { salmonWeapons } from './salmon-run.ts';
 
 void test('first Salmon Run pressure samples retain traceable weapon values', () => {
   assert.equal(salmonWeaponPerformance.length, 14);
@@ -287,6 +289,40 @@ void test('Salmon event evidence links separate scene strategy from pressure evi
     getSalmonEventEvidenceSubmissionUrl('   '),
     salmonEventEvidenceSubmissionUrl,
   );
+});
+
+void test('all eight assessed events produce bounded prefilled evidence links', () => {
+  const selected = salmonWeapons.slice(0, 4);
+  assert.equal(selected.length, 4);
+  const selectedNames = selected.map(({ name }) => name);
+  const events = assessSalmonEvents(selected);
+  assert.equal(events.length, 8);
+  for (const event of events) {
+    const submission = new URL(
+      getSalmonEventEvidenceSubmissionUrl(event.name, {
+        stage: '测试地图',
+        weapons: selectedNames,
+      }),
+    );
+    assert.equal(
+      submission.searchParams.get('template'),
+      'evidence-report.yml',
+    );
+    assert.equal(
+      submission.searchParams.get('target'),
+      `鲑鱼跑黑夜特殊事件 / ${event.name} / 地图 / 潮位 / 点位`,
+    );
+    const conditions = submission.searchParams.get('conditions') ?? '';
+    assert.match(
+      conditions,
+      new RegExp(`^特殊事件：${event.name}\\n地图：测试地图`),
+    );
+    assert.match(conditions, /危险度 \/ EVP 层级：/);
+    assert.match(conditions, /组队语境（自由匹配 \/ 固定队 \/ 是否语音）：/);
+    assert.match(conditions, /站位、路线或分工：$/);
+    for (const weaponName of selectedNames)
+      assert.match(conditions, new RegExp(weaponName));
+  }
 });
 
 void test('target solver reports fractional equivalents and real action count', () => {
