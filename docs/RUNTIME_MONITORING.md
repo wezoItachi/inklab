@@ -15,7 +15,7 @@ INKLAB 的只读 Public Alpha 提供 `GET /api/health` 健康检查端点。它�
 
 鲑鱼跑日程代理只接受公开上游的 JSON 响应；在上游超时、媒体类型异常、响应过大或结构无效时返回不缓存的 `503`，并用 `Retry-After: 60` 提示调用方稍后重试。页面优先回退到浏览器中最近一次通过校验的日程，不把上游故障伪装成空轮换。
 
-该代理遵守 splatoon3.ink 的[数据访问说明](https://github.com/misenhower/splatoon3.ink/wiki/Data-Access)：成功响应允许浏览器复用一分钟、共享代理复用一小时；服务端读取第三方端点的子请求也按 [Cloudflare Workers fetch 缓存配置](https://developers.cloudflare.com/workers/runtime-apis/request/)使用单一的按状态码规则，明确要求成功响应保留一小时边缘缓存，且不会缓存重定向或错误响应。浏览器请求不会用 `no-store` 绕过缓存层，服务端请求携带指向公开仓库的可联系 `User-Agent`，页面与复制摘要保留来源，产品保持免费。上游不可用时由浏览器中最近一次已校验班表回退，不把与 `s-maxage` 冲突的 `stale-while-revalidate` 写成实际保证。每天的兼容检查只进行一次额外读取，不用高频轮询代替缓存。上游说明可能变化，因此正式部署前以及数据访问说明发生变化时必须重新复核；本文件只记录当前实现，不把第三方端点视为服务可用性承诺。
+该代理遵守 splatoon3.ink 的[数据访问说明](https://github.com/misenhower/splatoon3.ink/wiki/Data-Access)：完成结构校验的站内成功响应允许浏览器复用一分钟、共享代理复用一小时；服务端读取第三方端点的子请求也按 [Cloudflare Workers fetch 缓存配置](https://developers.cloudflare.com/workers/runtime-apis/request/)使用单一的按状态码规则，仅让上游 HTTP 200 响应保留一小时边缘缓存，其他状态不缓存。浏览器请求不会用 `no-store` 绕过缓存层，服务端请求携带指向公开仓库的可联系 `User-Agent`，页面与复制摘要保留来源，产品保持免费。上游不可用时由浏览器中最近一次已校验班表回退，不把与 `s-maxage` 冲突的 `stale-while-revalidate` 写成实际保证。每天的兼容检查只进行一次额外读取，不用高频轮询代替缓存。上游说明可能变化，因此正式部署前以及数据访问说明发生变化时必须重新复核；本文件只记录当前实现，不把第三方端点视为服务可用性承诺。
 
 ```json
 {

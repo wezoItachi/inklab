@@ -60,7 +60,7 @@ void test('schedule proxy validates upstream data before publishing it', async (
   assert.equal(redirectMode, 'error');
   assert.equal(userAgent, SALMON_SCHEDULE_USER_AGENT);
   assert.deepEqual(cachePolicy, {
-    cacheTtlByStatus: { '200-299': 3600, '300-599': -1 },
+    cacheTtlByStatus: { '200': 3600, '100-199': -1, '201-999': -1 },
   });
   assert.match(
     userAgent,

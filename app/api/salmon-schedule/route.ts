@@ -62,7 +62,7 @@ export async function fetchSalmonSchedule(fetcher: ScheduleFetcher = fetch) {
     redirect: 'error',
     signal: AbortSignal.timeout(UPSTREAM_TIMEOUT_MS),
     cf: {
-      cacheTtlByStatus: { '200-299': 3600, '300-599': -1 },
+      cacheTtlByStatus: { '200': 3600, '100-199': -1, '201-999': -1 },
     },
   });
   if (response.status !== 200) throw new Error(`upstream ${response.status}`);

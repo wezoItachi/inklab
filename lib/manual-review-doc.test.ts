@@ -89,9 +89,9 @@ void test('public README stays aligned with the current catalogs and versions', 
   assert.match(monitoringDocument, /浏览器请求不会用 `no-store` 绕过缓存层/);
   assert.match(
     monitoringDocument,
-    /服务端读取第三方端点的子请求也按 .*单一的按状态码规则.*成功响应保留一小时边缘缓存/,
+    /服务端读取第三方端点的子请求也按 .*单一的按状态码规则.*仅让上游 HTTP 200 响应保留一小时边缘缓存/,
   );
-  assert.match(monitoringDocument, /不会缓存重定向或错误响应/);
+  assert.match(monitoringDocument, /其他状态不缓存/);
   assert.match(
     monitoringDocument,
     /不把与 `s-maxage` 冲突的 `stale-while-revalidate` 写成实际保证/,
