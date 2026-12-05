@@ -30,6 +30,20 @@ async function collectSourceFiles(directory: string): Promise<string[]> {
 }
 
 void test('runtime and import scripts stay pinned to the manifest data snapshot', async () => {
+  const recordMismatches = Object.entries(manifest.records)
+    .filter(([, fileName]) => fileName.includes('.v'))
+    .flatMap(([recordName, fileName]) => {
+      const match = fileName.match(/\.v(\d+\.\d+\.\d+)\.json$/);
+      return match?.[1] === manifest.gameVersion
+        ? []
+        : [`manifest.records.${recordName}: ${fileName}`];
+    });
+  assert.deepEqual(
+    recordMismatches,
+    [],
+    `versioned manifest records must match manifest.gameVersion (${manifest.gameVersion})`,
+  );
+
   const sourceFiles = (
     await Promise.all(checkedDirectories.map(collectSourceFiles))
   ).flat();
