@@ -380,8 +380,7 @@ export function SalmonRunLab() {
     if (!importedShareSignature.current) return;
     const signature = `${selectedIds.join('.')}:${targetId}:${customTargetHealth}`;
     if (signature === importedShareSignature.current) return;
-    importedShareSignature.current = signature;
-    tryReplaceHistoryUrl(
+    const replaced = tryReplaceHistoryUrl(
       window.history,
       buildSalmonShareUrl(window.location.href, {
         dataVersion: DATA_VERSION,
@@ -390,6 +389,7 @@ export function SalmonRunLab() {
         targetHealth: customTargetHealth,
       }),
     );
+    if (replaced) importedShareSignature.current = signature;
   }, [customTargetHealth, selectedIds, targetId]);
   useEffect(() => {
     let frame: number | null = null;
