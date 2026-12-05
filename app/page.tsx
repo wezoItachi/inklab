@@ -1940,54 +1940,89 @@ export default function Home() {
                         />
                       </label>
                     </div>
-                    {selectedSlot === null ? (
-                      <div
-                        id="ability-pool-results"
-                        className="stone-pool-empty"
-                      >
-                        <b>当前没有选中槽位</b>
-                        <span>
-                          选择上方头部、服装、鞋子，或直接点击配装中的能力槽。
-                        </span>
-                        <button
-                          type="button"
-                          onClick={() => {
-                            selectAbilityPart(0);
-                            window.requestAnimationFrame(() =>
-                              abilitySearchRef.current?.focus(),
-                            );
-                          }}
-                        >
-                          从头部开始
-                        </button>
-                      </div>
-                    ) : (
-                      <div
-                        id="ability-pool-results"
-                        className="stone-pool-groups"
-                      >
-                        {exclusiveAbilities.length > 0 && (
-                          <section className="exclusive-ability-shelf">
-                            <header>
-                              <b>{selectedPart?.label}限定能力</b>
-                              <span>仅可装入对应部位的主技能格</span>
-                            </header>
-                            <div className="stone-pool stone-pool-exclusive">
-                              {exclusiveAbilities.map((a) => (
+                    <div
+                      id="ability-pool-results"
+                      className={
+                        selectedSlot === null
+                          ? 'stone-pool-empty'
+                          : 'stone-pool-groups'
+                      }
+                    >
+                      {selectedSlot === null ? (
+                        <>
+                          <b>当前没有选中槽位</b>
+                          <span>
+                            选择上方头部、服装、鞋子，或直接点击配装中的能力槽。
+                          </span>
+                          <button
+                            type="button"
+                            onClick={() => {
+                              selectAbilityPart(0);
+                              window.requestAnimationFrame(() =>
+                                abilitySearchRef.current?.focus(),
+                              );
+                            }}
+                          >
+                            从头部开始
+                          </button>
+                        </>
+                      ) : (
+                        <>
+                          {exclusiveAbilities.length > 0 && (
+                            <section className="exclusive-ability-shelf">
+                              <header>
+                                <b>{selectedPart?.label}限定能力</b>
+                                <span>仅可装入对应部位的主技能格</span>
+                              </header>
+                              <div className="stone-pool stone-pool-exclusive">
+                                {exclusiveAbilities.map((a) => (
+                                  <button
+                                    type="button"
+                                    draggable
+                                    aria-label={a.name}
+                                    title={`${a.name}：点击装入${selectedPart?.label}主技能格，或拖动放入`}
+                                    key={a.id}
+                                    onClick={() =>
+                                      selectedPart &&
+                                      placeAbility(
+                                        a.id,
+                                        selectedPart.firstSlot,
+                                        true,
+                                      )
+                                    }
+                                    onDragStart={(event) => {
+                                      event.dataTransfer.setData(
+                                        'text/plain',
+                                        a.id,
+                                      );
+                                      event.dataTransfer.effectAllowed = 'copy';
+                                      setDraggedAbilityId(a.id);
+                                    }}
+                                    onDragEnd={() => setDraggedAbilityId(null)}
+                                  >
+                                    <AbilityIcon ability={a} />
+                                    <small>{a.name}</small>
+                                  </button>
+                                ))}
+                              </div>
+                            </section>
+                          )}
+                          {exclusiveAbilities.length > 0 &&
+                            filtered.length > 0 && (
+                              <div className="stone-pool-divider">
+                                <span>通用能力碎片</span>
+                              </div>
+                            )}
+                          {filtered.length > 0 && (
+                            <div className="stone-pool">
+                              {filtered.map((a) => (
                                 <button
                                   type="button"
                                   draggable
                                   aria-label={a.name}
-                                  title={`${a.name}：点击装入${selectedPart?.label}主技能格，或拖动放入`}
+                                  title={`${a.name}：点击填入第 ${selectedSlot + 1} 槽，或拖到其他槽位`}
                                   key={a.id}
-                                  onClick={() =>
-                                    selectedPart &&
-                                    placeAbility(
-                                      a.id,
-                                      selectedPart.firstSlot,
-                                      true,
-                                    )
-                                  }
+                                  onClick={() => replaceSelectedSlot(a.id)}
                                   onDragStart={(event) => {
                                     event.dataTransfer.setData(
                                       'text/plain',
@@ -2003,61 +2038,29 @@ export default function Home() {
                                 </button>
                               ))}
                             </div>
-                          </section>
-                        )}
-                        {exclusiveAbilities.length > 0 &&
-                          filtered.length > 0 && (
-                            <div className="stone-pool-divider">
-                              <span>通用能力碎片</span>
-                            </div>
                           )}
-                        {filtered.length > 0 && (
-                          <div className="stone-pool">
-                            {filtered.map((a) => (
-                              <button
-                                type="button"
-                                draggable
-                                aria-label={a.name}
-                                title={`${a.name}：点击填入第 ${selectedSlot + 1} 槽，或拖到其他槽位`}
-                                key={a.id}
-                                onClick={() => replaceSelectedSlot(a.id)}
-                                onDragStart={(event) => {
-                                  event.dataTransfer.setData(
-                                    'text/plain',
-                                    a.id,
-                                  );
-                                  event.dataTransfer.effectAllowed = 'copy';
-                                  setDraggedAbilityId(a.id);
-                                }}
-                                onDragEnd={() => setDraggedAbilityId(null)}
-                              >
-                                <AbilityIcon ability={a} />
-                                <small>{a.name}</small>
-                              </button>
-                            ))}
-                          </div>
-                        )}
-                        {exclusiveAbilities.length === 0 &&
-                          filtered.length === 0 && (
-                            <div className="stone-pool-empty">
-                              <b>没有符合条件的碎片</b>
-                              <span>切换分类或清除搜索词后再试。</span>
-                              <button
-                                type="button"
-                                onClick={() => {
-                                  setGroup('全部');
-                                  setQuery('');
-                                  window.requestAnimationFrame(() =>
-                                    abilitySearchRef.current?.focus(),
-                                  );
-                                }}
-                              >
-                                查看全部可用碎片
-                              </button>
-                            </div>
-                          )}
-                      </div>
-                    )}
+                          {exclusiveAbilities.length === 0 &&
+                            filtered.length === 0 && (
+                              <div className="stone-pool-empty">
+                                <b>没有符合条件的碎片</b>
+                                <span>切换分类或清除搜索词后再试。</span>
+                                <button
+                                  type="button"
+                                  onClick={() => {
+                                    setGroup('全部');
+                                    setQuery('');
+                                    window.requestAnimationFrame(() =>
+                                      abilitySearchRef.current?.focus(),
+                                    );
+                                  }}
+                                >
+                                  查看全部可用碎片
+                                </button>
+                              </div>
+                            )}
+                        </>
+                      )}
+                    </div>
                   </section>
                   <aside className="analysis-column">
                     <div className="analysis-head">

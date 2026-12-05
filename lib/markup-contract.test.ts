@@ -67,6 +67,32 @@ function getLiteralAttributeValue(attribute: ts.JsxAttribute | undefined) {
     : null;
 }
 
+void test('static accessibility ids remain unique across the application tree', () => {
+  const occurrences = new Map<string, string[]>();
+  for (const file of roots.flatMap(collectTsxFiles)) {
+    const source = ts.createSourceFile(
+      file,
+      readFileSync(file, 'utf8'),
+      ts.ScriptTarget.Latest,
+      true,
+      ts.ScriptKind.TSX,
+    );
+    const visit = (node: ts.Node) => {
+      if (ts.isJsxOpeningElement(node) || ts.isJsxSelfClosingElement(node)) {
+        const id = getLiteralAttributeValue(getAttribute(node, 'id'));
+        if (id) occurrences.set(id, [...(occurrences.get(id) ?? []), file]);
+      }
+      ts.forEachChild(node, visit);
+    };
+    visit(source);
+  }
+
+  assert.deepEqual(
+    [...occurrences].filter(([, files]) => files.length > 1),
+    [],
+  );
+});
+
 function hasLabelAncestor(node: ts.Node) {
   for (let parent = node.parent; parent; parent = parent.parent) {
     if (
