@@ -113,6 +113,8 @@ void test('manual review queue stays aligned with generated verification counts'
     new URL('../docs/MANUAL_REVIEW_QUEUE.md', import.meta.url),
     'utf8',
   );
+  assert.match(document, /尚未取得游戏内简体中文菜单截图/);
+  assert.match(document, /确认前不把当前标签写成官方译名/);
   assert.match(
     document,
     new RegExp(
