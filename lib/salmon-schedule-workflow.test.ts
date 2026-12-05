@@ -30,6 +30,7 @@ void test('live Salmon schedule monitor pins every external action', () => {
 
 void test('live Salmon schedule monitor binds copied output to the rule model', () => {
   assert.match(liveCheck, /SALMON_ASSESSMENT_MODEL_VERSION/);
+  assert.match(liveCheck, /fetchSalmonScheduleWithSingleRetry/);
   assert.match(liveCheck, /评价规则：\$\{SALMON_ASSESSMENT_MODEL_VERSION\}/);
   assert.match(liveCheck, /getSalmonActionProfileBlock/);
   assert.match(liveCheck, /getSalmonWeaponPerformance/);

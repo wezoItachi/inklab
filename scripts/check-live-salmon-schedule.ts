@@ -10,6 +10,7 @@ import { getSalmonWeaponPerformance } from '../lib/salmon-pressure.ts';
 import { buildSalmonExperimentSummary } from '../lib/salmon-share.ts';
 import { auditSalmonScheduleCompatibility } from '../lib/salmon-schedule-compatibility.ts';
 import { localizeSalmonStageName } from '../lib/salmon-schedule.ts';
+import { fetchSalmonScheduleWithSingleRetry } from '../lib/salmon-schedule-monitor.ts';
 import {
   getSalmonTaskCoverage,
   isRandomSalmonWeaponName,
@@ -18,7 +19,9 @@ import {
 import { fetchSalmonSchedule } from '../app/api/salmon-schedule/route.ts';
 
 async function checkLiveSchedule() {
-  const { rotations } = await fetchSalmonSchedule();
+  const { rotations } = await fetchSalmonScheduleWithSingleRetry(() =>
+    fetchSalmonSchedule(),
+  );
   const {
     fixedWeaponCount,
     randomWeaponCount,
