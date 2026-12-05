@@ -549,9 +549,13 @@ const securityGuide = readFileSync('SECURITY.md', 'utf8');
 if (
   !securityGuide.includes(
     'https://github.com/wezoItachi/inklab/security/advisories/new',
-  )
+  ) ||
+  !securityGuide.includes('POST／PUT／PATCH／DELETE 全部返回 405') ||
+  !securityGuide.includes('OPTIONS 不向跨站来源开放读取')
 ) {
-  failures.push('当前文档: SECURITY.md 必须保留 GitHub 私密漏洞报告入口');
+  failures.push(
+    '当前文档: SECURITY.md 必须保留 GitHub 私密漏洞报告入口与只读 API 方法边界',
+  );
 }
 
 const projectNpmrc = readFileSync('.npmrc', 'utf8');

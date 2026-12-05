@@ -74,6 +74,7 @@ const expectedHeaders = {
   'x-permitted-cross-domain-policies': 'none',
 };
 const forbiddenFontHosts = ['fonts.googleapis.com', 'fonts.gstatic.com'];
+const MUTATION_METHODS = ['POST', 'PUT', 'PATCH', 'DELETE'];
 // The full release gate performs CPU-heavy coverage and bundling immediately
 // before this preview. Keep mutation probes bounded, but leave enough room for
 // a cold Windows worker to return the framework-generated 405 response.
@@ -245,6 +246,26 @@ async function waitForResponse(path) {
     }
   }
   throw new Error(`生产预览未在期限内就绪：${String(lastError)}\n${output}`);
+}
+
+async function fetchReadOnlyBoundary(path, method) {
+  try {
+    return await fetch(`${origin}${path}`, {
+      method,
+      ...(MUTATION_METHODS.includes(method)
+        ? {
+            headers: { 'Content-Type': 'application/json' },
+            body: '{}',
+          }
+        : {}),
+      signal: AbortSignal.timeout(READ_ONLY_PROBE_TIMEOUT_MS),
+    });
+  } catch (error) {
+    throw new Error(
+      `${path} ${method} 只读边界请求失败：${error instanceof Error ? error.message : String(error)}`,
+      { cause: error },
+    );
+  }
 }
 
 try {
@@ -498,26 +519,41 @@ try {
   }
 
   for (const apiPath of ['/api/health', '/api/salmon-schedule']) {
-    let mutationAttempt;
-    try {
-      mutationAttempt = await fetch(`${origin}${apiPath}`, {
-        method: 'POST',
-        headers: { 'Content-Type': 'application/json' },
-        body: '{}',
-        signal: AbortSignal.timeout(READ_ONLY_PROBE_TIMEOUT_MS),
-      });
-    } catch (error) {
+    for (const method of MUTATION_METHODS) {
+      const mutationAttempt = await fetchReadOnlyBoundary(apiPath, method);
+      const label = `${apiPath} ${method} 只读边界`;
+      assertSecurityHeaders(mutationAttempt, label);
+      assertNoApplicationCookies(mutationAttempt, label);
+      if (mutationAttempt.status !== 405) {
+        throw new Error(
+          `${apiPath} 不应接受 ${method} 写入请求：${mutationAttempt.status}。`,
+        );
+      }
+    }
+
+    const optionsAttempt = await fetchReadOnlyBoundary(apiPath, 'OPTIONS');
+    const optionsLabel = `${apiPath} OPTIONS 只读边界`;
+    assertSecurityHeaders(optionsAttempt, optionsLabel);
+    assertNoApplicationCookies(optionsAttempt, optionsLabel);
+    const allowedMethods = new Set(
+      (optionsAttempt.headers.get('allow') ?? '')
+        .split(',')
+        .map((method) => method.trim().toUpperCase())
+        .filter(Boolean),
+    );
+    if (
+      optionsAttempt.status !== 204 ||
+      !allowedMethods.has('GET') ||
+      !allowedMethods.has('HEAD') ||
+      !allowedMethods.has('OPTIONS') ||
+      MUTATION_METHODS.some((method) => allowedMethods.has(method))
+    ) {
       throw new Error(
-        `${apiPath} 只读边界请求失败：${error instanceof Error ? error.message : String(error)}`,
-        { cause: error },
+        `${apiPath} OPTIONS 方法边界无效：${optionsAttempt.status} ${[...allowedMethods].join(', ') || '缺少 Allow'}。`,
       );
     }
-    assertSecurityHeaders(mutationAttempt, `${apiPath} 只读边界`);
-    assertNoApplicationCookies(mutationAttempt, `${apiPath} 只读边界`);
-    if (mutationAttempt.status !== 405) {
-      throw new Error(
-        `${apiPath} 不应接受写入请求：${mutationAttempt.status}。`,
-      );
+    if (optionsAttempt.headers.has('access-control-allow-origin')) {
+      throw new Error(`${apiPath} 不应默认开放跨站 API 读取。`);
     }
   }
 

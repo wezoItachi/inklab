@@ -24,6 +24,12 @@ void test('health route exposes only stable public service metadata', async () =
     'scripts/check-production-preview.mjs',
     'utf8',
   );
+  assert.match(
+    previewCheck,
+    /MUTATION_METHODS = \['POST', 'PUT', 'PATCH', 'DELETE'\]/,
+  );
   assert.match(previewCheck, /READ_ONLY_PROBE_TIMEOUT_MS = 10_000/);
-  assert.match(previewCheck, /\$\{apiPath\} 只读边界请求失败/);
+  assert.match(previewCheck, /fetchReadOnlyBoundary\(apiPath, method\)/);
+  assert.match(previewCheck, /fetchReadOnlyBoundary\(apiPath, 'OPTIONS'\)/);
+  assert.match(previewCheck, /access-control-allow-origin/);
 });
