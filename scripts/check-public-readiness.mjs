@@ -275,6 +275,11 @@ if (weakenedPnpmPolicies.some((pattern) => pattern.test(pnpmWorkspaceConfig))) {
     '当前配置: 不得关闭 pnpm 11 的最小发布年龄、特殊依赖或构建脚本默认保护',
   );
 }
+if (!/^minimumReleaseAge:\s*1440\s*$/m.test(pnpmWorkspaceConfig)) {
+  failures.push(
+    '当前配置: pnpm 最小发布时间必须显式保持为 1440 分钟，不能依赖工具默认值',
+  );
+}
 if (!/^\s{2}ws:\s+8\.23\.0\s*$/m.test(pnpmWorkspaceConfig)) {
   failures.push(
     '当前配置: Cloudflare／Miniflare 的 ws 传递依赖必须继续锁定到已修复的 8.23.0 或经审计的新版本',
