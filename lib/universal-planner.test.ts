@@ -9,7 +9,7 @@ import {
   isDefaultUniversalPlannerViewState,
   restoreUniversalPlannerState,
   restoreUniversalPlannerStateSnapshot,
-  shouldPersistUniversalPlannerState,
+  getPersistedUniversalPlannerModelVersion,
   UNIVERSAL_PLANNER_MODEL_VERSION,
 } from './universal-planner.ts';
 import { getWeapon, weapons } from './weapon-catalog.ts';
@@ -31,28 +31,44 @@ void test('planner keeps a stale browser rules marker until the user edits its i
     createDefaultUniversalPlannerViewState(),
   );
   assert.equal(
-    shouldPersistUniversalPlannerState({
+    getPersistedUniversalPlannerModelVersion({
       restoredSource: 'browser',
+      restoredModelVersion: 'planner-old',
       restoredStateKey: stateKey,
       currentStateKey: stateKey,
+      currentModelVersion: UNIVERSAL_PLANNER_MODEL_VERSION,
     }),
-    false,
+    'planner-old',
   );
   assert.equal(
-    shouldPersistUniversalPlannerState({
+    getPersistedUniversalPlannerModelVersion({
       restoredSource: 'browser',
+      restoredModelVersion: null,
+      restoredStateKey: stateKey,
+      currentStateKey: stateKey,
+      currentModelVersion: UNIVERSAL_PLANNER_MODEL_VERSION,
+    }),
+    null,
+  );
+  assert.equal(
+    getPersistedUniversalPlannerModelVersion({
+      restoredSource: 'browser',
+      restoredModelVersion: 'planner-old',
       restoredStateKey: stateKey,
       currentStateKey: `${stateKey}:edited`,
+      currentModelVersion: UNIVERSAL_PLANNER_MODEL_VERSION,
     }),
-    true,
+    UNIVERSAL_PLANNER_MODEL_VERSION,
   );
   assert.equal(
-    shouldPersistUniversalPlannerState({
+    getPersistedUniversalPlannerModelVersion({
       restoredSource: 'link',
+      restoredModelVersion: 'planner-old',
       restoredStateKey: stateKey,
       currentStateKey: stateKey,
+      currentModelVersion: UNIVERSAL_PLANNER_MODEL_VERSION,
     }),
-    true,
+    UNIVERSAL_PLANNER_MODEL_VERSION,
   );
 });
 
@@ -140,6 +156,14 @@ void test('planner persistence preserves legacy selections with an explicit unkn
   });
   assert.deepEqual(
     restoreUniversalPlannerStateSnapshot(legacy, weaponIds, '12.0.0'),
+    { state, dataVersion: '12.0.0', modelVersion: null },
+  );
+  assert.deepEqual(
+    restoreUniversalPlannerStateSnapshot(
+      encodeUniversalPlannerState(state, '12.0.0', null),
+      weaponIds,
+      '12.0.0',
+    ),
     { state, dataVersion: '12.0.0', modelVersion: null },
   );
 });

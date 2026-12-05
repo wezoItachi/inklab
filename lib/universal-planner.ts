@@ -36,11 +36,12 @@ const plannerPartIds: readonly NonNullable<
 export function encodeUniversalPlannerState(
   state: UniversalPlannerViewState,
   dataVersion: string,
+  modelVersion: string | null = UNIVERSAL_PLANNER_MODEL_VERSION,
 ) {
   return JSON.stringify({
     schema: 1,
     dataVersion,
-    modelVersion: UNIVERSAL_PLANNER_MODEL_VERSION,
+    ...(modelVersion ? { modelVersion } : {}),
     ...state,
   });
 }
@@ -55,18 +56,22 @@ export function encodeUniversalPlannerViewKey(
   ].join('|');
 }
 
-export function shouldPersistUniversalPlannerState({
+export function getPersistedUniversalPlannerModelVersion({
   restoredSource,
+  restoredModelVersion,
   restoredStateKey,
   currentStateKey,
+  currentModelVersion,
 }: {
   restoredSource: 'link' | 'browser' | null;
+  restoredModelVersion: string | null;
   restoredStateKey: string | null;
   currentStateKey: string;
-}): boolean {
-  return !(
-    restoredSource === 'browser' && restoredStateKey === currentStateKey
-  );
+  currentModelVersion: string;
+}): string | null {
+  return restoredSource === 'browser' && restoredStateKey === currentStateKey
+    ? restoredModelVersion
+    : currentModelVersion;
 }
 
 export function restoreUniversalPlannerState(
