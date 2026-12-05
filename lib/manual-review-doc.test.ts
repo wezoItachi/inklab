@@ -111,8 +111,10 @@ void test('dependency review headline stays aligned with current build patches',
     'utf8',
   );
   assert.match(workspaceConfig, /^minimumReleaseAge:\s*1440\s*$/m);
+  assert.match(workspaceConfig, /^allowBuilds:\s*\n(?: {2}\S+: true\s*\n){3}/m);
   assert.match(document, /显式设置.*minimumReleaseAge: 1440/);
   assert.match(document, /不依赖不同 pnpm 发行版的默认值/);
+  assert.match(document, /esbuild.*sharp.*workerd.*三项明确允许列表/);
   const currentReview = document.split('## 已处理', 1)[0];
   for (const name of [
     '@cloudflare/workers-types',

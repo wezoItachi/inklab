@@ -280,6 +280,20 @@ if (!/^minimumReleaseAge:\s*1440\s*$/m.test(pnpmWorkspaceConfig)) {
     '当前配置: pnpm 最小发布时间必须显式保持为 1440 分钟，不能依赖工具默认值',
   );
 }
+const allowedBuildScripts = pnpmWorkspaceConfig
+  .match(/^allowBuilds:\r?\n((?: {2}[^\r\n]+\r?\n?)+)/m)?.[1]
+  ?.split(/\r?\n/)
+  .filter(Boolean)
+  .map((line) => line.match(/^ {2}([^:]+):\s*true\s*$/)?.[1]);
+if (
+  !allowedBuildScripts ||
+  allowedBuildScripts.some((name) => !name) ||
+  allowedBuildScripts.sort().join(',') !== 'esbuild,sharp,workerd'
+) {
+  failures.push(
+    '当前配置: 依赖安装脚本只允许已复核的 esbuild、sharp 与 workerd',
+  );
+}
 if (!/^\s{2}ws:\s+8\.23\.0\s*$/m.test(pnpmWorkspaceConfig)) {
   failures.push(
     '当前配置: Cloudflare／Miniflare 的 ws 传递依赖必须继续锁定到已修复的 8.23.0 或经审计的新版本',
