@@ -118,15 +118,16 @@ void test('manual review queue stays aligned with generated verification counts'
     'utf8',
   );
   const wakeUpChecklist = await readFile(
-    new URL('../docs/WAKE_UP_CHECKLIST_2026-12-05.md', import.meta.url),
+    new URL('../docs/WAKE_UP_CHECKLIST_2026-12-06.md', import.meta.url),
     'utf8',
   );
-  assert.match(document, /WAKE_UP_CHECKLIST_2026-12-05\.md/);
+  assert.match(document, /WAKE_UP_CHECKLIST_2026-12-06\.md/);
+  assert.match(wakeUpChecklist, /复制配装摘要/);
+  assert.match(wakeUpChecklist, /六区分析快照/);
+  assert.match(wakeUpChecklist, /526 项全量测试/);
+  assert.match(wakeUpChecklist, /联网依赖审计没有发现已知漏洞/);
   assert.match(wakeUpChecklist, /普通 EVP 自由匹配/);
   assert.match(wakeUpChecklist, /46 把仍沿用武器族默认标签/);
-  assert.match(wakeUpChecklist, /打工剧本分享代码/);
-  assert.match(wakeUpChecklist, /500 余项自动测试/);
-  assert.match(wakeUpChecklist, /精确数量以当次质量门禁输出为准/);
   assert.match(
     document,
     /简体中文词干已按固定 Leanny 本地化快照核对为“打工剧本”/,
