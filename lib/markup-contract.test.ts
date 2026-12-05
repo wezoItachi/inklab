@@ -258,7 +258,8 @@ void test('Salmon special-event UI keeps evidence and profile-source boundaries 
   assert.match(source, /当前编成内的缺口会优先置顶/);
   assert.match(source, /<b>当前编成<\/b>/);
   assert.match(source, /<small>\{weapon\.family\}<\/small>/);
-  assert.match(source, /提交此关场景证据/);
+  assert.match(source, /提交此关场景／路线证据/);
+  assert.match(source, /提交场景／路线证据/);
   assert.match(source, /aria-live="polite"/);
 });
 

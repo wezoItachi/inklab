@@ -1106,9 +1106,9 @@ export function SalmonRunLab() {
                   })}
                   target="_blank"
                   rel="noreferrer"
-                  aria-label={`提交${event.name}地图、潮位或点位证据（在新窗口打开）`}
+                  aria-label={`提交${event.name}地图、潮位、点位或路线证据（在新窗口打开）`}
                 >
-                  提交此关场景证据
+                  提交此关场景／路线证据
                   <ExternalLink size={11} aria-hidden="true" />
                 </a>
               </details>
@@ -1172,9 +1172,9 @@ export function SalmonRunLab() {
             href={salmonEventEvidenceSubmissionUrl}
             target="_blank"
             rel="noreferrer"
-            aria-label="提交地图、潮位或特殊事件证据（在新窗口打开）"
+            aria-label="提交地图、潮位、路线或特殊事件证据（在新窗口打开）"
           >
-            提交场景证据 <ExternalLink size={12} aria-hidden="true" />
+            提交场景／路线证据 <ExternalLink size={12} aria-hidden="true" />
           </a>
         </nav>
         <p className="salmon-share-boundary">
