@@ -55,6 +55,20 @@ export function encodeUniversalPlannerViewKey(
   ].join('|');
 }
 
+export function shouldPersistUniversalPlannerState({
+  restoredSource,
+  restoredStateKey,
+  currentStateKey,
+}: {
+  restoredSource: 'link' | 'browser' | null;
+  restoredStateKey: string | null;
+  currentStateKey: string;
+}): boolean {
+  return !(
+    restoredSource === 'browser' && restoredStateKey === currentStateKey
+  );
+}
+
 export function restoreUniversalPlannerState(
   raw: string | null,
   validWeaponIds: ReadonlySet<string>,

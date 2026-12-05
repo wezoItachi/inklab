@@ -9,6 +9,7 @@ import {
   isDefaultUniversalPlannerViewState,
   restoreUniversalPlannerState,
   restoreUniversalPlannerStateSnapshot,
+  shouldPersistUniversalPlannerState,
   UNIVERSAL_PLANNER_MODEL_VERSION,
 } from './universal-planner.ts';
 import { getWeapon, weapons } from './weapon-catalog.ts';
@@ -23,6 +24,36 @@ void test('planner defaults remain valid and unique after catalog updates', () =
   );
   for (const id of DEFAULT_UNIVERSAL_PLANNER_WEAPON_IDS)
     assert.equal(catalogIds.has(id), true, `missing planner default ${id}`);
+});
+
+void test('planner keeps a stale browser rules marker until the user edits its inputs', () => {
+  const stateKey = encodeUniversalPlannerViewKey(
+    createDefaultUniversalPlannerViewState(),
+  );
+  assert.equal(
+    shouldPersistUniversalPlannerState({
+      restoredSource: 'browser',
+      restoredStateKey: stateKey,
+      currentStateKey: stateKey,
+    }),
+    false,
+  );
+  assert.equal(
+    shouldPersistUniversalPlannerState({
+      restoredSource: 'browser',
+      restoredStateKey: stateKey,
+      currentStateKey: `${stateKey}:edited`,
+    }),
+    true,
+  );
+  assert.equal(
+    shouldPersistUniversalPlannerState({
+      restoredSource: 'link',
+      restoredStateKey: stateKey,
+      currentStateKey: stateKey,
+    }),
+    true,
+  );
 });
 
 void test('planner view state starts from a fresh editable copy', () => {

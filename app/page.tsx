@@ -116,6 +116,7 @@ import {
   encodeUniversalPlannerViewKey,
   LOCAL_UNIVERSAL_PLANNER_KEY,
   restoreUniversalPlannerStateSnapshot,
+  shouldPersistUniversalPlannerState,
   UNIVERSAL_PLANNER_MODEL_VERSION,
   type UniversalPlannerViewState,
 } from '@/lib/universal-planner';
@@ -661,19 +662,25 @@ export default function Home() {
     if (!localReady) return undefined;
     let storageWriteSucceeded: boolean;
     let plannerUrlUpdateFailed = false;
+    const plannerStateKey = encodeUniversalPlannerViewKey(plannerState);
+    const shouldPersist = shouldPersistUniversalPlannerState({
+      restoredSource: importedPlannerShare?.source ?? null,
+      restoredStateKey: importedPlannerShare?.stateKey ?? null,
+      currentStateKey: plannerStateKey,
+    });
     try {
-      localStorage.setItem(
-        LOCAL_UNIVERSAL_PLANNER_KEY,
-        encodeUniversalPlannerState(plannerState, DATA_VERSION),
-      );
+      if (shouldPersist)
+        localStorage.setItem(
+          LOCAL_UNIVERSAL_PLANNER_KEY,
+          encodeUniversalPlannerState(plannerState, DATA_VERSION),
+        );
       storageWriteSucceeded = true;
     } catch {
       storageWriteSucceeded = false;
     }
     if (
       syncPlannerShareUrl &&
-      importedPlannerShare?.stateKey !==
-        encodeUniversalPlannerViewKey(plannerState)
+      importedPlannerShare?.stateKey !== plannerStateKey
     ) {
       plannerUrlUpdateFailed = !tryReplaceHistoryUrl(
         window.history,
