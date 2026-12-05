@@ -36,6 +36,13 @@ void test('weapon picker leaves modified navigation keys to the browser', () => 
   assert.match(source, /event\.defaultPrevented/);
 });
 
+void test('public footer discloses every visible game asset class', () => {
+  const source = readFileSync('app/page.tsx', 'utf8');
+  assert.match(source, /所用游戏内图标与武器图片/);
+  assert.match(source, /仅将这些素材用于内容辨认/);
+  assert.doesNotMatch(source, /仅用于能力辨认/);
+});
+
 function collectTsxFiles(directory: string): string[] {
   return readdirSync(directory, { withFileTypes: true }).flatMap((entry) => {
     const path = join(directory, entry.name);

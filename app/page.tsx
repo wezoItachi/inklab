@@ -2304,9 +2304,9 @@ export default function Home() {
       <footer className="legal-footer">
         <b>INKLAB 是非官方玩家工具</b>
         <span>
-          © 2026 wezoItachi 与 INKLAB 贡献者。Splatoon
-          及游戏内能力图标的商标与版权归 Nintendo
-          所有。本站使用官方图标仅用于能力辨认，与 Nintendo
+          © 2026 wezoItachi 与 INKLAB
+          贡献者。Splatoon、所用游戏内图标与武器图片的商标和版权归 Nintendo
+          及相应权利人所有。本站仅将这些素材用于内容辨认，与 Nintendo
           无隶属、授权或合作关系。
         </span>
         <a
