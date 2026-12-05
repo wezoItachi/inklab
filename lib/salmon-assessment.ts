@@ -10,6 +10,19 @@ export type SalmonEventTone = 'easy' | 'steady' | 'caution' | 'hard';
 export type SalmonEventConfidence = 'medium' | 'low';
 export type SalmonEventFactorStatus = 'advantage' | 'risk' | 'context';
 
+export const SALMON_EVENT_IDS = [
+  'rush',
+  'griller',
+  'goldie-seeking',
+  'mothership',
+  'cohock-charge',
+  'fog',
+  'mudmouth',
+  'tornado',
+] as const;
+
+export type SalmonEventId = (typeof SALMON_EVENT_IDS)[number];
+
 export type SalmonEventFactor = {
   label: string;
   status: SalmonEventFactorStatus;
@@ -33,7 +46,7 @@ export type SalmonCompositionAssessment = {
 };
 
 export type SalmonEventAssessment = {
-  id: string;
+  id: SalmonEventId;
   name: string;
   alias?: string;
   label: string;
@@ -55,7 +68,7 @@ export type SalmonEventBriefing = {
 };
 
 export type SalmonEventPreflightItem = {
-  eventId: string;
+  eventId: SalmonEventId;
   eventName: string;
   label: string;
   tone: SalmonEventTone;
@@ -204,7 +217,7 @@ function hasTag(weapon: SalmonWeapon, tag: SalmonWeaponTag): boolean {
 }
 
 function getEventWeaponTasksForWeapon(
-  eventId: string,
+  eventId: SalmonEventId,
   weapon: SalmonWeapon,
 ): readonly string[] {
   const tasks: string[] = [];
@@ -254,7 +267,7 @@ function getEventWeaponTasksForWeapon(
 }
 
 function getEventWeaponTasks(
-  eventId: string,
+  eventId: SalmonEventId,
   items: readonly SalmonWeapon[],
 ): readonly SalmonEventWeaponTask[] {
   return items.map((weapon) => ({

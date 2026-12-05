@@ -5,9 +5,12 @@ import {
   hasSalmonShareQuery,
   parseSalmonShareQuery,
 } from './salmon-share-query.ts';
+import {
+  SALMON_ASSESSMENT_MODEL_VERSION,
+  SALMON_EVENT_IDS,
+} from './salmon-assessment.ts';
 import { salmonWeapons } from './salmon-run.ts';
 import { salmonTargets } from './salmon-pressure.ts';
-import { SALMON_ASSESSMENT_MODEL_VERSION } from './salmon-assessment.ts';
 
 const state = {
   dataVersion: '12.0.0',
@@ -88,6 +91,16 @@ void test('Salmon share URL preserves only known special-event anchors', () => {
     state,
   );
   assert.equal(new URL(unrelatedUrl).hash, '#salmon');
+});
+
+void test('every assessed special event has a preserved share anchor', () => {
+  for (const eventId of SALMON_EVENT_IDS) {
+    const eventUrl = buildSalmonShareUrl(
+      `https://inklab.example/#salmon-event-${eventId}`,
+      state,
+    );
+    assert.equal(new URL(eventUrl).hash, `#salmon-event-${eventId}`);
+  }
 });
 
 void test('Salmon share query rejects partial, duplicate, and unknown fields', () => {

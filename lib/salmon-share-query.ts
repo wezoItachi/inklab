@@ -1,21 +1,17 @@
 import { salmonTargets, parseSalmonTargetHealth } from './salmon-pressure.ts';
 import { salmonWeapons } from './salmon-run.ts';
 import { DATA_VERSION } from './data-release.ts';
-import { SALMON_ASSESSMENT_MODEL_VERSION } from './salmon-assessment.ts';
+import {
+  SALMON_ASSESSMENT_MODEL_VERSION,
+  SALMON_EVENT_IDS,
+} from './salmon-assessment.ts';
 
 const SALMON_SHARE_VERSION = '1';
 const MAX_SALMON_SHARE_QUERY_LENGTH = 2_048;
 const SALMON_SHARE_FIELDS = ['srv', 'srd', 'srw', 'srt', 'srh'] as const;
-const SALMON_EVENT_ANCHORS = new Set([
-  'salmon-event-rush',
-  'salmon-event-griller',
-  'salmon-event-goldie-seeking',
-  'salmon-event-mothership',
-  'salmon-event-cohock-charge',
-  'salmon-event-fog',
-  'salmon-event-mudmouth',
-  'salmon-event-tornado',
-]);
+const SALMON_EVENT_ANCHORS = new Set(
+  SALMON_EVENT_IDS.map((eventId) => `salmon-event-${eventId}`),
+);
 
 export type SalmonShareState = {
   dataVersion: string;
