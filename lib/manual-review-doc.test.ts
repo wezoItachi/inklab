@@ -103,6 +103,7 @@ void test('public FAQ preserves the Salmon route-layer boundary', async () => {
     'utf8',
   );
   assert.match(document, /路线层同样尚未接入/);
+  assert.match(document, /通用装备规划可以单独复制版本化恢复链接/);
   assert.match(document, /不计算寻找金鲑鱼开阀顺序、狂潮站位或烤架鱼引导路线/);
   assert.match(document, /轮换起止时间和四武器/);
   assert.match(document, /固定班表但手动武器与该期不同/);
