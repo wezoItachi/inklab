@@ -369,6 +369,9 @@ void test('event-specific tone ceilings preserve scene-model honesty', () => {
   assert.match(protocol, /当前标签层回答“编成是否具备某项能力”/);
   assert.match(protocol, /连点频率、蓄力节奏、瞄准要求、走位容错/);
   assert.match(protocol, /当前改动只补充公开边界，不改变四档阈值/);
+  assert.match(protocol, /路线层边界/);
+  assert.match(protocol, /不计算寻找金鲑鱼开阀顺序、狂潮站位或烤架鱼引导路线/);
+  assert.match(protocol, /不能移植旧作地图逻辑/);
 });
 
 void test('every catalog tag distribution produces a complete bounded assessment', () => {
