@@ -2,6 +2,7 @@ import assert from 'node:assert/strict';
 import test from 'node:test';
 import {
   GET,
+  SALMON_SCHEDULE_USER_AGENT,
   fetchSalmonSchedule,
   getSalmonScheduleResponse,
 } from '../app/api/salmon-schedule/route.ts';
@@ -51,7 +52,11 @@ void test('schedule proxy validates upstream data before publishing it', async (
   assert.equal(requestedUrl, SALMON_SCHEDULE_SOURCE_URL);
   assert.equal(hasTimeoutSignal, true);
   assert.equal(redirectMode, 'error');
-  assert.match(userAgent, /^INKLAB\/0\.1/);
+  assert.equal(userAgent, SALMON_SCHEDULE_USER_AGENT);
+  assert.match(
+    userAgent,
+    /^INKLAB\/0\.1 \(\+https:\/\/github\.com\/wezoItachi\/inklab\)$/,
+  );
   assert.equal(envelope.schemaVersion, 1);
   assert.equal(envelope.rotations.length, 1);
   assert.equal(envelope.rotations[0]?.weapons.length, 4);

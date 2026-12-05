@@ -6,6 +6,8 @@ import {
 
 const UPSTREAM_TIMEOUT_MS = 8_000;
 const MAX_UPSTREAM_BYTES = 2 * 1024 * 1024;
+export const SALMON_SCHEDULE_USER_AGENT =
+  'INKLAB/0.1 (+https://github.com/wezoItachi/inklab)';
 
 const cacheHeaders = {
   'Cache-Control': 'public, s-maxage=3600, stale-while-revalidate=21600',
@@ -49,7 +51,7 @@ export async function fetchSalmonSchedule(fetcher: ScheduleFetcher = fetch) {
   const response = await fetcher(SALMON_SCHEDULE_SOURCE_URL, {
     headers: {
       Accept: 'application/json',
-      'User-Agent': 'INKLAB/0.1 (+https://github.com/wezoItachi/inklab)',
+      'User-Agent': SALMON_SCHEDULE_USER_AGENT,
     },
     redirect: 'error',
     signal: AbortSignal.timeout(UPSTREAM_TIMEOUT_MS),
