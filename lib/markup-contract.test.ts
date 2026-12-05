@@ -165,9 +165,18 @@ void test('planner exposes a reproducible local text summary', () => {
   const source = readFileSync('components/universal-planner.tsx', 'utf8');
   assert.match(source, /buildUniversalPlannerTextSummary/);
   assert.match(source, /复制规划摘要/);
+  assert.match(source, /复制规划链接/);
   assert.match(source, /buildUniversalPlannerShareUrl/);
-  assert.match(source, /aria-busy=\{copyStatus === 'copying'\}/);
+  assert.match(
+    source,
+    /aria-busy=\{copyStatus === 'copying' && copyKind === 'link'\}/,
+  );
+  assert.match(
+    source,
+    /aria-busy=\{copyStatus === 'copying' && copyKind === 'summary'\}/,
+  );
   assert.match(source, /通用装备规划摘要复制失败，可以重试/);
+  assert.match(source, /通用装备规划链接复制失败，可以重试/);
   assert.match(source, /此规划链接记录于 Ver\./);
   assert.match(source, /当前按 Ver\./);
   assert.match(source, /copyOperationId\.current \+= 1/);

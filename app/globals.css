@@ -1943,6 +1943,12 @@ button {
   cursor: not-allowed;
   opacity: 0.55;
 }
+.result-actions {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: flex-end;
+  gap: 6px;
+}
 .recommend-title {
   display: grid;
   grid-template-columns: 55px 1fr auto;

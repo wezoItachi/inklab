@@ -6,6 +6,7 @@ import {
   Check,
   ClipboardCopy,
   Layers,
+  Link2,
   Plus,
   X,
 } from 'lucide-react';
@@ -372,6 +373,7 @@ function PlannerResult({
   const [copyStatus, setCopyStatus] = useState<
     'idle' | 'copying' | 'copied' | 'error'
   >('idle');
+  const [copyKind, setCopyKind] = useState<'summary' | 'link' | null>(null);
   const copyOperationId = useRef(0);
   const copyResetTimer = useRef<number | null>(null);
   const commonMain = candidate.commonMainAbilityId
@@ -386,30 +388,35 @@ function PlannerResult({
     },
     [],
   );
-  const copySummary = async () => {
+  const copyPlannerContent = async (kind: 'summary' | 'link') => {
     const operationId = ++copyOperationId.current;
     if (copyResetTimer.current !== null) {
       window.clearTimeout(copyResetTimer.current);
       copyResetTimer.current = null;
     }
+    setCopyKind(kind);
     setCopyStatus('copying');
+    const shareUrl = buildUniversalPlannerShareUrl(
+      window.location.href,
+      shareState,
+    );
     const copied = await copyTextToClipboard(
-      buildUniversalPlannerTextSummary({
-        dataVersion: DATA_VERSION,
-        plan,
-        goalLabel,
-        isManualSelection,
-        shareUrl: buildUniversalPlannerShareUrl(
-          window.location.href,
-          shareState,
-        ),
-      }),
+      kind === 'link'
+        ? shareUrl
+        : buildUniversalPlannerTextSummary({
+            dataVersion: DATA_VERSION,
+            plan,
+            goalLabel,
+            isManualSelection,
+            shareUrl,
+          }),
     );
     if (operationId !== copyOperationId.current) return;
     setCopyStatus(copied ? 'copied' : 'error');
     if (copied)
       copyResetTimer.current = window.setTimeout(() => {
         setCopyStatus('idle');
+        setCopyKind(null);
         copyResetTimer.current = null;
       }, 1800);
   };
@@ -421,27 +428,48 @@ function PlannerResult({
             ? 'INSPECTION / 手动检查'
             : `RECOMMENDATION / ${goalLabel}`}
         </span>
-        <button
-          type="button"
-          disabled={copyStatus === 'copying'}
-          aria-busy={copyStatus === 'copying'}
-          onClick={copySummary}
-        >
-          <ClipboardCopy size={13} />
-          {copyStatus === 'copied'
-            ? '规划摘要已复制'
-            : copyStatus === 'copying'
-              ? '正在复制摘要'
-              : copyStatus === 'error'
-                ? '复制失败，重试'
-                : '复制规划摘要'}
-        </button>
+        <span className="result-actions">
+          <button
+            type="button"
+            disabled={copyStatus === 'copying'}
+            aria-busy={copyStatus === 'copying' && copyKind === 'link'}
+            onClick={() => copyPlannerContent('link')}
+          >
+            <Link2 size={13} />
+            {copyKind === 'link' && copyStatus === 'copied'
+              ? '规划链接已复制'
+              : copyKind === 'link' && copyStatus === 'copying'
+                ? '正在复制链接'
+                : copyKind === 'link' && copyStatus === 'error'
+                  ? '链接复制失败，重试'
+                  : '复制规划链接'}
+          </button>
+          <button
+            type="button"
+            disabled={copyStatus === 'copying'}
+            aria-busy={copyStatus === 'copying' && copyKind === 'summary'}
+            onClick={() => copyPlannerContent('summary')}
+          >
+            <ClipboardCopy size={13} />
+            {copyKind === 'summary' && copyStatus === 'copied'
+              ? '规划摘要已复制'
+              : copyKind === 'summary' && copyStatus === 'copying'
+                ? '正在复制摘要'
+                : copyKind === 'summary' && copyStatus === 'error'
+                  ? '摘要复制失败，重试'
+                  : '复制规划摘要'}
+          </button>
+        </span>
       </div>
       <output className="visually-hidden" aria-live="polite">
         {copyStatus === 'copied'
-          ? '通用装备规划摘要已复制。'
+          ? copyKind === 'link'
+            ? '通用装备规划链接已复制。'
+            : '通用装备规划摘要已复制。'
           : copyStatus === 'error'
-            ? '通用装备规划摘要复制失败，可以重试。'
+            ? copyKind === 'link'
+              ? '通用装备规划链接复制失败，可以重试。'
+              : '通用装备规划摘要复制失败，可以重试。'
             : ''}
       </output>
       <div className="recommend-title">

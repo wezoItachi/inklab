@@ -421,6 +421,14 @@ void test('loadout share actions wrap before overflowing narrow layouts', () => 
   );
 });
 
+void test('planner share actions wrap instead of squeezing their labels', () => {
+  const stylesheet = readFileSync('app/globals.css', 'utf8');
+  assert.match(
+    stylesheet,
+    /\.result-actions\s*\{[^}]*display:\s*flex;[^}]*flex-wrap:\s*wrap;[^}]*justify-content:\s*flex-end;/,
+  );
+});
+
 void test('field audit statuses do not share one misleading badge color', () => {
   const stylesheet = readFileSync('app/globals.css', 'utf8');
   for (const status of ['verified', 'not-applicable', 'demo']) {
