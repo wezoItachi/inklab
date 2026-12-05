@@ -183,6 +183,13 @@ void test('public FAQ preserves the Salmon route-layer boundary', async () => {
   assert.match(document, /未绑定实时班表/);
   assert.match(document, /游戏内打工剧本分享代码/);
   assert.match(document, /分享代码[^。]*不是原局录像/);
+  assert.match(
+    document,
+    /完整查询参数仍会作为请求网址发送给未来的托管基础设施/,
+  );
+  assert.match(document, /分享链接不是保密容器/);
+  assert.match(document, /刷新本站日程接口时也会关闭 `Referer`/);
+  assert.doesNotMatch(document, /这些操作都不会上传到服务器/);
 });
 
 void test('manual review queue stays aligned with generated verification counts', async () => {
