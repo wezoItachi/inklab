@@ -2,6 +2,7 @@ import {
   assessSalmonComposition,
   assessSalmonEvents,
   getSalmonEventPreflight,
+  SALMON_ASSESSMENT_MODEL_VERSION,
 } from '../lib/salmon-assessment.ts';
 import { DATA_VERSION } from '../lib/data-release.ts';
 import { buildSalmonExperimentSummary } from '../lib/salmon-share.ts';
@@ -71,14 +72,15 @@ async function checkLiveSchedule() {
       events.length !== 8 ||
       preflight.length !== 3 ||
       taskCoverage.length !== 5 ||
-      !summary.includes('黑夜特殊事件：')
+      !summary.includes('黑夜特殊事件：') ||
+      !summary.includes(`评价规则：${SALMON_ASSESSMENT_MODEL_VERSION}`)
     )
       throw new Error(`轮换 ${rotation.startTime} 的公开分析输出不完整。`);
     assessedRotations += 1;
   }
 
   console.log(
-    `实时鲑鱼跑日程兼容：${rotations.length} 期轮换、${fixedWeaponCount} 个固定武器名称、${randomWeaponCount} 个随机武器标记、${stageCount} 张地图全部可识别；${assessedRotations} 期固定编成已生成完整总评、任务、开工确认、八关评价与复制摘要。`,
+    `实时鲑鱼跑日程兼容：${rotations.length} 期轮换、${fixedWeaponCount} 个固定武器名称、${randomWeaponCount} 个随机武器标记、${stageCount} 张地图全部可识别；${assessedRotations} 期固定编成已按评价规则 ${SALMON_ASSESSMENT_MODEL_VERSION} 生成完整总评、任务、开工确认、八关评价与复制摘要。`,
   );
 }
 

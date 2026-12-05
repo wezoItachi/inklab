@@ -3,6 +3,7 @@ import { readFileSync } from 'node:fs';
 import test from 'node:test';
 
 const workflow = readFileSync('.github/workflows/salmon-schedule.yml', 'utf8');
+const liveCheck = readFileSync('scripts/check-live-salmon-schedule.ts', 'utf8');
 
 void test('live Salmon schedule monitor stays low-frequency and isolated', () => {
   assert.match(workflow, /^\s*workflow_dispatch:\s*$/m);
@@ -25,4 +26,10 @@ void test('live Salmon schedule monitor pins every external action', () => {
   assert.ok(actions.length > 0);
   for (const action of actions)
     assert.match(action, /@[0-9a-f]{40}$/, `unpinned action: ${action}`);
+});
+
+void test('live Salmon schedule monitor binds copied output to the rule model', () => {
+  assert.match(liveCheck, /SALMON_ASSESSMENT_MODEL_VERSION/);
+  assert.match(liveCheck, /评价规则：\$\{SALMON_ASSESSMENT_MODEL_VERSION\}/);
+  assert.match(liveCheck, /八关评价与复制摘要/);
 });
