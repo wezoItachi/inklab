@@ -168,6 +168,7 @@ void test('planner exposes a reproducible local text summary', () => {
   assert.match(source, /aria-busy=\{copyStatus === 'copying'\}/);
   assert.match(source, /通用装备规划摘要复制失败，可以重试/);
   assert.match(source, /copyOperationId\.current \+= 1/);
+  assert.match(source, /window\.clearTimeout\(copyResetTimer\.current\)/);
 });
 
 void test('Salmon schedule restores usable cache before live refresh', () => {

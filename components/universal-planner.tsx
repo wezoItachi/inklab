@@ -360,6 +360,7 @@ function PlannerResult({
     'idle' | 'copying' | 'copied' | 'error'
   >('idle');
   const copyOperationId = useRef(0);
+  const copyResetTimer = useRef<number | null>(null);
   const commonMain = candidate.commonMainAbilityId
     ? abilityShort(candidate.commonMainAbilityId)
     : null;
@@ -367,11 +368,17 @@ function PlannerResult({
   useEffect(
     () => () => {
       copyOperationId.current += 1;
+      if (copyResetTimer.current !== null)
+        window.clearTimeout(copyResetTimer.current);
     },
     [],
   );
   const copySummary = async () => {
     const operationId = ++copyOperationId.current;
+    if (copyResetTimer.current !== null) {
+      window.clearTimeout(copyResetTimer.current);
+      copyResetTimer.current = null;
+    }
     setCopyStatus('copying');
     const copied = await copyTextToClipboard(
       buildUniversalPlannerTextSummary({
@@ -383,6 +390,11 @@ function PlannerResult({
     );
     if (operationId !== copyOperationId.current) return;
     setCopyStatus(copied ? 'copied' : 'error');
+    if (copied)
+      copyResetTimer.current = window.setTimeout(() => {
+        setCopyStatus('idle');
+        copyResetTimer.current = null;
+      }, 1800);
   };
   return (
     <>
