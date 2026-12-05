@@ -6,6 +6,10 @@ const log = readFileSync(
   'docs/verification/Salmon-community-sample-log-2026-12-05.md',
   'utf8',
 );
+const permissionTemplate = readFileSync(
+  'docs/verification/Salmon-community-permission-request-template.md',
+  'utf8',
+);
 
 void test('Salmon community sample log keeps every source bounded and reviewable', () => {
   const sections = log.split(/^## \d+\. /m).slice(1);
@@ -22,4 +26,17 @@ void test('Salmon community sample log keeps every source bounded and reviewable
   assert.match(log, /没有修改任何武器标签、事件分数或数值参数/);
   assert.match(log, /Ver\. 12\.0\.1/);
   assert.match(log, /Ver\. 12\.0\.0/);
+});
+
+void test('Salmon community permission request stays source-specific', () => {
+  assert.match(permissionTemplate, /本模板不会自动发送/);
+  assert.match(permissionTemplate, /作品标题、公开链接与发布日期/);
+  assert.match(permissionTemplate, /游戏版本、地图、潮位、事件和目标玩家层/);
+  assert.match(permissionTemplate, /不自动覆盖其他作品或未来更新/);
+  assert.match(permissionTemplate, /同意转述结论不等于同意复制截图/);
+  assert.match(
+    permissionTemplate,
+    /网页展示不自动等于同意素材进入公开源码仓库/,
+  );
+  assert.match(permissionTemplate, /作者只能许可其有权许可的原创部分/);
 });
