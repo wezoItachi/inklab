@@ -14,6 +14,7 @@ INKLAB 不以赛事、队伍招募、大型社区、玩家梯度榜或账号战�
 - [GameWith 装备模拟器](https://gamewith.jp/splatoon3/366825)和[日文 AP 计算器](https://splatoon-tool.topiblo.com/)说明玩家持续需要“放入真实槽位后马上看到能力效果”；单纯再做一张数值表不足以形成差异。
 - [stat.ink](https://stat.ink/)负责战绩记录与社区统计；INKLAB 当前不读取账号、不导入个人战绩，也不把其样本当作默认玩家水平。
 - [Salmonrun.ink](https://www.salmonrun.ink/intro/)与其他鲑鱼跑资料站覆盖地图教学、轮换和武器属性；INKLAB 只在自有证据层内做四武器实验，不复制外部点位图或主观评分。
+- [SplatoonBot](https://lusw.dev/splatoon/)等轻量工具已经能直接提供当前与未来四期鲑鱼跑班表；因此 INKLAB 的班表功能只是进入四武器职责、八关压力与证据边界的快捷输入，不把“能看日程”本身当成产品差异。
 - [工具导航目录](https://kwtd.gg/games/splatoon?section=tools)显示现有生态已把配装、装备种子、战绩、地图规划、物体伤害和鲑鱼跑攻略拆成多个成熟类别。INKLAB 不需要把这些类别全部收进一个账号平台。
 
 ## 社区问题对 Public Alpha 的启示
