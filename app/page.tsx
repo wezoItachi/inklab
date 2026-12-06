@@ -2319,7 +2319,7 @@ export default function Home() {
                     <div className="notice">
                       <Check size={15} />
                       <p>
-                        <b>分析上下文已由 weaponId 驱动</b>
+                        <b>分析上下文已随当前武器与套装同步</b>
                         <br />
                         当前结论以 {weapon.name}、{weapon.sub.name}、
                         {weapon.special} 与现有槽位 {equippedAp}AP
