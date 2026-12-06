@@ -1009,8 +1009,10 @@ export default function Home() {
       normalizeCardText(cardTitle, 30) ||
       `${weapon.name} · ${currentPresetName}`;
     const tags = normalizeTags(cardTags);
-    if (!tags.length)
-      tags.push(weapon.family, currentPresetName, `${equippedAp}AP`);
+    if (!tags.length) {
+      tags.push(weapon.family, currentPresetName, `槽位${equippedAp}AP`);
+      if (effectiveAp !== equippedAp) tags.push(`生效${effectiveAp}AP`);
+    }
     try {
       const { exportLoadoutPng } = await withTimeout(
         import('@/lib/export-loadout-png'),
@@ -2151,7 +2153,7 @@ export default function Home() {
                             maxLength={40}
                             value={cardTags}
                             onChange={(e) => setCardTags(e.target.value)}
-                            placeholder={`${weapon.family}，${currentPresetName}，${equippedAp}AP`}
+                            placeholder={`${weapon.family}，${currentPresetName}，槽位${equippedAp}AP${effectiveAp !== equippedAp ? `，生效${effectiveAp}AP` : ''}`}
                           />
                         </label>
                         <label className="wide">
@@ -2313,7 +2315,11 @@ export default function Home() {
                         <b>分析上下文已由 weaponId 驱动</b>
                         <br />
                         当前结论以 {weapon.name}、{weapon.sub.name}、
-                        {weapon.special} 与现有 {equippedAp}AP 配装为前提。
+                        {weapon.special} 与现有槽位 {equippedAp}AP
+                        {effectiveAp !== equippedAp
+                          ? `、生效 ${effectiveAp}AP`
+                          : ''}
+                        配装为前提。
                       </p>
                     </div>
                     <p className="note">
