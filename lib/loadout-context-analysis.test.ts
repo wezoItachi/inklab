@@ -1,7 +1,10 @@
 import assert from 'node:assert/strict';
 import test from 'node:test';
 import { abilities } from './abilities.ts';
-import { buildLoadoutContextSections } from './loadout-context-analysis.ts';
+import {
+  buildLoadoutContextSections,
+  summarizeLoadoutContextEvidence,
+} from './loadout-context-analysis.ts';
 import { getWeapon, weapons } from './weapon-catalog.ts';
 
 void test('context analysis reads the current kit and verified equipped AP curves', () => {
@@ -63,6 +66,27 @@ void test('weapon-specific models remain distinct from universal verified curves
     return specialMetric?.state === 'weapon-specific';
   });
   assert.ok(verifiedSpecialWeapon);
+});
+
+void test('context evidence snapshot counts only visible and scoped metrics', () => {
+  const sections = buildLoadoutContextSections(
+    getWeapon('shooter-quickmiddle-cstm01'),
+    [
+      { id: 'ssu', ap: 6 },
+      { id: 'ninja', ap: 10 },
+      { id: 'subp', ap: 3 },
+    ],
+  );
+  const summary = summarizeLoadoutContextEvidence(sections);
+
+  assert.equal(summary.visible, 12);
+  assert.equal(summary.scoped, 10);
+  assert.equal(summary.ready, 10);
+  assert.equal(summary.verified, 7);
+  assert.equal(summary.weaponSpecific, 2);
+  assert.equal(summary.fixedRule, 1);
+  assert.equal(summary.pending, 0);
+  assert.equal(summary.equipped, 2);
 });
 
 void test('fixed main abilities merge with their verified current-loadout models', () => {

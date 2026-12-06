@@ -141,6 +141,10 @@ void test('laboratory functional microcopy keeps readable contrast', () => {
     ['.ink-saver-metrics small', '#ffffff'],
     ['.accordions summary b', '#eaf0ff'],
     ['.main-efficiency-scope-note', '#eaf0ff'],
+    ['.context-evidence-overview header small', '#f7f9ff'],
+    ['.context-evidence-overview dt', '#ffffff'],
+    ['.context-evidence-overview > p', '#f7f9ff'],
+    ['.context-evidence-overview header span', '#e8f4e7'],
     ['.context-metric-heading em', '#e9eefc'],
     ['.context-analysis-grid small', '#ffffff'],
     ['.ability-context-grid small', '#f7f9ff'],
@@ -256,6 +260,27 @@ void test('mobile primary navigation remains readable and horizontally scrollabl
     stylesheet,
     /@media \(max-width: 680px\)[\s\S]*?\.topbar nav \{[\s\S]*?overflow-x: auto;[\s\S]*?\.topbar nav :is\(a, button\) \{[\s\S]*?font-size: 10px;/,
   );
+});
+
+void test('context evidence snapshot collapses to a bounded mobile grid', () => {
+  const stylesheet = readFileSync('app/globals.css', 'utf8');
+  assert.match(
+    stylesheet,
+    /@media \(max-width: 680px\)[\s\S]*?\.context-evidence-overview header \{[\s\S]*?flex-direction: column;[\s\S]*?\.context-evidence-overview dl \{[\s\S]*?grid-template-columns: repeat\(2, minmax\(0, 1fr\)\);/,
+  );
+  for (const selector of [
+    '.context-evidence-overview header small',
+    '.context-evidence-overview header span',
+    '.context-evidence-overview dt',
+    '.context-evidence-overview > p',
+  ]) {
+    const escaped = selector.replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
+    assert.match(
+      stylesheet,
+      new RegExp(`${escaped}\\s*\\{[^}]*font(?:-size)?:[^;}]*8px`, 's'),
+      `${selector} must not fall below 8px`,
+    );
+  }
 });
 
 void test('picker and parameter metadata stay at least eight pixels', () => {

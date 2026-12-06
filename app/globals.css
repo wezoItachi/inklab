@@ -1460,6 +1460,75 @@ button {
 .accordions details {
   background: #eaf0ff;
 }
+.context-evidence-overview {
+  padding: 12px 14px;
+  border: 1px solid #d5def5;
+  border-left: 4px solid var(--purple);
+  border-radius: var(--radius-data);
+  background: #f7f9ff;
+}
+.context-evidence-overview header {
+  display: flex;
+  align-items: flex-end;
+  justify-content: space-between;
+  gap: 12px;
+}
+.context-evidence-overview header div,
+.context-evidence-overview header small,
+.context-evidence-overview header strong {
+  display: block;
+}
+.context-evidence-overview header small {
+  color: #5a6787;
+  font: 700 8px/1.4 monospace;
+}
+.context-evidence-overview header strong {
+  margin-top: 2px;
+  font-size: 12px;
+}
+.context-evidence-overview header span {
+  flex: 0 0 auto;
+  padding: 3px 7px;
+  border-radius: 999px;
+  background: #e8f4e7;
+  color: #397b3d;
+  font: 700 8px/1.4 monospace;
+}
+.context-evidence-overview dl {
+  display: grid;
+  grid-template-columns: repeat(5, minmax(0, 1fr));
+  gap: 6px;
+  margin: 10px 0 0;
+}
+.context-evidence-overview dl div {
+  min-width: 0;
+  padding: 7px 8px;
+  border: 1px solid #dde4f5;
+  border-radius: var(--radius-control);
+  background: #fff;
+}
+.context-evidence-overview dt {
+  color: #65728f;
+  font: 700 8px/1.35 monospace;
+}
+.context-evidence-overview dd {
+  margin: 2px 0 0;
+  color: var(--ink);
+  font: 800 15px/1.1 monospace;
+}
+.context-evidence-overview dl div.pending {
+  border-color: #e2bf72;
+  background: #fff8e7;
+}
+.context-evidence-overview dl div.pending dd {
+  color: #8c6418;
+}
+.context-evidence-overview > p {
+  margin: 8px 0 0;
+  color: #67738d;
+  font-size: 8px;
+  line-height: 1.5;
+}
 .accordions summary {
   display: flex;
   justify-content: space-between;
@@ -1670,6 +1739,14 @@ button {
   }
 }
 @media (max-width: 680px) {
+  .context-evidence-overview header {
+    align-items: flex-start;
+    flex-direction: column;
+    gap: 7px;
+  }
+  .context-evidence-overview dl {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
   .accordions details > .context-analysis-grid {
     grid-template-columns: 1fr;
   }

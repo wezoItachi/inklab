@@ -42,6 +42,44 @@ export type ContextSection = {
   metrics: readonly ContextMetric[];
 };
 
+export type ContextEvidenceSummary = {
+  visible: number;
+  scoped: number;
+  ready: number;
+  verified: number;
+  weaponSpecific: number;
+  fixedRule: number;
+  pending: number;
+  equipped: number;
+};
+
+export function summarizeLoadoutContextEvidence(
+  sections: readonly ContextSection[],
+): ContextEvidenceSummary {
+  const metrics = sections.flatMap(({ metrics }) => metrics);
+  const scopedMetrics = metrics.filter(
+    ({ evidenceState }) => evidenceState !== 'not-applicable',
+  );
+  const countEvidence = (evidenceState: ContextMetric['evidenceState']) =>
+    scopedMetrics.filter((metric) => metric.evidenceState === evidenceState)
+      .length;
+  const verified = countEvidence('verified');
+  const weaponSpecific = countEvidence('weapon-specific');
+  const fixedRule = countEvidence('fixed-rule');
+  const pending = countEvidence('pending');
+
+  return {
+    visible: metrics.length,
+    scoped: scopedMetrics.length,
+    ready: verified + weaponSpecific + fixedRule,
+    verified,
+    weaponSpecific,
+    fixedRule,
+    pending,
+    equipped: metrics.filter(({ state }) => state === 'equipped').length,
+  };
+}
+
 const abilityById = new Map(abilities.map((ability) => [ability.id, ability]));
 
 function apOf(totals: readonly EquippedAbilityTotal[], id: string) {
