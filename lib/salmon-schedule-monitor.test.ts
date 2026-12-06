@@ -1,6 +1,7 @@
 import assert from 'node:assert/strict';
 import test from 'node:test';
 import {
+  describeSalmonScheduleError,
   fetchSalmonScheduleWithSingleRetry,
   isTransientSalmonScheduleError,
 } from './salmon-schedule-monitor.ts';
@@ -83,4 +84,15 @@ void test('schedule monitor classifies only bounded transient failures', () => {
     'fetch failed',
   ])
     assert.equal(isTransientSalmonScheduleError(error), false);
+
+  const cause = Object.assign(new Error('connect timed out'), {
+    code: 'ETIMEDOUT',
+  });
+  const networkError = new TypeError('fetch failed', { cause });
+  assert.equal(
+    describeSalmonScheduleError(networkError),
+    'fetch failed · connect timed out · ETIMEDOUT',
+  );
+  assert.equal(describeSalmonScheduleError('bad\nresponse'), 'bad response');
+  assert.ok(describeSalmonScheduleError('x'.repeat(300)).length <= 240);
 });

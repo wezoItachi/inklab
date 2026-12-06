@@ -13,7 +13,10 @@ import {
 import { buildSalmonExperimentSummary } from '../lib/salmon-share.ts';
 import { auditSalmonScheduleCompatibility } from '../lib/salmon-schedule-compatibility.ts';
 import { localizeSalmonStageName } from '../lib/salmon-schedule.ts';
-import { fetchSalmonScheduleWithSingleRetry } from '../lib/salmon-schedule-monitor.ts';
+import {
+  describeSalmonScheduleError,
+  fetchSalmonScheduleWithSingleRetry,
+} from '../lib/salmon-schedule-monitor.ts';
 import {
   getSalmonTaskCoverage,
   isRandomSalmonWeaponName,
@@ -30,9 +33,7 @@ async function checkLiveSchedule() {
     undefined,
     (error) =>
       console.warn(
-        `实时班表首次请求遇到临时故障，1 秒后重试：${
-          error instanceof Error ? error.message : String(error)
-        }`,
+        `实时班表首次请求遇到临时故障，1 秒后重试：${describeSalmonScheduleError(error)}`,
       ),
   );
   const {
@@ -150,7 +151,8 @@ async function checkLiveSchedule() {
 try {
   await checkLiveSchedule();
 } catch (error) {
-  const message = error instanceof Error ? error.message : String(error);
-  console.error(`实时鲑鱼跑日程兼容检查失败：${message}`);
+  console.error(
+    `实时鲑鱼跑日程兼容检查失败：${describeSalmonScheduleError(error)}`,
+  );
   process.exitCode = 1;
 }
