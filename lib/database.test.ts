@@ -1,5 +1,5 @@
 import assert from 'node:assert/strict';
-import { existsSync } from 'node:fs';
+import { existsSync, readFileSync } from 'node:fs';
 import test from 'node:test';
 import manifest from '../database/manifest.json' with { type: 'json' };
 import mainWeaponParameterDocument from '../database/main-weapon-parameters.v12.0.0.json' with { type: 'json' };
@@ -181,6 +181,21 @@ void test('compatible client version has an official release-note record', () =>
   assert.equal(source.kind, 'official-release-notes');
   assert.equal(source.authorization, 'public-reference');
   assert.match(source.url ?? '', /^https:\/\/support\.nintendo\.com\//);
+});
+
+void test('Ability Doubler calculation stays tied to its official rule source', () => {
+  const source = sourcesDocument.sources.find(
+    ({ id }) => id === 'nintendo-ability-doubler',
+  );
+  assert.ok(source);
+  assert.equal(source.kind, 'official-ability-description');
+  assert.equal(source.authorization, 'public-reference');
+  assert.match(source.scope ?? '', /三个追加能力槽的有效 AP 换算/);
+  const protocol = readFileSync(
+    new URL('../docs/verification/Ability-doubler-v12.0.0.md', import.meta.url),
+    'utf8',
+  );
+  assert.equal(protocol.includes(source.url), true);
 });
 
 void test('battle parameter gap audit accounts for every normalized field', () => {

@@ -1,8 +1,12 @@
 import assert from 'node:assert/strict';
 import test from 'node:test';
 import { abilities } from './abilities.ts';
-import { clearLoadoutSlot, clonePresetSlots } from './loadouts.ts';
-import { clearLoadout } from './loadouts.ts';
+import {
+  calculateEffectiveAbilityTotals,
+  clearLoadout,
+  clearLoadoutSlot,
+  clonePresetSlots,
+} from './loadouts.ts';
 import {
   buildLoadoutShareUrl,
   decodeLoadoutQuery,
@@ -83,6 +87,32 @@ void test('share query preserves the selected ability analysis', () => {
   assert.deepEqual(
     decodeLoadoutQuery(encodeLoadoutQuery(state), weaponIds, abilityIds),
     state,
+  );
+});
+
+void test('share query restores Ability Doubler and its effective AP inputs', () => {
+  const slots = clearLoadout(clonePresetSlots(0));
+  slots[4] = ['doubler', 10];
+  slots[5] = ['ssu', 3];
+  slots[6] = ['ssu', 3];
+  slots[7] = ['qsj', 3];
+  const state = {
+    weaponId: weapons[2].id,
+    slots,
+    focusAbilityId: 'doubler',
+  };
+  const restored = decodeLoadoutQuery(
+    encodeLoadoutQuery(state),
+    weaponIds,
+    abilityIds,
+  );
+
+  assert.deepEqual(restored, state);
+  assert.equal(
+    calculateEffectiveAbilityTotals(restored?.slots ?? []).find(
+      ({ id }) => id === 'ssu',
+    )?.ap,
+    12,
   );
 });
 

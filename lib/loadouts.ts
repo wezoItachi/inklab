@@ -114,6 +114,7 @@ export function getNextLoadoutSlotIndex(slotIndex: number, slotCount = 12) {
   return Math.min(slotIndex + 1, slotCount - 1);
 }
 
+/** Aggregate the AP printed on the physical slots without fixed-ability transforms. */
 export function calculateAbilityTotals(slots: readonly EditableLoadoutSlot[]) {
   const totals = new Map<string, number>();
   for (const [id, ap] of slots) {
