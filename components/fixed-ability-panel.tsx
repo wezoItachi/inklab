@@ -38,8 +38,13 @@ export function FixedAbilityPanel({
           <AbilityIcon ability={ability} />
           <div>
             <small>{weapon.name} · 服装三个追加能力槽</small>
-            <strong>{result.filledSlots} / 3 个追加槽已填写</strong>
-            <p>每个已填写槽位从 3AP 换算为 6AP 有效值。</p>
+            <strong>
+              {result.filledSlots} / 3 个追加槽 · 生效值 +{result.bonusAp}AP
+            </strong>
+            <p>
+              这三个槽位合计从 {result.rawSubAp}AP 换算为{' '}
+              {result.effectiveSubAp}AP 有效值。
+            </p>
           </div>
           <span>{previewLabel} · 固定换算已核对</span>
         </div>
@@ -68,7 +73,8 @@ export function FixedAbilityPanel({
           <TrendingUp size={14} />
           <b>当前结论：</b>
           {isEquipped ? '当前配装中' : '假设装备后'}有 {result.filledSlots}{' '}
-          个服装追加槽会以双倍效果进入对应能力曲线。
+          个服装追加槽会以双倍效果进入对应能力曲线，共额外增加 {result.bonusAp}
+          AP 生效值。
         </p>
         <p className="effect-source">
           <Check size={13} />

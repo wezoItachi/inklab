@@ -67,9 +67,17 @@ export function analyzeAbilityDoublerContext(
     baseAp: abilityId === null ? 0 : ap,
     effectiveAp: abilityId === null ? 0 : ap * 2,
   }));
+  const rawSubAp = clothingSubs.reduce((sum, slot) => sum + slot.baseAp, 0);
+  const effectiveSubAp = clothingSubs.reduce(
+    (sum, slot) => sum + slot.effectiveAp,
+    0,
+  );
   return {
     clothingSubs,
     filledSlots: clothingSubs.filter(({ abilityId }) => abilityId !== null)
       .length,
+    rawSubAp,
+    effectiveSubAp,
+    bonusAp: effectiveSubAp - rawSubAp,
   };
 }

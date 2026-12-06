@@ -36,6 +36,9 @@ void test('Ability Doubler reports only the three clothing sub slots', () => {
     ['ssu', 3],
   ]);
   assert.equal(result.filledSlots, 2);
+  assert.equal(result.rawSubAp, 6);
+  assert.equal(result.effectiveSubAp, 12);
+  assert.equal(result.bonusAp, 6);
   assert.deepEqual(result.clothingSubs, [
     { slot: 1, abilityId: 'qsj', baseAp: 3, effectiveAp: 6 },
     { slot: 2, abilityId: null, baseAp: 0, effectiveAp: 0 },
