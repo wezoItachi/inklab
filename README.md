@@ -6,11 +6,6 @@ INKLAB 是一个面向《Splatoon 3》玩家的非官方对战配装与鲑鱼跑
 
 > 当前仓库已作为 Public Alpha（公开测试）源码公开，网站尚未正式上线。部分数值和武器数据仅用于验证体验，不应作为正式游戏攻略使用。
 
-## 项目维护者
-
-- GitHub：[`wezoItachi`](https://github.com/wezoItachi)
-- 项目仓库：[`wezoItachi/inklab`](https://github.com/wezoItachi/inklab)（Public Alpha 源码）
-
 ## 项目目标
 
 - 保持功能免费与源码开放，不设置会员、订阅、付费功能或数据付费墙。
@@ -78,6 +73,11 @@ pnpm check:version-live
 项目处于源码公开、网站待部署的 Public Alpha 阶段。核心页面可以本地体验，但账号、真实玩家投稿、审核和社区统计尚未开放。
 
 当前页面兼容游戏客户端 Ver. 12.0.1，参数数据仍准确标记为 Ver. 12.0.0。系统建议是便于继续修改的研究起点，不代表主流、唯一或最优配装；鲑鱼跑评价也只反映当前已接入的武器与规则证据，尚未完整计算地图、潮位、站位和实际队伍配合。所有未核对内容都会在页面中明确标记。开发范围与后续计划见[路线图](docs/ROADMAP.md)。
+
+## 项目维护者
+
+- GitHub：[`wezoItachi`](https://github.com/wezoItachi)
+- 项目仓库：[`wezoItachi/inklab`](https://github.com/wezoItachi/inklab)（Public Alpha 源码）
 
 ## 数据、素材与版权
 

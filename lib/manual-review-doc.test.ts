@@ -35,6 +35,10 @@ void test('public README stays aligned with the current catalogs and versions', 
   assert.match(document, /能力点数（AP）/);
   assert.match(packageMetadata.description, /对战配装与鲑鱼跑研究工具/);
   assert.match(document, /## 怎么使用/);
+  assert.ok(
+    document.indexOf('## 怎么使用') < document.indexOf('## 项目维护者'),
+    '访客应先看到使用流程，再看到维护者信息',
+  );
   const usageSection = document.split('## 怎么使用\n')[1]?.split('\n## ')[0];
   assert.equal(usageSection?.match(/^\d\. /gm)?.length, 4);
   assert.match(usageSection ?? '', /复制分享链接/);
