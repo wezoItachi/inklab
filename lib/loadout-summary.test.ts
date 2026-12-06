@@ -153,6 +153,15 @@ void test('every battle weapon produces a bounded shareable text summary', () =>
     );
     assert.doesNotMatch(summary, /打法定位待验证/, weapon.id);
     assert.doesNotMatch(summary, /undefined|null|NaN/, weapon.id);
+    const contextEvidenceLine = summary
+      .split('\n')
+      .find((line) => line.startsWith('当前六区证据：'));
+    assert.ok(contextEvidenceLine, weapon.id);
+    assert.doesNotMatch(
+      contextEvidenceLine,
+      /\d+\/\d+|百分比|完成度/,
+      weapon.id,
+    );
   }
 });
 
