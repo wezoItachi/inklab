@@ -7,6 +7,7 @@ import {
   DATASET_STATUS,
   getMainWeaponParameters,
   getWeapon,
+  getWeaponDisplayRole,
   summarizeMainWeaponParameters,
   weapons,
 } from './weapons.ts';
@@ -33,6 +34,15 @@ void test('complete 12.0 weapon catalog covers all families', () => {
       '刮水刀',
     ]),
   );
+});
+
+void test('unreviewed individual roles use an explicit public fallback label', () => {
+  const pending = weapons.find(({ role }) => role === '打法定位待验证');
+  const reviewed = weapons.find(({ role }) => role !== '打法定位待验证');
+  assert.ok(pending);
+  assert.ok(reviewed);
+  assert.equal(getWeaponDisplayRole(pending), '套装已载入 · 个体定位待验证');
+  assert.equal(getWeaponDisplayRole(reviewed), reviewed.role);
 });
 
 void test('every weapon drives a complete analysis context', () => {

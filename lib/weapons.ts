@@ -12,6 +12,7 @@ export {
   DATASET_STATUS,
   WEAPON_FAMILIES,
   getWeapon,
+  getWeaponDisplayRole,
   weapons,
   type Weapon,
   type WeaponFamily,

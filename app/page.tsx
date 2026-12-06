@@ -26,6 +26,7 @@ import {
   DATA_VERSION,
   DATA_UPDATED_AT,
   getWeapon,
+  getWeaponDisplayRole,
   weapons,
   type Weapon,
 } from '@/lib/weapon-catalog';
@@ -274,7 +275,7 @@ const mainWeaponPickerItems: readonly WeaponPickerItem[] = weapons.map(
     badge: weapon.badge,
     imageUrl: getMainWeaponAssetUrl(weapon.id),
     meta: `${weapon.sub.name} · ${weapon.special}`,
-    tags: [weapon.role],
+    tags: [getWeaponDisplayRole(weapon)],
   }),
 );
 const describeAbilityApChanges = (
@@ -1449,7 +1450,7 @@ export default function Home() {
                           </div>
                           <p>
                             <b>{weapon.family}</b>
-                            <span>{weapon.role}</span>
+                            <span>{getWeaponDisplayRole(weapon)}</span>
                           </p>
                         </div>
                         <div className="weapon-side-visuals">

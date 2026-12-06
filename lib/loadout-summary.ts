@@ -7,6 +7,7 @@ import {
 } from './loadouts.ts';
 import type { EditableLoadoutSlot } from './loadouts.ts';
 import type { Weapon } from './weapon-catalog.ts';
+import { getWeaponDisplayRole } from './weapon-display.ts';
 
 const abilityById = new Map(abilities.map((ability) => [ability.id, ability]));
 const gearParts = [
@@ -65,7 +66,7 @@ export function buildLoadoutTextSummary({
   return [
     'INKLAB 对战配装摘要',
     `数据版本：Ver. ${dataVersion}`,
-    `武器：${weapon.name} · ${weapon.family} · ${weapon.role}`,
+    `武器：${weapon.name} · ${weapon.family} · ${getWeaponDisplayRole(weapon)}`,
     `套装：${weapon.sub.name} / ${weapon.special}`,
     `装备能力：${totalAp(slots)} / 57 AP`,
     ...gearLines,

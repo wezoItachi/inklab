@@ -3,7 +3,7 @@ import test from 'node:test';
 import { abilities } from './abilities.ts';
 import { clearLoadout, clonePresetSlots } from './loadouts.ts';
 import { buildLoadoutTextSummary } from './loadout-summary.ts';
-import { weapons } from './weapons.ts';
+import { getWeaponDisplayRole, weapons } from './weapons.ts';
 
 void test('battle loadout summary preserves the complete editable build', () => {
   const weapon = weapons[2];
@@ -20,7 +20,9 @@ void test('battle loadout summary preserves the complete editable build', () => 
   assert.match(summary, /数据版本：Ver\. 12\.0\.0/);
   assert.match(
     summary,
-    new RegExp(`武器：${weapon.name} · ${weapon.family} · ${weapon.role}`),
+    new RegExp(
+      `武器：${weapon.name} · ${weapon.family} · ${getWeaponDisplayRole(weapon)}`,
+    ),
   );
   assert.match(
     summary,

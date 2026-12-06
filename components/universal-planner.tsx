@@ -25,7 +25,12 @@ import {
 } from '@/lib/universal-planner';
 import { buildUniversalPlannerTextSummary } from '@/lib/universal-planner-summary';
 import { buildUniversalPlannerShareUrl } from '@/lib/universal-planner-share';
-import { getWeapon, weapons, type Weapon } from '@/lib/weapon-catalog';
+import {
+  getWeapon,
+  getWeaponDisplayRole,
+  weapons,
+  type Weapon,
+} from '@/lib/weapon-catalog';
 import type { WeaponPickerItem } from '@/lib/weapon-picker';
 
 const pickerItems: readonly WeaponPickerItem[] = weapons.map((weapon) => ({
@@ -35,7 +40,7 @@ const pickerItems: readonly WeaponPickerItem[] = weapons.map((weapon) => ({
   badge: weapon.badge,
   imageUrl: getMainWeaponAssetUrl(weapon.id),
   meta: `${weapon.sub.name} · ${weapon.special}`,
-  tags: [weapon.role],
+  tags: [getWeaponDisplayRole(weapon)],
 }));
 
 const goals: ReadonlyArray<{
@@ -347,7 +352,7 @@ function SelectedWeapon({
       <div>
         <b>{weapon.name}</b>
         <small>
-          {weapon.family} · {weapon.role}
+          {weapon.family} · {getWeaponDisplayRole(weapon)}
         </small>
         <em>
           {weapon.sub.name} · {weapon.special}
