@@ -1,6 +1,7 @@
 import assert from 'node:assert/strict';
 import { existsSync, readFileSync } from 'node:fs';
 import test from 'node:test';
+import { ABILITY_DOUBLER_SOURCE_URL } from './ability-sources.ts';
 import manifest from '../database/manifest.json' with { type: 'json' };
 import mainWeaponParameterDocument from '../database/main-weapon-parameters.v12.0.0.json' with { type: 'json' };
 import mainWeaponDocument from '../database/main-weapons.v12.0.0.json' with { type: 'json' };
@@ -192,6 +193,7 @@ void test('Ability Doubler calculation stays tied to its official rule source', 
   assert.equal(source.authorization, 'public-reference');
   assert.match(source.scope ?? '', /三个追加能力槽的有效 AP 换算/);
   assert.ok(source.url);
+  assert.equal(source.url, ABILITY_DOUBLER_SOURCE_URL);
   const protocol = readFileSync(
     new URL('../docs/verification/Ability-doubler-v12.0.0.md', import.meta.url),
     'utf8',

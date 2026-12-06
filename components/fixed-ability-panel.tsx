@@ -1,5 +1,6 @@
 import { Check, TrendingUp } from 'lucide-react';
 import { getAbility, type Ability } from '@/lib/abilities';
+import { ABILITY_DOUBLER_SOURCE_URL } from '@/lib/ability-sources';
 import {
   analyzeAbilityDoublerContext,
   analyzeNinjaSquidContext,
@@ -78,8 +79,19 @@ export function FixedAbilityPanel({
         </p>
         <p className="effect-source">
           <Check size={13} />
-          当前换算依据 Nintendo 对追加装备能力增倍的官方说明；倍增后的有效 AP
-          继续复用各能力已经核对的曲线，不建立新的虚构倍率。
+          <span>
+            当前换算依据 Nintendo 对追加装备能力增倍的官方说明；倍增后的有效 AP
+            继续复用各能力已经核对的曲线，不建立新的虚构倍率。{' '}
+            <a
+              href={ABILITY_DOUBLER_SOURCE_URL}
+              target="_blank"
+              rel="noopener noreferrer"
+              referrerPolicy="no-referrer"
+              aria-label="查看 Nintendo 追加装备能力增倍官方说明（新窗口）"
+            >
+              查看 Nintendo 原文（新窗口）
+            </a>
+          </span>
         </p>
       </>
     );

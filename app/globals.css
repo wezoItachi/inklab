@@ -5338,6 +5338,11 @@ button {
   flex: 0 0 auto;
   color: #719700;
 }
+.effect-source a {
+  color: var(--purple);
+  font-weight: 800;
+  text-underline-offset: 2px;
+}
 .special-version-note {
   display: grid;
   grid-template-columns: minmax(150px, 0.75fr) minmax(220px, 1.4fr) minmax(
