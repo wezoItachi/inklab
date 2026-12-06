@@ -26,8 +26,13 @@ void test('universal planner summary preserves the comparison and boundaries', (
   assert.match(summary, /当前结果：系统推荐.+ · 共通 \d+%/);
   assert.equal(summary.match(/^- (?:头部|服装|鞋子)：/gm)?.length, 3);
   assert.equal(summary.match(/^- .+：.+整套 57AP/gm)?.length, 3);
+  assert.equal(
+    summary.match(/依据：(逐武器定位已复核|仅武器族回退)/g)?.length,
+    3,
+  );
   assert.match(summary, /可恢复链接：https:\/\/inklab\.example\/\?upv=1#lab/);
   assert.match(summary, /不读取玩家库存、装备品牌或真实碎片数量/);
+  assert.match(summary, /逐武器要求会标明使用已复核个体定位或仅按武器族回退/);
   assert.match(summary, /不代表社区主流、胜率或最优配装/);
   assert.doesNotMatch(summary, /undefined|null|NaN/);
 });

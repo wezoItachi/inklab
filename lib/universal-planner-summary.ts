@@ -36,7 +36,7 @@ export function buildUniversalPlannerTextSummary({
   });
   const requirementLines = plan.weaponRequirements.map(
     (requirement) =>
-      `- ${requirement.weaponName}：${plan.candidate?.partLabel ?? '当前部位'}主能力 ${requirement.mainAbilityName}；整套 57AP ${requirement.allocation
+      `- ${requirement.weaponName}（依据：${requirement.recommendationBasis}）：${plan.candidate?.partLabel ?? '当前部位'}主能力 ${requirement.mainAbilityName}；整套 57AP ${requirement.allocation
         .map(({ abilityName, ap }) => `${abilityName} ${ap}AP`)
         .join(' / ')}`,
   );
@@ -57,6 +57,6 @@ export function buildUniversalPlannerTextSummary({
       ? requirementLines
       : ['- 选择至少两把武器后生成']),
     `可恢复链接：${shareUrl}`,
-    '边界：比较依据是每把武器当前的“主武基础型”系统建议，不读取玩家库存、装备品牌或真实碎片数量，也不代表社区主流、胜率或最优配装。',
+    '边界：比较依据是每把武器当前的“主武基础型”系统建议；逐武器要求会标明使用已复核个体定位或仅按武器族回退。不读取玩家库存、装备品牌或真实碎片数量，也不代表社区主流、胜率或最优配装。',
   ].join('\n');
 }

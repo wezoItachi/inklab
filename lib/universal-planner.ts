@@ -5,8 +5,10 @@ import {
   summarizeRecommendationAp,
 } from './system-recommendations.ts';
 import type { Weapon } from './weapon-catalog.ts';
+import { hasReviewedWeaponRole } from './weapon-display.ts';
 
 export type PlannerGoal = 'shared-slots' | 'main-conflict' | 'verified-first';
+export type UniversalRecommendationBasis = '逐武器定位已复核' | '仅武器族回退';
 
 export const UNIVERSAL_PLANNER_MODEL_VERSION = 'planner-2026-12-06.1';
 
@@ -192,6 +194,7 @@ export type UniversalGearPlan = {
   weaponRequirements: Array<{
     weaponId: string;
     weaponName: string;
+    recommendationBasis: UniversalRecommendationBasis;
     mainAbilityId: string;
     mainAbilityName: string;
     allocation: Array<{
@@ -318,17 +321,22 @@ export function buildUniversalGearPlan(
     ({ partId }) => partId === candidate.partId,
   );
   if (!part) throw new Error(`未登记的装备部位：${candidate.partId}`);
-  const weaponRequirements = recommendations.map(({ weapon, slots }) => ({
-    weaponId: weapon.id,
-    weaponName: weapon.name,
-    mainAbilityId: slots[part.mainIndex][0],
-    mainAbilityName: abilityName(slots[part.mainIndex][0]),
-    allocation: summarizeRecommendationAp(slots).map(({ abilityId, ap }) => ({
-      abilityId,
-      abilityName: abilityName(abilityId),
-      ap,
-    })),
-  }));
+  const weaponRequirements = recommendations.map(
+    ({ weapon, slots }): UniversalGearPlan['weaponRequirements'][number] => ({
+      weaponId: weapon.id,
+      weaponName: weapon.name,
+      recommendationBasis: hasReviewedWeaponRole(weapon)
+        ? '逐武器定位已复核'
+        : '仅武器族回退',
+      mainAbilityId: slots[part.mainIndex][0],
+      mainAbilityName: abilityName(slots[part.mainIndex][0]),
+      allocation: summarizeRecommendationAp(slots).map(({ abilityId, ap }) => ({
+        abilityId,
+        abilityName: abilityName(abilityId),
+        ap,
+      })),
+    }),
+  );
 
   return {
     selectedCount: selectedWeapons.length,

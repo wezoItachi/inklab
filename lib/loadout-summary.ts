@@ -7,7 +7,10 @@ import {
 } from './loadouts.ts';
 import type { EditableLoadoutSlot } from './loadouts.ts';
 import type { Weapon } from './weapon-catalog.ts';
-import { getWeaponDisplayRole } from './weapon-display.ts';
+import {
+  getWeaponDisplayRole,
+  hasReviewedWeaponRole,
+} from './weapon-display.ts';
 
 const abilityById = new Map(abilities.map((ability) => [ability.id, ability]));
 const gearParts = [
@@ -80,6 +83,6 @@ export function buildLoadoutTextSummary({
     '分析快照：',
     ...contextLines,
     `可恢复链接：${shareUrl}`,
-    '边界：系统建议是按已核对武器字段生成的可编辑起点，不代表社区主流、胜率或最优配装。',
+    `边界：系统建议${hasReviewedWeaponRole(weapon) ? '使用武器族、已复核个体定位与已核对套装' : '仅使用武器族与已核对套装，个体打法定位尚未复核'}生成可编辑起点，不代表社区主流、胜率或最优配装。`,
   ].join('\n');
 }

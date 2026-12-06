@@ -13,6 +13,7 @@ import {
   UNIVERSAL_PLANNER_MODEL_VERSION,
 } from './universal-planner.ts';
 import { getWeapon, weapons } from './weapon-catalog.ts';
+import { hasReviewedWeaponRole } from './weapon-display.ts';
 
 const shooterSet = DEFAULT_UNIVERSAL_PLANNER_WEAPON_IDS.map(getWeapon);
 
@@ -212,6 +213,12 @@ void test('planner derives a shared gear structure from real system suggestions'
   assert.equal(plan.candidate.compatibilityPercent, 100);
   assert.equal(plan.weaponRequirements.length, 3);
   for (const requirement of plan.weaponRequirements) {
+    const weapon = shooterSet.find(({ id }) => id === requirement.weaponId);
+    assert.ok(weapon);
+    assert.equal(
+      requirement.recommendationBasis,
+      hasReviewedWeaponRole(weapon) ? '逐武器定位已复核' : '仅武器族回退',
+    );
     assert.equal(
       requirement.allocation.reduce((total, item) => total + item.ap, 0),
       57,
@@ -324,7 +331,14 @@ void test('every battle weapon pair produces valid plans for every goal', () => 
             `${pairLabel}.${goal}.${candidate.partId}.subs`,
           );
         }
-        for (const requirement of plan.weaponRequirements)
+        for (const requirement of plan.weaponRequirements) {
+          const weapon = pair.find(({ id }) => id === requirement.weaponId);
+          assert.ok(weapon, requirement.weaponId);
+          assert.equal(
+            requirement.recommendationBasis,
+            hasReviewedWeaponRole(weapon) ? '逐武器定位已复核' : '仅武器族回退',
+            `${pairLabel}.${goal}.${requirement.weaponId}.basis`,
+          );
           assert.equal(
             requirement.allocation.reduce(
               (total, allocation) => total + allocation.ap,
@@ -333,6 +347,7 @@ void test('every battle weapon pair produces valid plans for every goal', () => 
             57,
             `${pairLabel}.${goal}.${requirement.weaponId}`,
           );
+        }
       }
     }
   }
