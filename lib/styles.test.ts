@@ -218,6 +218,7 @@ void test('laboratory functional microcopy keeps readable contrast', () => {
     ['.ink-action-list > b', '#faf9f6'],
     ['.ink-action-list em,\n.ink-action-list small', '#faf9f6'],
     ['.effect-source', '#ffffff'],
+    ['.effect-source a', '#ffffff'],
     ['.parameter-audit-filters legend', '#f7f5f0'],
     ['.parameter-audit-filters output', '#f7f5f0'],
     ['.parameter-audit-row code', '#ffffff'],
@@ -489,6 +490,10 @@ void test('laboratory evidence actions remain readable and touchable', () => {
   assert.match(
     stylesheet,
     /\.parameter-audit-evidence\s*>\s*\.parameter-evidence-report\s*\{[\s\S]*?min-height:\s*32px[\s\S]*?font-size:\s*9px/,
+  );
+  assert.match(
+    stylesheet,
+    /\.effect-source a\s*\{[\s\S]*?min-height:\s*32px[\s\S]*?font-size:\s*9px/,
   );
 });
 

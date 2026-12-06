@@ -5339,7 +5339,13 @@ button {
   color: #719700;
 }
 .effect-source a {
-  color: var(--purple);
+  display: inline-flex;
+  min-height: 32px;
+  align-items: center;
+  margin: -8px 0;
+  padding: 5px 2px;
+  color: #6d4aff;
+  font-size: 9px;
   font-weight: 800;
   text-underline-offset: 2px;
 }
