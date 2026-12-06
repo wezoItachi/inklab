@@ -65,7 +65,7 @@ export function LoadoutContextAnalysis({
             <dd>{evidence.equipped}</dd>
           </div>
           <div>
-            <dt>正式曲线</dt>
+            <dt>已核对</dt>
             <dd>{evidence.verified}</dd>
           </div>
           <div>

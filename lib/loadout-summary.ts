@@ -102,7 +102,7 @@ export function buildLoadoutTextSummary({
     ...gearLines,
     `能力合计${abilityDoublerActive ? '（服装追加能力已按 2 倍计入）' : ''}：${totalLine}`,
     `当前分析：${focusedAbility?.name ?? focusAbilityId} · 配装内 ${focusedAp}AP`,
-    `当前六区证据：${contextEvidence.ready}/${contextEvidence.scoped} 项可用 · 正式曲线 ${contextEvidence.verified} · 武器专属 ${contextEvidence.weaponSpecific} · 固定规则 ${contextEvidence.fixedRule} · 待核验 ${contextEvidence.pending} · 已装备 ${contextEvidence.equipped}`,
+    `当前六区证据：${contextEvidence.ready}/${contextEvidence.scoped} 项可用 · 已核对 ${contextEvidence.verified} · 武器专属 ${contextEvidence.weaponSpecific} · 固定规则 ${contextEvidence.fixedRule} · 待核验 ${contextEvidence.pending} · 已装备 ${contextEvidence.equipped}`,
     '分析快照：',
     ...contextLines,
     `可恢复链接：${shareUrl}`,

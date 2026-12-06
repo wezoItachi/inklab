@@ -40,7 +40,7 @@ void test('battle loadout summary preserves the complete editable build', () => 
   assert.match(summary, /当前分析：提升墨汁效率（主要武器） · 配装内 \d+AP/);
   assert.match(
     summary,
-    /当前六区证据：\d+\/\d+ 项可用 · 正式曲线 \d+ · 武器专属 \d+ · 固定规则 \d+ · 待核验 \d+ · 已装备 \d+/,
+    /当前六区证据：\d+\/\d+ 项可用 · 已核对 \d+ · 武器专属 \d+ · 固定规则 \d+ · 待核验 \d+ · 已装备 \d+/,
   );
   assert.match(summary, /分析快照：/);
   assert.match(summary, /已装备 · 证据已核对/);
