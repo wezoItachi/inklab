@@ -187,6 +187,13 @@ void test('public FAQ preserves the Salmon route-layer boundary', async () => {
     'utf8',
   );
   assert.match(document, /路线层同样尚未接入/);
+  assert.match(document, /整套生效合计最高可以达到 66AP/);
+  assert.match(
+    document,
+    new RegExp(
+      `其余 ${weapons.filter(({ role }) => role === '打法定位待验证').length} 把会明确显示`,
+    ),
+  );
   assert.match(
     document,
     /通用装备规划可以单独复制同时记录参数数据版本与规划规则版本/,
