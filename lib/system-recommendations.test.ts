@@ -216,6 +216,10 @@ void test('reviewed role labels influence the main suggestion without claiming p
       suggestion.evidence.some((item) => item.includes(weapon.role)),
       weapon.id,
     );
+    assert.ok(
+      suggestion.evidence.some((item) => item.startsWith('已复核个体定位：')),
+      weapon.id,
+    );
     assert.equal(
       suggestion.evidence.some((item) => item.includes('个体打法定位尚未复核')),
       false,
@@ -254,6 +258,10 @@ void test('unverified roles use a plain-language family fallback', () => {
 
   assert.ok(
     suggestion.evidence.some((item) => item.includes('个体打法定位尚未复核')),
+  );
+  assert.equal(
+    suggestion.evidence.some((item) => item.startsWith('已复核个体定位：')),
+    false,
   );
   assert.match(suggestion.rationale, /仅按.+的共通操作需求/);
   assert.match(suggestion.rationale, /个体打法定位尚未复核/);

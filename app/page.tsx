@@ -1550,7 +1550,9 @@ export default function Home() {
                         <div className="system-recommendation-note">
                           <b>原型推断</b>
                           <span>
-                            仅使用武器族与已核对套装，不含外部或内测样本
+                            {hasReviewedWeaponRole(weapon)
+                              ? '使用武器族、已复核个体定位与已核对套装，不含外部或内测样本'
+                              : '仅使用武器族与已核对套装；个体打法定位尚未复核，不含外部或内测样本'}
                           </span>
                         </div>
                         <div className="presets vertical system-presets">

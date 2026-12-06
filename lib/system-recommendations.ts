@@ -291,7 +291,8 @@ function makeSlots(
 }
 
 /**
- * Produce transparent starting points from verified weapon identity and family.
+ * Produce transparent starting points from verified weapon identity, family,
+ * and the small set of individually reviewed roles.
  * These are deterministic heuristics, not player statistics or claims of an optimal build.
  */
 export function getSystemRecommendations(
@@ -302,7 +303,7 @@ export function getSystemRecommendations(
   const rolePrimary = roleProfile?.primary ?? profile.primary;
   const roleSupport = roleProfile?.support ?? profile.support;
   const roleEvidence = roleProfile
-    ? `目录定位：${weapon.role}（${roleProfile.label}）`
+    ? `已复核个体定位：${weapon.role}（${roleProfile.label}）`
     : '个体打法定位尚未复核；当前只按武器族生成起点';
   const subEvidence =
     weapon.sub.baseInkCost === null
