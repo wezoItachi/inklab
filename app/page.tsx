@@ -1428,7 +1428,7 @@ export default function Home() {
                           value={weaponId}
                           onChange={selectWeapon}
                           title="选择要分析的武器"
-                          description="按武器种类浏览，或搜索名称、副武器、特殊武器与定位标签。"
+                          description="按武器种类浏览，或搜索名称、副武器、特殊武器与已复核定位标签。"
                           triggerClassName="weapon-title-picker"
                           triggerLabel={`更换武器，当前为${weapon.name}`}
                           trigger={<span>{weapon.name}</span>}

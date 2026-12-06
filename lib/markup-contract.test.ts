@@ -467,6 +467,7 @@ void test('battle laboratory presents unreviewed weapon roles through the public
   assert.match(page, /getWeaponDisplayRole\(weapon\)/);
   assert.match(page, /reviewedWeaponRoleCount/);
   assert.match(page, /把个体定位已复核/);
+  assert.match(page, /已复核定位标签/);
   assert.match(planner, /getWeaponDisplayRole\(weapon\)/);
   assert.doesNotMatch(page, /<span>\{weapon\.role\}<\/span>/);
   assert.doesNotMatch(planner, /\{weapon\.family\} · \{weapon\.role\}/);
