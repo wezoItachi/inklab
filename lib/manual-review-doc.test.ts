@@ -237,6 +237,7 @@ void test('manual review queue stays aligned with generated verification counts'
   assert.match(wakeUpChecklist, /槽位 57AP／生效 66AP/);
   assert.match(wakeUpChecklist, /Nintendo 规则来源/);
   assert.match(wakeUpChecklist, /复制规划链接/);
+  assert.match(wakeUpChecklist, /“逐武器定位已复核／仅武器族回退”依据/);
   assert.match(wakeUpChecklist, /六区分析快照/);
   assert.match(wakeUpChecklist, /577 项全量测试/);
   assert.match(wakeUpChecklist, /全部 GitHub Actions 工作流另有统一安全门禁/);
@@ -259,6 +260,7 @@ void test('manual review queue stays aligned with generated verification counts'
     document,
     new RegExp(`${pendingBattleRoles} 把对战武器个体打法定位`),
   );
+  assert.match(document, /“逐武器定位已复核／仅武器族回退”依据/);
   assert.match(
     document,
     /简体中文词干已按固定 Leanny 本地化快照核对为“打工剧本”/,
