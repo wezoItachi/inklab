@@ -1050,13 +1050,15 @@ export function MainWeaponEfficiencyPanel({ weaponId }: { weaponId: string }) {
         <span>主要武器效率与射击数</span>
         <b>
           {labModel
-            ? `${labModel.analysis.verifiedInputCount}/${labModel.modelInputCount} 试算输入 · 100 HP`
+            ? `${labModel.analysis.verifiedInputCount}/${labModel.modelInputCount} 已接入输入 · 100 HP`
             : '参数待验证'}
         </b>
       </summary>
       {labModel ? (
         <p className="main-efficiency-scope-note">
-          此处只统计当前结果模型实际读取的输入；整把武器的全部已建字段与剩余证据路线以上方“主武参数覆盖”为准。
+          当前结果模型可复算 {labModel.analysis.verifiedInputCount}／
+          {labModel.modelInputCount} 项输入；缺失项不会按 0
+          或同类武器数值补齐。整把武器的全部已建字段与剩余证据路线以上方“主武参数覆盖”为准。
         </p>
       ) : null}
       <RangeEvidenceContent

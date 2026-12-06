@@ -222,6 +222,13 @@ void test('every battle weapon accepts every ability at its maximum legal AP wit
         expectedSectionIds,
         `${weapon.name} / ${ability.name}`,
       );
+      for (const section of sections) {
+        assert.equal(
+          new Set(section.metrics.map(({ label }) => label)).size,
+          section.metrics.length,
+          `${weapon.name} / ${ability.name} / ${section.title} has duplicate metric labels`,
+        );
+      }
 
       const text = sections
         .flatMap(({ title, summary, metrics }) => [

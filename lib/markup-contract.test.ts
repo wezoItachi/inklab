@@ -443,6 +443,19 @@ void test('battle laboratory exposes a reproducible text summary beside the raw 
   assert.match(source, /配装摘要另含主副特、逐槽、能力合计与完整配装分析快照/);
 });
 
+void test('main weapon results disclose partial model inputs without filling gaps', () => {
+  const source = readFileSync(
+    'components/main-weapon-efficiency-panel.tsx',
+    'utf8',
+  );
+  assert.match(source, /labModel\.analysis\.verifiedInputCount/);
+  assert.match(source, /labModel\.modelInputCount/);
+  assert.match(source, /已接入输入/);
+  assert.match(source, /缺失项不会按 0/);
+  assert.match(source, /同类武器数值补齐/);
+  assert.match(source, /“主武参数覆盖”为准/);
+});
+
 void test('skip link preserves the active laboratory section', () => {
   const page = readFileSync('app/page.tsx', 'utf8');
   assert.match(
