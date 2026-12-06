@@ -43,7 +43,7 @@ void test('public README stays aligned with the current catalogs and versions', 
   assert.equal(usageSection?.match(/^\d\. /gm)?.length, 4);
   assert.match(usageSection ?? '', /复制分享链接/);
   assert.match(document, /当前方案均为内置演示，不代表真实社区投稿/);
-  assert.match(document, /网站尚未正式部署/);
+  assert.match(document, /网站尚未正式上线/);
   assert.match(
     document,
     new RegExp(`兼容游戏客户端 Ver\\. ${COMPATIBLE_CLIENT_VERSION}`),
