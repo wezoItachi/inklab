@@ -85,6 +85,10 @@ void test('Ability Doubler supports the legal 56 AP single-ability ceiling', () 
     calculateEffectiveAbilityTotals(slots).find(({ id }) => id === 'ssu')?.ap,
     56,
   );
+  assert.equal(
+    calculateEffectiveAbilityTotals(slots).reduce((sum, { ap }) => sum + ap, 0),
+    66,
+  );
 });
 
 void test('AP edits hit exact representable totals without changing 57 AP', () => {
