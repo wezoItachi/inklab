@@ -246,6 +246,7 @@ void test('manual review queue stays aligned with generated verification counts'
     wakeUpChecklist,
     new RegExp(`${pendingBattleRoles} 把仍使用武器族回退的对战武器`),
   );
+  assert.match(wakeUpChecklist, /搜索“个体定位待验证”/);
   assert.match(
     document,
     new RegExp(`${pendingBattleRoles} 把对战武器个体打法定位`),
