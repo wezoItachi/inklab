@@ -34,6 +34,7 @@ void test('context analysis reads the current kit and verified equipped AP curve
   assert.equal(sub?.metrics[1]?.abilityId, 'iss');
   assert.match(sub?.metrics[1]?.note ?? '', /Lv1 曲线.*完整使用 2 次/);
   assert.equal(sub?.metrics[2]?.state, 'equipped');
+  assert.equal(sub?.metrics[2]?.evidenceState, 'weapon-specific');
   assert.match(sub?.metrics[2]?.note ?? '', /投掷初速度/);
   assert.equal(special?.metrics[0]?.state, 'verified');
   assert.equal(special?.metrics[1]?.state, 'verified');
@@ -82,12 +83,15 @@ void test('fixed main abilities merge with their verified current-loadout models
   const special = sections.find(({ id }) => id === 'special');
 
   assert.equal(mobility?.metrics[0]?.label, '游速＋隐游');
+  assert.equal(mobility?.metrics[0]?.evidenceState, 'fixed-rule');
   assert.deepEqual(mobility?.metrics[0]?.relatedAbilityIds, ['ninja']);
   assert.match(mobility?.metrics[0]?.note ?? '', /0\.9 倍固定修正/);
   assert.equal(mobility?.metrics[1]?.label, '快跳＋隐跳');
+  assert.equal(mobility?.metrics[1]?.evidenceState, 'fixed-rule');
   assert.deepEqual(mobility?.metrics[1]?.relatedAbilityIds, ['stealth']);
   assert.match(mobility?.metrics[1]?.note ?? '', /最多增加到/);
   assert.equal(survival?.metrics[0]?.label, '快活＋死惩');
+  assert.equal(survival?.metrics[0]?.evidenceState, 'fixed-rule');
   assert.deepEqual(survival?.metrics[0]?.relatedAbilityIds, ['rp']);
   assert.match(survival?.metrics[0]?.note ?? '', /固定复活代价/);
   assert.match(special?.metrics[1]?.note ?? '', /自身提升复活惩罚代价/);
@@ -186,6 +190,7 @@ void test('every linked context metric routes to a known ability', () => {
       { id: 'rp', ap: 10 },
     ]);
     for (const metric of sections.flatMap(({ metrics }) => metrics)) {
+      assert.ok(metric.evidenceState, `${weapon.name}: ${metric.label}`);
       for (const abilityId of [
         metric.abilityId,
         ...(metric.relatedAbilityIds ?? []),

@@ -1539,6 +1539,12 @@ button {
   justify-content: space-between;
   gap: 8px;
 }
+.context-metric-states {
+  display: inline-flex;
+  flex-wrap: wrap;
+  justify-content: flex-end;
+  gap: 4px;
+}
 .context-metric-heading em {
   flex: 0 0 auto;
   padding: 1px 5px;
@@ -1559,6 +1565,34 @@ button {
 .context-analysis-grid article.pending .context-metric-heading em {
   background: #fff2d5;
   color: #8c6418;
+}
+.context-analysis-grid
+  article.equipped
+  .context-metric-states
+  .evidence-verified {
+  background: #e7f4e7;
+  color: #397b3d;
+}
+.context-analysis-grid
+  article.equipped
+  .context-metric-states
+  .evidence-weapon-specific {
+  background: #e7f3f8;
+  color: #23687e;
+}
+.context-analysis-grid
+  article.equipped
+  .context-metric-states
+  .evidence-fixed-rule {
+  background: #fff1cf;
+  color: #7b5c16;
+}
+.context-analysis-grid
+  article.equipped
+  .context-metric-states
+  .evidence-pending {
+  background: #ffeadf;
+  color: #93431f;
 }
 .context-analysis-grid small {
   color: #45577f;

@@ -25,6 +25,12 @@ export type ContextMetric = {
   value: string;
   note: string;
   state: 'verified' | 'weapon-specific' | 'equipped' | 'pending' | 'empty';
+  evidenceState:
+    | 'verified'
+    | 'weapon-specific'
+    | 'fixed-rule'
+    | 'pending'
+    | 'not-applicable';
   abilityId?: string;
   relatedAbilityIds?: readonly string[];
 };
@@ -66,6 +72,14 @@ function equippedMetrics(
                       `${ability.name}是固定主能力；按触发规则说明，不进入通用 AP 曲线。`)
                     : `${ability.name}已装备；精确效果曲线仍按字段状态单独核验。`,
             state: 'equipped' as const,
+            evidenceState:
+              curve.status === 'verified'
+                ? ('verified' as const)
+                : curve.status === 'weapon-specific'
+                  ? ('weapon-specific' as const)
+                  : curve.status === 'not-applicable'
+                    ? ('fixed-rule' as const)
+                    : ('pending' as const),
             abilityId: id,
           },
         ]
@@ -79,6 +93,7 @@ function equippedMetrics(
           value: '未投入',
           note: emptyNote,
           state: 'empty',
+          evidenceState: 'not-applicable',
         },
       ];
 }
@@ -179,6 +194,7 @@ export function buildLoadoutContextSections(
           : mainInkAp > 0
             ? 'equipped'
             : 'verified',
+      evidenceState: mainInkPrimary === null ? 'pending' : 'verified',
       abilityId: 'ism',
     },
     {
@@ -192,6 +208,8 @@ export function buildLoadoutContextSections(
           ? `当前可按主武省墨换算：${mainInkAnalysis.profiles.map(({ label }) => label).join('、')}。基础主武伤害与动作窗口仍由上方主武分析独立展示。`
           : '当前武器已有其他已核对参数，但尚无适合套入主武省墨曲线的单次耗墨动作。',
       state: mainInkAnalysis.profiles.length > 0 ? 'verified' : 'pending',
+      evidenceState:
+        mainInkAnalysis.profiles.length > 0 ? 'verified' : 'pending',
     },
   ];
 
@@ -210,6 +228,7 @@ export function buildLoadoutContextSections(
         ? `${analysis.speedClassLabel}游速先按 AP 算到 ${analysis.speedBeforeFixedAbilities.toFixed(3)}，再应用鱿鱼忍者 0.9 倍固定修正。`
         : `${analysis.speedClassLabel}当前速度为每秒 ${analysis.speedPerSecond.toFixed(1)} 单位。`,
       state: 'equipped',
+      evidenceState: hasNinjaSquid ? 'fixed-rule' : 'verified',
       abilityId: 'ssu',
       relatedAbilityIds: hasNinjaSquid ? ['ninja'] : undefined,
     });
@@ -225,6 +244,7 @@ export function buildLoadoutContextSections(
       value: `${runSpeedAp}AP · ${analysis.speed.toFixed(3)}/帧`,
       note: `${analysis.speedClassLabel}普通人形态速度；射击、蓄力等动作状态在单项分析中独立显示。`,
       state: 'equipped',
+      evidenceState: 'verified',
       abilityId: 'rsu',
     });
   }
@@ -237,6 +257,7 @@ export function buildLoadoutContextSections(
         ? `标准完整跳跃 ${analysis.totalFrames} 帧；隐身跳跃随距离最多增加到 ${analysis.displayedMaxTotalFrames} 帧。`
         : `完整跳跃缩短 ${analysis.savedFrames} 帧，当前约 ${analysis.totalSeconds.toFixed(2)} 秒。`,
       state: 'equipped',
+      evidenceState: hasStealthJump ? 'fixed-rule' : 'verified',
       abilityId: 'qsj',
       relatedAbilityIds: hasStealthJump ? ['stealth'] : undefined,
     });
@@ -250,6 +271,7 @@ export function buildLoadoutContextSections(
         ? `当前武器跳射扩散为 ${analysis.jumpSpread.currentDegrees.toFixed(2)}°；鱿鱼滚行窗口没有独立来源数值。`
         : '当前武器没有可复算的跳射额外扩散字段；这里只显示鱿鱼登顶蓄力。',
       state: 'equipped',
+      evidenceState: 'verified',
       abilityId: 'ia',
     });
   }
@@ -259,6 +281,7 @@ export function buildLoadoutContextSections(
       value: '未投入',
       note: '当前配装没有机动类能力投入。',
       state: 'empty',
+      evidenceState: 'not-applicable',
     });
   }
 
@@ -274,6 +297,7 @@ export function buildLoadoutContextSections(
         ? '已计入自己装备提升复活惩罚后的固定复活代价；快活仍只在满足连续未击倒条件时触发。'
         : `满足触发条件时缩短 ${analysis.savedFrames.toFixed(0)} 帧。`,
       state: 'equipped',
+      evidenceState: hasRespawnPunisher ? 'fixed-rule' : 'verified',
       abilityId: 'qr',
       relatedAbilityIds: hasRespawnPunisher ? ['rp'] : undefined,
     });
@@ -285,6 +309,7 @@ export function buildLoadoutContextSections(
       value: `${enemyInkAp}AP · 缓冲 ${analysis.graceFrames}帧`,
       note: `敌墨伤害上限 ${analysis.damageLimit.toFixed(1)}，每帧 ${analysis.damagePerFrame.toFixed(3)}；走速等其余边界在单项分析查看。`,
       state: 'equipped',
+      evidenceState: 'verified',
       abilityId: 'inkres',
     });
   }
@@ -295,6 +320,7 @@ export function buildLoadoutContextSections(
       value: `${subResistanceAp}AP · 重伤害 ×${analysis.heavyDamageMultiplier.toFixed(3)}`,
       note: `标记时间 ×${analysis.markingTimeMultiplier.toFixed(3)}；不同副武器伤害与状态效果分别计算。`,
       state: 'equipped',
+      evidenceState: 'verified',
       abilityId: 'subr',
     });
   }
@@ -310,6 +336,7 @@ export function buildLoadoutContextSections(
       value: '未投入',
       note: '当前配装没有生存、抗性或返场限定能力投入。',
       state: 'empty',
+      evidenceState: 'not-applicable',
     });
   }
 
@@ -325,6 +352,7 @@ export function buildLoadoutContextSections(
       value: '已归类',
       note: '所有已装备能力都已经归入上方分析区。',
       state: 'empty',
+      evidenceState: 'not-applicable',
     });
   }
 
@@ -348,6 +376,7 @@ export function buildLoadoutContextSections(
               ? '当前只有副武器身份，基础耗墨尚未进入核验数据。'
               : `不计能力与回墨时，满墨可完整使用 ${baseUses} 次，余 ${baseInkRemainder.toFixed(1)}% 墨。`,
           state: baseInkCost === null ? 'pending' : 'verified',
+          evidenceState: baseInkCost === null ? 'pending' : 'verified',
         },
         {
           label: '副武省墨',
@@ -364,6 +393,7 @@ export function buildLoadoutContextSections(
               ? 'equipped'
               : 'verified'
             : 'pending',
+          evidenceState: subInkAnalysis ? 'verified' : 'pending',
           abilityId: 'iss',
         },
         {
@@ -382,6 +412,8 @@ export function buildLoadoutContextSections(
               : subPowerAp > 0
                 ? 'equipped'
                 : 'weapon-specific',
+          evidenceState:
+            subPowerPrimary === null ? 'pending' : 'weapon-specific',
           abilityId: 'subp',
         },
         {
@@ -395,6 +427,7 @@ export function buildLoadoutContextSections(
               ? `对战模式从空槽回满：潜墨 ${inkRecoveryAnalysis.squid.adjustedFrames} 帧，非潜墨 ${inkRecoveryAnalysis.humanoid.adjustedFrames} 帧；不包含${weapon.sub.name}使用后的墨锁。`
               : '当前配装没有提升墨汁回复力；对战回墨曲线已核对，可在上方单项分析中试算。',
           state: inkRecoveryAp > 0 ? 'equipped' : 'verified',
+          evidenceState: 'verified',
           abilityId: 'iru',
         },
       ],
@@ -412,6 +445,7 @@ export function buildLoadoutContextSections(
               : '未投入',
           note: `当前套装基础需要 ${specialChargeAnalysis.basePoints}p；当前 AP 下需要 ${specialChargeAnalysis.requiredPoints}p。`,
           state: specialChargeAp > 0 ? 'equipped' : 'verified',
+          evidenceState: 'verified',
           abilityId: 'scu',
         },
         {
@@ -425,6 +459,7 @@ export function buildLoadoutContextSections(
             : `标准被击倒时损失 ${specialSaveAnalysis.standardLossPercent.toFixed(1)}%；复活惩罚边界在上方单项分析独立显示。`,
           state:
             specialSaveAp > 0 || hasRespawnPunisher ? 'equipped' : 'verified',
+          evidenceState: hasRespawnPunisher ? 'fixed-rule' : 'verified',
           abilityId: 'ss',
         },
         {
@@ -443,6 +478,10 @@ export function buildLoadoutContextSections(
               : specialPowerAp > 0
                 ? 'equipped'
                 : 'weapon-specific',
+          evidenceState:
+            specialPowerAnalysis?.status === 'verified' && specialPowerPrimary
+              ? 'weapon-specific'
+              : 'pending',
           abilityId: 'spu',
         },
       ],

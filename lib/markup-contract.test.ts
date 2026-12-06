@@ -495,6 +495,17 @@ void test('main weapon results disclose partial model inputs without filling gap
   assert.match(source, /“主武参数覆盖”为准/);
 });
 
+void test('loadout context separates equipped state from evidence state', () => {
+  const source = readFileSync(
+    'components/loadout-context-analysis.tsx',
+    'utf8',
+  );
+  assert.match(source, /equipped: '已装备'/);
+  assert.match(source, /配装状态：/);
+  assert.match(source, /证据状态：/);
+  assert.match(source, /已核对＋固定规则/);
+});
+
 void test('skip link preserves the active laboratory section', () => {
   const page = readFileSync('app/page.tsx', 'utf8');
   assert.match(

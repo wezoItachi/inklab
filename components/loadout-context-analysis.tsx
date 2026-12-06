@@ -5,9 +5,17 @@ import { buildLoadoutContextSections } from '@/lib/loadout-context-analysis';
 const stateLabels = {
   verified: '已核对',
   'weapon-specific': '武器专属',
-  equipped: '当前配装',
+  equipped: '已装备',
   pending: '待核验',
   empty: '未投入',
+} as const;
+
+const evidenceLabels = {
+  verified: '已核对',
+  'weapon-specific': '武器专属',
+  'fixed-rule': '已核对＋固定规则',
+  pending: '待核验',
+  'not-applicable': '无需计算',
 } as const;
 
 function metricMatchesAbility(
@@ -63,7 +71,21 @@ export function LoadoutContextAnalysis({
                 >
                   <div className="context-metric-heading">
                     <small>{metric.label}</small>
-                    <em>{stateLabels[metric.state]}</em>
+                    <span
+                      className="context-metric-states"
+                      aria-label={
+                        metric.state === 'equipped'
+                          ? `配装状态：${stateLabels[metric.state]}；证据状态：${evidenceLabels[metric.evidenceState]}`
+                          : `证据状态：${stateLabels[metric.state]}`
+                      }
+                    >
+                      <em>{stateLabels[metric.state]}</em>
+                      {metric.state === 'equipped' && (
+                        <em className={`evidence-${metric.evidenceState}`}>
+                          {evidenceLabels[metric.evidenceState]}
+                        </em>
+                      )}
+                    </span>
                   </div>
                   <strong>{metric.value}</strong>
                   <p>{metric.note}</p>
