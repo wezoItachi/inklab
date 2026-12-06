@@ -48,20 +48,18 @@ export function LoadoutContextAnalysis({
     <>
       <section
         className="context-evidence-overview"
-        aria-label={`当前六区证据快照：${evidence.ready}/${evidence.scoped} 项证据可用，${evidence.equipped} 项已装备，${evidence.weaponSpecific} 项武器专属，${evidence.pending} 项待核验`}
+        aria-label={`当前六区证据快照：${evidence.ready} 项证据可用，${evidence.equipped} 项有投入，${evidence.weaponSpecific} 项武器专属，${evidence.pending} 项待核验`}
       >
         <header>
           <div>
             <small>CONTEXT EVIDENCE / 当前六区</small>
             <strong>当前配装证据快照</strong>
           </div>
-          <span>
-            {evidence.ready}/{evidence.scoped} 项证据可用
-          </span>
+          <span>{evidence.ready} 项证据可用</span>
         </header>
         <dl>
           <div>
-            <dt>已装备</dt>
+            <dt>有投入</dt>
             <dd>{evidence.equipped}</dd>
           </div>
           <div>

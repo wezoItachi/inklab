@@ -40,8 +40,12 @@ void test('battle loadout summary preserves the complete editable build', () => 
   assert.match(summary, /当前分析：提升墨汁效率（主要武器） · 配装内 \d+AP/);
   assert.match(
     summary,
-    /当前六区证据：\d+\/\d+ 项可用 · 已核对 \d+ · 武器专属 \d+ · 固定规则 \d+ · 待核验 \d+ · 已装备 \d+/,
+    /当前六区证据：可用 \d+ 项 · 已核对 \d+ · 武器专属 \d+ · 固定规则 \d+ · 待核验 \d+ · 有投入 \d+/,
   );
+  const contextEvidenceLine = summary
+    .split('\n')
+    .find((line) => line.startsWith('当前六区证据：'));
+  assert.doesNotMatch(contextEvidenceLine ?? '', /\d+\/\d+|百分比|完成度/);
   assert.match(summary, /分析快照：/);
   assert.match(summary, /已装备 · 证据已核对/);
   assert.match(summary, /已装备 · 武器专属/);
@@ -69,7 +73,7 @@ void test('battle loadout summary keeps empty slots and unequipped analysis hone
   assert.equal(summary.match(/空槽 (?:10|3)AP/g)?.length, 12);
   assert.match(summary, /能力合计：无已装备能力/);
   assert.match(summary, /当前分析：.+ · 配装内 0AP/);
-  assert.match(summary, /当前六区证据：\d+\/\d+ 项可用/);
+  assert.match(summary, /当前六区证据：可用 \d+ 项/);
   assert.match(summary, /移动与返场：当前配装 未投入（未投入）/);
 });
 
@@ -114,7 +118,7 @@ void test('every battle weapon keeps a complete 66AP Ability Doubler summary', (
 
     assert.match(summary, /装备能力槽位：57 \/ 57 AP/, weapon.id);
     assert.match(summary, /生效能力合计：66AP（额外 \+9AP）/, weapon.id);
-    assert.match(summary, /当前六区证据：\d+\/\d+ 项可用/, weapon.id);
+    assert.match(summary, /当前六区证据：可用 \d+ 项/, weapon.id);
     assert.equal(
       summary
         .split('分析快照：\n')[1]
