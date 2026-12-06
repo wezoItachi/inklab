@@ -43,22 +43,9 @@ pnpm install
 pnpm dev
 ```
 
-日常改动先运行代码、类型与测试检查；准备提交或推送时运行完整生产门禁：
-
-```bash
-pnpm check
-pnpm check:release
-pnpm audit
-pnpm check:schedule-live
-pnpm check:version-live
-```
-
-`pnpm audit` 需要访问包注册表，因此保持为独立的联网步骤；持续集成会执行同一依赖审计。`pnpm check:schedule-live` 会低频读取 splatoon3.ink 当前公开班表，并确认名称、地图及每期固定编成的总评、任务、开工确认、八关评价与复制摘要仍可完整生成；仅对网络失败、超时、限流或上游 5xx 做一次有上限的重试，结构与内容校验失败不会重试。`pnpm check:version-live` 则分别核对 Nintendo 最新兼容客户端与 Lean 最新参数目录；发现变化只会提醒维护者，不会自动迁移数据，也不会把客户端热修复当成新参数快照。两项每日兼容工作流都独立于普通提交质量门禁。
-完整生产门禁还会执行覆盖率检查，当前最低线为行 90%、分支 80%、函数 90%，避免核心计算在后续更新中失去既有回归保护。
-
 启动后访问 `http://localhost:5173/`。开发配置固定使用该端口；如端口已被其他进程占用，启动器会明确报错，而不会静默改到另一个地址。
 
-`pnpm dev` 与本地生产预览都会把 Wrangler／Miniflare 的注册表、日志和配置状态限制在项目自身的 `.wrangler/`（已忽略）中，不应在磁盘根目录或用户配置目录创建 INKLAB 状态文件。
+准备修改代码时，请继续阅读[参与指南](CONTRIBUTING.md)，其中列出了测试、发布检查、依赖审计和联网兼容检查。
 
 ## 浏览器兼容状态
 

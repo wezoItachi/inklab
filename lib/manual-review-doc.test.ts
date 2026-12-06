@@ -57,6 +57,7 @@ void test('public README stays aligned with the current catalogs and versions', 
     document,
     /WAKE_UP_CHECKLIST|DEVELOPMENT_HANDOFF|人工短清单|开发交接总入口|社区研究记录/,
   );
+  assert.doesNotMatch(document, /pnpm check:release|Wrangler|Miniflare/);
   const monitoringDocument = await readFile(
     new URL('../docs/RUNTIME_MONITORING.md', import.meta.url),
     'utf8',
@@ -89,6 +90,8 @@ void test('public README stays aligned with the current catalogs and versions', 
   );
   assert.match(contributingDocument, /发布时间不足 1440 分钟/);
   assert.match(contributingDocument, /pnpm check:version-live/);
+  assert.match(contributingDocument, /行 90%、分支 80%、函数 90%/);
+  assert.match(contributingDocument, /项目自身已忽略的 `.wrangler\/`/);
   const securityDocument = await readFile(
     new URL('../SECURITY.md', import.meta.url),
     'utf8',
