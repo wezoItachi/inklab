@@ -21,7 +21,6 @@ import {
   COMPATIBLE_CLIENT_VERSION,
   DATA_VERSION,
   getMainWeaponParameters,
-  hasReviewedWeaponRole,
   weapons,
 } from './weapons.ts';
 
@@ -30,54 +29,28 @@ void test('public README stays aligned with the current catalogs and versions', 
     new URL('../README.md', import.meta.url),
     'utf8',
   );
-  assert.match(
-    document,
-    new RegExp(`${weapons.length} 把 Ver\\. ${DATA_VERSION}`),
-  );
+  assert.match(document, new RegExp(`${weapons.length} 把对战武器`));
   assert.match(document, /非官方对战配装与鲑鱼跑研究工具/);
   assert.match(packageMetadata.description, /对战配装与鲑鱼跑研究工具/);
-  assert.match(document, new RegExp(`${salmonWeapons.length} 把武器选择`));
-  assert.match(document, /八关范围不包含 EX WAVE 或白天普通 WAVE/);
-  assert.match(
-    document,
-    new RegExp(`${salmonWeaponPerformance.length} 把动作边界明确武器`),
-  );
+  assert.match(document, /## 怎么使用/);
+  const usageSection = document.split('## 怎么使用\n')[1]?.split('\n## ')[0];
+  assert.equal(usageSection?.match(/^\d\. /gm)?.length, 4);
+  assert.match(usageSection ?? '', /复制分享链接/);
+  assert.match(document, /当前方案均为内置演示，不代表真实社区投稿/);
+  assert.match(document, /网站尚未正式部署/);
   assert.match(
     document,
     new RegExp(`兼容游戏客户端 Ver\\. ${COMPATIBLE_CLIENT_VERSION}`),
   );
   assert.match(
     document,
-    new RegExp(`参数数据集继续准确标记为 Ver\\. ${DATA_VERSION}`),
+    new RegExp(`参数数据仍准确标记为 Ver\\. ${DATA_VERSION}`),
   );
-  assert.match(
+  assert.match(document, /系统建议是便于继续修改的研究起点/);
+  assert.doesNotMatch(
     document,
-    new RegExp(
-      `${actionMovementData.counts.weaponsWithStates} 套武器同时展示来源完整的射击／蓄力动作走速`,
-    ),
+    /WAKE_UP_CHECKLIST|DEVELOPMENT_HANDOFF|人工短清单|开发交接总入口|社区研究记录/,
   );
-  assert.match(
-    document,
-    new RegExp(
-      `${actionIntensifyData.counts.weaponsWithJumpSpreadEffect} 套武器可计算行动强化对跳跃额外扩散的影响`,
-    ),
-  );
-  assert.match(
-    document,
-    new RegExp(
-      `${specialGaugeData.records.length} 套武器使用各自的实际特殊武器必要点数`,
-    ),
-  );
-  assert.match(
-    document,
-    new RegExp(
-      `当前 ${weapons.filter(hasReviewedWeaponRole).length} 把武器的已复核个体定位`,
-    ),
-  );
-  assert.match(document, /其余武器只按武器族回退/);
-  assert.match(document, /减轻对手墨汁影响、减轻次要武器影响/);
-  assert.match(document, /两个独立的每日只读任务/);
-  assert.match(document, /它们不等同于网站在线率/);
   const monitoringDocument = await readFile(
     new URL('../docs/RUNTIME_MONITORING.md', import.meta.url),
     'utf8',
