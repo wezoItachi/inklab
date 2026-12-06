@@ -221,6 +221,7 @@ void test('reviewed role labels influence the main suggestion without claiming p
       false,
       weapon.id,
     );
+    assert.match(suggestion.rationale, /已复核个体定位/, weapon.id);
   }
 
   const familyGroups = Map.groupBy(weapons, ({ family }) => family);
@@ -254,6 +255,9 @@ void test('unverified roles use a plain-language family fallback', () => {
   assert.ok(
     suggestion.evidence.some((item) => item.includes('个体打法定位尚未复核')),
   );
+  assert.match(suggestion.rationale, /仅按.+的共通操作需求/);
+  assert.match(suggestion.rationale, /个体打法定位尚未复核/);
+  assert.doesNotMatch(suggestion.rationale, /已复核个体定位/);
   assert.equal(suggestion.desc.includes('打法定位待验证'), false);
   assert.equal(
     suggestion.evidence.some((item) => item.includes('打法定位待验证')),

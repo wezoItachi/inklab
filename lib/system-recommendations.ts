@@ -326,7 +326,9 @@ export function getSystemRecommendations(
       desc: roleProfile
         ? `${profile.label} · ${roleProfile.label}`
         : profile.label,
-      rationale: `按${weapon.family}的共通操作需求与当前目录定位分配能力，作为调整起点；不引用对局胜率或玩家采用率。`,
+      rationale: roleProfile
+        ? `按${weapon.family}的共通操作需求与已复核个体定位分配能力，作为调整起点；不引用对局胜率或玩家采用率。`
+        : `仅按${weapon.family}的共通操作需求分配能力；个体打法定位尚未复核，当前结果只作为调整起点，不引用对局胜率或玩家采用率。`,
       evidence: [
         `武器族：${weapon.family}（${profile.label}）`,
         roleEvidence,
