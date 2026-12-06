@@ -303,7 +303,7 @@ export function getSystemRecommendations(
   const roleSupport = roleProfile?.support ?? profile.support;
   const roleEvidence = roleProfile
     ? `目录定位：${weapon.role}（${roleProfile.label}）`
-    : `目录定位：${weapon.role}；尚未用于自动分配`;
+    : '个体打法定位尚未复核；当前只按武器族生成起点';
   const subEvidence =
     weapon.sub.baseInkCost === null
       ? `${weapon.sub.name} 的身份已核对；耗墨曲线仍待验证`

@@ -232,14 +232,18 @@ void test('reviewed role labels influence the main suggestion without claiming p
   assert.match(firstMain.rationale, /不引用对局胜率或玩家采用率/);
 });
 
-void test('unverified role labels remain visible but do not alter the family fallback', () => {
+void test('unverified roles use a plain-language family fallback', () => {
   const weapon = weapons.find(({ role }) => role === '打法定位待验证')!;
   const suggestion = getSystemRecommendations(weapon)[0];
 
   assert.ok(
-    suggestion.evidence.some((item) => item.includes('尚未用于自动分配')),
+    suggestion.evidence.some((item) => item.includes('个体打法定位尚未复核')),
   );
   assert.equal(suggestion.desc.includes('打法定位待验证'), false);
+  assert.equal(
+    suggestion.evidence.some((item) => item.includes('打法定位待验证')),
+    false,
+  );
 });
 
 void test('source-backed sub-power data can drive every sub-focused suggestion', () => {
