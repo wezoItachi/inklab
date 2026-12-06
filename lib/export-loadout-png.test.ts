@@ -78,7 +78,7 @@ void test('PNG export reports actual equipped AP and labels empty slots honestly
     '非官方玩家工具 · 参数 Ver. 12.0.0',
   );
   assert.equal(formatExportApLabel(57), 'ABILITY POINTS / 57AP');
-  assert.equal(formatExportApLabel(57, 9), 'SLOTS / 57AP · EFFECT +9AP');
+  assert.equal(formatExportApLabel(57, 9), 'SLOTS / 57AP · 生效 +9AP');
 });
 
 void test('PNG encoding resolves, rejects null output, and times out safely', async () => {

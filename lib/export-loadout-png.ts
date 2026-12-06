@@ -45,7 +45,7 @@ export function formatExportDataVersionLabel(dataVersion: string) {
 
 export function formatExportApLabel(equippedAp: number, effectiveApBonus = 0) {
   return effectiveApBonus > 0
-    ? `SLOTS / ${equippedAp}AP · EFFECT +${effectiveApBonus}AP`
+    ? `SLOTS / ${equippedAp}AP · 生效 +${effectiveApBonus}AP`
     : `ABILITY POINTS / ${equippedAp}AP`;
 }
 
