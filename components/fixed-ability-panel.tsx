@@ -1,10 +1,12 @@
 import { Check, TrendingUp } from 'lucide-react';
-import type { Ability } from '@/lib/abilities';
+import { getAbility, type Ability } from '@/lib/abilities';
 import {
+  analyzeAbilityDoublerContext,
   analyzeNinjaSquidContext,
   analyzeRespawnPunisherContext,
   analyzeStealthJumpContext,
 } from '@/lib/fixed-ability-analysis';
+import type { EditableLoadoutSlot } from '@/lib/loadouts';
 import type { Weapon } from '@/lib/weapon-catalog';
 import { AbilityIcon } from './ability-icon';
 
@@ -15,6 +17,7 @@ export function FixedAbilityPanel({
   quickJumpAp,
   quickRespawnAp,
   specialSaverAp,
+  slots,
   isEquipped,
 }: {
   weapon: Weapon;
@@ -23,9 +26,58 @@ export function FixedAbilityPanel({
   quickJumpAp: number;
   quickRespawnAp: number;
   specialSaverAp: number;
+  slots: readonly EditableLoadoutSlot[];
   isEquipped: boolean;
 }) {
   const previewLabel = isEquipped ? '当前配装' : '假设装备预览';
+  if (ability.id === 'doubler') {
+    const result = analyzeAbilityDoublerContext(slots);
+    return (
+      <>
+        <div className="effect-main main-ink-context">
+          <AbilityIcon ability={ability} />
+          <div>
+            <small>{weapon.name} · 服装三个追加能力槽</small>
+            <strong>{result.filledSlots} / 3 个追加槽已填写</strong>
+            <p>每个已填写槽位从 3AP 换算为 6AP 有效值。</p>
+          </div>
+          <span>{previewLabel} · 固定换算已核对</span>
+        </div>
+        <div className="ink-saver-metrics">
+          {result.clothingSubs.map((slot) => {
+            const slotAbility = slot.abilityId
+              ? getAbility(slot.abilityId)
+              : undefined;
+            return (
+              <div key={slot.slot}>
+                <small>服装追加能力 {slot.slot}</small>
+                <b>{slotAbility?.name ?? '空槽'}</b>
+                <span>
+                  {slotAbility
+                    ? `${slot.baseAp}AP → ${slot.effectiveAp}AP 有效值`
+                    : '不产生倍增效果'}
+                </span>
+              </div>
+            );
+          })}
+        </div>
+        <p className="effect-boundary">
+          只换算同一件服装的三个追加能力槽；头部、鞋子与服装主能力槽不翻倍。顶部槽位总量和配装图片继续显示实际装备结构。
+        </p>
+        <p className="judgement">
+          <TrendingUp size={14} />
+          <b>当前结论：</b>
+          {isEquipped ? '当前配装中' : '假设装备后'}有 {result.filledSlots}{' '}
+          个服装追加槽会以双倍效果进入对应能力曲线。
+        </p>
+        <p className="effect-source">
+          <Check size={13} />
+          当前换算依据 Nintendo 对追加装备能力增倍的官方说明；倍增后的有效 AP
+          继续复用各能力已经核对的曲线，不建立新的虚构倍率。
+        </p>
+      </>
+    );
+  }
   if (ability.id === 'ninja') {
     const result = analyzeNinjaSquidContext(weapon.id, swimSpeedAp);
     return (

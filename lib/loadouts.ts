@@ -124,6 +124,31 @@ export function calculateAbilityTotals(slots: readonly EditableLoadoutSlot[]) {
     .sort((a, b) => b.ap - a.ap);
 }
 
+export function hasAbilityDoubler(slots: readonly EditableLoadoutSlot[]) {
+  return slots[4]?.[0] === 'doubler';
+}
+
+/**
+ * Calculate the AP that feeds ability formulas. Ability Doubler keeps the
+ * clothing main slot as its own fixed ability and doubles only that clothing's
+ * three additional ability slots.
+ */
+export function calculateEffectiveAbilityTotals(
+  slots: readonly EditableLoadoutSlot[],
+) {
+  const doublesClothingSubs = hasAbilityDoubler(slots);
+  const totals = new Map<string, number>();
+  slots.forEach(([id, ap], index) => {
+    if (id === null) return;
+    const effectiveAp =
+      doublesClothingSubs && index >= 5 && index <= 7 ? ap * 2 : ap;
+    totals.set(id, (totals.get(id) ?? 0) + effectiveAp);
+  });
+  return [...totals]
+    .map(([id, ap]) => ({ id, ap }))
+    .sort((a, b) => b.ap - a.ap);
+}
+
 function getApParts(targetAp: number) {
   for (let mains = 3; mains >= 0; mains -= 1) {
     const remaining = targetAp - mains * 10;

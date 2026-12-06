@@ -45,7 +45,7 @@ void test('only fixed abilities with numeric models use linked panels', () => {
     abilities
       .filter(({ id }) => getAbilityLabPanelKind(id) === 'fixed-linked')
       .map(({ id }) => id),
-    ['ninja', 'rp', 'stealth'],
+    ['ninja', 'rp', 'doubler', 'stealth'],
   );
 });
 

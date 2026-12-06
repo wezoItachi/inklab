@@ -1,6 +1,10 @@
 import { abilities } from './abilities.ts';
 import { buildLoadoutContextSections } from './loadout-context-analysis.ts';
-import { calculateAbilityTotals, totalAp } from './loadouts.ts';
+import {
+  calculateEffectiveAbilityTotals,
+  hasAbilityDoubler,
+  totalAp,
+} from './loadouts.ts';
 import type { EditableLoadoutSlot } from './loadouts.ts';
 import type { Weapon } from './weapon-catalog.ts';
 
@@ -31,7 +35,8 @@ export function buildLoadoutTextSummary({
   focusAbilityId: string;
   shareUrl: string;
 }) {
-  const totals = calculateAbilityTotals(slots);
+  const totals = calculateEffectiveAbilityTotals(slots);
+  const abilityDoublerActive = hasAbilityDoubler(slots);
   const focusedAbility = abilityById.get(focusAbilityId);
   const focusedAp = totals.find(({ id }) => id === focusAbilityId)?.ap ?? 0;
   const gearLines = gearParts.map(({ label, start }) => {
@@ -64,7 +69,7 @@ export function buildLoadoutTextSummary({
     `套装：${weapon.sub.name} / ${weapon.special}`,
     `装备能力：${totalAp(slots)} / 57 AP`,
     ...gearLines,
-    `能力合计：${totalLine}`,
+    `能力合计${abilityDoublerActive ? '（服装追加能力已按 2 倍计入）' : ''}：${totalLine}`,
     `当前分析：${focusedAbility?.name ?? focusAbilityId} · 配装内 ${focusedAp}AP`,
     '分析快照：',
     ...contextLines,

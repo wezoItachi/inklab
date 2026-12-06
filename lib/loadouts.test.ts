@@ -3,10 +3,12 @@ import test from 'node:test';
 import { canPlaceAbilityInSlot } from './abilities.ts';
 import {
   calculateAbilityTotals,
+  calculateEffectiveAbilityTotals,
   clearLoadout,
   clearLoadoutSlot,
   clonePresetSlots,
   getNextLoadoutSlotIndex,
+  hasAbilityDoubler,
   presets,
   replaceLoadoutSlot,
   setAbilityAp,
@@ -33,6 +35,56 @@ void test('ability totals are aggregated and sorted', () => {
   const totals = calculateAbilityTotals(clonePresetSlots(0));
   assert.equal(totals[0].id, 'ssu');
   assert.equal(totals[0].ap, 16);
+});
+
+void test('Ability Doubler changes only the three clothing sub slots', () => {
+  const slots = clearLoadout(clonePresetSlots(0));
+  slots[4] = ['doubler', 10];
+  slots[5] = ['ssu', 3];
+  slots[6] = ['ssu', 3];
+  slots[7] = ['qsj', 3];
+  slots[9] = ['ssu', 3];
+
+  assert.equal(hasAbilityDoubler(slots), true);
+  assert.deepEqual(
+    calculateAbilityTotals(slots),
+    [
+      { id: 'ssu', ap: 9 },
+      { id: 'doubler', ap: 10 },
+      { id: 'qsj', ap: 3 },
+    ].sort((left, right) => right.ap - left.ap),
+  );
+  assert.deepEqual(calculateEffectiveAbilityTotals(slots), [
+    { id: 'ssu', ap: 15 },
+    { id: 'doubler', ap: 10 },
+    { id: 'qsj', ap: 6 },
+  ]);
+  assert.equal(totalAp(slots), 22);
+});
+
+void test('Ability Doubler is active only in the clothing main slot', () => {
+  const slots = clearLoadout(clonePresetSlots(0));
+  slots[0] = ['doubler', 10];
+  slots[5] = ['ssu', 3];
+
+  assert.equal(hasAbilityDoubler(slots), false);
+  assert.deepEqual(
+    calculateEffectiveAbilityTotals(slots),
+    calculateAbilityTotals(slots),
+  );
+});
+
+void test('Ability Doubler supports the legal 56 AP single-ability ceiling', () => {
+  const slots = clonePresetSlots(0).map(
+    ([, ap]) => ['ssu', ap] as [string, 3 | 10],
+  );
+  slots[4] = ['doubler', 10];
+
+  assert.equal(totalAp(slots), 57);
+  assert.equal(
+    calculateEffectiveAbilityTotals(slots).find(({ id }) => id === 'ssu')?.ap,
+    56,
+  );
 });
 
 void test('AP edits hit exact representable totals without changing 57 AP', () => {

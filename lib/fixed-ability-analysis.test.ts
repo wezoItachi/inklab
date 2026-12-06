@@ -1,6 +1,7 @@
 import assert from 'node:assert/strict';
 import test from 'node:test';
 import {
+  analyzeAbilityDoublerContext,
   analyzeNinjaSquidContext,
   analyzeRespawnPunisherContext,
   analyzeStealthJumpContext,
@@ -9,9 +10,37 @@ import {
 } from './fixed-ability-analysis.ts';
 
 void test('only fixed abilities backed by existing numeric models receive linked cards', () => {
-  assert.deepEqual(fixedAbilityAnalysisIds, ['ninja', 'stealth', 'rp']);
+  assert.deepEqual(fixedAbilityAnalysisIds, [
+    'ninja',
+    'stealth',
+    'rp',
+    'doubler',
+  ]);
   assert.equal(hasFixedAbilityAnalysis('ninja'), true);
   assert.equal(hasFixedAbilityAnalysis('object'), false);
+});
+
+void test('Ability Doubler reports only the three clothing sub slots', () => {
+  const result = analyzeAbilityDoublerContext([
+    ['ssu', 10],
+    ['ssu', 3],
+    ['ssu', 3],
+    ['ssu', 3],
+    ['doubler', 10],
+    ['qsj', 3],
+    [null, 3],
+    ['inkres', 3],
+    ['ssu', 10],
+    ['ssu', 3],
+    ['ssu', 3],
+    ['ssu', 3],
+  ]);
+  assert.equal(result.filledSlots, 2);
+  assert.deepEqual(result.clothingSubs, [
+    { slot: 1, abilityId: 'qsj', baseAp: 3, effectiveAp: 6 },
+    { slot: 2, abilityId: null, baseAp: 0, effectiveAp: 0 },
+    { slot: 3, abilityId: 'inkres', baseAp: 3, effectiveAp: 6 },
+  ]);
 });
 
 void test('Ninja Squid keeps its fixed modifier separate from swim-speed AP', () => {

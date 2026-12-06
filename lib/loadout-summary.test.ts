@@ -58,6 +58,28 @@ void test('battle loadout summary keeps empty slots and unequipped analysis hone
   assert.match(summary, /移动与返场：当前配装 未投入（未投入）/);
 });
 
+void test('battle loadout summary distinguishes Ability Doubler effective AP from slot capacity', () => {
+  const slots = clearLoadout(clonePresetSlots(0));
+  slots[4] = ['doubler', 10];
+  slots[5] = ['ssu', 3];
+  slots[6] = ['ssu', 3];
+  slots[7] = ['qsj', 3];
+  const summary = buildLoadoutTextSummary({
+    dataVersion: '12.0.0',
+    weapon: weapons[0],
+    slots,
+    focusAbilityId: 'ssu',
+    shareUrl: 'https://inklab.example/#lab',
+  });
+
+  assert.match(summary, /装备能力：19 \/ 57 AP/);
+  assert.match(
+    summary,
+    /能力合计（服装追加能力已按 2 倍计入）：游速 12AP \/ 倍增 10AP \/ 快跳 6AP/,
+  );
+  assert.match(summary, /当前分析：提升鱿鱼冲刺速度 · 配装内 12AP/);
+});
+
 void test('every battle weapon produces a bounded shareable text summary', () => {
   const slots = clonePresetSlots(2);
   for (const weapon of weapons) {

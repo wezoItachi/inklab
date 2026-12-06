@@ -81,8 +81,8 @@ const fixedAbilityRules: Readonly<Record<string, FixedAbilityRule>> = {
     activation: '装备在服装主能力槽时持续生效',
     target: '当前服装的三个追加能力槽',
     labNote:
-      '当前只说明追加能力槽的固定规则，不把槽位增幅换算成可堆叠的通用 AP 曲线。',
-    hasLinkedNumericModel: false,
+      '实验室会把当前服装的三个追加能力槽按 2 倍有效 AP 计入各自曲线；倍增自身仍是固定规则，不生成独立的 0–57AP 通用曲线。',
+    hasLinkedNumericModel: true,
   },
   stealth: {
     activation: '执行超级跳跃并显示落点时',

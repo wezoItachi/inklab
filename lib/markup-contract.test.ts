@@ -443,6 +443,16 @@ void test('battle laboratory exposes a reproducible text summary beside the raw 
   assert.match(source, /配装摘要另含主副特、逐槽、能力合计与完整配装分析快照/);
 });
 
+void test('battle laboratory distinguishes Ability Doubler effective AP from physical slots', () => {
+  const page = readFileSync('app/page.tsx', 'utf8');
+  const summary = readFileSync('lib/loadout-summary.ts', 'utf8');
+  assert.match(page, /calculateEffectiveAbilityTotals\(slots\)/);
+  assert.match(page, /rawTotals\.find/);
+  assert.match(page, /槽位 \{equippedAp\} \/ 57 AP/);
+  assert.match(page, />倍增后</);
+  assert.match(summary, /服装追加能力已按 2 倍计入/);
+});
+
 void test('main weapon results disclose partial model inputs without filling gaps', () => {
   const source = readFileSync(
     'components/main-weapon-efficiency-panel.tsx',

@@ -31,6 +31,7 @@ import {
 } from '@/lib/weapon-catalog';
 import {
   calculateAbilityTotals,
+  calculateEffectiveAbilityTotals,
   clearLoadout,
   clearLoadoutSlot,
   getNextLoadoutSlotIndex,
@@ -452,9 +453,17 @@ export default function Home() {
           filterGroup: group,
           query,
         });
-  const totals = useMemo(
+  const rawTotals = useMemo(
     () =>
       calculateAbilityTotals(slots).map(({ id, ap }) => ({
+        a: abilities.find((x) => x.id === id),
+        ap,
+      })),
+    [slots],
+  );
+  const totals = useMemo(
+    () =>
+      calculateEffectiveAbilityTotals(slots).map(({ id, ap }) => ({
         a: abilities.find((x) => x.id === id),
         ap,
       })),
@@ -1032,7 +1041,7 @@ export default function Home() {
             iconUrl: id ? getAbilityAssetUrl(id) : undefined,
           };
         }),
-        totals: totals.map(({ a, ap }) => ({
+        totals: rawTotals.map(({ a, ap }) => ({
           short: a?.short || '未知',
           ap,
           iconUrl: a ? getAbilityAssetUrl(a.id) : undefined,
@@ -1794,7 +1803,7 @@ export default function Home() {
                                   ? '无法复制'
                                   : '复制分享链接'}
                         </button>
-                        <b>{equippedAp} / 57 AP</b>
+                        <b>槽位 {equippedAp} / 57 AP</b>
                       </div>
                     </div>
                     <div className="gear-stack compact-gears">
@@ -2209,12 +2218,15 @@ export default function Home() {
                             <AbilityIcon small ability={x.a} />
                             <span>{x.a?.short}</span>
                             <b>{x.ap}AP</b>
+                            {rawTotals.find(({ a }) => a?.id === x.a?.id)
+                              ?.ap !== x.ap && <em>倍增后</em>}
                           </button>
                         ))}
                       </div>
                     </div>
                     <EffectPanel
                       weapon={weapon}
+                      slots={slots}
                       id={focus}
                       ap={currentAp}
                       setAp={setAnalysisApPreview}
@@ -2430,6 +2442,7 @@ function Title({
 }
 function EffectPanel({
   weapon,
+  slots,
   id,
   ap,
   setAp,
@@ -2445,6 +2458,7 @@ function EffectPanel({
   specialSaverAp,
 }: {
   weapon: Weapon;
+  slots: readonly EditableLoadoutSlot[];
   id: string;
   ap: number;
   setAp: (ap: number) => void;
@@ -2674,6 +2688,7 @@ function EffectPanel({
           <FixedAbilityPanel
             weapon={weapon}
             ability={fixedAbility}
+            slots={slots}
             swimSpeedAp={swimSpeedAp}
             quickJumpAp={quickJumpAp}
             quickRespawnAp={quickRespawnAp}

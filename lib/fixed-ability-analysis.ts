@@ -2,8 +2,14 @@ import { analyzeMovementSpeed } from './movement-speed.ts';
 import { getQuickSuperJumpAnalysis } from './quick-super-jump.ts';
 import { analyzeQuickRespawn } from './quick-respawn.ts';
 import { analyzeSpecialSaver } from './special-gauge.ts';
+import type { EditableLoadoutSlot } from './loadouts.ts';
 
-export const fixedAbilityAnalysisIds = ['ninja', 'stealth', 'rp'] as const;
+export const fixedAbilityAnalysisIds = [
+  'ninja',
+  'stealth',
+  'rp',
+  'doubler',
+] as const;
 
 export function hasFixedAbilityAnalysis(abilityId: string) {
   return fixedAbilityAnalysisIds.some((id) => id === abilityId);
@@ -49,5 +55,21 @@ export function analyzeRespawnPunisherContext(
       retainedPercent:
         opponentSpecialAtZeroAp.splattedByRespawnPunisherRetainedPercent,
     },
+  };
+}
+
+export function analyzeAbilityDoublerContext(
+  slots: readonly EditableLoadoutSlot[],
+) {
+  const clothingSubs = slots.slice(5, 8).map(([abilityId, ap], index) => ({
+    slot: index + 1,
+    abilityId,
+    baseAp: abilityId === null ? 0 : ap,
+    effectiveAp: abilityId === null ? 0 : ap * 2,
+  }));
+  return {
+    clothingSubs,
+    filledSlots: clothingSubs.filter(({ abilityId }) => abilityId !== null)
+      .length,
   };
 }

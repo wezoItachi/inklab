@@ -104,5 +104,5 @@ void test('every fixed main ability has one shared rule description', () => {
     assert.ok(rule.target, ability.name);
     assert.ok(rule.labNote, ability.name);
   }
-  assert.deepEqual(linkedIds, ['ninja', 'rp', 'stealth']);
+  assert.deepEqual(linkedIds, ['ninja', 'rp', 'doubler', 'stealth']);
 });

@@ -45,6 +45,15 @@
       "scope": "主武器墨水效率提升的能力用途说明"
     },
     {
+      "id": "nintendo-ability-doubler",
+      "kind": "official-ability-description",
+      "label": "Nintendo 追加装备能力增倍说明",
+      "url": "https://splatoon.nintendo.com/ca/news/spicy-sweet-or-sour-get-ready-for-a-tasty-splatfest-in-splatoon-3/",
+      "checkedAt": "2026-12-06",
+      "authorization": "public-reference",
+      "scope": "追加装备能力增倍只使同一件服装上的其他装备能力效果翻倍；用于当前服装三个追加能力槽的有效 AP 换算"
+    },
+    {
       "id": "nintendo-reef-lux-guide",
       "kind": "official-weapon-description",
       "label": "Nintendo REEF-LUX 450 入门说明",
