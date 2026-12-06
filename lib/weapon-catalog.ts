@@ -11,7 +11,10 @@ import {
   type WeaponKitDatabase,
   type WeaponRecord,
 } from '../database/schema.ts';
-export { getWeaponDisplayRole } from './weapon-display.ts';
+export {
+  getWeaponDisplayRole,
+  hasReviewedWeaponRole,
+} from './weapon-display.ts';
 export {
   COMPATIBLE_CLIENT_VERSION,
   DATA_UPDATED_AT,

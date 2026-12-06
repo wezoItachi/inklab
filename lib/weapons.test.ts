@@ -8,6 +8,7 @@ import {
   getMainWeaponParameters,
   getWeapon,
   getWeaponDisplayRole,
+  hasReviewedWeaponRole,
   summarizeMainWeaponParameters,
   weapons,
 } from './weapons.ts';
@@ -43,6 +44,7 @@ void test('unreviewed individual roles use an explicit public fallback label', (
   assert.ok(reviewed);
   assert.equal(getWeaponDisplayRole(pending), '套装已载入 · 个体定位待验证');
   assert.equal(getWeaponDisplayRole(reviewed), reviewed.role);
+  assert.equal(weapons.filter(hasReviewedWeaponRole).length, 6);
 });
 
 void test('every weapon drives a complete analysis context', () => {

@@ -465,6 +465,8 @@ void test('battle laboratory presents unreviewed weapon roles through the public
   const page = readFileSync('app/page.tsx', 'utf8');
   const planner = readFileSync('components/universal-planner.tsx', 'utf8');
   assert.match(page, /getWeaponDisplayRole\(weapon\)/);
+  assert.match(page, /reviewedWeaponRoleCount/);
+  assert.match(page, /把个体定位已复核/);
   assert.match(planner, /getWeaponDisplayRole\(weapon\)/);
   assert.doesNotMatch(page, /<span>\{weapon\.role\}<\/span>/);
   assert.doesNotMatch(planner, /\{weapon\.family\} · \{weapon\.role\}/);

@@ -27,9 +27,11 @@ import {
   DATA_UPDATED_AT,
   getWeapon,
   getWeaponDisplayRole,
+  hasReviewedWeaponRole,
   weapons,
   type Weapon,
 } from '@/lib/weapon-catalog';
+
 import {
   calculateAbilityTotals,
   calculateEffectiveAbilityTotals,
@@ -134,6 +136,8 @@ import {
   recordStorageWrite,
   summarizeStorageAvailability,
 } from '@/lib/storage-availability';
+
+const reviewedWeaponRoleCount = weapons.filter(hasReviewedWeaponRole).length;
 
 const SalmonRunLab = lazy(() =>
   import('@/components/salmon-run-lab').then(({ SalmonRunLab }) => ({
@@ -1404,7 +1408,8 @@ export default function Home() {
                   <section className="builder control-column">
                     <Title n="01" text="要分析的武器">
                       <small>
-                        {weapons.length} 把可选 · 全部至少 1 项已核对
+                        {weapons.length} 把可选 · {reviewedWeaponRoleCount}{' '}
+                        把个体定位已复核 · 全部至少 1 项参数已核对
                       </small>
                     </Title>
                     <div className="weapon-kit-card">

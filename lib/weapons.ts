@@ -13,6 +13,7 @@ export {
   WEAPON_FAMILIES,
   getWeapon,
   getWeaponDisplayRole,
+  hasReviewedWeaponRole,
   weapons,
   type Weapon,
   type WeaponFamily,
