@@ -10,6 +10,7 @@ import {
   replaceGearPartFromRecommendation,
   summarizeRecommendationAp,
 } from './system-recommendations.ts';
+import { hasReviewedWeaponRole } from './weapon-display.ts';
 import { weapons } from './weapons.ts';
 
 void test('every weapon receives three deterministic 57 AP system suggestions', () => {
@@ -208,6 +209,20 @@ void test('family model changes the main suggestion instead of returning one glo
 });
 
 void test('reviewed role labels influence the main suggestion without claiming player evidence', () => {
+  const reviewedWeapons = weapons.filter(hasReviewedWeaponRole);
+  for (const weapon of reviewedWeapons) {
+    const suggestion = getSystemRecommendations(weapon)[0];
+    assert.ok(
+      suggestion.evidence.some((item) => item.includes(weapon.role)),
+      weapon.id,
+    );
+    assert.equal(
+      suggestion.evidence.some((item) => item.includes('个体打法定位尚未复核')),
+      false,
+      weapon.id,
+    );
+  }
+
   const familyGroups = Map.groupBy(weapons, ({ family }) => family);
   const sameFamilyPair = [...familyGroups.values()]
     .flatMap((familyWeapons) =>
@@ -218,8 +233,8 @@ void test('reviewed role labels influence the main suggestion without claiming p
     .find(
       ([first, second]) =>
         first.role !== second.role &&
-        first.role !== '打法定位待验证' &&
-        second.role !== '打法定位待验证',
+        hasReviewedWeaponRole(first) &&
+        hasReviewedWeaponRole(second),
     );
   assert.ok(sameFamilyPair);
 
