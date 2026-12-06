@@ -21,6 +21,7 @@ import {
   COMPATIBLE_CLIENT_VERSION,
   DATA_VERSION,
   getMainWeaponParameters,
+  hasReviewedWeaponRole,
   weapons,
 } from './weapons.ts';
 
@@ -67,6 +68,13 @@ void test('public README stays aligned with the current catalogs and versions', 
       `${specialGaugeData.records.length} 套武器使用各自的实际特殊武器必要点数`,
     ),
   );
+  assert.match(
+    document,
+    new RegExp(
+      `当前 ${weapons.filter(hasReviewedWeaponRole).length} 把武器的已复核个体定位`,
+    ),
+  );
+  assert.match(document, /其余武器只按武器族回退/);
   assert.match(document, /减轻对手墨汁影响、减轻次要武器影响/);
   assert.match(document, /两个独立的每日只读任务/);
   assert.match(document, /它们不等同于网站在线率/);
@@ -497,6 +505,7 @@ void test('development handoff stays aligned with the active release', async () 
   );
   assert.match(document, new RegExp(`${abilities.length} 项能力均有明确路由`));
   assert.match(document, new RegExp(UNIVERSAL_PLANNER_MODEL_VERSION));
+  assert.match(document, /每把武器“逐武器定位已复核／仅武器族回退”依据/);
   assert.match(document, /pnpm check:release/);
   assert.match(document, /pnpm check:public -- --history/);
   assert.match(document, /minimumReleaseAge: 1440/);
