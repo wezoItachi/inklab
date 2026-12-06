@@ -230,6 +230,17 @@ void test('manual review queue stays aligned with generated verification counts'
   assert.match(wakeUpChecklist, /没有替你关闭/);
   assert.match(wakeUpChecklist, /普通 EVP 自由匹配/);
   assert.match(wakeUpChecklist, /46 把仍沿用武器族默认标签/);
+  const pendingBattleRoles = weapons.filter(
+    ({ role }) => role === '打法定位待验证',
+  ).length;
+  assert.match(
+    wakeUpChecklist,
+    new RegExp(`${pendingBattleRoles} 把仍使用武器族回退的对战武器`),
+  );
+  assert.match(
+    document,
+    new RegExp(`${pendingBattleRoles} 把对战武器个体打法定位`),
+  );
   assert.match(
     document,
     /简体中文词干已按固定 Leanny 本地化快照核对为“打工剧本”/,
