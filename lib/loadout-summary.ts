@@ -21,10 +21,27 @@ const gearParts = [
 const metricStateLabels = {
   verified: '已核对',
   'weapon-specific': '武器专属',
-  equipped: '当前配装',
+  equipped: '已装备',
   pending: '待核验',
   empty: '未投入',
 } as const;
+const metricEvidenceLabels = {
+  verified: '证据已核对',
+  'weapon-specific': '武器专属',
+  'fixed-rule': '已核对＋固定规则',
+  pending: '待核验',
+  'not-applicable': '无需计算',
+} as const;
+
+function formatMetricState(
+  metric: ReturnType<
+    typeof buildLoadoutContextSections
+  >[number]['metrics'][number],
+) {
+  return metric.state === 'equipped'
+    ? `${metricStateLabels[metric.state]} · ${metricEvidenceLabels[metric.evidenceState]}`
+    : metricStateLabels[metric.state];
+}
 
 export function buildLoadoutTextSummary({
   dataVersion,
@@ -63,7 +80,7 @@ export function buildLoadoutTextSummary({
       `- ${section.title}：${section.metrics
         .map(
           (metric) =>
-            `${metric.label} ${metric.value}（${metricStateLabels[metric.state]}）`,
+            `${metric.label} ${metric.value}（${formatMetricState(metric)}）`,
         )
         .join('；')}`,
   );

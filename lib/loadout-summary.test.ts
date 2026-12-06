@@ -12,6 +12,7 @@ import {
 void test('battle loadout summary preserves the complete editable build', () => {
   const weapon = weapons[2];
   const slots = clonePresetSlots(1);
+  slots[0] = ['subp', 10];
   const summary = buildLoadoutTextSummary({
     dataVersion: '12.0.0',
     weapon,
@@ -38,6 +39,8 @@ void test('battle loadout summary preserves the complete editable build', () => 
   assert.match(summary, /能力合计：/);
   assert.match(summary, /当前分析：提升墨汁效率（主要武器） · 配装内 \d+AP/);
   assert.match(summary, /分析快照：/);
+  assert.match(summary, /已装备 · 证据已核对/);
+  assert.match(summary, /已装备 · 武器专属/);
   const contextSnapshot = summary
     .split('分析快照：\n')[1]
     ?.split('\n可恢复链接：')[0];
