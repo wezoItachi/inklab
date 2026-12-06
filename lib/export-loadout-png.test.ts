@@ -3,6 +3,7 @@ import test from 'node:test';
 import {
   canvasToPngBlob,
   formatExportDataVersionLabel,
+  formatExportApLabel,
   formatExportSlotAp,
   exportLoadoutPng,
   getExportLoadoutAp,
@@ -76,6 +77,8 @@ void test('PNG export reports actual equipped AP and labels empty slots honestly
     formatExportDataVersionLabel('12.0.0'),
     '非官方玩家工具 · 参数 Ver. 12.0.0',
   );
+  assert.equal(formatExportApLabel(57), 'ABILITY POINTS / 57AP');
+  assert.equal(formatExportApLabel(57, 9), 'SLOTS / 57AP · EFFECT +9AP');
 });
 
 void test('PNG encoding resolves, rejects null output, and times out safely', async () => {

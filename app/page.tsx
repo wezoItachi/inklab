@@ -1041,11 +1041,13 @@ export default function Home() {
             iconUrl: id ? getAbilityAssetUrl(id) : undefined,
           };
         }),
-        totals: rawTotals.map(({ a, ap }) => ({
+        totals: totals.map(({ a, ap }) => ({
           short: a?.short || '未知',
           ap,
           iconUrl: a ? getAbilityAssetUrl(a.id) : undefined,
         })),
+        effectiveApBonus:
+          totals.reduce((sum, { ap }) => sum + ap, 0) - equippedAp,
       });
       if (operationId !== exportOperationId.current) return;
       setExportStatus('saved');

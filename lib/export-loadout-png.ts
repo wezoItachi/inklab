@@ -28,6 +28,7 @@ export type LoadoutCardData = {
   };
   slots: ExportSlot[];
   totals: ExportAbilityTotal[];
+  effectiveApBonus?: number;
 };
 
 export function getExportLoadoutAp(slots: readonly ExportSlot[]) {
@@ -40,6 +41,12 @@ export function formatExportSlotAp(ap: number) {
 
 export function formatExportDataVersionLabel(dataVersion: string) {
   return `非官方玩家工具 · 参数 Ver. ${dataVersion}`;
+}
+
+export function formatExportApLabel(equippedAp: number, effectiveApBonus = 0) {
+  return effectiveApBonus > 0
+    ? `SLOTS / ${equippedAp}AP · EFFECT +${effectiveApBonus}AP`
+    : `ABILITY POINTS / ${equippedAp}AP`;
 }
 
 export function getExportTagSummary(tags: readonly string[]) {
@@ -449,7 +456,11 @@ export async function exportLoadoutPng(data: LoadoutCardData) {
   context.fillRect(806, 104, 346, 404);
   context.fillStyle = colors.acid;
   context.font = `800 13px ${font}`;
-  context.fillText(`ABILITY POINTS / ${equippedAp}AP`, 832, 137);
+  context.fillText(
+    formatExportApLabel(equippedAp, data.effectiveApBonus),
+    832,
+    137,
+  );
   const visibleTotals = data.totals.slice(0, 7);
   visibleTotals.forEach((total, index) => {
     const y = 158 + index * 47;
