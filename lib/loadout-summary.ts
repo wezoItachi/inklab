@@ -1,5 +1,8 @@
 import { abilities } from './abilities.ts';
-import { buildLoadoutContextSections } from './loadout-context-analysis.ts';
+import {
+  buildLoadoutContextSections,
+  summarizeLoadoutContextEvidence,
+} from './loadout-context-analysis.ts';
 import {
   calculateEffectiveAbilityTotals,
   hasAbilityDoubler,
@@ -75,7 +78,9 @@ export function buildLoadoutTextSummary({
           .map(({ id, ap }) => `${abilityById.get(id)?.short ?? id} ${ap}AP`)
           .join(' / ')
       : '无已装备能力';
-  const contextLines = buildLoadoutContextSections(weapon, totals).map(
+  const contextSections = buildLoadoutContextSections(weapon, totals);
+  const contextEvidence = summarizeLoadoutContextEvidence(contextSections);
+  const contextLines = contextSections.map(
     (section) =>
       `- ${section.title}：${section.metrics
         .map(
@@ -97,6 +102,7 @@ export function buildLoadoutTextSummary({
     ...gearLines,
     `能力合计${abilityDoublerActive ? '（服装追加能力已按 2 倍计入）' : ''}：${totalLine}`,
     `当前分析：${focusedAbility?.name ?? focusAbilityId} · 配装内 ${focusedAp}AP`,
+    `当前六区证据：${contextEvidence.ready}/${contextEvidence.scoped} 项可用 · 正式曲线 ${contextEvidence.verified} · 武器专属 ${contextEvidence.weaponSpecific} · 固定规则 ${contextEvidence.fixedRule} · 待核验 ${contextEvidence.pending} · 已装备 ${contextEvidence.equipped}`,
     '分析快照：',
     ...contextLines,
     `可恢复链接：${shareUrl}`,
