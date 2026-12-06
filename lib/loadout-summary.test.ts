@@ -94,6 +94,7 @@ void test('every battle weapon produces a bounded shareable text summary', () =>
     });
     assert.ok(summary.length < 3_500, weapon.id);
     assert.match(summary, new RegExp(`武器：${weapon.name}`), weapon.id);
+    assert.doesNotMatch(summary, /打法定位待验证/, weapon.id);
     assert.doesNotMatch(summary, /undefined|null|NaN/, weapon.id);
   }
 });

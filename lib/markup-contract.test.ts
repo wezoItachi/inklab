@@ -457,6 +457,15 @@ void test('battle laboratory distinguishes Ability Doubler effective AP from phy
   assert.match(summary, /服装追加能力已按 2 倍计入/);
 });
 
+void test('battle laboratory presents unreviewed weapon roles through the public fallback', () => {
+  const page = readFileSync('app/page.tsx', 'utf8');
+  const planner = readFileSync('components/universal-planner.tsx', 'utf8');
+  assert.match(page, /getWeaponDisplayRole\(weapon\)/);
+  assert.match(planner, /getWeaponDisplayRole\(weapon\)/);
+  assert.doesNotMatch(page, /<span>\{weapon\.role\}<\/span>/);
+  assert.doesNotMatch(planner, /\{weapon\.family\} · \{weapon\.role\}/);
+});
+
 void test('main weapon results disclose partial model inputs without filling gaps', () => {
   const source = readFileSync(
     'components/main-weapon-efficiency-panel.tsx',
