@@ -449,6 +449,8 @@ void test('battle laboratory distinguishes Ability Doubler effective AP from phy
   assert.match(page, /calculateEffectiveAbilityTotals\(slots\)/);
   assert.match(page, /rawTotals\.find/);
   assert.match(page, /槽位 \{equippedAp\} \/ 57 AP/);
+  assert.match(page, /生效 \$\{effectiveAp\} AP/);
+  assert.match(page, /倍增后生效 \$\{effectiveAp\} AP/);
   assert.match(page, />倍增后</);
   assert.match(page, /totals: totals\.map/);
   assert.match(page, /effectiveApBonus:/);

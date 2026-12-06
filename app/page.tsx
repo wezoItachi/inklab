@@ -470,6 +470,7 @@ export default function Home() {
     [slots],
   );
   const equippedAp = totalAp(slots);
+  const effectiveAp = totals.reduce((sum, item) => sum + item.ap, 0);
   const abilityRouteSummary = useMemo(
     () =>
       summarizeAbilityLabRoutes(totals.flatMap(({ a }) => (a ? [a.id] : []))),
@@ -1046,8 +1047,7 @@ export default function Home() {
           ap,
           iconUrl: a ? getAbilityAssetUrl(a.id) : undefined,
         })),
-        effectiveApBonus:
-          totals.reduce((sum, { ap }) => sum + ap, 0) - equippedAp,
+        effectiveApBonus: effectiveAp - equippedAp,
       });
       if (operationId !== exportOperationId.current) return;
       setExportStatus('saved');
@@ -1736,7 +1736,11 @@ export default function Home() {
                         <p className="share-scope-note">
                           分享链接包含参数 Ver. {DATA_VERSION}、当前武器、12
                           个槽位（当前 {equippedAp}
-                          AP）与正在查看的能力；配装摘要另含主副特、逐槽、能力合计与完整配装分析快照。两者都不包含配装图作者、标签或备注。
+                          AP
+                          {effectiveAp !== equippedAp
+                            ? `，倍增后生效 ${effectiveAp} AP`
+                            : ''}
+                          ）与正在查看的能力；配装摘要另含主副特、逐槽、能力合计与完整配装分析快照。两者都不包含配装图作者、标签或备注。
                         </p>
                         {shareStatus === 'error' ? (
                           <p className="share-copy-feedback">
@@ -1805,7 +1809,11 @@ export default function Home() {
                                   ? '无法复制'
                                   : '复制分享链接'}
                         </button>
-                        <b>槽位 {equippedAp} / 57 AP</b>
+                        <b>
+                          槽位 {equippedAp} / 57 AP
+                          {effectiveAp !== equippedAp &&
+                            ` · 生效 ${effectiveAp} AP`}
+                        </b>
                       </div>
                     </div>
                     <div className="gear-stack compact-gears">
