@@ -31,6 +31,8 @@ void test('public README stays aligned with the current catalogs and versions', 
   );
   assert.match(document, new RegExp(`${weapons.length} 把对战武器`));
   assert.match(document, /非官方对战配装与鲑鱼跑研究工具/);
+  assert.match(document, /Public Alpha（公开测试）/);
+  assert.match(document, /能力点数（AP）/);
   assert.match(packageMetadata.description, /对战配装与鲑鱼跑研究工具/);
   assert.match(document, /## 怎么使用/);
   const usageSection = document.split('## 怎么使用\n')[1]?.split('\n## ')[0];
