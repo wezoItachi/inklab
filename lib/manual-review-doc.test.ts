@@ -230,7 +230,7 @@ void test('manual review queue stays aligned with generated verification counts'
   assert.match(wakeUpChecklist, /Nintendo 规则来源/);
   assert.match(wakeUpChecklist, /复制规划链接/);
   assert.match(wakeUpChecklist, /六区分析快照/);
-  assert.match(wakeUpChecklist, /576 项全量测试/);
+  assert.match(wakeUpChecklist, /577 项全量测试/);
   assert.match(wakeUpChecklist, /全部 GitHub Actions 工作流另有统一安全门禁/);
   assert.match(wakeUpChecklist, /显式等待新版本发布满 1440 分钟/);
   assert.match(wakeUpChecklist, /没有修改锁文件或依赖版本/);

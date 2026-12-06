@@ -84,6 +84,37 @@ void test('battle loadout summary distinguishes Ability Doubler effective AP fro
   assert.match(summary, /当前分析：提升鱿鱼冲刺速度 · 配装内 12AP/);
 });
 
+void test('every battle weapon keeps a complete 66AP Ability Doubler summary', () => {
+  const slots = clonePresetSlots(0);
+  slots[4] = ['doubler', 10];
+  slots[5] = ['ssu', 3];
+  slots[6] = ['qsj', 3];
+  slots[7] = ['inkres', 3];
+
+  for (const weapon of weapons) {
+    const summary = buildLoadoutTextSummary({
+      dataVersion: '12.0.0',
+      weapon,
+      slots,
+      focusAbilityId: 'ssu',
+      shareUrl: `https://inklab.example/?w=${weapon.id}&a=doubler#lab`,
+    });
+
+    assert.match(summary, /装备能力槽位：57 \/ 57 AP/, weapon.id);
+    assert.match(summary, /生效能力合计：66AP（额外 \+9AP）/, weapon.id);
+    assert.equal(
+      summary
+        .split('分析快照：\n')[1]
+        ?.split('\n可恢复链接：')[0]
+        ?.match(/^- /gm)?.length,
+      6,
+      weapon.id,
+    );
+    assert.ok(summary.length < 3_500, weapon.id);
+    assert.doesNotMatch(summary, /undefined|null|NaN|Infinity/, weapon.id);
+  }
+});
+
 void test('every battle weapon produces a bounded shareable text summary', () => {
   const slots = clonePresetSlots(2);
   for (const weapon of weapons) {
