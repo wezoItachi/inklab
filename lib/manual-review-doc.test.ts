@@ -226,6 +226,8 @@ void test('manual review queue stays aligned with generated verification counts'
   );
   assert.match(document, /WAKE_UP_CHECKLIST_2026-12-06\.md/);
   assert.match(wakeUpChecklist, /复制配装摘要/);
+  assert.match(wakeUpChecklist, /槽位 57AP／生效 66AP/);
+  assert.match(wakeUpChecklist, /Nintendo 规则来源/);
   assert.match(wakeUpChecklist, /复制规划链接/);
   assert.match(wakeUpChecklist, /六区分析快照/);
   assert.match(wakeUpChecklist, /576 项全量测试/);
