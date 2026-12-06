@@ -73,3 +73,47 @@ void test('every battle weapon produces a bounded shareable text summary', () =>
     assert.doesNotMatch(summary, /undefined|null|NaN/, weapon.id);
   }
 });
+
+void test('every battle weapon and ability produces a bounded reproducible analysis summary', () => {
+  for (const weapon of weapons) {
+    for (const ability of abilities) {
+      const slots = clearLoadout(clonePresetSlots(0));
+      const focusedSlot =
+        ability.group === '头部限定'
+          ? 0
+          : ability.group === '服装限定'
+            ? 4
+            : ability.group === '鞋子限定'
+              ? 8
+              : 1;
+      slots[focusedSlot] = [ability.id, focusedSlot % 4 === 0 ? 10 : 3];
+      const summary = buildLoadoutTextSummary({
+        dataVersion: '12.0.0',
+        weapon,
+        slots,
+        focusAbilityId: ability.id,
+        shareUrl: `https://inklab.example/?w=${weapon.id}&a=${ability.id}#lab`,
+      });
+
+      assert.ok(summary.length < 3_500, `${weapon.name} / ${ability.name}`);
+      assert.match(
+        summary,
+        new RegExp(`当前分析：${ability.name} · 配装内 (?:3|10)AP`),
+        `${weapon.name} / ${ability.name}`,
+      );
+      assert.equal(
+        summary
+          .split('分析快照：\n')[1]
+          ?.split('\n可恢复链接：')[0]
+          ?.match(/^- /gm)?.length,
+        6,
+        `${weapon.name} / ${ability.name}`,
+      );
+      assert.doesNotMatch(
+        summary,
+        /undefined|null|NaN|Infinity/,
+        `${weapon.name} / ${ability.name}`,
+      );
+    }
+  }
+});
