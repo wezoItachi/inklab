@@ -163,6 +163,7 @@ void test('laboratory functional microcopy keeps readable contrast', () => {
     ['.system-evidence > small', '#f2efff'],
     ['.community-template-slots > div', '#ffffff'],
     ['.community-thresholds span', '#eeeafc'],
+    ['.analysis-summary button em', '#e9f6dc'],
     ['.analysis-summary button.preview-analysis em', '#eee8ff'],
     ['.planner-part-list span,\n.planner-part-list small', '#faf9f6'],
     ['.ap-recipes small', '#ffffff'],
@@ -385,7 +386,7 @@ void test('laboratory decision labels stay at least eight pixels', () => {
     '.ap-preview-label small',
     '.ap-preview-label > button',
     '.analysis-model-summary span',
-    '.analysis-summary button.preview-analysis em',
+    '.analysis-summary button em',
     '.planner-selected-weapon em',
     '.planner-part-list span,\n.planner-part-list small',
   ]) {

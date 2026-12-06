@@ -1437,16 +1437,20 @@ button {
   font: 700 8px monospace;
   color: var(--purple);
 }
+.analysis-summary button em {
+  padding: 1px 4px;
+  border-radius: 999px;
+  background: #e9f6dc;
+  color: #3d671d;
+  font: 700 8px/1.4 monospace;
+  font-style: normal;
+}
 .analysis-summary button.preview-analysis {
   border-style: dashed;
 }
 .analysis-summary button.preview-analysis em {
-  padding: 1px 4px;
-  border-radius: 999px;
   background: #eee8ff;
   color: #6548d6;
-  font: 700 8px/1.4 monospace;
-  font-style: normal;
 }
 .accordions {
   display: flex;

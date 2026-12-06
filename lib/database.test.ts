@@ -191,6 +191,7 @@ void test('Ability Doubler calculation stays tied to its official rule source', 
   assert.equal(source.kind, 'official-ability-description');
   assert.equal(source.authorization, 'public-reference');
   assert.match(source.scope ?? '', /三个追加能力槽的有效 AP 换算/);
+  assert.ok(source.url);
   const protocol = readFileSync(
     new URL('../docs/verification/Ability-doubler-v12.0.0.md', import.meta.url),
     'utf8',
