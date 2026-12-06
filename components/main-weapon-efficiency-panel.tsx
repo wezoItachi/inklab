@@ -1047,7 +1047,7 @@ export function MainWeaponEfficiencyPanel({ weaponId }: { weaponId: string }) {
   return (
     <details className="main-efficiency-panel" open={labModel !== null}>
       <summary>
-        <span>主要武器效率与射击数</span>
+        <span>主要武器输出动作与击倒数</span>
         <b>
           {labModel
             ? `${labModel.analysis.verifiedInputCount}/${labModel.modelInputCount} 已接入输入 · 100 HP`

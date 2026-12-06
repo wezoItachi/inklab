@@ -487,6 +487,8 @@ void test('main weapon results disclose partial model inputs without filling gap
   );
   assert.match(source, /labModel\.analysis\.verifiedInputCount/);
   assert.match(source, /labModel\.modelInputCount/);
+  assert.match(source, /主要武器输出动作与击倒数/);
+  assert.doesNotMatch(source, />主要武器效率与射击数</);
   assert.match(source, /已接入输入/);
   assert.match(source, /缺失项不会按 0/);
   assert.match(source, /同类武器数值补齐/);
