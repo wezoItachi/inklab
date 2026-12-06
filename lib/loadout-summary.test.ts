@@ -28,7 +28,8 @@ void test('battle loadout summary preserves the complete editable build', () => 
     summary,
     new RegExp(`套装：${weapon.sub.name} / ${weapon.special}`),
   );
-  assert.match(summary, /装备能力：57 \/ 57 AP/);
+  assert.match(summary, /装备能力槽位：57 \/ 57 AP/);
+  assert.doesNotMatch(summary, /生效能力合计/);
   assert.equal(summary.match(/^- (?:帽|衣|鞋)：/gm)?.length, 3);
   assert.match(summary, /能力合计：/);
   assert.match(summary, /当前分析：提升墨汁效率（主要武器） · 配装内 \d+AP/);
@@ -53,7 +54,7 @@ void test('battle loadout summary keeps empty slots and unequipped analysis hone
     shareUrl: 'https://inklab.example/#lab',
   });
 
-  assert.match(summary, /装备能力：0 \/ 57 AP/);
+  assert.match(summary, /装备能力槽位：0 \/ 57 AP/);
   assert.equal(summary.match(/空槽 (?:10|3)AP/g)?.length, 12);
   assert.match(summary, /能力合计：无已装备能力/);
   assert.match(summary, /当前分析：.+ · 配装内 0AP/);
@@ -74,7 +75,8 @@ void test('battle loadout summary distinguishes Ability Doubler effective AP fro
     shareUrl: 'https://inklab.example/#lab',
   });
 
-  assert.match(summary, /装备能力：19 \/ 57 AP/);
+  assert.match(summary, /装备能力槽位：19 \/ 57 AP/);
+  assert.match(summary, /生效能力合计：28AP（额外 \+9AP）/);
   assert.match(
     summary,
     /能力合计（服装追加能力已按 2 倍计入）：游速 12AP \/ 倍增 10AP \/ 快跳 6AP/,

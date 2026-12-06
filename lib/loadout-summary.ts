@@ -38,6 +38,8 @@ export function buildLoadoutTextSummary({
 }) {
   const totals = calculateEffectiveAbilityTotals(slots);
   const abilityDoublerActive = hasAbilityDoubler(slots);
+  const slotAp = totalAp(slots);
+  const effectiveAp = totals.reduce((sum, { ap }) => sum + ap, 0);
   const focusedAbility = abilityById.get(focusAbilityId);
   const focusedAp = totals.find(({ id }) => id === focusAbilityId)?.ap ?? 0;
   const gearLines = gearParts.map(({ label, start }) => {
@@ -68,7 +70,10 @@ export function buildLoadoutTextSummary({
     `数据版本：Ver. ${dataVersion}`,
     `武器：${weapon.name} · ${weapon.family} · ${getWeaponDisplayRole(weapon)}`,
     `套装：${weapon.sub.name} / ${weapon.special}`,
-    `装备能力：${totalAp(slots)} / 57 AP`,
+    `装备能力槽位：${slotAp} / 57 AP`,
+    ...(effectiveAp !== slotAp
+      ? [`生效能力合计：${effectiveAp}AP（额外 +${effectiveAp - slotAp}AP）`]
+      : []),
     ...gearLines,
     `能力合计${abilityDoublerActive ? '（服装追加能力已按 2 倍计入）' : ''}：${totalLine}`,
     `当前分析：${focusedAbility?.name ?? focusAbilityId} · 配装内 ${focusedAp}AP`,
