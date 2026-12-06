@@ -511,6 +511,15 @@ void test('roadmap records the reproducible shared gear workflow', async () => {
   assert.match(roadmap, /可独立复制的版本化规划链接/);
   assert.match(roadmap, /旧版本重算警示、编辑后地址同步/);
   assert.match(roadmap, /不含库存、品牌和真实碎片数量/);
+  assert.match(roadmap, /操作 GIF 录制计划/);
+  const demoPlan = await readFile(
+    new URL('../docs/GIF_DEMO_CAPTURE_PLAN.md', import.meta.url),
+    'utf8',
+  );
+  assert.match(demoPlan, /对战配装实验室/);
+  assert.match(demoPlan, /鲑鱼跑实验室/);
+  assert.match(demoPlan, /不登录账号/);
+  assert.match(demoPlan, /不包含第三方视频、封面或社区作者画面/);
 });
 
 void test('omitted-field audit preserves the evidence boundary', async () => {
