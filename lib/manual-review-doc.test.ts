@@ -149,11 +149,18 @@ void test('dependency review headline stays aligned with current build patches',
     new URL('../pnpm-workspace.yaml', import.meta.url),
     'utf8',
   );
+  const oxlintConfig = await readFile(
+    new URL('../.oxlintrc.json', import.meta.url),
+    'utf8',
+  );
   assert.match(workspaceConfig, /^minimumReleaseAge:\s*1440\s*$/m);
   assert.match(workspaceConfig, /^allowBuilds:\s*\n(?: {2}\S+: true\s*\n){3}/m);
   assert.match(document, /显式设置.*minimumReleaseAge: 1440/);
   assert.match(document, /不依赖不同 pnpm 发行版的默认值/);
   assert.match(document, /esbuild.*sharp.*workerd.*三项明确允许列表/);
+  assert.doesNotMatch(oxlintConfig, /react\/react-compiler/);
+  assert.match(oxlintConfig, /react\/unsupported-syntax/);
+  assert.match(document, /`react\/react-compiler` 合并规则拆为逐类规则/);
   const currentReview = document.split('## 已处理', 1)[0];
   for (const name of [
     '@cloudflare/workers-types',

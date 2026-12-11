@@ -1,5 +1,7 @@
 # 依赖检查记录
 
+2026-12-11 开发工具兼容批次：`@cloudflare/vite-plugin` 1.72.0、`@cloudflare/workers-types` 5.20261202.1、`@vitejs/plugin-react` 6.3.1、`@vitejs/plugin-rsc` 0.5.41、`oxlint` 1.95.0、Vite 8.4.1 与 `wrangler` 4.170.0 按同一锁文件升级；`oxfmt` 继续固定为 0.81.0。Cloudflare 插件与 Wrangler 使用上游要求的配套版本，没有拆开升级。Oxlint 1.79 起把原先的 `react/react-compiler` 合并规则拆为逐类规则；项目继续启用 React 插件的 `correctness` 类，并显式启用不属于该类但同属上游推荐集的 `react/unsupported-syntax`，没有通过删除 React Compiler 保护来绕过新版本。生产与完整开发依赖审计均为 `No known vulnerabilities found`；580 项测试、覆盖率门槛、生产构建、客户端包体、生产预览、153 个生产许可证包版本组合、当前文件与全部可达 Git 历史公开扫描均通过。Vite 8.4.1 新增的三个函数式分包组命名提示来自 vinext 1.4.7 内部配置，只影响构建计时报告的标签，项目不覆盖框架内部输出配置来压掉提示。
+
 2026-12-06 例行复核：按当前锁文件联网查询生产依赖树，23:04 再次确认结果为 `No known vulnerabilities found`。同轮 580 项测试、覆盖率门槛、生产构建、客户端包体、生产预览、许可证组合、当前文件与全部可达 Git 历史公开扫描均通过；没有变更依赖、覆盖规则或风险例外。全部 GitHub Actions 工作流还统一要求最小权限、任务超时、固定第三方动作提交与关闭检出凭据。
 
 2026-12-05 例行复核：按当前锁文件重新执行生产依赖审计，结果仍为 `No known vulnerabilities found`；完整发布门禁、生产预览、客户端包体、许可证组合与全部可达 Git 历史公开扫描同日通过。本次没有变更依赖或覆盖规则。
@@ -26,7 +28,7 @@ Dependabot 只忽略上述两个已经复现问题的准确版本，并继续允
 
 同日只跟进了 `@cloudflare/workers-types` 与 `oxlint-tsgolint` 的补丁版本。Node 类型继续固定在 22 主版本，TypeScript 继续固定在 5.9，Tailwind、Vite 与相关插件的较大更新留给独立兼容性批次，不和公开前收尾混合。
 
-- 最近复核：2026-12-06
+- 最近复核：2026-12-11
 - 范围：`pnpm audit` 与 `pnpm audit --prod`
 - 当前结果：生产与完整开发依赖树均未发现已知漏洞。新出现的 68 项开发工具告警已通过移除未使用工具及升级本地构建链清除。
 
