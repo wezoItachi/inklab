@@ -204,3 +204,18 @@ export function filterExclusiveAbilitiesForPart({
       abilityMatchesQuery(ability, query),
   );
 }
+
+/** Called only for an empty pool. Changing the filter takes priority over switching gear. */
+export function getAbilitySearchRecovery(slotIndex: number, query: string) {
+  if (!query.trim()) return null;
+  const current = getAbilityPartForSlot(slotIndex);
+  const matches = abilities.filter((ability) =>
+    abilityMatchesQuery(ability, query),
+  );
+  if (matches.some((a) => canPlaceAbilityInSlot(a.id, current.firstSlot)))
+    return { kind: 'category' } as const;
+  const parts = abilityParts.filter((part) =>
+    matches.some((a) => a.group === part.exclusiveGroup),
+  );
+  return parts.length ? ({ kind: 'parts', parts } as const) : null;
+}

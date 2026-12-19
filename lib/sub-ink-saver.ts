@@ -1,4 +1,5 @@
 import {
+  MAX_ABILITY_POINTS,
   clampAbilityPoints,
   getSubInkSaverMultiplier,
   representableAbilityPoints,
@@ -20,7 +21,11 @@ export type SubInkSaverAnalysis = {
   extraUsesPerTank: number;
   firstExtraUseAp: number | null;
   nextExtraUseAp: number | null;
+  nextUsesPerTank: number | null;
 };
+
+// At 10 AP the Autobomb costs 50.0005%. Two decimals would suggest two uses.
+export const SUB_TANK_DIGITS = 3;
 
 const largeTankWeaponIds = new Set([10, 11]);
 
@@ -65,6 +70,13 @@ export function getSubInkSaverAnalysis(
   const baseUsesPerTank = usesPerTank(tankCapacity, baseInkCost);
   const adjustedUsesPerTank = usesPerTank(tankCapacity, adjustedInkCost);
 
+  const nextExtraUseAp = findUseBreakpoint(
+    baseInkCost,
+    inkSaverLevel,
+    tankCapacity,
+    boundedAp,
+    adjustedUsesPerTank,
+  );
   return {
     ap: boundedAp,
     level: inkSaverLevel,
@@ -85,12 +97,31 @@ export function getSubInkSaverAnalysis(
       -1,
       baseUsesPerTank,
     ),
-    nextExtraUseAp: findUseBreakpoint(
-      baseInkCost,
-      inkSaverLevel,
-      tankCapacity,
-      boundedAp,
-      adjustedUsesPerTank,
-    ),
+    nextExtraUseAp,
+    nextUsesPerTank:
+      nextExtraUseAp === null
+        ? null
+        : usesPerTank(
+            tankCapacity,
+            baseInkCost *
+              getSubInkSaverMultiplier(nextExtraUseAp, inkSaverLevel),
+          ),
   };
+}
+
+export function formatSubInkBreakpoint(result: SubInkSaverAnalysis): string {
+  if (result.nextExtraUseAp !== null) {
+    return (
+      '下一档 ' +
+      result.nextExtraUseAp +
+      ' AP · ' +
+      result.nextUsesPerTank +
+      ' 次'
+    );
+  }
+  if (result.firstExtraUseAp === null)
+    return MAX_ABILITY_POINTS + ' AP 内无下一档';
+  if (result.ap < result.firstExtraUseAp)
+    return '仅采样 · ' + result.firstExtraUseAp + ' AP 可配出';
+  return result.adjustedUsesPerTank + ' 次已达标 · 无下一档';
 }

@@ -324,7 +324,7 @@ void test('Salmon special-event UI keeps evidence and profile-source boundaries 
   assert.match(source, /任务候选/);
   assert.match(source, /标签候选覆盖/);
   assert.doesNotMatch(source, />\s*已覆盖\s*</);
-  assert.match(source, /不是固定分工/);
+  assert.match(source, /按标签匹配，非固定分工/);
   assert.match(source, /getSalmonTaskCoverage/);
   assert.match(source, /当前标签无明确候选/);
   assert.match(source, /同标签模型相对判断/);
@@ -504,6 +504,46 @@ void test('loadout context separates equipped state from evidence state', () => 
   assert.match(source, /配装状态：/);
   assert.match(source, /证据状态：/);
   assert.match(source, /已核对＋固定规则/);
+  assert.match(source, /aria-label="筛选六区分析指标"/);
+  assert.match(source, /aria-pressed=\{effectiveEvidenceFilter === id\}/);
+  assert.match(source, /disabled=\{id !== 'all' && metricCount === 0\}/);
+  assert.match(
+    source,
+    /className="context-evidence-filter-status" aria-live="polite"/,
+  );
+  assert.match(source, /selectedFilterCount === 0/);
+});
+
+void test('lab shortcuts focus stable destinations without changing the share URL', () => {
+  const page = readFileSync('app/page.tsx', 'utf8');
+  for (const id of [
+    'loadout-editor',
+    'loadout-results',
+    'ability-analysis',
+    'loadout-context',
+  ]) {
+    assert.ok(page.includes("['" + id + "',"));
+    assert.equal(page.split('id="' + id + '"').length, 2);
+    assert.ok(
+      page
+        .split('id="' + id + '"')[1]
+        .split('>')[0]
+        .includes('tabIndex={-1}'),
+    );
+  }
+  const handler = page.slice(
+    page.indexOf('function jumpToLabSection'),
+    page.indexOf('export default function Home'),
+  );
+  assert.match(handler, /focus\(\{ preventScroll: true \}\)/);
+  assert.match(handler, /scrollIntoView/);
+  assert.doesNotMatch(handler, /location|history/);
+  const overview = readFileSync(
+    'components/loadout-context-analysis.tsx',
+    'utf8',
+  );
+  assert.doesNotMatch(overview, /<dl>/);
+  assert.match(overview, /<b>\{metricCount\}<\/b>/);
 });
 
 void test('skip link preserves the active laboratory section', () => {
@@ -857,4 +897,31 @@ void test('native controls and images preserve baseline markup contracts', () =>
     inspect(sourceFile);
   }
   assert.deepEqual(problems, []);
+});
+
+void test('movement preview compares against equipped AP and uses the existing movement model', () => {
+  const panel = readFileSync('components/movement-speed-panel.tsx', 'utf8');
+  const readout = readFileSync('components/ability-readout.tsx', 'utf8');
+  assert.match(readout, /isPreview \? equippedAp : 0/);
+  assert.match(
+    panel,
+    /analyzeMovementSpeed\(\{[^}]*ap: value,[^}]*hasNinjaSquid/,
+  );
+  assert.match(readout, /type="range"[\s\S]*?max=\{MAX_ABILITY_POINTS\}/);
+  assert.match(readout, /representableAbilityPoints\.includes\(ap\)/);
+  assert.match(readout, /ref=\{sliderRef\}\s+type="range"/);
+  assert.match(
+    readout,
+    /clearPreview\(\);\s+sliderRef\.current\?\.focus\(\{ preventScroll: true \}\);[\s\S]*?恢复配装值/,
+  );
+  assert.doesNotMatch(readout, /setSlots|localStorage/);
+});
+
+void test('salmon matrix and action bars keep candidate slots and unavailable models distinct', () => {
+  const source = readFileSync('components/salmon-run-lab.tsx', 'utf8');
+  assert.match(source, /item.slot === index \+ 1/);
+  assert.match(source, /candidate\?\.profileSource === 'family-default'/);
+  assert.match(source, /solution\[mode\]\.requiredActions\s*\/\s*actionScale/);
+  assert.match(source, /当前四把武器的动作参数均待核验/);
+  assert.match(source, /未计入动作耗时/);
 });

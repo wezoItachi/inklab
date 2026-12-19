@@ -57,6 +57,7 @@ export function FixedAbilityPanel({
             return (
               <div key={slot.slot}>
                 <small>服装追加能力 {slot.slot}</small>
+                {slotAbility && <AbilityIcon small ability={slotAbility} />}
                 <b>{slotAbility?.name ?? '空槽'}</b>
                 <span>
                   {slotAbility

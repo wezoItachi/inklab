@@ -149,7 +149,9 @@ if (rawBytes > rawLimit || gzipBytes > gzipLimit) {
 }
 
 const lazySections = [
+  ['comparison-results', '配装差异计算'],
   ['salmon-run-lab', '鲑鱼跑实验室'],
+  ['loadout-comparison', '配装对比'],
   ['ability-wiki', '能力百科'],
   ['scheme-library', '玩家方案库'],
   ['motion-lab', '鱿鱼滚行练习器'],
@@ -256,6 +258,7 @@ if (parameterRawBytes > 900_000 || parameterGzipBytes > 35_000) {
 
 for (const [featureName, label] of [
   ['salmon-run-lab', '鲑鱼跑实验室'],
+  ['loadout-comparison', '配装对比'],
   ['ability-wiki', '能力百科'],
   ['scheme-library', '玩家方案库'],
   ['motion-lab', '操作实验'],

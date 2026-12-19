@@ -142,7 +142,7 @@ void test('laboratory functional microcopy keeps readable contrast', () => {
     ['.accordions summary b', '#eaf0ff'],
     ['.main-efficiency-scope-note', '#eaf0ff'],
     ['.context-evidence-overview header small', '#f7f9ff'],
-    ['.context-evidence-overview dt', '#ffffff'],
+    ['.context-evidence-filters button', '#ffffff'],
     ['.context-evidence-overview > p', '#f7f9ff'],
     ['.context-evidence-overview header span', '#e8f4e7'],
     ['.context-metric-heading em', '#e9eefc'],
@@ -154,7 +154,10 @@ void test('laboratory functional microcopy keeps readable contrast', () => {
     ['.main-efficiency-grid em', '#f7f9ff'],
     ['.main-efficiency-content > p', '#ffffff'],
     ['.intro p', '#f5f3ee'],
-    ['.system-presets em', '#ffffff'],
+    ['.preset-icons > span', '#f2f3f8'],
+    ['.recommendation-match', '#ffffff'],
+    ['.speed-values :is(.gain, .loss)', '#edf8dc'],
+    ['.speed-values .loss', '#fff0da'],
     ['.effect-main small', '#ffffff'],
     ['.stone-pool small', '#ffffff'],
     ['.share-scope-note', '#ffffff'],
@@ -200,7 +203,7 @@ void test('laboratory functional microcopy keeps readable contrast', () => {
     ['.summary h3 span', '#ffffff'],
     ['.note', '#ffffff'],
     ['.community-sample-head span', '#faf9f6'],
-    ['.breakpoints small', '#ffffff'],
+    ['.speed-stops button', '#f8f7ff'],
     ['.impact-matrix small', '#ffffff'],
     ['.planner-selected-weapon small', '#ffffff'],
     ['.planner-limit', '#ffffff'],
@@ -219,8 +222,8 @@ void test('laboratory functional microcopy keeps readable contrast', () => {
     ['.glowfly-head p', '#ffffff'],
     ['.wave-tabs button', '#f2f0ea'],
     ['.glowfly-readiness small', '#f5f3ee'],
-    ['.ink-action-list > b', '#faf9f6'],
-    ['.ink-action-list em,\n.ink-action-list small', '#faf9f6'],
+    ['.ink-action-list caption', '#f7f6f2'],
+    ['.ink-action-list button', '#ffffff'],
     ['.effect-source', '#ffffff'],
     ['.effect-source a', '#ffffff'],
     ['.parameter-audit-filters legend', '#f7f5f0'],
@@ -262,32 +265,49 @@ void test('mobile primary navigation remains readable and horizontally scrollabl
   );
 });
 
-void test('context evidence snapshot collapses to a bounded mobile grid', () => {
+void test('context filters combine counts with readable touch targets', () => {
   const stylesheet = readFileSync('app/globals.css', 'utf8');
+  assert.match(stylesheet, /\.context-analysis-link \{[^}]*min-height: 40px;/);
   assert.match(
     stylesheet,
-    /@media \(max-width: 680px\)[\s\S]*?\.context-evidence-overview header \{[\s\S]*?flex-direction: column;[\s\S]*?\.context-evidence-overview dl \{[\s\S]*?grid-template-columns: repeat\(2, minmax\(0, 1fr\)\);/,
+    /\.analysis-summary button em \{[^}]*font: 700 11px/,
   );
-  for (const selector of [
-    '.context-evidence-overview header small',
-    '.context-evidence-overview header span',
-    '.context-evidence-overview dt',
-    '.context-evidence-overview > p',
-  ]) {
-    const escaped = selector.replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
-    assert.match(
-      stylesheet,
-      new RegExp(`${escaped}\\s*\\{[^}]*font(?:-size)?:[^;}]*8px`, 's'),
-      `${selector} must not fall below 8px`,
-    );
-  }
+  assert.match(
+    stylesheet,
+    /\.context-evidence-filters button \{[^}]*min-height: 42px;[^}]*font-size: 12px;/,
+  );
+  assert.match(
+    stylesheet,
+    /\.context-evidence-overview > p \{[^}]*font-size: 12px;/,
+  );
+  assert.match(
+    stylesheet,
+    /@media \(max-width: 680px\)[\s\S]*?\.context-evidence-filters > div \{[^}]*grid-template-columns: repeat\(3, minmax\(0, 1fr\)\);/,
+  );
+  assert.match(stylesheet, /\.lab-jumps \{[^}]*position: sticky;/);
+  assert.match(
+    stylesheet,
+    /\.analyzer-layout :is\([^)]*\) \{[^}]*scroll-margin-top: 68px;/,
+  );
+});
+
+void test('small portrait editors pin only the selected gear and reserve room for keyboard focus', () => {
+  const css = readFileSync('app/globals.css', 'utf8');
+  const mobile = css
+    .split('@media (max-width: 900px) and (min-height: 480px) {')[1]
+    .split('\n}')[0];
+  assert.match(mobile, /\.compact-gears \{\s*display: contents;/);
+  assert.match(
+    mobile,
+    /\.gear:has\(\.selected-slot\) \{\s*position: sticky;\s*top: 52px;/,
+  );
+  assert.match(mobile, /scroll-margin-top: 128px;/);
 });
 
 void test('picker and parameter metadata stay at least eight pixels', () => {
   const stylesheet = readFileSync('app/globals.css', 'utf8');
   for (const selector of [
     '.weapon-side-visuals span',
-    '.parameter-field > summary span small',
     '.parameter-audit-filters button small',
     '.main-action-cycle-evidence-list dt',
     '.main-capability-evidence dt',
@@ -401,18 +421,12 @@ void test('ability and library evidence labels stay at least eight pixels', () =
 void test('laboratory decision labels stay at least eight pixels', () => {
   const stylesheet = readFileSync('app/globals.css', 'utf8');
   for (const selector of [
-    '.system-presets .recommendation-action',
-    '.recommendation-match',
     '.custom-loadout-adjustments',
     '.custom-loadout-part-actions button',
-    '.recommendation-allocation span',
     '.community-template-slots small',
     '.community-thresholds span',
     '.community-sample-panel > small',
-    '.ap-preview-label small',
-    '.ap-preview-label > button',
     '.analysis-model-summary span',
-    '.analysis-summary button em',
     '.planner-selected-weapon em',
     '.planner-part-list span,\n.planner-part-list small',
   ]) {
@@ -436,8 +450,6 @@ void test('native disclosure controls receive the shared keyboard focus ring', (
 void test('compact public controls preserve a practical touch target', () => {
   const stylesheet = readFileSync('app/globals.css', 'utf8');
   for (const selector of [
-    '.ability-category-filter label input',
-    '.context-analysis-link',
     '.custom-loadout-part-actions button',
     '.library-toolbar input',
     '.salmon-source-note a',
@@ -459,6 +471,59 @@ void test('compact public controls preserve a practical touch target', () => {
   }
 });
 
+void test('parameter verification cards adapt to available space with readable notes', () => {
+  const css = readFileSync('app/globals.css', 'utf8');
+  assert.match(
+    css,
+    /\.parameter-status-fields \{[^}]*repeat\(auto-fit, minmax\(min\(100%, 210px\), 1fr\)\)/,
+  );
+  assert.match(
+    css,
+    /\.parameter-field > summary span small \{[^}]*font: 700 12px/,
+  );
+  assert.match(css, /\.parameter-field-note \{[^}]*font-size: 14px/);
+});
+
+void test('ability search stays visible even when other mobile filters hide their labels', () => {
+  const css = readFileSync('app/globals.css', 'utf8');
+  assert.match(
+    css,
+    /\.ability-category-filter label \{\s*display: flex;\s*width: 100%;/,
+  );
+});
+
+void test('ability search reserves the gear row before keyboard dismissal restores viewport height', () => {
+  const css = readFileSync('app/globals.css', 'utf8');
+  assert.match(
+    css,
+    /@media \(max-width: 900px\) \{[^{}]*\.builder \.ability-category-filter input \{\s*scroll-margin-top: 128px;/,
+  );
+});
+
+void test('ability search keeps input and recovery text readable', () => {
+  const css = readFileSync('app/globals.css', 'utf8');
+  assert.match(
+    css,
+    /\.builder \.ability-category-filter label input \{[^}]*min-height: 30px;[^}]*font-size: 16px;/,
+  );
+  assert.match(
+    css,
+    /\.stone-pool-empty button \{[^}]*min-height: 42px;[^}]*font-size: 14px;/,
+  );
+});
+
+void test('keyboard skip link outranks the laboratory child stacking rule', () => {
+  const stylesheet = readFileSync('app/globals.css', 'utf8');
+  assert.match(
+    stylesheet,
+    /\.lab-surface > \.skip-link\s*\{[^}]*position: fixed;[^}]*z-index: 1000;[^}]*transform: translateY\(calc\(-100% - 24px\)\);/,
+  );
+  assert.match(
+    stylesheet,
+    /\.skip-link:focus\s*\{[^}]*transform: translateY\(0\);/,
+  );
+});
+
 void test('loadout share actions wrap before overflowing narrow layouts', () => {
   const stylesheet = readFileSync('app/globals.css', 'utf8');
   assert.match(
@@ -467,7 +532,7 @@ void test('loadout share actions wrap before overflowing narrow layouts', () => 
   );
   assert.match(
     stylesheet,
-    /@media \(max-width:\s*680px\)[\s\S]*?\.loadout-actions\s*\{[^}]*flex-direction:\s*column-reverse;/,
+    /\.loadout-title\s*\{[^}]*display: grid;[^}]*grid-template-columns: minmax\(0, 1fr\);/,
   );
 });
 
@@ -494,7 +559,7 @@ void test('laboratory evidence actions remain readable and touchable', () => {
   const stylesheet = readFileSync('app/globals.css', 'utf8');
   assert.match(
     stylesheet,
-    /\.parameter-audit-shortcuts button\s*\{[\s\S]*?min-height:\s*34px[\s\S]*?font-size:\s*8px/,
+    /\.parameter-audit-shortcuts button\s*\{[\s\S]*?min-height:\s*42px[\s\S]*?font-size:\s*13px/,
   );
   assert.match(
     stylesheet,
@@ -510,7 +575,7 @@ void test('laboratory evidence actions remain readable and touchable', () => {
   );
   assert.match(
     stylesheet,
-    /\.parameter-route-actions a\s*\{[\s\S]*?min-height:\s*32px[\s\S]*?font-size:\s*9px/,
+    /\.parameter-route-actions a\s*\{[\s\S]*?min-height:\s*40px[\s\S]*?font-size:\s*13px/,
   );
   assert.match(
     stylesheet,
@@ -572,4 +637,28 @@ void test('collapsed parameter evidence keeps an explicit disclosure cue', () =>
     stylesheet,
     /\.parameter-audit\[open\]\s*>\s*summary:after\s*\{[\s\S]*?content:\s*'− 收起'/,
   );
+});
+
+void test('mobile effect badges span both columns without displacing the ability icon', () => {
+  const stylesheet = readFileSync('app/globals.css', 'utf8');
+  assert.match(
+    stylesheet,
+    /\.effect-main > span:not\(\.ink-icon\) \{\s*grid-column: 1\/-1;/,
+  );
+  assert.doesNotMatch(stylesheet, /\.effect-main > span \{[^}]*grid-column:/);
+});
+
+void test('preset and preview controls keep readable labels', () => {
+  const css = readFileSync('app/globals.css', 'utf8');
+  for (const name of [
+    '.system-presets .recommendation-action',
+    '.recommendation-match',
+    '.preset-icons b',
+    '.ap-preview-label small',
+    '.ap-preview-label > button',
+    '.speed-stops button',
+  ]) {
+    const rule = css.split(name + ' {')[1].split('}')[0];
+    assert.match(rule, /font(?:-size)?:[^;}]*1[2-9]px/, name);
+  }
 });

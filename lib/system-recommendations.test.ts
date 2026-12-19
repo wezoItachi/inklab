@@ -10,7 +10,10 @@ import {
   replaceGearPartFromRecommendation,
   summarizeRecommendationAp,
 } from './system-recommendations.ts';
-import { hasReviewedWeaponRole } from './weapon-display.ts';
+import {
+  getWeaponDisplayRole,
+  hasReviewedWeaponRole,
+} from './weapon-display.ts';
 import { weapons } from './weapons.ts';
 
 void test('every weapon receives three deterministic 57 AP system suggestions', () => {
@@ -253,24 +256,38 @@ void test('reviewed role labels influence the main suggestion without claiming p
 });
 
 void test('unverified roles use a plain-language family fallback', () => {
-  const weapon = weapons.find(({ role }) => role === '打法定位待验证')!;
-  const suggestion = getSystemRecommendations(weapon)[0];
+  const pending = weapons.filter(({ role }) => role === '打法定位待验证');
+  assert.ok(pending.length > 0);
+  for (const weapon of pending) {
+    assert.equal(
+      getWeaponDisplayRole(weapon),
+      '套装已载入 · 个体定位待验证',
+      weapon.name,
+    );
+    const suggestion = getSystemRecommendations(weapon)[0];
 
-  assert.ok(
-    suggestion.evidence.some((item) => item.includes('个体打法定位尚未复核')),
-  );
-  assert.equal(
-    suggestion.evidence.some((item) => item.startsWith('已复核个体定位：')),
-    false,
-  );
-  assert.match(suggestion.rationale, /仅按.+的共通操作需求/);
-  assert.match(suggestion.rationale, /个体打法定位尚未复核/);
-  assert.doesNotMatch(suggestion.rationale, /已复核个体定位/);
-  assert.equal(suggestion.desc.includes('打法定位待验证'), false);
-  assert.equal(
-    suggestion.evidence.some((item) => item.includes('打法定位待验证')),
-    false,
-  );
+    assert.ok(
+      suggestion.evidence.some((item) => item.includes('个体打法定位尚未复核')),
+    );
+    assert.equal(
+      suggestion.evidence.some((item) => item.startsWith('已复核个体定位：')),
+      false,
+    );
+    assert.match(suggestion.rationale, /仅按.+的共通操作需求/);
+    assert.match(suggestion.rationale, /个体打法定位尚未复核/);
+    assert.doesNotMatch(suggestion.rationale, /已复核个体定位/);
+    assert.equal(suggestion.desc.includes('打法定位待验证'), false);
+    assert.ok(
+      suggestion.evidence.includes(
+        `武器族：${weapon.family}（${suggestion.desc}）`,
+      ),
+      weapon.name,
+    );
+    assert.equal(
+      suggestion.evidence.some((item) => item.includes('打法定位待验证')),
+      false,
+    );
+  }
 });
 
 void test('source-backed sub-power data can drive every sub-focused suggestion', () => {

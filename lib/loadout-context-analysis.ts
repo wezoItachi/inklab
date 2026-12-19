@@ -13,7 +13,12 @@ import { analyzeSpecialPower } from './special-power.ts';
 import { analyzeSubPower } from './sub-power.ts';
 import { analyzeSubResistance } from './sub-resistance.ts';
 import type { Weapon } from './weapon-catalog.ts';
-import { getSubInkSaverAnalysis } from './sub-ink-saver.ts';
+import {
+  SUB_TANK_DIGITS,
+  formatSubInkBreakpoint,
+  getSubInkSaverAnalysis,
+  getWeaponInkTankCapacity,
+} from './sub-ink-saver.ts';
 
 export type EquippedAbilityTotal = {
   id: string;
@@ -53,6 +58,30 @@ export type ContextEvidenceSummary = {
   equipped: number;
 };
 
+export type ContextMetricFilter =
+  | 'all'
+  | 'equipped'
+  | 'verified'
+  | 'weapon-specific'
+  | 'fixed-rule'
+  | 'pending';
+
+export function filterLoadoutContextSections(
+  sections: readonly ContextSection[],
+  filter: ContextMetricFilter,
+): readonly ContextSection[] {
+  if (filter === 'all') return sections;
+
+  return sections.flatMap((section) => {
+    const metrics = section.metrics.filter((metric) =>
+      filter === 'equipped'
+        ? metric.state === 'equipped'
+        : metric.evidenceState === filter,
+    );
+    return metrics.length > 0 ? [{ ...section, metrics }] : [];
+  });
+}
+
 export function summarizeLoadoutContextEvidence(
   sections: readonly ContextSection[],
 ): ContextEvidenceSummary {
@@ -81,6 +110,14 @@ export function summarizeLoadoutContextEvidence(
 }
 
 const abilityById = new Map(abilities.map((ability) => [ability.id, ability]));
+
+function powerValue(value: number, unit: string) {
+  return String(Number(value.toFixed(3))) + (unit ? ' ' + unit : '');
+}
+
+function pendingValue(ap: number, message: string) {
+  return ap > 0 ? `${ap} AP · ${message}` : message;
+}
 
 function apOf(totals: readonly EquippedAbilityTotal[], id: string) {
   return totals.find((total) => total.id === id)?.ap ?? 0;
@@ -157,15 +194,18 @@ export function buildLoadoutContextSections(
   const hasNinjaSquid = apOf(totals, 'ninja') > 0;
   const hasStealthJump = apOf(totals, 'stealth') > 0;
   const hasRespawnPunisher = apOf(totals, 'rp') > 0;
+  const capacity = getWeaponInkTankCapacity(weapon);
   const baseInkCost = weapon.sub.baseInkCost;
+  const baseTankPercent =
+    baseInkCost === null ? null : (baseInkCost / capacity) * 100;
   const baseUses =
     baseInkCost !== null && baseInkCost > 0
-      ? Math.floor(100 / baseInkCost)
+      ? Math.floor(capacity / baseInkCost)
       : null;
   const baseInkRemainder =
-    baseUses === null || baseInkCost === null
+    baseUses === null || baseTankPercent === null
       ? null
-      : 100 - baseUses * baseInkCost;
+      : 100 - baseUses * baseTankPercent;
   const subInkAnalysis = getSubInkSaverAnalysis(weapon, subInkAp);
   const subPowerAnalysis = analyzeSubPower(weapon.sub.id, subPowerAp);
   const mainInkAnalysis = getMainInkSaverAnalysis(weapon.id, mainInkAp);
@@ -183,7 +223,10 @@ export function buildLoadoutContextSections(
     specialPowerAp,
   );
   const subPowerPrimary = subPowerAnalysis?.metrics[0] ?? null;
-  const specialPowerPrimary = specialPowerAnalysis?.metrics[0] ?? null;
+  const specialPowerPrimary =
+    specialPowerAnalysis?.status === 'verified'
+      ? (specialPowerAnalysis.metrics[0] ?? null)
+      : null;
 
   const coveredIds = new Set([
     'iss',
@@ -216,22 +259,30 @@ export function buildLoadoutContextSections(
       label: '主武省墨',
       value:
         mainInkPrimary === null
-          ? '基础耗墨待核验'
+          ? pendingValue(mainInkAp, '基础耗墨待核验')
           : mainInkAp > 0
             ? `${mainInkAp}AP · 耗墨 −${mainInkAnalysis.reductionPercent.toFixed(1)}%`
             : '未投入',
       note:
         mainInkPrimary === null
           ? '通用主武省墨曲线已核对，但当前武器尚无可用于完整动作次数换算的基础耗墨字段。'
-          : mainInkAp > 0
-            ? `${mainInkPrimary.label}由 ${mainInkPrimary.baseInkCost.toFixed(2)}% 降至 ${mainInkPrimary.adjustedInkCost.toFixed(2)}%，满墨 ${mainInkPrimary.adjustedActionsPerTank} 次。`
-            : `${mainInkPrimary.label}基础耗墨 ${mainInkPrimary.baseInkCost.toFixed(2)}%，满墨 ${mainInkPrimary.baseActionsPerTank} 次；当前配装没有主武省墨投入。`,
+          : mainInkAnalysis.profiles.length > 1
+            ? mainInkAnalysis.profiles
+                .map(
+                  (profile) =>
+                    profile.label +
+                    ' ' +
+                    profile.adjustedInkCost.toFixed(3) +
+                    '%，满墨 ' +
+                    profile.adjustedActionsPerTank +
+                    ' 次',
+                )
+                .join('。') + '。各动作独立计算。'
+            : mainInkAp > 0
+              ? `每次${mainInkPrimary.label}耗墨由 ${mainInkPrimary.baseInkCost.toFixed(3)}% 降至 ${mainInkPrimary.adjustedInkCost.toFixed(3)}%，满墨 ${mainInkPrimary.adjustedActionsPerTank} 次。`
+              : `${mainInkPrimary.label}基础耗墨 ${mainInkPrimary.baseInkCost.toFixed(3)}%，满墨 ${mainInkPrimary.baseActionsPerTank} 次；当前配装没有主武省墨投入。`,
       state:
-        mainInkPrimary === null
-          ? 'pending'
-          : mainInkAp > 0
-            ? 'equipped'
-            : 'verified',
+        mainInkAp > 0 ? 'equipped' : mainInkPrimary ? 'verified' : 'pending',
       evidenceState: mainInkPrimary === null ? 'pending' : 'verified',
       abilityId: 'ism',
     },
@@ -244,7 +295,7 @@ export function buildLoadoutContextSections(
       note:
         mainInkAnalysis.profiles.length > 0
           ? `当前可按主武省墨换算：${mainInkAnalysis.profiles.map(({ label }) => label).join('、')}。基础主武伤害与动作窗口仍由上方主武分析独立展示。`
-          : '当前武器已有其他已核对参数，但尚无适合套入主武省墨曲线的单次耗墨动作。',
+          : '缺少已核对的单次耗墨动作，无法计算满墨次数。',
       state: mainInkAnalysis.profiles.length > 0 ? 'verified' : 'pending',
       evidenceState:
         mainInkAnalysis.profiles.length > 0 ? 'verified' : 'pending',
@@ -408,48 +459,51 @@ export function buildLoadoutContextSections(
       metrics: [
         {
           label: '基础耗墨',
-          value: baseInkCost === null ? '待验证' : `${baseInkCost}%`,
+          value:
+            baseTankPercent === null
+              ? '待核验'
+              : capacity === 100
+                ? `${baseInkCost}%`
+                : `占整槽 ${baseTankPercent.toFixed(SUB_TANK_DIGITS)}%`,
           note:
             baseUses === null || baseInkRemainder === null
               ? '当前只有副武器身份，基础耗墨尚未进入核验数据。'
-              : `不计能力与回墨时，满墨可完整使用 ${baseUses} 次，余 ${baseInkRemainder.toFixed(1)}% 墨。`,
+              : `墨水槽容量 ${capacity}。不计能力与回墨时，满墨可完整使用 ${baseUses} 次，余 ${baseInkRemainder.toFixed(SUB_TANK_DIGITS)}%。`,
           state: baseInkCost === null ? 'pending' : 'verified',
           evidenceState: baseInkCost === null ? 'pending' : 'verified',
         },
         {
           label: '副武省墨',
-          value:
-            subInkAp > 0 && subInkAnalysis
-              ? `${subInkAp}AP · ${subInkAnalysis.adjustedInkCost.toFixed(2)}%`
+          value: !subInkAnalysis
+            ? pendingValue(subInkAp, '耗墨参数待核验')
+            : subInkAp > 0
+              ? `${subInkAp} AP · 占整槽 ${subInkAnalysis.adjustedTankPercent.toFixed(SUB_TANK_DIGITS)}%`
               : '未投入',
-          note:
-            subInkAp > 0 && subInkAnalysis
-              ? `按${weapon.sub.name}的 Lv${subInkAnalysis.level} 曲线计算，满墨可完整使用 ${subInkAnalysis.adjustedUsesPerTank} 次。`
-              : '当前配装没有提升墨汁效率（次要武器）；曲线已核对，可在上方单项分析中试算。',
-          state: subInkAnalysis
-            ? subInkAp > 0
-              ? 'equipped'
-              : 'verified'
-            : 'pending',
+          note: subInkAnalysis
+            ? `${weapon.sub.name} · Lv${subInkAnalysis.level} 曲线，满墨可完整使用 ${subInkAnalysis.adjustedUsesPerTank} 次。${formatSubInkBreakpoint(subInkAnalysis)}。`
+            : '缺少副武器基础耗墨或曲线档位，无法计算满墨次数。',
+          state:
+            subInkAp > 0 ? 'equipped' : subInkAnalysis ? 'verified' : 'pending',
           evidenceState: subInkAnalysis ? 'verified' : 'pending',
           abilityId: 'iss',
         },
         {
           label: '副武增强',
-          value:
-            subPowerAp > 0 && subPowerPrimary
-              ? `${subPowerAp}AP · ${subPowerPrimary.value.toFixed(2)}`
+          value: !subPowerPrimary
+            ? pendingValue(subPowerAp, '性能参数待核验')
+            : subPowerAp > 0
+              ? `${subPowerAp}AP · ${subPowerPrimary.label} ${powerValue(subPowerPrimary.value, subPowerPrimary.unit)}`
               : '未投入',
           note:
             subPowerPrimary === null
               ? '该副武器的性能参数记录缺失。'
-              : `${subPowerPrimary.label}：基础 ${subPowerPrimary.baseValue.toFixed(2)}，当前 ${subPowerPrimary.value.toFixed(2)}；完整单位与其他字段可在上方单项分析查看。`,
+              : `${subPowerPrimary.label}：基础 ${powerValue(subPowerPrimary.baseValue, subPowerPrimary.unit)}，当前 ${powerValue(subPowerPrimary.value, subPowerPrimary.unit)}；其他字段见单项分析。`,
           state:
-            subPowerPrimary === null
-              ? 'pending'
-              : subPowerAp > 0
-                ? 'equipped'
-                : 'weapon-specific',
+            subPowerAp > 0
+              ? 'equipped'
+              : subPowerPrimary
+                ? 'weapon-specific'
+                : 'pending',
           evidenceState:
             subPowerPrimary === null ? 'pending' : 'weapon-specific',
           abilityId: 'subp',
@@ -502,24 +556,21 @@ export function buildLoadoutContextSections(
         },
         {
           label: '大招增强',
-          value:
-            specialPowerAp > 0 && specialPowerPrimary
-              ? `${specialPowerAp}AP · ${specialPowerPrimary.value.toFixed(2)}`
+          value: !specialPowerPrimary
+            ? pendingValue(specialPowerAp, '性能参数待核验')
+            : specialPowerAp > 0
+              ? `${specialPowerAp}AP · ${specialPowerPrimary.label} ${powerValue(specialPowerPrimary.value, specialPowerPrimary.unit)}`
               : '未投入',
-          note:
-            specialPowerAnalysis?.status === 'verified' && specialPowerPrimary
-              ? `${specialPowerPrimary.label}：基础 ${specialPowerPrimary.baseValue.toFixed(2)}，当前 ${specialPowerPrimary.value.toFixed(2)}；完整单位与其他字段可在上方单项分析查看。`
-              : `${weapon.special} 的参数索引语义仍待核验，不输出猜测值。`,
+          note: specialPowerPrimary
+            ? `${specialPowerPrimary.label}：基础 ${powerValue(specialPowerPrimary.baseValue, specialPowerPrimary.unit)}，当前 ${powerValue(specialPowerPrimary.value, specialPowerPrimary.unit)}；其他字段见单项分析。`
+            : `${weapon.special} 的参数索引语义仍待核验，不输出猜测值。`,
           state:
-            specialPowerAnalysis?.status !== 'verified' || !specialPowerPrimary
-              ? 'pending'
-              : specialPowerAp > 0
-                ? 'equipped'
-                : 'weapon-specific',
-          evidenceState:
-            specialPowerAnalysis?.status === 'verified' && specialPowerPrimary
-              ? 'weapon-specific'
-              : 'pending',
+            specialPowerAp > 0
+              ? 'equipped'
+              : specialPowerPrimary
+                ? 'weapon-specific'
+                : 'pending',
+          evidenceState: specialPowerPrimary ? 'weapon-specific' : 'pending',
           abilityId: 'spu',
         },
       ],

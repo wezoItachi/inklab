@@ -17,6 +17,8 @@ import {
   getAbility,
   getAbilityAssetUrl,
   getAbilityPartForSlot,
+  getAbilitySearchRecovery,
+  abilityParts,
   toggleSelectedPart,
 } from './abilities.ts';
 
@@ -216,4 +218,39 @@ void test('clicking the active gear part again clears the whole part selection',
   assert.equal(toggleSelectedPart(2, 0), null);
   assert.equal(toggleSelectedPart(4, 0), 0);
   assert.equal(toggleSelectedPart(null, 8), 8);
+});
+
+void test('empty ability searches preserve terms and prefer the same gear over a part switch', () => {
+  assert.equal(getAbilitySearchRecovery(1, '    '), null);
+  assert.equal(getAbilitySearchRecovery(0, '无对应的碎片'), null);
+  assert.deepEqual(getAbilitySearchRecovery(2, '回墨'), { kind: 'category' });
+  assert.deepEqual(getAbilitySearchRecovery(6, '隐游'), { kind: 'category' });
+  assert.deepEqual(getAbilitySearchRecovery(1, '隐游'), {
+    kind: 'parts',
+    parts: [abilityParts[1]],
+  });
+  assert.deepEqual(getAbilitySearchRecovery(4, '隐跳'), {
+    kind: 'parts',
+    parts: [abilityParts[2]],
+  });
+});
+void test('cross-part suggestions lead to legal primary slots for every exclusive ability', () => {
+  for (const ability of abilities.filter((a) => a.group.endsWith('限定'))) {
+    const expected = abilityParts.find(
+      (p) => p.exclusiveGroup === ability.group,
+    )!;
+    for (const source of abilityParts.filter((p) => p !== expected)) {
+      const result = getAbilitySearchRecovery(
+        source.firstSlot + 2,
+        ability.name,
+      );
+      assert.equal(result?.kind, 'parts', ability.name);
+      if (result?.kind === 'parts') {
+        assert.ok(result.parts.includes(expected));
+        for (const part of result.parts) {
+          assert.ok(canPlaceAbilityInSlot(ability.id, part.firstSlot));
+        }
+      }
+    }
+  }
 });

@@ -212,6 +212,14 @@ export function SalmonRunLab() {
         }
       : null;
   });
+  const actionScale = Math.max(
+    1,
+    ...targetSolutions.flatMap((solution) =>
+      solution
+        ? [solution.limit.requiredActions, solution.routine.requiredActions]
+        : [],
+    ),
+  );
   const experimentSummary = buildSalmonExperimentSummary({
     dataVersion: DATA_VERSION,
     weapons: selected,
@@ -873,6 +881,107 @@ export function SalmonRunLab() {
               </article>
             ))}
           </div>
+          <section className="salmon-task-coverage">
+            <h3>
+              <Activity size={18} />
+              任务候选
+            </h3>
+            <p>按标签匹配，非固定分工。</p>
+            <p className="task-legend">
+              <span>✓ 逐武器草案</span>
+              <span>○ 武器族默认</span>
+              <span>— 暂无匹配</span>
+            </p>
+            <table
+              className="salmon-matrix"
+              aria-label="五类任务与四个武器槽位"
+            >
+              <thead>
+                <tr>
+                  <th scope="col">任务</th>
+                  {selected.map((weapon, index) => (
+                    <th key={index} scope="col" title={weapon.name}>
+                      0{index + 1}
+                    </th>
+                  ))}
+                </tr>
+              </thead>
+              <tbody>
+                {taskCoverage.map((task) => (
+                  <tr key={task.id} className={task.status}>
+                    <th scope="row">
+                      {task.label}
+                      {task.status === 'gap' && <small>缺口</small>}
+                    </th>
+                    {selected.map((weapon, index) => {
+                      const candidate = task.candidates.find(
+                        (item) => item.slot === index + 1,
+                      );
+                      const fallback =
+                        candidate?.profileSource === 'family-default';
+                      const description =
+                        weapon.name +
+                        ' · ' +
+                        (!candidate
+                          ? '暂无匹配'
+                          : fallback
+                            ? '武器族默认'
+                            : '逐武器草案');
+                      return (
+                        <td
+                          key={index}
+                          title={description}
+                          aria-label={description}
+                        >
+                          <span
+                            className={
+                              !candidate
+                                ? 'none'
+                                : fallback
+                                  ? 'family'
+                                  : 'draft'
+                            }
+                          >
+                            {!candidate ? '—' : fallback ? '○' : '✓'}
+                          </span>
+                        </td>
+                      );
+                    })}
+                  </tr>
+                ))}
+              </tbody>
+            </table>
+            <ol className="salmon-slot-key">
+              {selected.map((weapon, index) => (
+                <li key={index}>
+                  <b>0{index + 1}</b>
+                  {weapon.name}
+                </li>
+              ))}
+            </ol>
+            <details>
+              <summary>查看各任务的补位建议</summary>
+              <ul>
+                {taskCoverage.map((task) => (
+                  <li className={task.status} key={task.id}>
+                    <b>{task.label}</b>
+                    <span>
+                      {task.candidates
+                        .map(
+                          (item) =>
+                            item.weaponName +
+                            (item.profileSource === 'family-default'
+                              ? '（武器族默认）'
+                              : ''),
+                        )
+                        .join(' · ') || '当前标签无明确候选'}
+                    </span>
+                    <small>{task.description}</small>
+                  </li>
+                ))}
+              </ul>
+            </details>
+          </section>
           <div className="salmon-draft-note">
             <AlertTriangle size={15} />
             <p>
@@ -907,13 +1016,15 @@ export function SalmonRunLab() {
 
         <aside
           className="salmon-results lab-instrument"
+          id="composition-results"
+          tabIndex={-1}
           data-instrument="COMPOSITION / OUTPUT"
         >
           <div className="salmon-section-head">
             <span>02</span>
             <div>
               <h2>编成结构分析</h2>
-              <p>先给玩家可读结论；字母结构仅保留为开发诊断。</p>
+              <p>检查任务分工和八种特殊事件的风险。</p>
             </div>
           </div>
           <div
@@ -934,7 +1045,10 @@ export function SalmonRunLab() {
             <span className="salmon-verdict-boundary">
               {compositionAssessment.boundary}
             </span>
-            <em>开发诊断：{analysis.pattern} · 仅表示职能重复结构</em>
+            <details>
+              <summary>职能重复结构</summary>
+              <em>开发诊断：{analysis.pattern} · 仅表示职能重复结构</em>
+            </details>
           </div>
           <div className="salmon-findings">
             <h3>
@@ -959,35 +1073,6 @@ export function SalmonRunLab() {
             ) : (
               <p className="good">标签层暂无明显空缺，这不等于实战结论。</p>
             )}
-          </div>
-          <div className="salmon-task-coverage">
-            <h3>
-              <Activity size={14} />
-              任务候选
-            </h3>
-            <p>按当前标签列出可优先补位的武器；不是固定分工。</p>
-            <ul>
-              {taskCoverage.map((task) => (
-                <li className={task.status} key={task.id}>
-                  <b>{task.label}</b>
-                  <span>
-                    {task.candidates.length > 0
-                      ? task.candidates
-                          .map(
-                            ({ slot, weaponName, profileSource }) =>
-                              `0${slot} ${weaponName}${
-                                profileSource === 'family-default'
-                                  ? '（武器族默认）'
-                                  : ''
-                              }`,
-                          )
-                          .join(' · ')
-                      : '当前标签无明确候选'}
-                  </span>
-                  <small>{task.description}</small>
-                </li>
-              ))}
-            </ul>
           </div>
           <div className="salmon-preflight">
             <h3>
@@ -1053,40 +1138,55 @@ export function SalmonRunLab() {
             <strong>{eventToneCounts.hard}</strong>
           </span>
         </div>
-        <div className="salmon-event-scope" aria-label="特殊事件评价范围">
-          <p>
-            <small>评价规则</small>
-            <strong>{SALMON_ASSESSMENT_MODEL_VERSION}</strong>
-          </p>
-          <p>
-            <small>当前输入</small>
-            <strong>四武器职能标签</strong>
-          </p>
-          <p>
-            <small>逐武器草案</small>
-            <strong>{reviewedProfileCount} / 4</strong>
-          </p>
-          <p className="pending">
-            <small>场景层</small>
-            <strong>地图／潮位待接入</strong>
-          </p>
-          <p className="pending">
-            <small>路线层</small>
-            <strong>逐图策略未接入</strong>
-          </p>
-          <p className="pending">
-            <small>玩家层</small>
-            <strong>熟练度待校准</strong>
-          </p>
-          <p className="pending">
-            <small>执行层</small>
-            <strong>连点／蓄力等门槛未量化</strong>
-          </p>
-          <p className="pending">
-            <small>组队语境</small>
-            <strong>自由匹配／固定队待确认</strong>
-          </p>
-        </div>
+        <nav className="salmon-event-links" aria-label="按事件跳转查看依据">
+          {eventAssessments.map((event) => (
+            <a
+              key={event.id}
+              href={`#salmon-event-${event.id}`}
+              className={event.tone}
+            >
+              <b>{event.name}</b>
+              <span>{event.label}</span>
+            </a>
+          ))}
+        </nav>
+        <details className="salmon-model-info">
+          <summary>评估范围 · 仅含武器标签，地图与潮位待接入</summary>
+          <div className="salmon-event-scope" aria-label="特殊事件评价范围">
+            <p>
+              <small>评价规则</small>
+              <strong>{SALMON_ASSESSMENT_MODEL_VERSION}</strong>
+            </p>
+            <p>
+              <small>当前输入</small>
+              <strong>四武器职能标签</strong>
+            </p>
+            <p>
+              <small>逐武器草案</small>
+              <strong>{reviewedProfileCount} / 4</strong>
+            </p>
+            <p className="pending">
+              <small>场景层</small>
+              <strong>地图／潮位待接入</strong>
+            </p>
+            <p className="pending">
+              <small>路线层</small>
+              <strong>逐图策略未接入</strong>
+            </p>
+            <p className="pending">
+              <small>玩家层</small>
+              <strong>熟练度待校准</strong>
+            </p>
+            <p className="pending">
+              <small>执行层</small>
+              <strong>连点／蓄力等门槛未量化</strong>
+            </p>
+            <p className="pending">
+              <small>组队语境</small>
+              <strong>自由匹配／固定队待确认</strong>
+            </p>
+          </div>
+        </details>
         <div className="salmon-event-legend" aria-label="特殊事件评估线索图例">
           <span className="advantage">有利线索</span>
           <span className="risk">风险线索</span>
@@ -1281,17 +1381,30 @@ export function SalmonRunLab() {
             </button>
           </div>
         </div>
-        <div className="pressure-presets">
+        <div className="pressure-presets" id="action-samples" tabIndex={-1}>
           <b>动作模型样本</b>
           {salmonPressurePresets.map((preset) => (
             <button
               type="button"
               key={preset.id}
+              aria-pressed={preset.weaponIds.every(
+                (id, i) => selectedIds[i] === id,
+              )}
               onClick={() => applyPressurePreset(preset.weaponIds)}
             >
               {preset.label}
             </button>
           ))}
+          <button
+            type="button"
+            onClick={() => {
+              const results = document.getElementById('composition-results');
+              results?.focus({ preventScroll: true });
+              results?.scrollIntoView({ block: 'start' });
+            }}
+          >
+            ↑ 查看编成总评
+          </button>
         </div>
         <div className="glowfly-grid">
           <div className="glowfly-readiness">
@@ -1458,6 +1571,23 @@ export function SalmonRunLab() {
               </div>
             </aside>
             <div className="salmon-weapon-results">
+              <p className="action-caption">
+                {targetSolutions.some(Boolean)
+                  ? '所需动作次数 · 同一目标下按次数比较，未计入动作耗时。'
+                  : '当前四把武器的动作参数均待核验。'}
+                {!targetSolutions.some(Boolean) && (
+                  <button
+                    type="button"
+                    onClick={() => {
+                      const samples = document.getElementById('action-samples');
+                      samples?.focus({ preventScroll: true });
+                      samples?.scrollIntoView({ block: 'center' });
+                    }}
+                  >
+                    查看动作模型样本
+                  </button>
+                )}
+              </p>
               {targetSolutions.map((solution, index) =>
                 solution ? (
                   <article key={index}>
@@ -1466,30 +1596,52 @@ export function SalmonRunLab() {
                       <b>{solution.weapon.name}</b>
                     </header>
                     <section>
-                      <small className="salmon-action-labels">
-                        极限手法 · {solution.performance.limit.label} / 日常手法
-                        · {solution.performance.routine.label}
-                      </small>
-                      <strong>
-                        {solution.performance.limit.label}：
-                        {solution.limit.damageEquivalent.toFixed(2)} 确 → 实际{' '}
-                        {solution.limit.requiredActions} 次动作
-                      </strong>
-                      <p>
-                        极限 {solution.performance.limit.label}：
-                        {solution.performance.limit.damagePerAction} ×{' '}
-                        {solution.limit.requiredActions} ={' '}
-                        {solution.limit.totalDamage}，溢出{' '}
-                        {solution.limit.overkill}；日常{' '}
-                        {solution.performance.routine.label}：
-                        {solution.routine.damageEquivalent.toFixed(2)}{' '}
-                        次动作等价 → 实际 {solution.routine.requiredActions}{' '}
-                        次，
-                        {solution.performance.routine.damagePerAction} ×{' '}
-                        {solution.routine.requiredActions} ={' '}
-                        {solution.routine.totalDamage}，溢出{' '}
-                        {solution.routine.overkill}。
-                      </p>
+                      <div className="action-compare">
+                        {(['limit', 'routine'] as const).map((mode) => (
+                          <div key={mode}>
+                            <span>{mode === 'limit' ? '极限' : '日常'}</span>
+                            <div aria-hidden="true">
+                              <i
+                                style={{
+                                  width:
+                                    (solution[mode].requiredActions /
+                                      actionScale) *
+                                      100 +
+                                    '%',
+                                }}
+                              />
+                            </div>
+                            <b>{solution[mode].requiredActions} 次</b>
+                          </div>
+                        ))}
+                      </div>
+                      <details>
+                        <summary>动作与伤害明细</summary>
+                        <small className="salmon-action-labels">
+                          极限手法 · {solution.performance.limit.label} /
+                          日常手法 · {solution.performance.routine.label}
+                        </small>
+                        <strong>
+                          {solution.performance.limit.label}：
+                          {solution.limit.damageEquivalent.toFixed(2)} 确 → 实际{' '}
+                          {solution.limit.requiredActions} 次动作
+                        </strong>
+                        <p>
+                          极限 {solution.performance.limit.label}：
+                          {solution.performance.limit.damagePerAction} ×{' '}
+                          {solution.limit.requiredActions} ={' '}
+                          {solution.limit.totalDamage}，溢出{' '}
+                          {solution.limit.overkill}；日常{' '}
+                          {solution.performance.routine.label}：
+                          {solution.routine.damageEquivalent.toFixed(2)}{' '}
+                          次动作等价 → 实际 {solution.routine.requiredActions}{' '}
+                          次，
+                          {solution.performance.routine.damagePerAction} ×{' '}
+                          {solution.routine.requiredActions} ={' '}
+                          {solution.routine.totalDamage}，溢出{' '}
+                          {solution.routine.overkill}。
+                        </p>
+                      </details>
                     </section>
                   </article>
                 ) : (

@@ -45,7 +45,7 @@ export function formatExportDataVersionLabel(dataVersion: string) {
 
 export function formatExportApLabel(equippedAp: number, effectiveApBonus = 0) {
   return effectiveApBonus > 0
-    ? `SLOTS / ${equippedAp}AP · 生效 +${effectiveApBonus}AP`
+    ? `槽位 ${equippedAp}AP · 生效 ${equippedAp + effectiveApBonus}AP（服装追加 +${effectiveApBonus}AP）`
     : `ABILITY POINTS / ${equippedAp}AP`;
 }
 
@@ -461,35 +461,35 @@ export async function exportLoadoutPng(data: LoadoutCardData) {
     832,
     137,
   );
-  const visibleTotals = data.totals.slice(0, 7);
-  visibleTotals.forEach((total, index) => {
-    const y = 158 + index * 47;
+  // Up to twelve distinct equipped abilities. Keep every effective AP total visible.
+  const paired = data.totals.length > 7;
+  const size = paired ? 30 : 36;
+  if (data.totals.length === 0) {
+    context.fillStyle = '#ffffff';
+    context.font = `700 15px ${font}`;
+    context.fillText('无已装备能力', 832, 184);
+  }
+  data.totals.forEach((total, index) => {
+    const x = paired ? 822 + (index % 2) * 164 : 832;
+    const y = paired ? 162 + Math.floor(index / 2) * 55 : 158 + index * 47;
+    const baseline = y + size / 2 + 5;
     drawAbility(
       context,
       total.iconUrl ? images.get(total.iconUrl) : undefined,
       total.short,
-      832,
+      x,
       y,
-      36,
+      size,
     );
     context.fillStyle = '#ffffff';
     context.font = `700 15px ${font}`;
-    context.fillText(total.short, 880, y + 23);
+    context.fillText(total.short, x + size + (paired ? 6 : 12), baseline);
     context.textAlign = 'right';
     context.fillStyle = '#d9ff35';
     context.font = `900 15px ${font}`;
-    context.fillText(`${total.ap}AP`, 1124, y + 23);
+    context.fillText(`${total.ap}AP`, paired ? x + 146 : 1124, baseline);
     context.textAlign = 'left';
   });
-  if (data.totals.length > visibleTotals.length) {
-    context.fillStyle = '#b8b8c2';
-    context.font = `700 11px ${font}`;
-    context.fillText(
-      `另 ${data.totals.length - visibleTotals.length} 项已完整列于左侧槽位`,
-      832,
-      493,
-    );
-  }
 
   context.fillStyle = '#e9e4ff';
   context.fillRect(52, 544, 1100, 54);

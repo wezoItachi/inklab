@@ -14,15 +14,15 @@ export {
 };
 
 const actionFields = [
-  ['inkConsumptionPerShot', '一次射击'],
-  ['inkConsumptionPerCharge', '一次满蓄力'],
-  ['horizontalInkConsumptionPerSwing', '一次横挥'],
-  ['verticalInkConsumptionPerSwing', '一次竖挥'],
-  ['inkConsumptionPerSwing', '一次挥击'],
-  ['minimumChargeInkConsumption', '一次最低蓄力'],
-  ['middleChargeInkConsumption', '一次一段蓄力'],
-  ['fullChargeInkConsumption', '一次满蓄力'],
-  ['horizontalInkConsumption', '一次横斩'],
+  ['inkConsumptionPerShot', '射击'],
+  ['inkConsumptionPerCharge', '满蓄力'],
+  ['horizontalInkConsumptionPerSwing', '横挥'],
+  ['verticalInkConsumptionPerSwing', '竖挥'],
+  ['inkConsumptionPerSwing', '挥击'],
+  ['minimumChargeInkConsumption', '最低蓄力'],
+  ['middleChargeInkConsumption', '一段蓄力'],
+  ['fullChargeInkConsumption', '满蓄力'],
+  ['horizontalInkConsumption', '横斩'],
 ] as const;
 
 export type MainInkSaverProfile = {
@@ -75,6 +75,16 @@ function findActionBreakpoint(
   );
 }
 
+/** Chart samples use the same unrounded ink cost as the breakpoint calculation. */
+export function sampleMainInkAction(baseInkCost: number, ap: number) {
+  const adjustedInkCost =
+    baseInkCost * getMainInkSaverMultiplier(clampAbilityPoints(ap));
+  return {
+    adjustedInkCost,
+    adjustedActionsPerTank: actionsPerTank(adjustedInkCost),
+  };
+}
+
 export function calculateMainInkSaverProfile(
   key: string,
   label: string,
@@ -83,8 +93,10 @@ export function calculateMainInkSaverProfile(
 ): MainInkSaverProfile {
   const boundedAp = clampAbilityPoints(ap);
   const baseActionsPerTank = actionsPerTank(baseInkCost);
-  const adjustedInkCost = baseInkCost * getMainInkSaverMultiplier(boundedAp);
-  const adjustedActionsPerTank = actionsPerTank(adjustedInkCost);
+  const { adjustedInkCost, adjustedActionsPerTank } = sampleMainInkAction(
+    baseInkCost,
+    boundedAp,
+  );
   return {
     key,
     label,

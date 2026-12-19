@@ -78,7 +78,10 @@ void test('PNG export reports actual equipped AP and labels empty slots honestly
     '非官方玩家工具 · 参数 Ver. 12.0.0',
   );
   assert.equal(formatExportApLabel(57), 'ABILITY POINTS / 57AP');
-  assert.equal(formatExportApLabel(57, 9), 'SLOTS / 57AP · 生效 +9AP');
+  assert.equal(
+    formatExportApLabel(57, 9),
+    '槽位 57AP · 生效 66AP（服装追加 +9AP）',
+  );
 });
 
 void test('PNG encoding resolves, rejects null output, and times out safely', async () => {
@@ -120,8 +123,11 @@ void test('complete PNG export remains usable when every optional image falls ba
   let appended = 0;
   let download = '';
 
+  const labels: { text: string; x: number; y: number }[] = [];
   const context = new Proxy(
     {
+      fillText: (text: string, x: number, y: number) =>
+        labels.push({ text, x, y }),
       measureText: (text: string) => ({ width: Array.from(text).length * 8 }),
     },
     {
@@ -202,7 +208,7 @@ void test('complete PNG export remains usable when every optional image falls ba
         short: index % 2 === 0 ? '主省' : '游速',
         ap: index % 4 === 0 ? 10 : 3,
       })),
-      totals: Array.from({ length: 8 }, (_, index) => ({
+      totals: Array.from({ length: 12 }, (_, index) => ({
         short: `能力${index + 1}`,
         ap: index + 3,
       })),
@@ -214,6 +220,16 @@ void test('complete PNG export remains usable when every optional image falls ba
     assert.equal(appended, 1);
     assert.equal(removed, 1);
     assert.equal(download, 'N-ZAP89-实验配装.png');
+    const totals = labels.filter(
+      ({ text, x, y }) =>
+        x >= 806 && y >= 158 && y < 508 && /^\d+AP$/.test(text),
+    );
+    assert.deepEqual(
+      totals.map((t) => t.text),
+      Array.from({ length: 12 }, (_, i) => i + 3 + 'AP'),
+    );
+    assert.equal(new Set(totals.map((t) => t.x + ',' + t.y)).size, 12);
+    labels.length = 0;
 
     await exportLoadoutPng({
       title: '图片版',
@@ -243,6 +259,8 @@ void test('complete PNG export remains usable when every optional image falls ba
     assert.equal(appended, 2);
     assert.equal(removed, 2);
     assert.equal(download, '图片版.png');
+    assert.ok(labels.some(({ text, x }) => x >= 806 && text === '36AP'));
+    labels.length = 0;
 
     await assert.doesNotReject(
       exportLoadoutPng({
@@ -262,6 +280,7 @@ void test('complete PNG export remains usable when every optional image falls ba
         totals: [],
       }),
     );
+    assert.ok(labels.some(({ text }) => text === '无已装备能力'));
     assert.equal(clicked, 3);
     assert.equal(appended, 3);
     assert.equal(removed, 3);

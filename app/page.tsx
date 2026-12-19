@@ -3,6 +3,7 @@ import {
   Suspense,
   lazy,
   useEffect,
+  useLayoutEffect,
   useMemo,
   useRef,
   useState,
@@ -61,6 +62,7 @@ import {
   abilityParts,
   canPlaceAbilityInSlot,
   filterAbilitiesForSlot,
+  getAbilitySearchRecovery,
   filterExclusiveAbilitiesForPart,
   getAbilityAssetUrl,
   getAbilityPartForSlot,
@@ -68,6 +70,7 @@ import {
   type AbilityFilterGroup,
 } from '@/lib/abilities';
 import { AbilityIcon } from '@/components/ability-icon';
+import type { ComparisonReference } from '@/lib/loadout-comparison';
 import { CommunitySamplePanel } from '@/components/community-sample-panel';
 import {
   buildLoadoutShareUrl,
@@ -259,6 +262,12 @@ const FixedAbilityPanel = lazy(() =>
   })),
 );
 
+const LoadoutComparison = lazy(() =>
+  import('@/components/loadout-comparison').then(({ LoadoutComparison }) => ({
+    default: LoadoutComparison,
+  })),
+);
+
 const LoadoutContextAnalysis = lazy(() =>
   import('@/components/loadout-context-analysis').then(
     ({ LoadoutContextAnalysis }) => ({ default: LoadoutContextAnalysis }),
@@ -301,6 +310,19 @@ const focusWorkspaceStart = () =>
   window.requestAnimationFrame(() =>
     document.getElementById('workspace-start')?.focus({ preventScroll: false }),
   );
+const labStops = [
+  ['loadout-editor', '编辑配装'],
+  ['loadout-results', '配装结果'],
+  ['ability-analysis', '单项分析'],
+  ['loadout-context', '六区分析'],
+] as const;
+
+function jumpToLabSection(id: (typeof labStops)[number][0]) {
+  const target = document.getElementById(id);
+  target?.focus({ preventScroll: true });
+  target?.scrollIntoView({ block: 'start', behavior: 'instant' });
+}
+
 export default function Home() {
   const [page, setPage] = useState<PageId>('lab'),
     [labMode, setLabMode] = useState<LabMode>('single');
@@ -316,6 +338,12 @@ export default function Home() {
     weaponIds: [],
   });
   const [weaponId, setWeaponId] = useState(weapons[0].id);
+  const comparisonDialog = useRef<HTMLDialogElement>(null);
+  const [showComparison, setShowComparison] = useState(false);
+  const [references, setReferences] = useState<
+    ReadonlyMap<string, ComparisonReference>
+  >(() => new Map());
+  const reference = references.get(weaponId);
   const primaryNavRef = useRef<HTMLElement>(null);
   const [group, setGroup] = useState<AbilityFilterGroup>('全部'),
     [query, setQuery] = useState('');
@@ -458,6 +486,25 @@ export default function Home() {
           filterGroup: group,
           query,
         });
+  const recovery =
+    selectedSlot !== null && !filtered.length && !exclusiveAbilities.length
+      ? getAbilitySearchRecovery(selectedSlot, query)
+      : null;
+  const focusAbilityResults = (firstButton = false) => {
+    const pool = document.getElementById('ability-pool-results');
+    if (!pool) return;
+    const target = firstButton ? (pool.querySelector('button') ?? pool) : pool;
+    target.focus({ preventScroll: true });
+    abilitySearchRef.current?.scrollIntoView({
+      block: 'start',
+      behavior: 'instant',
+    });
+  };
+  const showMatchingAbilities = (firstSlot?: number) => {
+    if (firstSlot !== undefined) setSelectedSlot(firstSlot);
+    setGroup('全部');
+    window.requestAnimationFrame(() => focusAbilityResults());
+  };
   const rawTotals = useMemo(
     () =>
       calculateAbilityTotals(slots).map(({ id, ap }) => ({
@@ -510,6 +557,10 @@ export default function Home() {
   const explainedRecommendation =
     recommendations[explainedRecommendationIndex] ?? null;
   const currentPresetName = recommendations[activePreset]?.name ?? '自定义配装';
+  const currentComparison = { name: currentPresetName, slots, focus };
+  const changedSlotCount = reference?.slots.filter(
+    ([id], index) => id !== slots[index][0],
+  ).length;
   const currentBuildStateKey = encodeLoadoutBuildKey({
     weaponId,
     slots,
@@ -904,8 +955,66 @@ export default function Home() {
     setSelectedSlot(next);
     if (next % 4 !== 0 && group === '限定') setGroup('全部');
   };
-  const replaceSelectedSlot = (id: string) => {
-    if (selectedSlot !== null) placeAbility(id, selectedSlot, true);
+  // The exclusive pool changes height as sequential fills move between gear parts.
+  // Keep the tapped fragment under the pointer through that render.
+  const tappedFragment = useRef<{
+    button: HTMLButtonElement;
+    top: number;
+  } | null>(null);
+  useLayoutEffect(() => {
+    const anchor = tappedFragment.current;
+    tappedFragment.current = null;
+    if (!anchor?.button.isConnected) return;
+    const dy = anchor.button.getBoundingClientRect().top - anchor.top;
+    if (Math.abs(dy) >= 1) window.scrollBy({ top: dy, behavior: 'instant' });
+  }, [slots]);
+  const replaceSelectedSlot = (
+    id: string,
+    event: ReactMouseEvent<HTMLButtonElement>,
+  ) => {
+    if (selectedSlot === null) return;
+    if (event.detail > 0) {
+      const button = event.currentTarget;
+      tappedFragment.current = {
+        button,
+        top: button.getBoundingClientRect().top,
+      };
+    }
+    placeAbility(id, selectedSlot, true);
+  };
+  const updateReference = (choice?: ComparisonReference) => {
+    setReferences((previous) => {
+      const next = new Map(previous);
+      if (choice) next.set(weaponId, choice);
+      else next.delete(weaponId);
+      return next;
+    });
+  };
+  const openComparison = () => {
+    setShowComparison(true);
+    comparisonDialog.current?.showModal();
+    comparisonDialog.current?.scrollTo(0, 0);
+  };
+  const editAfterComparison = () => {
+    comparisonDialog.current?.close();
+    if (selectedSlot === null) setSelectedSlot(0);
+    window.requestAnimationFrame(() => {
+      const button = document.getElementById('comparison-status');
+      button?.focus({ preventScroll: true });
+      button?.scrollIntoView({ block: 'start' });
+    });
+  };
+  const swapComparison = () => {
+    if (!reference) return;
+    updateReference(currentComparison);
+    setSlots(reference.slots.map(([id, ap]) => [id, ap]));
+    setFocus(reference.focus);
+    const index = getFocusedAbilitySlotIndex(reference.slots, reference.focus);
+    setSelectedSlot(index);
+    if (index % 4 !== 0 && group === '限定') setGroup('全部');
+    setAnalysisApPreview(null);
+    setClearNotice('idle');
+    setClearedSlots(null);
   };
   const resetLoadout = () => {
     setClearedSlots(slots.map((slot) => [...slot] as EditableLoadoutSlot));
@@ -1374,7 +1483,7 @@ export default function Home() {
                   <div>
                     <em>WEAPON LAB / EXP-001</em>
                     <h1>武器配装分析器</h1>
-                    <p>左侧调整实验条件，右侧读取与当前武器绑定的实际收益。</p>
+                    <p>选择武器，调整装备槽位，再查看这套配装的实际收益。</p>
                     <div className="lab-protocol">
                       <span>
                         <i /> 实验运行中
@@ -1404,6 +1513,85 @@ export default function Home() {
                           : '保存配装图'}
                   </button>
                 </div>
+                <nav className="lab-jumps" aria-label="配装分析快捷导航">
+                  {labStops.map(([id, label]) => (
+                    <button
+                      type="button"
+                      key={id}
+                      aria-controls={id}
+                      onClick={() => jumpToLabSection(id)}
+                    >
+                      {label}
+                    </button>
+                  ))}
+                  <button
+                    type="button"
+                    className="compare-trigger"
+                    aria-haspopup="dialog"
+                    aria-label={
+                      reference
+                        ? '配装对比，' + changedSlotCount + ' 个槽位不同'
+                        : '配装对比'
+                    }
+                    onClick={openComparison}
+                  >
+                    对比{reference && <b>{changedSlotCount}</b>}
+                  </button>
+                </nav>
+                <dialog
+                  className="comparison"
+                  ref={comparisonDialog}
+                  aria-label="配装对比"
+                  onClose={() => setShowComparison(false)}
+                >
+                  <header>
+                    <h2>配装对比</h2>
+                    <span>{weapon.name}</span>
+                    <button
+                      type="button"
+                      onClick={() => comparisonDialog.current?.close()}
+                      aria-label="关闭对比"
+                    >
+                      关闭
+                    </button>
+                  </header>
+                  {showComparison && (
+                    <SectionErrorBoundary sectionLabel="配装对比">
+                      <Suspense fallback={<p>正在计算配装差异…</p>}>
+                        <LoadoutComparison
+                          weapon={weapon}
+                          recommendations={recommendations}
+                          reference={reference}
+                          current={currentComparison}
+                          onPin={(choice, edit) => {
+                            updateReference(choice);
+                            if (edit) editAfterComparison();
+                          }}
+                          onEnd={() => {
+                            updateReference();
+                            comparisonDialog.current?.close();
+                            window.requestAnimationFrame(() => {
+                              document
+                                .querySelector<HTMLButtonElement>(
+                                  '.compare-trigger',
+                                )
+                                ?.focus();
+                            });
+                          }}
+                          onSwap={swapComparison}
+                          onEdit={editAfterComparison}
+                          onAnalyze={(id) => {
+                            comparisonDialog.current?.close();
+                            selectAnalysis(id);
+                            window.requestAnimationFrame(() =>
+                              jumpToLabSection('ability-analysis'),
+                            );
+                          }}
+                        />
+                      </Suspense>
+                    </SectionErrorBoundary>
+                  )}
+                </dialog>
                 <div className="layout analyzer-layout">
                   <section className="builder control-column">
                     <Title n="01" text="要分析的武器">
@@ -1560,6 +1748,7 @@ export default function Home() {
                             <button
                               type="button"
                               aria-pressed={activePreset === i}
+                              aria-describedby={`preset-abilities-${i}`}
                               aria-label={`${activePreset === i ? '当前已采用' : '应用'}${recommendation.name}`}
                               className={
                                 activePreset === i
@@ -1572,57 +1761,78 @@ export default function Home() {
                               key={recommendation.id}
                               onClick={() => applyRecommendation(i)}
                             >
-                              <b>0{i + 1}</b>
-                              <div>
-                                <strong>{recommendation.name}</strong>
-                                <small>{recommendation.desc}</small>
-                                <em>{recommendation.rationale}</em>
-                                <span className="recommendation-match">
-                                  {activePreset === i
-                                    ? '当前配装完全一致'
-                                    : `${activePreset < 0 && closestRecommendationIndex === i ? '最接近当前 · ' : ''}能力投入相同 ${recommendationComparisons[i].sharedAbilityAp}/57AP · 差异部位 ${describeChangedParts(recommendationComparisons[i].changedParts) || '无'}`}
-                                </span>
-                              </div>
+                              <strong>{recommendation.name}</strong>
+                              <span
+                                className="preset-icons"
+                                id={`preset-abilities-${i}`}
+                              >
+                                {summarizeRecommendationAp(
+                                  recommendation.slots,
+                                ).map(({ abilityId, ap }) => {
+                                  const ability = abilities.find(
+                                    (a) => a.id === abilityId,
+                                  );
+                                  return (
+                                    <span
+                                      key={abilityId}
+                                      title={ability?.name ?? abilityId}
+                                    >
+                                      <AbilityIcon small ability={ability} />
+                                      <span className="visually-hidden">
+                                        {ability?.name ?? abilityId}{' '}
+                                      </span>
+                                      <b>{ap}</b>
+                                      <span className="visually-hidden">
+                                        {' '}
+                                        AP，
+                                      </span>
+                                    </span>
+                                  );
+                                })}
+                              </span>
+                              <span className="recommendation-match">
+                                {activePreset === i
+                                  ? '已采用 · 57 AP'
+                                  : (activePreset < 0 &&
+                                    closestRecommendationIndex === i
+                                      ? '最接近 · '
+                                      : '') +
+                                    '相同 ' +
+                                    recommendationComparisons[i]
+                                      .sharedAbilityAp +
+                                    '/57 AP · 差异 ' +
+                                    (describeChangedParts(
+                                      recommendationComparisons[i].changedParts,
+                                    ) || '无')}
+                              </span>
                               <span className="recommendation-action">
                                 {activePreset === i ? (
                                   <Check size={14} />
                                 ) : (
                                   <Plus size={14} />
                                 )}
-                                {activePreset === i
-                                  ? '当前已采用'
-                                  : '应用此起点'}
+                                {activePreset === i ? '已选' : '应用'}
                               </span>
                             </button>
                           ))}
                         </div>
                         {explainedRecommendation && (
-                          <div className="system-evidence">
+                          <details className="system-evidence">
+                            <summary>推荐依据与适用条件</summary>
+                            {recommendations.map((item) => (
+                              <div key={item.id}>
+                                <b>{item.name}</b>
+                                <p>{item.desc}</p>
+                                <p>{item.rationale}</p>
+                              </div>
+                            ))}
                             <b>
-                              {activePreset >= 0
-                                ? '这套建议为什么出现'
-                                : `最近模板“${explainedRecommendation.name}”为什么出现`}
+                              {activePreset >= 0 ? '当前方案' : '最近模板'} ·{' '}
+                              {explainedRecommendation.name}
                             </b>
                             {explainedRecommendation.evidence.map((item) => (
                               <span key={item}>· {item}</span>
                             ))}
-                            <div
-                              className="recommendation-allocation"
-                              aria-label={`${explainedRecommendation.name}的 AP 分配`}
-                            >
-                              {summarizeRecommendationAp(
-                                explainedRecommendation.slots,
-                              ).map(({ abilityId, ap }) => {
-                                const ability = abilities.find(
-                                  ({ id }) => id === abilityId,
-                                );
-                                return (
-                                  <span key={abilityId}>
-                                    {ability?.short ?? abilityId} {ap}AP
-                                  </span>
-                                );
-                              })}
-                            </div>
                             <output className="recommendation-applied-status">
                               {activePreset >= 0
                                 ? '已应用到当前配装 · 共 57AP'
@@ -1633,13 +1843,18 @@ export default function Home() {
                                 ? '建议强度尚未由对局或玩家样本验证'
                                 : '最近模板仅用于解释与局部采用，不会覆盖当前配装'}
                             </small>
-                          </div>
+                          </details>
                         )}
                       </>
                     ) : (
                       <CommunitySamplePanel weaponId={weapon.id} />
                     )}
-                    <div className="loadout-title">
+                    <section
+                      className="loadout-title"
+                      id="loadout-editor"
+                      tabIndex={-1}
+                      aria-label="编辑配装"
+                    >
                       <div>
                         <h3>{currentPresetName}</h3>
                         <small
@@ -1743,15 +1958,16 @@ export default function Home() {
                             </span>
                           </>
                         )}
-                        <p className="share-scope-note">
+                        <details className="share-scope-note">
+                          <summary>分享范围 · 不含作者、标签或备注</summary>
                           分享链接包含参数 Ver. {DATA_VERSION}、当前武器、12
                           个槽位（当前 {equippedAp}
                           AP
                           {effectiveAp !== equippedAp
                             ? `，倍增后生效 ${effectiveAp} AP`
                             : ''}
-                          ）与正在查看的能力；配装摘要另含主副特、逐槽、能力合计与完整配装分析快照。两者都不包含配装图作者、标签或备注。
-                        </p>
+                          ）与正在查看的能力；配装摘要另含主副特、逐槽、能力合计与完整配装分析快照。
+                        </details>
                         {shareStatus === 'error' ? (
                           <p className="share-copy-feedback">
                             链接已写入浏览器地址栏，可直接从地址栏复制。
@@ -1825,7 +2041,21 @@ export default function Home() {
                             ` · 生效 ${effectiveAp} AP`}
                         </b>
                       </div>
-                    </div>
+                    </section>
+                    {reference && (
+                      <button
+                        type="button"
+                        id="comparison-status"
+                        aria-haspopup="dialog"
+                        onClick={openComparison}
+                      >
+                        已固定「{reference.name}」 ·{' '}
+                        {changedSlotCount
+                          ? `${changedSlotCount} 个槽位不同`
+                          : '槽位相同'}{' '}
+                        · 查看对比
+                      </button>
+                    )}
                     <div className="gear-stack compact-gears">
                       {['头部', '服装', '鞋子'].map((g, r) => (
                         <div className="gear" key={g}>
@@ -1965,12 +2195,33 @@ export default function Home() {
                           maxLength={80}
                           value={query}
                           onChange={(e) => setQuery(e.target.value)}
+                          onKeyDown={(event) => {
+                            if (
+                              event.nativeEvent.isComposing ||
+                              event.defaultPrevented ||
+                              event.altKey ||
+                              event.ctrlKey ||
+                              event.metaKey ||
+                              event.shiftKey
+                            )
+                              return;
+                            if (
+                              event.key === 'Enter' ||
+                              event.key === 'ArrowDown'
+                            ) {
+                              event.preventDefault();
+                              focusAbilityResults(event.key === 'ArrowDown');
+                            }
+                          }}
                           placeholder="搜索能力名称（空格组合）"
                         />
                       </label>
                     </div>
-                    <div
+                    <section
                       id="ability-pool-results"
+                      aria-label="碎片搜索结果"
+                      aria-describedby="ability-filter-count"
+                      tabIndex={-1}
                       className={
                         selectedSlot === null
                           ? 'stone-pool-empty'
@@ -2051,7 +2302,9 @@ export default function Home() {
                                   aria-label={a.name}
                                   title={`${a.name}：点击填入第 ${selectedSlot + 1} 槽，或拖到其他槽位`}
                                   key={a.id}
-                                  onClick={() => replaceSelectedSlot(a.id)}
+                                  onClick={(event) =>
+                                    replaceSelectedSlot(a.id, event)
+                                  }
                                   onDragStart={(event) => {
                                     event.dataTransfer.setData(
                                       'text/plain',
@@ -2071,28 +2324,62 @@ export default function Home() {
                           {exclusiveAbilities.length === 0 &&
                             filtered.length === 0 && (
                               <div className="stone-pool-empty">
-                                <b>没有符合条件的碎片</b>
-                                <span>切换分类或清除搜索词后再试。</span>
-                                <button
-                                  type="button"
-                                  onClick={() => {
-                                    setGroup('全部');
-                                    setQuery('');
-                                    window.requestAnimationFrame(() =>
-                                      abilitySearchRef.current?.focus(),
-                                    );
-                                  }}
-                                >
-                                  查看全部可用碎片
-                                </button>
+                                {recovery?.kind === 'category' ? (
+                                  <>
+                                    <b>其他分类有匹配的碎片</b>
+                                    <button
+                                      type="button"
+                                      onClick={() => showMatchingAbilities()}
+                                    >
+                                      在全部分类中搜索
+                                    </button>
+                                  </>
+                                ) : recovery?.kind === 'parts' ? (
+                                  <>
+                                    <b>匹配的能力限定在其他部位</b>
+                                    {recovery.parts.map((part) => (
+                                      <button
+                                        type="button"
+                                        key={part.id}
+                                        onClick={() =>
+                                          showMatchingAbilities(part.firstSlot)
+                                        }
+                                      >
+                                        切换到{part.label}主槽
+                                      </button>
+                                    ))}
+                                  </>
+                                ) : (
+                                  <>
+                                    <b>没有符合条件的碎片</b>
+                                    <span>试试能力简称或其他关键词。</span>
+                                    <button
+                                      type="button"
+                                      onClick={() => {
+                                        setGroup('全部');
+                                        setQuery('');
+                                        window.requestAnimationFrame(() =>
+                                          abilitySearchRef.current?.focus(),
+                                        );
+                                      }}
+                                    >
+                                      查看全部可用碎片
+                                    </button>
+                                  </>
+                                )}
                               </div>
                             )}
                         </>
                       )}
-                    </div>
+                    </section>
                   </section>
                   <aside className="analysis-column">
-                    <div className="analysis-head">
+                    <section
+                      className="analysis-head"
+                      id="loadout-results"
+                      tabIndex={-1}
+                      aria-label="配装结果"
+                    >
                       <div>
                         <small>MEASUREMENT CONSOLE / LIVE</small>
                         <h2>{weapon.name} 的配装结果</h2>
@@ -2100,7 +2387,7 @@ export default function Home() {
                       <span>
                         <i /> 参数版本 {DATA_VERSION}
                       </span>
-                    </div>
+                    </section>
                     <div className="context-strip">
                       <div>
                         <b>主要武器</b>
@@ -2180,14 +2467,14 @@ export default function Home() {
                         </p>
                       </div>
                     </details>
-                    <div
+                    <section
                       className="analysis-summary"
                       id="ability-analysis"
+                      aria-label="单项分析"
                       tabIndex={-1}
                     >
                       <h3>
-                        选择要分析的能力{' '}
-                        <small>仅影响右侧说明，不修改配装</small>
+                        选择要分析的能力 <small>切换分析不会修改配装</small>
                       </h3>
                       <div
                         className="analysis-model-summary"
@@ -2243,7 +2530,7 @@ export default function Home() {
                           </button>
                         ))}
                       </div>
-                    </div>
+                    </section>
                     <EffectPanel
                       weapon={weapon}
                       slots={slots}
@@ -2283,38 +2570,35 @@ export default function Home() {
                       >
                         <MainWeaponEfficiencyPanel weaponId={weapon.id} />
                       </Suspense>
-                      <Suspense
-                        fallback={
-                          <p className="parameter-public-note">
-                            正在整理当前配装上下文…
-                          </p>
-                        }
+                      <section
+                        className="accordions"
+                        id="loadout-context"
+                        aria-label="六区分析"
+                        tabIndex={-1}
                       >
-                        <LoadoutContextAnalysis
-                          weapon={weapon}
-                          totals={totals.map(({ a, ap }) => ({
-                            id: a?.id ?? '',
-                            ap,
-                          }))}
-                          selectedAbilityId={focus}
-                          onSelectAbility={(abilityId) => {
-                            selectAnalysis(abilityId);
-                            window.requestAnimationFrame(() => {
-                              const analysisTarget =
-                                document.getElementById('ability-analysis');
-                              analysisTarget?.scrollIntoView({
-                                behavior: window.matchMedia(
-                                  '(prefers-reduced-motion: reduce)',
-                                ).matches
-                                  ? 'auto'
-                                  : 'smooth',
-                                block: 'start',
+                        <Suspense
+                          fallback={
+                            <p className="parameter-public-note">
+                              正在整理当前配装上下文…
+                            </p>
+                          }
+                        >
+                          <LoadoutContextAnalysis
+                            weapon={weapon}
+                            totals={totals.map(({ a, ap }) => ({
+                              id: a?.id ?? '',
+                              ap,
+                            }))}
+                            selectedAbilityId={focus}
+                            onSelectAbility={(abilityId) => {
+                              selectAnalysis(abilityId);
+                              window.requestAnimationFrame(() => {
+                                jumpToLabSection('ability-analysis');
                               });
-                              analysisTarget?.focus({ preventScroll: true });
-                            });
-                          }}
-                        />
-                      </Suspense>
+                            }}
+                          />
+                        </Suspense>
+                      </section>
                     </div>
                     <div className="notice">
                       <Check size={15} />
@@ -2509,7 +2793,14 @@ function EffectPanel({
       <div className="effect-head">
         <div>
           <span>03</span>
-          <h3>{a?.short} 对当前武器有什么用？</h3>
+          <h3>
+            {a?.short}
+            {curve.status === 'not-applicable'
+              ? ' · 生效条件'
+              : curve.status === 'weapon-specific'
+                ? ' · 套装效果'
+                : '收益曲线'}
+          </h3>
         </div>
         <b>
           <Zap size={13} /> 武器上下文
@@ -2520,6 +2811,7 @@ function EffectPanel({
           fallback={<p className="parameter-public-note">正在计算主武省墨…</p>}
         >
           <MainInkSaverPanel
+            key={weapon.id}
             weapon={weapon}
             ability={a}
             ap={ap}

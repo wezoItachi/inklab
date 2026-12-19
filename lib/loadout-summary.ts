@@ -1,6 +1,7 @@
 import { abilities } from './abilities.ts';
 import {
   buildLoadoutContextSections,
+  type ContextMetric,
   summarizeLoadoutContextEvidence,
 } from './loadout-context-analysis.ts';
 import {
@@ -36,11 +37,20 @@ const metricEvidenceLabels = {
   'not-applicable': '无需计算',
 } as const;
 
-function formatMetricState(
-  metric: ReturnType<
-    typeof buildLoadoutContextSections
-  >[number]['metrics'][number],
-) {
+function formatContextMetric(metric: ContextMetric) {
+  const state = formatMetricState(metric);
+  const includeInkResult =
+    metric.abilityId === 'ism' ||
+    metric.abilityId === 'iss' ||
+    (metric.abilityId === 'iru' && metric.state === 'equipped');
+  const detail =
+    includeInkResult && metric.evidenceState !== 'pending'
+      ? ' ' + metric.note.replace(/。$/, '')
+      : '';
+  return `${metric.label} ${metric.value}（${state}）${detail}`;
+}
+
+function formatMetricState(metric: ContextMetric) {
   return metric.state === 'equipped'
     ? `${metricStateLabels[metric.state]} · ${metricEvidenceLabels[metric.evidenceState]}`
     : metricStateLabels[metric.state];
@@ -83,10 +93,7 @@ export function buildLoadoutTextSummary({
   const contextLines = contextSections.map(
     (section) =>
       `- ${section.title}：${section.metrics
-        .map(
-          (metric) =>
-            `${metric.label} ${metric.value}（${formatMetricState(metric)}）`,
-        )
+        .map(formatContextMetric)
         .join('；')}`,
   );
 
@@ -101,11 +108,13 @@ export function buildLoadoutTextSummary({
       : []),
     ...gearLines,
     `能力合计${abilityDoublerActive ? '（服装追加能力已按 2 倍计入）' : ''}：${totalLine}`,
-    `当前分析：${focusedAbility?.name ?? focusAbilityId} · 配装内 ${focusedAp}AP`,
+    `当前分析：${focusedAbility?.name ?? focusAbilityId} · 配装内 ${focusedAp}AP（不含曲线试算）`,
     `当前六区证据：可用 ${contextEvidence.ready} 项 · 已核对 ${contextEvidence.verified} · 武器专属 ${contextEvidence.weaponSpecific} · 固定规则 ${contextEvidence.fixedRule} · 待核验 ${contextEvidence.pending} · 有投入 ${contextEvidence.equipped}`,
     '分析快照：',
     ...contextLines,
     `可恢复链接：${shareUrl}`,
-    `边界：系统建议${hasReviewedWeaponRole(weapon) ? '使用武器族、已复核个体定位与已核对套装' : '仅使用武器族与已核对套装，个体打法定位尚未复核'}生成可编辑起点，不代表社区主流、胜率或最优配装。`,
+    contextEvidence.pending > 0
+      ? '边界：存在待核验参数，仅记录相关能力的实装投入，不推断缺失效果。'
+      : `边界：系统建议${hasReviewedWeaponRole(weapon) ? '使用武器族、已复核个体定位与已核对套装' : '仅使用武器族与已核对套装，个体打法定位尚未复核'}生成可编辑起点，不代表社区主流、胜率或最优配装。`,
   ].join('\n');
 }

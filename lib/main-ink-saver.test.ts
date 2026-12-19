@@ -2,6 +2,7 @@ import assert from 'node:assert/strict';
 import test from 'node:test';
 import {
   calculateMainInkSaverProfile,
+  sampleMainInkAction,
   getAbilityIntensity,
   getMainInkSaverAnalysis,
   getMainInkSaverMultiplier,
@@ -57,5 +58,22 @@ void test('unverified and per-frame rolling costs are not presented as full acti
   assert.deepEqual(
     result.profiles.map(({ key }) => key),
     ['horizontalInkConsumptionPerSwing', 'verticalInkConsumptionPerSwing'],
+  );
+});
+
+void test('cost and count chart samples cover every AP without rounding before counting', () => {
+  for (const cost of [0.8, 4.8, 7, 7.0001, 10, 100 / 7 + 0.00001]) {
+    for (let ap = 0; ap <= 57; ap++) {
+      const point = sampleMainInkAction(cost, ap);
+      assert.equal(point.adjustedInkCost, cost * getMainInkSaverMultiplier(ap));
+      assert.equal(
+        point.adjustedActionsPerTank,
+        Math.floor(100 / point.adjustedInkCost),
+      );
+    }
+  }
+  assert.equal(
+    sampleMainInkAction(100 / 7 + 0.00001, 0).adjustedActionsPerTank,
+    6,
   );
 });

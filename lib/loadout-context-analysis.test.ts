@@ -3,6 +3,7 @@ import test from 'node:test';
 import { abilities } from './abilities.ts';
 import {
   buildLoadoutContextSections,
+  filterLoadoutContextSections,
   summarizeLoadoutContextEvidence,
 } from './loadout-context-analysis.ts';
 import { getWeapon, weapons } from './weapon-catalog.ts';
@@ -33,9 +34,12 @@ void test('context analysis reads the current kit and verified equipped AP curve
   assert.equal(sub?.summary, '机器人炸弹 · 当前套装');
   assert.equal(sub?.metrics[0]?.value, '55%');
   assert.match(sub?.metrics[0]?.note ?? '', /完整使用 1 次/);
-  assert.equal(sub?.metrics[1]?.value, '13AP · 48.67%');
+  assert.equal(sub?.metrics[1]?.value, '13 AP · 占整槽 48.674%');
   assert.equal(sub?.metrics[1]?.abilityId, 'iss');
-  assert.match(sub?.metrics[1]?.note ?? '', /Lv1 曲线.*完整使用 2 次/);
+  assert.match(
+    sub?.metrics[1]?.note ?? '',
+    /Lv1 曲线.*完整使用 2 次.*已达标.*无下一档/,
+  );
   assert.equal(sub?.metrics[2]?.state, 'equipped');
   assert.equal(sub?.metrics[2]?.evidenceState, 'weapon-specific');
   assert.match(sub?.metrics[2]?.note ?? '', /投掷初速度/);
@@ -87,6 +91,43 @@ void test('context evidence snapshot counts only visible and scoped metrics', ()
   assert.equal(summary.fixedRule, 1);
   assert.equal(summary.pending, 0);
   assert.equal(summary.equipped, 2);
+});
+
+void test('context evidence filters preserve sections while exposing only matching metrics', () => {
+  const sections = buildLoadoutContextSections(
+    getWeapon('shooter-quickmiddle-cstm01'),
+    [
+      { id: 'ssu', ap: 6 },
+      { id: 'ninja', ap: 10 },
+      { id: 'subp', ap: 3 },
+    ],
+  );
+
+  assert.equal(filterLoadoutContextSections(sections, 'all'), sections);
+
+  const equipped = filterLoadoutContextSections(sections, 'equipped');
+  assert.deepEqual(
+    equipped.map(({ id }) => id),
+    ['sub', 'mobility'],
+  );
+  assert.equal(
+    equipped
+      .flatMap(({ metrics }) => metrics)
+      .every(({ state }) => state === 'equipped'),
+    true,
+  );
+
+  const fixedRule = filterLoadoutContextSections(sections, 'fixed-rule');
+  assert.deepEqual(
+    fixedRule.map(({ id }) => id),
+    ['mobility'],
+  );
+  assert.deepEqual(
+    fixedRule.flatMap(({ metrics }) => metrics).map(({ label }) => label),
+    ['游速＋隐游'],
+  );
+
+  assert.deepEqual(filterLoadoutContextSections(sections, 'pending'), []);
 });
 
 void test('fixed main abilities merge with their verified current-loadout models', () => {
@@ -167,6 +208,9 @@ void test('unverified kit fields remain visibly pending', () => {
     ({ id }) => id === 'sub',
   );
   assert.equal(sub?.metrics[0]?.state, 'pending');
+  assert.equal(sub?.metrics[1]?.state, 'pending');
+  assert.equal(sub?.metrics[1]?.value, '耗墨参数待核验');
+  assert.match(sub?.metrics[1]?.note ?? '', /无法计算满墨次数/);
   assert.equal(sub?.metrics[2]?.state, 'weapon-specific');
 });
 
@@ -289,4 +333,16 @@ void test('every battle weapon accepts every ability at its maximum legal AP wit
       );
     }
   }
+});
+
+void test('main ink context distinguishes each verified charge stage without adding their counts', () => {
+  const bow = weapons.find((w) => w.name === '三发猎鱼弓')!;
+  const sections = buildLoadoutContextSections(bow, [{ id: 'ism', ap: 16 }]);
+  const note = sections
+    .find((s) => s.id === 'main')!
+    .metrics.find((m) => m.abilityId === 'ism')!.note;
+  assert.match(note, /最低蓄力[^。]+满墨 25 次/);
+  assert.match(note, /一段蓄力[^。]+满墨 21 次/);
+  assert.match(note, /满蓄力[^。]+满墨 14 次/);
+  assert.match(note, /独立计算/);
 });
