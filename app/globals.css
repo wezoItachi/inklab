@@ -4949,16 +4949,13 @@ button {
   letter-spacing: 0.08em;
 }
 .weapon-image-placeholder strong {
-  display: grid;
-  place-items: center;
-  width: 76px;
-  height: 76px;
-  border-radius: 24px 8px;
-  background: var(--purple);
-  color: var(--acid);
-  font-size: 24px;
-  transform: rotate(-3deg);
-  box-shadow: 6px 6px 0 #d9ff35;
+  grid-row: 2;
+  font-size: 16px;
+  text-align: center;
+  color: #494653;
+}
+.weapon-image-placeholder img[hidden] ~ em {
+  display: none;
 }
 .weapon-image-placeholder img:not([hidden]) + strong {
   display: none;
@@ -4973,6 +4970,7 @@ button {
   filter: drop-shadow(0 7px 7px #28283024);
 }
 .weapon-image-placeholder em {
+  grid-row: 3;
   position: relative;
   z-index: 2;
   justify-self: end;
@@ -8916,6 +8914,119 @@ body:has(.comparison[open]) {
     scroll-margin-top: 128px;
   }
   .loadout-actions button {
+    font-size: 13px;
+  }
+}
+
+/* Desktop reference pages: keep full ability names and sample notes readable. */
+@media (min-width: 981px) {
+  .library-page .scheme-filter-row {
+    display: block;
+  }
+  .library-page .scheme-filter-row > legend {
+    float: left;
+    width: 92px;
+  }
+  .library-page .scheme-filter-row > div {
+    margin-left: 92px;
+  }
+  .library-page .scheme-filter-row button > span {
+    display: none;
+  }
+  .library-page .submitted-gear {
+    grid-template-columns: 140px 1fr;
+  }
+  .library-page .submitted-gear .main em {
+    color: #fff;
+  }
+  .wiki-page .wiki-grid {
+    grid-template-columns: minmax(0, 1fr) 410px;
+  }
+  .wiki-page .wiki-abilities {
+    grid-template-columns: repeat(auto-fit, minmax(min(100%, 212px), 1fr));
+  }
+  .wiki-page .wiki-abilities small {
+    white-space: normal;
+    overflow-wrap: anywhere;
+    line-height: 1.45;
+  }
+  .wiki-page .wiki-count span {
+    color: #625e73;
+  }
+  .wiki-page .ability-curve-head {
+    flex-wrap: wrap;
+  }
+  .wiki-page .ability-curve-head > span {
+    max-width: none;
+    text-align: left;
+  }
+  .wiki-page .ability-curve-bars > div {
+    height: 106px;
+  }
+  .wiki-page .wiki-search input,
+  .library-page .library-toolbar input {
+    width: 20em;
+    font-size: 14px;
+  }
+  .wiki-page .wiki-abilities b,
+  .wiki-page .ability-curve-head h3,
+  .library-page .build-weapon button {
+    font-size: 16px;
+  }
+  .wiki-page
+    :is(
+      .tag-board button,
+      .wiki-count,
+      .wiki-callout b,
+      .wiki-callout p,
+      .ability-curve p,
+      .ability-curve-rule b,
+      .ability-fixed-rules dd,
+      .wiki-empty button,
+      .wiki-empty span,
+      .ability-detail > button
+    ),
+  .library-page
+    :is(
+      .scheme-filter-row legend,
+      .scheme-filter-row button,
+      .scheme-filter-board header button,
+      .build-actions button,
+      .author-note p,
+      .author-note b,
+      .library-empty button,
+      .library-empty span,
+      .card-anatomy li,
+      .card-anatomy li span,
+      .card-anatomy > div p
+    ) {
+    font-size: 14px;
+    line-height: 1.55;
+  }
+  .wiki-page
+    :is(
+      .wiki-abilities small,
+      .ability-name small,
+      .detail-tags span,
+      .ability-curve-head small,
+      .ability-curve-head > span,
+      .ability-curve-bars b,
+      .ability-curve-bars small,
+      .ability-fixed-rules dt
+    ),
+  .library-page
+    :is(
+      .library-toolbar > div > span,
+      .scheme-filter-board header span,
+      .build-card-title button,
+      .build-card-title small,
+      .build-meta,
+      .build-weapon small,
+      .build-weapon em,
+      .gear-reference small,
+      .submitted-gear em,
+      .card-anatomy > small
+    ) {
     font-size: 13px;
   }
 }

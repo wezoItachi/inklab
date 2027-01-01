@@ -1640,7 +1640,7 @@ export default function Home() {
                                 event.currentTarget.hidden = true;
                               }}
                             />
-                            <strong aria-hidden="true">{weapon.badge}</strong>
+                            <strong>主武器图片暂不可用</strong>
                             <em>IMAGE SOURCE / LEAN</em>
                           </div>
                           <p>

@@ -49,7 +49,7 @@ void test('every referenced CSS custom property is declared', () => {
   assert.deepEqual(missing, []);
 });
 
-void test('loaded weapon artwork hides its fallback badge', () => {
+void test('loaded weapon artwork hides its fallback', () => {
   const stylesheet = readFileSync('app/globals.css', 'utf8');
   for (const pattern of [
     /\.weapon-image-placeholder img:not\(\[hidden\]\) \+ strong\s*\{[^}]*display:\s*none/,
@@ -58,11 +58,15 @@ void test('loaded weapon artwork hides its fallback badge', () => {
   ]) {
     assert.match(stylesheet, pattern);
   }
+  assert.match(
+    stylesheet,
+    /\.weapon-image-placeholder img\[hidden\] ~ em\s*\{[^}]*display:\s*none/,
+  );
   const adjacencyContracts = [
     {
       file: 'app/page.tsx',
       pattern:
-        /src=\{getMainWeaponAssetUrl\(weapon\.id\)\}[\s\S]{0,600}?\/>\s*<strong aria-hidden="true">/,
+        /src=\{getMainWeaponAssetUrl\(weapon\.id\)\}[\s\S]{0,600}?\/>\s*<strong>主武器图片暂不可用<\/strong>/,
     },
     {
       file: 'components/scheme-library.tsx',
@@ -660,5 +664,32 @@ void test('preset and preview controls keep readable labels', () => {
   ]) {
     const rule = css.split(name + ' {')[1].split('}')[0];
     assert.match(rule, /font(?:-size)?:[^;}]*1[2-9]px/, name);
+  }
+});
+
+void test('desktop reference pages wrap ability names and use the full filter row', () => {
+  const css = readFileSync('app/globals.css', 'utf8');
+  const desktop = css.slice(css.lastIndexOf('@media (min-width: 981px)'));
+  assert.match(
+    desktop,
+    /\.wiki-page \.wiki-abilities small\s*\{[^}]*white-space: normal/,
+  );
+  assert.match(
+    desktop,
+    /\.library-page \.scheme-filter-row\s*\{[^}]*display: block/,
+  );
+  for (const [selector, size] of [
+    ['.wiki-abilities small', 13],
+    ['.ability-curve-bars b', 13],
+    ['.build-card-title button', 13],
+    ['.wiki-callout p', 14],
+    ['.author-note p', 14],
+  ] as const) {
+    const rule = desktop
+      .split('}')
+      .find(
+        (block) => block.includes(selector) && block.includes('font-size:'),
+      );
+    assert.ok(rule?.includes(`font-size: ${size}px`), selector);
   }
 });
