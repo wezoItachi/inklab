@@ -225,3 +225,29 @@ void test('public schedule GET delegates through the validated proxy', async () 
     globalThis.fetch = originalFetch;
   }
 });
+
+void test('schedule proxy cancels unread bodies on header rejection without exposing errors', async () => {
+  const rejectedResponses: ResponseInit[] = [
+    { status: 502 },
+    { headers: { 'content-length': '2097153' } },
+    { headers: { 'content-type': 'text/html' } },
+  ];
+  for (const init of rejectedResponses) {
+    let canceled = false;
+    const stream = new ReadableStream<Uint8Array>({
+      cancel() {
+        canceled = true;
+        throw new Error('private upstream cancellation failure');
+      },
+    });
+    const response = await getSalmonScheduleResponse(
+      async () => new Response(stream, init),
+    );
+    assert.equal(canceled, true);
+    assert.equal(response.status, 503);
+    assert.equal(response.headers.get('cache-control'), 'no-store');
+    assert.deepEqual(await response.json(), {
+      error: 'salmon_schedule_unavailable',
+    });
+  }
+});

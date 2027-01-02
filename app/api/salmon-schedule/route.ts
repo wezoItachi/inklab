@@ -53,6 +53,14 @@ async function readBoundedResponseText(response: Response) {
   }
 }
 
+function rejectUpstream(response: Response, message: string): never {
+  // Do not wait for a rejected upstream to finish streaming or canceling.
+  void response.body?.cancel().catch(() => {
+    // Preserve the validation error even if cleanup fails.
+  });
+  throw new Error(message);
+}
+
 export async function fetchSalmonSchedule(fetcher: ScheduleFetcher = fetch) {
   const response = await fetcher(SALMON_SCHEDULE_SOURCE_URL, {
     headers: {
@@ -65,16 +73,17 @@ export async function fetchSalmonSchedule(fetcher: ScheduleFetcher = fetch) {
       cacheTtlByStatus: { '200': 3600, '100-199': -1, '201-999': -1 },
     },
   });
-  if (response.status !== 200) throw new Error(`upstream ${response.status}`);
+  if (response.status !== 200)
+    rejectUpstream(response, `upstream ${response.status}`);
   const declaredSize = Number(response.headers.get('content-length'));
   if (Number.isFinite(declaredSize) && declaredSize > MAX_UPSTREAM_BYTES)
-    throw new Error('upstream payload too large');
+    rejectUpstream(response, 'upstream payload too large');
   const contentType = response.headers.get('content-type');
   if (
     !contentType ||
     !/^application\/(?:[\w.+-]+\+)?json(?:\s*;|$)/i.test(contentType)
   )
-    throw new Error('unexpected upstream content type');
+    rejectUpstream(response, 'unexpected upstream content type');
   const body = await readBoundedResponseText(response);
   const rotations = parseSalmonRotations(JSON.parse(body));
   if (!rotations.length) throw new Error('invalid upstream schedule');
