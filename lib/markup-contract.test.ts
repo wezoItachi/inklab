@@ -925,3 +925,11 @@ void test('salmon matrix and action bars keep candidate slots and unavailable mo
   assert.match(source, /当前四把武器的动作参数均待核验/);
   assert.match(source, /未计入动作耗时/);
 });
+
+void test('opening an example clears the previous share notice and version attribution', () => {
+  const page = readFileSync('app/page.tsx', 'utf8');
+  const openScheme = page.match(/const openScheme = \([\s\S]*?\n  \};/)?.[0];
+  assert.ok(openScheme);
+  assert.match(openScheme, /setRestoreNotice\(null\)/);
+  assert.match(openScheme, /setImportedShare\(undefined\)/);
+});

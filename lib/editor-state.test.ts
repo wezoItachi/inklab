@@ -299,3 +299,34 @@ void test('scheme imports can select the slot that contains their primary analys
   assert.equal(getFocusedAbilitySlotIndex(slots, 'ninja'), 4);
   assert.equal(getFocusedAbilitySlotIndex(slots, 'iss'), 0);
 });
+
+void test('mixed planner fields never import a loadout over the local build', () => {
+  const shared = encodeLoadoutQuery({
+    weaponId: weapons[8].id,
+    slots: clonePresetSlots(2),
+  });
+  const local = { weaponId: weapons[9].id, slots: clonePresetSlots(0) };
+  for (const field of [
+    'upv=1',
+    'upd=12.0.0',
+    '%75pw=one.two',
+    'upg=verified-first',
+    'upp=auto',
+    'upm',
+  ]) {
+    const input = {
+      urlSearch: '?' + shared + '&' + field,
+      defaultWeaponId: weapons[0].id,
+      weaponIds,
+      abilityIds,
+    };
+    const restored = resolveInitialEditorState({
+      ...input,
+      savedSearch: encodeLoadoutQuery(local),
+    });
+    assert.equal(restored.source, 'local', field);
+    assert.equal(restored.state.weaponId, local.weaponId);
+    assert.deepEqual(restored.state.slots, local.slots);
+    assert.equal(resolveInitialEditorState(input).source, 'default');
+  }
+});

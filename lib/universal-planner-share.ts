@@ -1,3 +1,8 @@
+import {
+  hasMixedLabFields,
+  hasPlannerFields,
+  PLANNER_SHARE_FIELDS,
+} from './lab-share-fields.ts';
 import { DATA_VERSION } from './data-release.ts';
 import {
   UNIVERSAL_PLANNER_MODEL_VERSION,
@@ -7,11 +12,6 @@ import {
 
 const PLANNER_SHARE_VERSION = '1';
 const MAX_PLANNER_SHARE_QUERY_LENGTH = 2_048;
-const PLANNER_SHARE_FIELDS = ['upv', 'upd', 'upw', 'upg', 'upp'] as const;
-const PLANNER_SHARE_DETECTION_FIELDS = [
-  ...PLANNER_SHARE_FIELDS,
-  'upm',
-] as const;
 const plannerGoals: readonly PlannerGoal[] = [
   'shared-slots',
   'main-conflict',
@@ -36,7 +36,7 @@ export function hasUniversalPlannerShareQuery(search: string): boolean {
   const params = new URLSearchParams(
     search.startsWith('?') ? search.slice(1) : search,
   );
-  return PLANNER_SHARE_DETECTION_FIELDS.some((field) => params.has(field));
+  return hasPlannerFields(params);
 }
 
 export function parseUniversalPlannerShareQuery(
@@ -49,6 +49,7 @@ export function parseUniversalPlannerShareQuery(
     typeof input === 'string'
       ? new URLSearchParams(input.startsWith('?') ? input.slice(1) : input)
       : input;
+  if (hasMixedLabFields(params)) return null;
   if (!PLANNER_SHARE_FIELDS.every((field) => params.getAll(field).length === 1))
     return null;
   if (params.getAll('upm').length > 1) return null;

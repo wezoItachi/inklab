@@ -1,5 +1,6 @@
 import type { EditableLoadoutSlot } from './loadouts.ts';
 import { canPlaceAbilityInSlot } from './abilities.ts';
+import { hasMixedLabFields } from './lab-share-fields.ts';
 import { DATA_VERSION } from './data-release.ts';
 
 export const LOCAL_LOADOUT_KEY = 'inklab:loadout:v1';
@@ -76,7 +77,8 @@ export function decodeLoadoutQuery(
 ): ShareableLoadout | undefined {
   if (search.length > MAX_LOADOUT_QUERY_LENGTH) return undefined;
   const query = new URLSearchParams(search);
-  if (hasDuplicateLoadoutFields(query)) return undefined;
+  if (hasMixedLabFields(query) || hasDuplicateLoadoutFields(query))
+    return undefined;
   const version = query.get('v');
   if (version !== null && version !== '1') return undefined;
   const dataVersion = query.get('d');

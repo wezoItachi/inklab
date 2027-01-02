@@ -258,3 +258,28 @@ void test('planner share rejects malformed versions, goals, parts and oversized 
     null,
   );
 });
+
+void test('planner rejects even partial loadout fields and accepts unrelated parameters', () => {
+  const url = new URL(
+    buildUniversalPlannerShareUrl('https://inklab.example/', state),
+  );
+  for (const extra of ['w=x', 'g=', '%77=x&%67=y']) {
+    const search = url.search + '&' + extra;
+    assert.equal(parseUniversalPlannerShareQuery(search, weaponIds), null);
+    assert.equal(
+      parseUniversalPlannerShareQuery(new URLSearchParams(search), weaponIds),
+      null,
+    );
+    assert.equal(
+      resolveUniversalPlannerShareInput({
+        search,
+        validWeaponIds: weaponIds,
+        conflictsWithLoadout: false,
+      }).invalid,
+      true,
+    );
+  }
+  assert.ok(
+    parseUniversalPlannerShareQuery(url.search + '&view=wiki', weaponIds),
+  );
+});

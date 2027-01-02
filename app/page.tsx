@@ -917,6 +917,8 @@ export default function Home() {
     nextSlots: EditableLoadoutSlot[],
     nextFocusAbilityId: string,
   ) => {
+    setRestoreNotice(null);
+    setImportedShare(undefined);
     setWeaponId(nextWeaponId);
     setSlots(nextSlots);
     setSelectedSlot(getFocusedAbilitySlotIndex(nextSlots, nextFocusAbilityId));
@@ -1206,7 +1208,7 @@ export default function Home() {
             : restoreNotice === 'invalid'
               ? '分享链接无效，已使用安全回退配装；原地址保持不变。'
               : restoreNotice === 'planner-invalid'
-                ? '通用规划链接无效或与单套配装链接冲突，已使用安全回退规划；原地址保持不变。'
+                ? '通用规划链接无效或与单套配装链接冲突。未导入链接中的配装或规划，原地址保持不变。'
                 : '';
   const operationAnnouncement =
     exportStatus === 'saved'
