@@ -1,5 +1,7 @@
 # 依赖检查记录
 
+2027-01-01 复核 GitHub Quality 53124733045。冻结安装与生产依赖审计通过，完整审计已无 semver 告警，但 ws 8.23.0 命中 GHSA-rx28-c24h-x234、GHSA-w7p6-25gg-jppr、GHSA-8862-65x6-997w 和 GHSA-25qv-j4h4-x525。开发工具链统一更新至 8.23.4，锁文件完整性值交叉核对 Vite、Vitest 与 Playwright 上游锁文件。保留安装脚本白名单、最低发布时间与完整审计。此更新仍待联网冻结安装及审计复验。
+
 2026-12-11 开发工具兼容批次：`@cloudflare/vite-plugin` 1.72.0、`@cloudflare/workers-types` 5.20261202.1、`@vitejs/plugin-react` 6.3.1、`@vitejs/plugin-rsc` 0.5.41、`oxlint` 1.95.0、Vite 8.4.1 与 `wrangler` 4.170.0 按同一锁文件升级；`oxfmt` 继续固定为 0.81.0。Cloudflare 插件与 Wrangler 使用上游要求的配套版本，没有拆开升级。Oxlint 1.79 起把原先的 `react/react-compiler` 合并规则拆为逐类规则；项目继续启用 React 插件的 `correctness` 类，并显式启用不属于该类但同属上游推荐集的 `react/unsupported-syntax`，没有通过删除 React Compiler 保护来绕过新版本。生产与完整开发依赖审计均为 `No known vulnerabilities found`；580 项测试、覆盖率门槛、生产构建、客户端包体、生产预览、153 个生产许可证包版本组合、当前文件与全部可达 Git 历史公开扫描均通过。Vite 8.4.1 新增的三个函数式分包组命名提示来自 vinext 1.4.7 内部配置，只影响构建计时报告的标签，项目不覆盖框架内部输出配置来压掉提示。
 
 2026-12-06 例行复核：按当前锁文件联网查询生产依赖树，23:04 再次确认结果为 `No known vulnerabilities found`。同轮 580 项测试、覆盖率门槛、生产构建、客户端包体、生产预览、许可证组合、当前文件与全部可达 Git 历史公开扫描均通过；没有变更依赖、覆盖规则或风险例外。全部 GitHub Actions 工作流还统一要求最小权限、任务超时、固定第三方动作提交与关闭检出凭据。
@@ -37,7 +39,7 @@ Dependabot 只忽略上述两个已经复现问题的准确版本，并继续允
 - 未被组件或脚本调用的 `shadcn` CLI、`components.json`、样式合并工具和唯一的旧脚手架辅助文件均已移除；未来确需引入生成式组件工具时再单独复核其版本、依赖和产物。
 - `oxfmt` 已继续升级到 0.81.0，退出含已知远程代码执行公告的旧版 `tinypool` 依赖链。
 - Cloudflare Vite 插件、Workers 类型与 Wrangler 升级到同一轮可用版本，退出旧版 Miniflare／Undici 安全公告依赖链；本地生产预览仍按项目内 `.wrangler` 状态目录运行。
-- Cloudflare／Miniflare 间接使用的 `ws` 统一锁定到 8.23.0，退出 GHSA-37g9-w4hg-h9qr 高危内存耗尽范围；公开门禁会阻止覆盖规则静默回退。
+- Cloudflare／Miniflare 间接使用的 `ws` 统一锁定到 8.23.4，退出 GHSA-37g9-w4hg-h9qr 高危内存耗尽范围；公开门禁会阻止覆盖规则静默回退。
 - React Server DOM／webpack、Vite 与 vinext 构建链间接使用的 `terser` 统一锁定到 5.51.3，退出 GHSA-6jpm-p5cq-9q44 中危 source map 源码内容泄漏范围；公开门禁会阻止覆盖规则静默回退。
 - 移除未引用的 UI 脚手架运行时、样式合并工具与动画样式包；生产许可证组合和精确安装数量以当前锁文件及 `pnpm licenses list --prod` 为准，Sharp 的平台原生包按已复核结构归并后比较，重新审计仍未发现已知漏洞。
 - React、React DOM 与 React Server DOM 升级到 19.3.1。

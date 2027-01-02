@@ -322,9 +322,9 @@ if (
     '当前配置: 依赖安装脚本只允许已复核的 esbuild、sharp 与 workerd',
   );
 }
-if (!/^\s{2}ws:\s+8\.23\.0\s*$/m.test(pnpmWorkspaceConfig)) {
+if (!/^\s{2}ws:\s+8\.23\.4\s*$/m.test(pnpmWorkspaceConfig)) {
   failures.push(
-    '当前配置: Cloudflare／Miniflare 的 ws 传递依赖必须继续锁定到已修复的 8.23.0 或经审计的新版本',
+    '当前配置: Cloudflare／Miniflare 的 ws 传递依赖必须继续锁定到已修复的 8.23.4 或经审计的新版本',
   );
 }
 if (!/^\s{2}terser:\s+5\.51\.3\s*$/m.test(pnpmWorkspaceConfig)) {
